@@ -130,6 +130,9 @@
   <ItemGroup>
     <ClCompile Include="Engine\GameManager.cpp" />
     <ClCompile Include="Engine\InputManager.cpp" />
+    <ClCompile Include="Engine\Renderer.cpp" />
+    <ClCompile Include="Engine\SceneManager.cpp" />
+    <ClCompile Include="Game\DefaultScene.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Engine\Math\Matrix4.cpp" />
     <ClCompile Include="Engine\Math\MatrixMath.cpp" />
@@ -152,9 +155,11 @@
     <ClInclude Include="Engine\Math\Vector3.h" />
     <ClInclude Include="Engine\Math\Vector4.h" />
     <ClInclude Include="Engine\Math\VectorMath.h" />
+    <ClInclude Include="Engine\Renderer.h" />
     <ClInclude Include="Engine\Scene.h" />
     <ClInclude Include="Engine\SceneManager.h" />
     <ClInclude Include="Engine\Window.h" />
+    <ClInclude Include="Game\DefaultScene.h" />
     <ClInclude Include="Game\Game.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
