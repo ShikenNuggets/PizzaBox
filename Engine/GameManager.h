@@ -5,6 +5,7 @@
 #include "InputManager.h"
 #include "GameInterface.h"
 
+//We can rename this namespace to whatever, I just figured an actual name would be better than "Engine"
 namespace Vault{
 	class GameManager{
 	public:
