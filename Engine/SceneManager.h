@@ -13,8 +13,12 @@ namespace Vault{
 
 		bool Initialize();
 		void Destroy();
+
+		void AddScene(Scene* newScene_);
+		void LoadScene(int sceneIndex_);
 	private:
 		std::vector<Scene*> sceneList;
+		int currentSceneIndex;
 	};
 }
 

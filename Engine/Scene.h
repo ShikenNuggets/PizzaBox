@@ -6,6 +6,9 @@ namespace Vault{
 	public:
 		Scene(){}
 		virtual ~Scene(){}
+
+		virtual bool Initialize() = 0;
+		virtual void Destroy() = 0;
 	};
 }
 
