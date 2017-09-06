@@ -71,6 +71,7 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <IncludePath>$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(IncludePath)</IncludePath>
+    <OutDir>$(SolutionDir)Build\$(Configuration)\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <IncludePath>$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(IncludePath)</IncludePath>

@@ -11,6 +11,7 @@ SceneManager::~SceneManager(){
 }
 
 bool SceneManager::Initialize(){
+	return true;
 }
 
 //Not sure if we really need this, I doubt we'll be destroying this without destroying the whole engine
