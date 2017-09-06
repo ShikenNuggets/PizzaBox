@@ -4,34 +4,41 @@
 
 using namespace Vault;
 
+//Initialize all variables
 Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_) : name(name_), width(width_), height(height_), window(nullptr), glContext(){
 }
 
+//We use Destroy to cleanup memory so we don't need to do anything here
 Window::~Window(){
 }
 
 bool Window::Initialize(){
+	//Initialize SDL
 	if(SDL_Init(SDL_INIT_EVERYTHING) > 0){
 		std::cout << "Error: SDL could not be initialized! SDL Error: " << SDL_GetError() << std::endl;
 		return false;
 	}
 
+	//Create SDL Window
 	window = SDL_CreateWindow(name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_OPENGL);
 	if(window == nullptr){
 		std::cout << "Error: Window could not be created! SDL Error: " << SDL_GetError() << std::endl;
 		return false;
 	}
 
+	//Create the OpenGL context
 	glContext = SDL_GL_CreateContext(window);
-
+	//Setup OpenGL Attributes
 	SetGLAttributes();
 
+	//Initialize GLEW
 	GLenum err = glewInit();
 	if(err != GLEW_OK){
 		std::cout << "glewInit failed, aborting. Error: " << glewGetErrorString(err) << std::endl;
 		return false;
 	}
 
+	//Enable depth testing for OpenGL
 	glEnable(GL_DEPTH_TEST);
 
 	return true;
@@ -42,6 +49,7 @@ void Window::Destroy(){
 	//So we should destroy the context before the window
 	SDL_GL_DeleteContext(glContext);
 
+	//Destroy the Window
 	if(window != nullptr){
 		SDL_DestroyWindow(window);
 		window = nullptr;
@@ -52,6 +60,7 @@ void Window::Destroy(){
 }
 
 void Window::UpdateWindow(){
+	//Displays the current frame onto the Window
 	SDL_GL_SwapWindow(window);
 }
 
@@ -66,6 +75,8 @@ void Window::SetGLAttributes(){
 	//Set up the depth buffer
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 32);
 }
+
+//Variable getters
 
 SDL_Window* Window::GetWindow() const{
 	return window;
