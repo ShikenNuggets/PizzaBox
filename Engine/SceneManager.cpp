@@ -40,3 +40,11 @@ void SceneManager::LoadScene(int sceneIndex_){
 		sceneList[currentSceneIndex]->Initialize();
 	}
 }
+
+Scene* SceneManager::CurrentScene(){
+	if(currentSceneIndex < 0){
+		return nullptr;
+	}else{
+		return sceneList[currentSceneIndex];
+	}
+}

@@ -16,6 +16,7 @@ namespace Vault{
 
 		void AddScene(Scene* newScene_);
 		void LoadScene(int sceneIndex_);
+		Scene* CurrentScene();
 	private:
 		std::vector<Scene*> sceneList;
 		int currentSceneIndex;
