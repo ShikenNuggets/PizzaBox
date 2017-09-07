@@ -5,8 +5,8 @@
 using namespace Vault;
 
 //Initialize all variables to default values here
-//We don't necessarily need to do this for every variable, but it's generally a good idea to do so anyway
-GameManager::GameManager() : window(nullptr), inputManager(nullptr), gameInterface(nullptr), isRunning(false){
+//We don't necessarily need to do this for every variable, but it's generally a good idea to do it anyway
+GameManager::GameManager() : window(nullptr), inputManager(nullptr), sceneManager(nullptr), gameInterface(nullptr), isRunning(false){
 }
 
 //We use Destroy to clean up the memory for this, so we don't need to put anything in here
@@ -38,6 +38,12 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
+	//Create and Initialize the SceneManager
+	sceneManager = new SceneManager();
+	if(sceneManager->Initialize() == false){
+		std::cout << "Error: SceneManager could not be initialized!" << std::endl;
+	}
+
 	//Initialize the GameInterface
 	if(gameInterface->Initialize() == false){
 		std::cout << "Error: GameInterface could not be initialized!" << std::endl;
@@ -51,9 +57,15 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 }
 
 //Destroy and delete all engine subsystems
+//Things should be destroyed/deleted in reverse order that they were created
+//Example, the gameInterface depends on the whole engine, so it should be initialized last and destroyed first
 void GameManager::Destroy(){
 	//We don't delete the gameInterface here, we just destroy it
 	gameInterface->Destroy();
+
+	sceneManager->Destroy();
+	delete sceneManager;
+	sceneManager = nullptr;
 
 	inputManager->Destroy();
 	delete inputManager;
@@ -72,6 +84,14 @@ void GameManager::Run(){
 		if(inputManager->PollInput() == false){
 			break;
 		}
+
+		//Other things this needs to do (no particular order)
+		//Run any custom game logic
+		//Update all physics objects in the current scene
+		//Test for collision
+		//Update animation
+		//Update audio
+		//Render all renderable objects in the current scene
 
 		//Draw the current frame
 		window->UpdateWindow();

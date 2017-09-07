@@ -3,6 +3,7 @@
 
 #include "Window.h"
 #include "InputManager.h"
+#include "SceneManager.h"
 #include "GameInterface.h"
 
 //We can rename this namespace to whatever, I just figured an actual name would be better than "Engine"
@@ -17,6 +18,7 @@ namespace Vault{
 	private:
 		Window* window;
 		InputManager* inputManager;
+		SceneManager* sceneManager;
 		GameInterface* gameInterface;
 		bool isRunning;
 	};
