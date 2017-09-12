@@ -80,20 +80,28 @@ void GameManager::Run(){
 	//Main Game Loop
 	//If initialization was successful, isRunning will be true and the game loop will run
 	while(isRunning){
+		Timer timer = Timer();
+		timer.Start();
+
 		//If a quit event is triggered, PollInput will return false
 		if(inputManager->PollInput() == false){
 			break;
 		}
 
-		//Other things this needs to do (no particular order)
-		//Run any custom game logic
+		//To use the time between the last frame and this frame
+		//timer.GetDeltaTime();
+
+		//Other things that need to happen here (no particular order)
+		//Run 'Update' on any custom game logic
 		//Update all physics objects in the current scene
 		//Test for collision
 		//Update animation
-		//Update audio
+		//Handle Audio Events
 		//Render all renderable objects in the current scene
 
 		//Draw the current frame
 		window->UpdateWindow();
+
+		SDL_Delay(timer.GetSleepTime(60U));
 	}
 }

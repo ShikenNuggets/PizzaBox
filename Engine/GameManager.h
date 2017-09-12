@@ -2,6 +2,7 @@
 #define GAME_MANAGER_H
 
 #include "Window.h"
+#include "Timer.h"
 #include "InputManager.h"
 #include "SceneManager.h"
 #include "GameInterface.h"
