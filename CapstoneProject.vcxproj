@@ -159,6 +159,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Engine\GameManager.cpp" />
+    <ClCompile Include="Engine\GameObject.cpp" />
     <ClCompile Include="Engine\Graphics\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\Mesh.cpp" />
     <ClCompile Include="Engine\Graphics\Model.cpp" />
@@ -177,8 +178,10 @@
     <ClCompile Include="Game\Game.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Component.h" />
     <ClInclude Include="Engine\GameInterface.h" />
     <ClInclude Include="Engine\GameManager.h" />
+    <ClInclude Include="Engine\GameObject.h" />
     <ClInclude Include="Engine\Graphics\Camera.h" />
     <ClInclude Include="Engine\Graphics\Mesh.h" />
     <ClInclude Include="Engine\Graphics\Model.h" />
