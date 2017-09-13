@@ -7,18 +7,45 @@
 namespace Vault{
 	class VaultMath{
 	public:
-		static const double PI;
-
 		static inline float ConvertToRadians(float angle_){
-			return angle_ * (PI / 180.0f);
+			return angle_ * (PI() / 180.0f);
 		}
 
 		static inline float ConvertToDegrees(float angle_){
-			return angle_ * (180.0f / PI);
+			return angle_ * (180.0f / PI());
 		}
-	};
 
-	const double VaultMath::PI = 3.14159265358979323846264338327950;
+		inline static float dot(const Vector3 &a, const Vector3 &b) {
+			return(a.x * b.x + a.y * b.y + a.z * b.z);
+		}
+		/// Calulate the cross product
+		inline static const Vector3 cross(const Vector3 &a, const Vector3 &b) {
+			return Vector3(a.y * b.z - a.z * b.y,
+				a.z * b.x - a.x * b.z,
+				a.x * b.y - a.y * b.x);
+		}
+
+		/// Return a normalized Vec3
+		inline static Vector3 normalize(const Vector3 &a){
+			float magnitude;
+			Vector3 result;
+			magnitude = float(sqrt(a.x * a.x + a.y * a.y + a.z * a.z));
+			#ifdef _DEBUG  /// If in debug mode let's worry about divide by zero or nearly zero!!! 
+				if (magnitude < 0.0001) {
+					std::string errorMsg("Divide by nearly zero! ");
+					throw errorMsg;
+				}
+			#endif
+			result.x = a.x / magnitude;
+			result.y = a.y / magnitude;
+			result.z = a.z / magnitude;
+			return result;
+		}
+
+		inline static const float PI(){
+			return 3.1415926535f;
+		};
+	};
 }
 
 #endif //!VAULT_VAULT_MATH_H

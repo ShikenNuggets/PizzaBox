@@ -131,8 +131,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Engine\GameManager.cpp" />
+    <ClCompile Include="Engine\Graphics\Camera.cpp" />
+    <ClCompile Include="Engine\Graphics\Mesh.cpp" />
+    <ClCompile Include="Engine\Graphics\Model.cpp" />
+    <ClCompile Include="Engine\Graphics\Renderer.cpp" />
     <ClCompile Include="Engine\InputManager.cpp" />
-    <ClCompile Include="Engine\Renderer.cpp" />
     <ClCompile Include="Engine\SceneManager.cpp" />
     <ClCompile Include="Engine\Timer.cpp" />
     <ClCompile Include="Game\DefaultScene.cpp" />
@@ -148,6 +151,11 @@
   <ItemGroup>
     <ClInclude Include="Engine\GameInterface.h" />
     <ClInclude Include="Engine\GameManager.h" />
+    <ClInclude Include="Engine\Graphics\Camera.h" />
+    <ClInclude Include="Engine\Graphics\Mesh.h" />
+    <ClInclude Include="Engine\Graphics\Model.h" />
+    <ClInclude Include="Engine\Graphics\Renderer.h" />
+    <ClInclude Include="Engine\Graphics\Vertex.h" />
     <ClInclude Include="Engine\InputManager.h" />
     <ClInclude Include="Engine\Math\Matrix2.h" />
     <ClInclude Include="Engine\Math\Matrix3.h" />
@@ -158,7 +166,6 @@
     <ClInclude Include="Engine\Math\Vector3.h" />
     <ClInclude Include="Engine\Math\Vector4.h" />
     <ClInclude Include="Engine\Math\VectorMath.h" />
-    <ClInclude Include="Engine\Renderer.h" />
     <ClInclude Include="Engine\Scene.h" />
     <ClInclude Include="Engine\SceneManager.h" />
     <ClInclude Include="Engine\Timer.h" />

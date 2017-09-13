@@ -1,4 +1,4 @@
-#include "MatrixMath.h"
+#include "../Math/VaultMath.h"
 
 using namespace Vault;
 
@@ -13,45 +13,84 @@ Matrix4 MatrixMath::Translate(const Matrix4& m_, const Vector3& v_){
 	return translation;
 }
 
-//TODO
-//This almost definitely doesn't work
-Matrix4 MatrixMath::Rotate(const Matrix4& m_, const float angle_, const Vector3& v_){
-	const float c = cos(angle_);
-	const float s = sin(angle_);
+Matrix4 MatrixMath::lookAt(float eyeX, float eyeY, float eyeZ,
+	float atX, float atY, float atZ,
+	float upX, float upY, float upZ) {
 
-	Vector3 axis(v_.Normalized());
-	Vector3 temp(axis * (1.0f - c));
+	Vector3 at(atX, atY, atZ);
+	Vector3 up(upX, upY, upZ);
+	Vector3 eye(eyeX, eyeY, eyeZ);
 
-	Matrix4 rotation(0);
-	rotation[0] = c + temp.x * axis.x;
-	rotation[4] = 0 + temp.x * axis.y + s * axis.z;
-	rotation[8] = 0 + temp.x * axis.z - s * axis.y;
+	Matrix4 result;
 
-	rotation[1] = 0 + temp.y * axis.x - s * axis.y;
-	rotation[5] = c + temp.y * axis.y;
-	rotation[9] = 0 + temp.y * axis.z + s * axis.x;
+	Vector3 forward = VaultMath::normalize(at - eye);
+	up = VaultMath::normalize(up);
+	Vector3 side = VaultMath::normalize(VaultMath::cross(forward, up));
+	up = VaultMath::cross(side, forward);
 
-	rotation[2] = 0 + temp.z * axis.x + s * axis.y;
-	rotation[6] = 0 + temp.z * axis.y - s * axis.x;
-	rotation[10] = c + temp.z * axis.z;
+	result[0] = side.x;
+	result[1] = side.y;
+	result[2] = side.z;
+	result[3] = 0.0;
 
-	Matrix4 result(0);
-	result[0] = m_[0] * rotation[0] + m_[1] * rotation[4] + m_[2] * rotation[8];
-	result[1] = m_[0] * rotation[1] + m_[1] * rotation[5] + m_[2] * rotation[9];
-	result[2] = m_[0] * rotation[2] + m_[1] * rotation[6] + m_[2] * rotation[10];
-	result[3] = m_[3];
+	result[4] = up.x;
+	result[5] = up.y;
+	result[6] = up.z;
+	result[7] = 0.0;
+
+	result[8] = -forward.x;
+	result[9] = -forward.y;
+	result[10] = -forward.z;
+	result[11] = 0.0;
+
+	result[12] = -VaultMath::dot(side, eye);
+	result[13] = -VaultMath::dot(up, eye);
+	result[14] = VaultMath::dot(forward, eye);
+	result[15] = 1.0;
+
 	return result;
 }
 
-Matrix4 MatrixMath::Scale(const Matrix4& m_, const Vector3& v_){
-	Matrix4 scale = Matrix4();
+Matrix4 MatrixMath::lookAt(const Vector3& eye, const Vector3& at, const Vector3& up) {
+	return lookAt(eye.x, eye.y, eye.z, at.x, at.y, at.z, up.x, up.y, up.z);
+}
+//TODO
+//This almost definitely doesn't work
+Matrix4 MatrixMath::Rotate(const Matrix4& Mat, const float angle_, const Vector3& v_){
+	float cosang, sinang, cosm,TempAngle;
+	Vector3 rotAxis(v_.x, v_.y, v_.z);
+	rotAxis = VaultMath::normalize(rotAxis);
+	TempAngle = VaultMath::ConvertToRadians(angle_);
+	cosang = cos(TempAngle);
+	sinang = sin(TempAngle);
+	cosm = (1.0f - cosang);
 
-	scale[0] = v_.x;
-	scale[5] = v_.y;
-	scale[15] = v_.z;
+	Matrix4 m;
 
-	scale += m_;
-	return scale;
+	m[0] = (rotAxis.x * rotAxis.x * cosm) + cosang;
+	m[1] = (rotAxis.x * rotAxis.y * cosm) + (rotAxis.z * sinang);
+	m[2] = (rotAxis.x * rotAxis.z * cosm) - (rotAxis.y * sinang);
+	m[3] = 0.0;
+	m[4] = (rotAxis.x * rotAxis.y * cosm) - (rotAxis.z * sinang);
+	m[5] = (rotAxis.y * rotAxis.y * cosm) + cosang;
+	m[6] = (rotAxis.y * rotAxis.z * cosm) + (rotAxis.x * sinang);
+	m[7] = 0.0;
+	m[8] = (rotAxis.x * rotAxis.z * cosm) + (rotAxis.y * sinang);
+	m[9] = (rotAxis.y * rotAxis.z * cosm) - (rotAxis.x * sinang);
+	m[10] = (rotAxis.z * rotAxis.z * cosm) + cosang;
+	m[11] = 0.0;
+	m[12] = 0.0;
+	m[13] = 0.0;
+	m[14] = 0.0;
+	m[15] = 1.0;
+	return m;
+}
+
+Matrix4 MatrixMath::Scale(const Matrix4& Mat, const Vector3& v_){
+	return Matrix4(Mat[0], Mat[1], Mat[2], Mat[3],
+		Mat[4], Mat[5], Mat[6], Mat[7],
+		Mat[8], Mat[9], Mat[10], Mat[11],
+		Mat[12], Mat[13], Mat[14], Mat[15]);
 }
 
 Matrix4 MatrixMath::Orthographic(const float left_, const float right_, const float bottom_, const float top_){
