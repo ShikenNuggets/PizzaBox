@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "Engine/GameManager.h"
+#include "Engine/Core/GameManager.h"
 #include "Game/Game.h"
 
 int main(int argc, char* argv[]){

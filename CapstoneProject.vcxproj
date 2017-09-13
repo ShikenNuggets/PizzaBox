@@ -158,14 +158,14 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Engine\GameManager.cpp" />
+    <ClCompile Include="Engine\Core\GameManager.cpp" />
     <ClCompile Include="Engine\Graphics\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\Mesh.cpp" />
     <ClCompile Include="Engine\Graphics\Model.cpp" />
     <ClCompile Include="Engine\Graphics\Renderer.cpp" />
-    <ClCompile Include="Engine\InputManager.cpp" />
-    <ClCompile Include="Engine\SceneManager.cpp" />
-    <ClCompile Include="Engine\Timer.cpp" />
+    <ClCompile Include="Engine\Core\InputManager.cpp" />
+    <ClCompile Include="Engine\Core\SceneManager.cpp" />
+    <ClCompile Include="Engine\Core\Timer.cpp" />
     <ClCompile Include="Game\DefaultScene.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Engine\Math\Matrix4.cpp" />
@@ -173,18 +173,19 @@
     <ClCompile Include="Engine\Math\Vector2.cpp" />
     <ClCompile Include="Engine\Math\Vector3.cpp" />
     <ClCompile Include="Engine\Math\Vector4.cpp" />
-    <ClCompile Include="Engine\Window.cpp" />
+    <ClCompile Include="Engine\Core\Window.cpp" />
     <ClCompile Include="Game\Game.cpp" />
+    <ClCompile Include="Engine\Graphics\Shader.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Engine\GameInterface.h" />
-    <ClInclude Include="Engine\GameManager.h" />
+    <ClInclude Include="Engine\Core\GameInterface.h" />
+    <ClInclude Include="Engine\Core\GameManager.h" />
     <ClInclude Include="Engine\Graphics\Camera.h" />
     <ClInclude Include="Engine\Graphics\Mesh.h" />
     <ClInclude Include="Engine\Graphics\Model.h" />
     <ClInclude Include="Engine\Graphics\Renderer.h" />
     <ClInclude Include="Engine\Graphics\Vertex.h" />
-    <ClInclude Include="Engine\InputManager.h" />
+    <ClInclude Include="Engine\Core\InputManager.h" />
     <ClInclude Include="Engine\Math\Matrix2.h" />
     <ClInclude Include="Engine\Math\Matrix3.h" />
     <ClInclude Include="Engine\Math\Matrix4.h" />
@@ -194,12 +195,13 @@
     <ClInclude Include="Engine\Math\Vector3.h" />
     <ClInclude Include="Engine\Math\Vector4.h" />
     <ClInclude Include="Engine\Math\VectorMath.h" />
-    <ClInclude Include="Engine\Scene.h" />
-    <ClInclude Include="Engine\SceneManager.h" />
-    <ClInclude Include="Engine\Timer.h" />
-    <ClInclude Include="Engine\Window.h" />
+    <ClInclude Include="Engine\Core\Scene.h" />
+    <ClInclude Include="Engine\Core\SceneManager.h" />
+    <ClInclude Include="Engine\Core\Timer.h" />
+    <ClInclude Include="Engine\Core\Window.h" />
     <ClInclude Include="Game\DefaultScene.h" />
     <ClInclude Include="Game\Game.h" />
+    <ClInclude Include="Engine\Graphics\Shader.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

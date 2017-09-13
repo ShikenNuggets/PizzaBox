@@ -1,7 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include "../Engine/GameInterface.h"
+#include "../Engine/Core/GameInterface.h"
 
 //I just made the namespace SpaceGame as an example, you can name it whatever is appropriate for your game
 namespace SpaceGame{
