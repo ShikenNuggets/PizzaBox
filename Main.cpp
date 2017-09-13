@@ -4,6 +4,9 @@
 #include "Game/Game.h"
 
 int main(int argc, char* argv[]){
+	//This will cause compilation to fail for a 64-bit build (we aren't prepared to do this yet)
+	static_assert(sizeof(void*) == 4, "This program is not ready for 64-bit build");
+
 	//Create the Engine and the Game
 	Vault::GameManager* gameManager = new Vault::GameManager();
 	SpaceGame::Game* game = new SpaceGame::Game("Space Game");
