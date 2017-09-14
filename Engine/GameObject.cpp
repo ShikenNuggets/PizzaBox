@@ -27,6 +27,9 @@ void GameObject::Destroy(){
 		delete component;
 		component = nullptr;
 	}
+
+	delete transform;
+	transform = nullptr;
 }
 
 void GameObject::Update(float deltaTime_){
