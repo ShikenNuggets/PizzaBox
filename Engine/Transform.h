@@ -10,7 +10,7 @@ namespace Vault{
 									Vector3 rot_ = Vector3(0.0f, 0.0f, 0.0f),
 									Vector3 scale_ = Vector3(1.0f, 1.0f, 1.0f))
 									: position(pos_), rotation(rot_), scale(scale_){};
-		~Transform();
+		~Transform(){}
 
 		Vector3 position;
 		Vector3 rotation;
