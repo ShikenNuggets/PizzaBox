@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "Transform.h"
 #include "Component.h"
 
 namespace Vault{
@@ -16,6 +17,7 @@ namespace Vault{
 
 		virtual void Update(float deltaTime_);
 	private:
+		Transform* transform;
 		std::vector<Component*> components;
 	};
 }
