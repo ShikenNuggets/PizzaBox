@@ -159,7 +159,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Engine\Core\GameManager.cpp" />
-	<ClCompile Include="Engine\GameObject.cpp" />
+    <ClCompile Include="Engine\GameObject.cpp" />
     <ClCompile Include="Engine\Graphics\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\Mesh.cpp" />
     <ClCompile Include="Engine\Graphics\Model.cpp" />
@@ -180,10 +180,10 @@
     <ClCompile Include="Engine\Graphics\Shader.cpp" />
   </ItemGroup>
   <ItemGroup>
-	<ClInclude Include="Engine\Component.h" />
+    <ClInclude Include="Engine\Component.h" />
     <ClInclude Include="Engine\Core\GameInterface.h" />
     <ClInclude Include="Engine\Core\GameManager.h" />
-	<ClInclude Include="Engine\GameObject.h" />
+    <ClInclude Include="Engine\GameObject.h" />
     <ClInclude Include="Engine\Graphics\Camera.h" />
     <ClInclude Include="Engine\Graphics\Mesh.h" />
     <ClInclude Include="Engine\Graphics\Model.h" />
@@ -203,6 +203,7 @@
     <ClInclude Include="Engine\Core\SceneManager.h" />
     <ClInclude Include="Engine\Core\Timer.h" />
     <ClInclude Include="Engine\Core\Window.h" />
+    <ClInclude Include="Engine\Transform.h" />
     <ClInclude Include="Game\GameTemplate.h" />
     <ClInclude Include="Game\DefaultScene.h" />
     <ClInclude Include="Game\Game.h" />
