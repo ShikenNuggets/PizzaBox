@@ -6,10 +6,10 @@ using namespace Vault;
 //Needs to finish rotation matrix before this method works
 Matrix4 Transform::GetTransformation() {
 	//Translation Matrix
-	Matrix4 translationMatrix = Matrix4(1.0f, 0.0f, 0.0f, 0.0f,
+	Matrix4 postionMatrix = Matrix4(1.0f, 0.0f, 0.0f, 0.0f,
 										0.0f, 1.0f, 0.0f, 0.0f, 
 										0.0f, 0.0f, 1.0f, 0.0f,
-										translation.x, translation.y, translation.z, 1.0f);
+										postion.x, postion.y, postion.z, 1.0f);
 	//Rotation Matrix														Not The correct one yet
 	Matrix4 rotationMatrix = Matrix4(1.0f, 0.0f, 0.0f, 0.0f,
 									 0.0f, 1.0f, 0.0f, 0.0f,
@@ -20,16 +20,16 @@ Matrix4 Transform::GetTransformation() {
 								  0.0f, scale.y, 0.0f, 0.0f,
 								  0.0f, 0.0f, scale.z, 0.0f,
 								  0.0f, 0.0f, 0.0f, 1.0f);
-	return (translationMatrix * ( rotationMatrix * scaleMatrix ));
+	return (postionMatrix * ( rotationMatrix * scaleMatrix ));
 }
-Vector3 Transform::GetTranslation() {
-	return translation;
+Vector3 Transform::GetPostion() {
+	return postion;
 }
-void Transform::SetTranslation(Vector3 translation_) {
-	translation = translation_;
+void Transform::SetPostion(Vector3 postion_) {
+	postion = postion_;
 }
-void Transform::SetTranslation(float x, float y, float z) { 
-	translation = Vector3(x,y,z);
+void Transform::SetPostion(float x, float y, float z) {
+	postion = Vector3(x,y,z);
 }
 
 Vector3 Transform::GetRotation() {

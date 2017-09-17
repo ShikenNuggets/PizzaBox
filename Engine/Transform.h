@@ -9,7 +9,7 @@ namespace Vault{
 	private:
 		Vector3 rotation;
 		Vector3 scale;
-		Vector3 translation;
+		Vector3 postion;
 	public:
 		Transform(Vector3 pos_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 rot_ = Vector3(0.0f, 0.0f, 0.0f),
 			Vector3 scale_ = Vector3(1.0f, 1.0f, 1.0f)) : position(pos_), rotation(rot_), scale(scale_){};
@@ -20,9 +20,9 @@ namespace Vault{
 		
 		Matrix4 GetTransformation();
 
-		Vector3 GetTranslation();
-		void SetTranslation(Vector3 translation_);
-		void SetTranslation(float x, float y, float z);
+		Vector3 GetPostion();
+		void SetPostion(Vector3 translation_);
+		void SetPostion(float x, float y, float z);
 
 		Vector3 GetRotation();
 		void SetRotation(Vector3 rotation_);

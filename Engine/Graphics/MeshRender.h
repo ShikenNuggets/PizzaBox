@@ -6,7 +6,7 @@
 #ifndef MESH_RENDER_H
 #define MESH_RENDER_H
 namespace Vault {
-	class MeshRender:Component {
+	class MeshRender : Component {
 	private:
 		Mesh mesh;
 		Material material;
@@ -14,6 +14,8 @@ namespace Vault {
 		MeshRender(Mesh mesh ,Material material_);
 		~MeshRender();
 
+		bool Initialize();
+		void Destroy();
 		void Input(Transform* transform);
 		void Update(Transform* transform);
 		void Render(Transform* transform, Shader shader);

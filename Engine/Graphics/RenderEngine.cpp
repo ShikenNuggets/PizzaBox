@@ -23,9 +23,9 @@ bool RenderEngine::Initialize() {
 	return 0;
 }
 
-void RenderEngine::Render(/*GameObject* object*/) {
+void RenderEngine::Render(GameObject* object) {
 	ClearScreen();
-	//object.Render(/*shader.GetInstance*/);
+	//object.Render(shader.GetInstance);
 }
 void RenderEngine::ClearScreen() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

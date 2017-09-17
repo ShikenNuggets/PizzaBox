@@ -1,10 +1,9 @@
-#include <vector>
-#include "Graphics\Shader.h"
-#include "Transform.h"
-#include "Component.h"
-
 #ifndef GAME_OBJECT_H
 #define GAME_OBJECT_H
+
+#include <vector>
+#include "Transform.h"
+#include "Component.h"
 
 namespace Vault {
 	class GameObject {
@@ -19,11 +18,11 @@ namespace Vault {
 
 		void Input();
 		void Update(float deltaTime_);
-		void Render(Shader shader);
+		void Render(class Shader shader);
 
-		Transform GetTransform();
+		Transform* GetTransform();
 	private:
-		Transform transform;
+		Transform* transform;
 		std::vector<GameObject*> childrens;
 		std::vector<Component*> components;
 	};//end of class GameObject

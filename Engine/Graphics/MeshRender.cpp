@@ -10,6 +10,13 @@ MeshRender::MeshRender(Mesh mesh_ ,Material material_) {
 MeshRender::~MeshRender()
 {
 }
+bool MeshRender::Initialize() {
+
+	return true;
+}
+void MeshRender::Destroy() {
+
+}
 void MeshRender::Input(Transform* transform) {
 
 }
