@@ -2,6 +2,10 @@
 
 using namespace Vault;
 
+Camera::Camera() {	//this is just here so the program will stop annoying me
+	position = Vector3();
+	screenSize = Vector2();
+}
 Camera::Camera(Vector3 position_, Vector2 screenSize_)
 	:position(Vector3()), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(0.0f),
 	yaw(0.0f), pitch(0.0f), forwardVector(Vector3()), upVector(Vector3()), rightVector(Vector3()),

@@ -16,7 +16,7 @@ Model::~Model() {
 
 void Model::Render(Camera* camera_, GLuint shader_) {
 	for (auto m : subMeshes) {
-		m->Render(camera_, shader_, CalculateTransform());
+		m->Draw();
 
 	}
 }

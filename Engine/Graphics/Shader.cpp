@@ -125,15 +125,11 @@ Shader::~Shader() {
 	//Remove the shader from the GPU freeing up memory
 	glDeleteProgram(shaderProgram);
 }
-
-void Shader::Use() {
-
-	//Use the program that you just created
-	//You would call this before every batch of objects that need to be rendered
-	//with the same shader
+void UpdateUniforms(Transform transform, Material material) {}
+void Shader::Bind() {
+	//You would call this before every batch of objects that need to be rendered with the same shader
 	glUseProgram(shaderProgram);
 }
-
 GLuint Shader::GetShaderProgram() {
 	return shaderProgram;
 }

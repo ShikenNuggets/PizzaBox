@@ -1,3 +1,5 @@
+#include "Transform.h"
+
 #ifndef COMPONENT_H
 #define COMPONENT_H
 
@@ -9,7 +11,9 @@ namespace Vault{
 
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
-		virtual void Update(float deltaTime_) = 0;
+		virtual void Input(Transform* transform) = 0;
+		virtual void Update(Transform* transform) = 0;
+		virtual void Render(Transform* transform, Shader shader) = 0;
 	};
 }
 

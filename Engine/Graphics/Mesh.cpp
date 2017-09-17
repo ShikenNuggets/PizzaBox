@@ -10,6 +10,7 @@ Mesh::Mesh(std::vector<Vertex>* vertList_, std::vector<Vector3>* norm_, std::vec
 
 	GenerateBuffers();
 }
+Mesh::Mesh() {}
 
 Mesh::~Mesh() {
 	//Delete the VAO & VBO from the GPU and clear their data
@@ -51,7 +52,7 @@ void Mesh::GenerateBuffers() {
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
-void Mesh::Render(Camera* camera_, GLuint shader_, Vault::Matrix4 modelMatrix_)const {
+void Mesh::Draw()const {
 	//Bind the VAO that you want to use for drawing
 	glBindVertexArray(VAO);
 

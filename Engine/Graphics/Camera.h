@@ -8,6 +8,7 @@ namespace Vault {
 	class Camera {
 	public:
 		Camera(Vector3 position_, Vector2 screenSize_);
+		Camera();
 		~Camera();
 
 		//Setters
@@ -17,7 +18,7 @@ namespace Vault {
 		//Getters
 		Matrix4 GetViewMatrix() const;
 		Matrix4 GetPerspective() const;
-		Matrix4  GetOrthographic() const;
+		Matrix4 GetOrthographic() const;
 
 	private:
 		void UpdateCameraVectors();

@@ -4,12 +4,17 @@
 
 using namespace Vault;
 
-GameObject::GameObject() : transform(new Transform()), components(std::vector<Component*>()){
+GameObject::GameObject() : transform(new Transform()), components(std::vector<Component*>()), childrens(std::vector<GameObject*>()) {
 }
 
 GameObject::~GameObject(){
 }
-
+void GameObject::AddChild(GameObject* child_) {
+	childrens.push_back(child_);
+}
+void GameObject::AddComponent(Component* component_) {
+	components.push_back(component_);
+}
 bool GameObject::Initialize(){
 	for(Component* component : components){
 		if(component->Initialize() == false){
@@ -31,9 +36,30 @@ void GameObject::Destroy(){
 	delete transform;
 	transform = nullptr;
 }
-
-void GameObject::Update(float deltaTime_){
-	for(Component* component : components){
-		component->Update(deltaTime_);
+void GameObject::Input() {
+	for (Component* component : components) {
+		component->Input(transform);
 	}
+	for (GameObject* Child : childrens) {
+		Child->Input();
+	}
+}
+void GameObject::Render(Shader shader) {
+	for (Component* component : components) {
+		component->Render(transform, shader);
+	}
+	for (GameObject* Child : childrens) {
+		Child->Render(shader);
+	}
+}
+void GameObject::Update(float deltaTime_){
+	for (Component* component : components) {
+		component->Update(transform);
+	}
+	for(GameObject* Child : childrens){
+		Child->Update(deltaTime_);
+	}
+}
+Transform* GameObject::GetTransform() {
+	return transform;
 }

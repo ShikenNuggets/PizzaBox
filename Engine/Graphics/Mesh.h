@@ -17,9 +17,10 @@ namespace Vault {
 		std::vector<GLuint> indices;
 
 		Mesh(std::vector<Vertex>* vertList_, std::vector<Vector3>* norm_, std::vector<Vector2>* uvcoords_);
+		Mesh();//just put this here so it would stop annoying me
 		~Mesh();
 
-		void Render(Camera* camera_, GLuint shader_, Vault::Matrix4 modelMatrix_) const;
+		void Draw() const;
 
 	};
 }//end of namespcae
