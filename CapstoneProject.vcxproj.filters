@@ -23,6 +23,7 @@
     <ClCompile Include="Engine\Graphics\MeshRender.cpp" />
     <ClCompile Include="Engine\Transform.cpp" />
     <ClCompile Include="Engine\Graphics\Material.cpp" />
+    <ClCompile Include="Engine\Graphics\Texture.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Component.h" />
@@ -54,5 +55,6 @@
     <ClInclude Include="Engine\Graphics\RenderEngine.h" />
     <ClInclude Include="Engine\Graphics\MeshRender.h" />
     <ClInclude Include="Engine\Graphics\Material.h" />
+    <ClInclude Include="Engine\Graphics\Texture.h" />
   </ItemGroup>
 </Project>

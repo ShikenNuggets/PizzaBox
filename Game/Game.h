@@ -12,6 +12,10 @@ namespace SpaceGame{
 
 		bool Initialize();
 		void Destroy();
+
+		void Input();
+		void Update();
+		void Render();
 	};
 }
 

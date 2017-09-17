@@ -15,7 +15,7 @@ GameManager::~GameManager(){
 
 //If any initializations fail, stop and return false
 //If everything works, return true
-bool GameManager::Initialize(GameInterface* gameInterface_){
+bool GameManager::Initialize(GameInterface* gameInterface_) {
 	//If no game is passed in, there's no point in initializing the engine
 	if(gameInterface_ == nullptr){
 		std::cout << "Error: No GameInterface found!" << std::endl;
@@ -23,7 +23,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	}else{
 		gameInterface = gameInterface_;
 	}
-
+	 
 	//Create and initialize a Window
 	window = new Window(gameInterface_->name, 800, 600);
 	if(window->Initialize() == false){
