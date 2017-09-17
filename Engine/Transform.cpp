@@ -7,9 +7,9 @@ using namespace Vault;
 Matrix4 Transform::GetTransformation() {
 	//Translation Matrix
 	Matrix4 postionMatrix = Matrix4(1.0f, 0.0f, 0.0f, 0.0f,
-										0.0f, 1.0f, 0.0f, 0.0f, 
-										0.0f, 0.0f, 1.0f, 0.0f,
-										postion.x, postion.y, postion.z, 1.0f);
+									0.0f, 1.0f, 0.0f, 0.0f, 
+									0.0f, 0.0f, 1.0f, 0.0f,
+									position.x, position.y, position.z, 1.0f);
 	//Rotation Matrix														Not The correct one yet
 	Matrix4 rotationMatrix = Matrix4(1.0f, 0.0f, 0.0f, 0.0f,
 									 0.0f, 1.0f, 0.0f, 0.0f,
@@ -22,14 +22,14 @@ Matrix4 Transform::GetTransformation() {
 								  0.0f, 0.0f, 0.0f, 1.0f);
 	return (postionMatrix * ( rotationMatrix * scaleMatrix ));
 }
-Vector3 Transform::GetPostion() {
-	return postion;
+Vector3 Transform::GetPosition() {
+	return position;
 }
-void Transform::SetPostion(Vector3 postion_) {
-	postion = postion_;
+void Transform::SetPosition(Vector3 postion_) {
+	position = postion_;
 }
-void Transform::SetPostion(float x, float y, float z) {
-	postion = Vector3(x,y,z);
+void Transform::SetPosition(float x, float y, float z) {
+	position = Vector3(x,y,z);
 }
 
 Vector3 Transform::GetRotation() {
