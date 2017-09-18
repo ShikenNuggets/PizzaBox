@@ -3,18 +3,9 @@
 
 #include <fmod.hpp>
 
+#include "../Math/Vector3.h"
+
 namespace Vault{
-	//This will be replaced with the VaultMath Vector3 when this is included in the project
-	struct Vector3{
-		Vector3(){
-			x = y = z = 0.0f;
-		}
-
-		float x;
-		float y;
-		float z;
-	};
-
 	class AudioListener{
 	public:
 		AudioListener();
