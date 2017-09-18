@@ -28,6 +28,12 @@ bool AudioManager::Initialize(){
 		return false;
 	}
 
+	result = Instance()->studioSystem->getLowLevelSystem(&(Instance()->system));
+	if(result != FMOD_OK){
+		std::cout << "Error: Could not get the Low Level System! FMOD ERROR: " << result << std::endl;
+		return false;
+	}
+
 	unsigned int version;
 	result = Instance()->system->getVersion(&version);
 	if(result != FMOD_OK){
@@ -42,12 +48,6 @@ bool AudioManager::Initialize(){
 
 	//You can use this to customize advanced settings
 	//system->setAdvancedSettings(FMOD_STUDIO_ADVANCEDSETTINGS);
-
-	result = Instance()->studioSystem->getLowLevelSystem(&(Instance()->system));
-	if(result != FMOD_OK){
-		std::cout << "Error: Could not get the Low Level System! FMOD ERROR: " << result << std::endl;
-		return false;
-	}
 
 	//Initialize the FMOD studio system and check if the operation was successful
 	result = Instance()->studioSystem->initialize(1024, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, 0);
