@@ -17,5 +17,5 @@ namespace Vault {
 		static int LoadTexture(std::string filename);
 	};
 }
-#endif // !TEXTURE_H
 
+#endif //!TEXTURE_H

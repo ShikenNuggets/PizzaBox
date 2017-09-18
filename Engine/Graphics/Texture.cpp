@@ -1,25 +1,26 @@
 #include "Texture.h"
 
 #include <glew.h>
+
 using namespace Vault;
 
+Texture::Texture(std::string filename){}
 
-Texture::Texture(std::string filename) {
-	
-}
-Texture::Texture(int id_) {
+Texture::Texture(int id_){
 	id = id_;
 }
-Texture::~Texture() {
 
-}
-void Texture::Bind() {
+Texture::~Texture(){}
+
+void Texture::Bind(){
 	glBindTexture(GL_TEXTURE_2D, id);
 }
-int Texture::GetID() {
+
+int Texture::GetID(){
 	return id;
 }
-int Texture::LoadTexture(std::string filename) {
+
+int Texture::LoadTexture(std::string filename){
 	/*
 	std::string[] splitArray = filename.split("\\.");
 	std::string ext = splitArray[splitArray.length - 1];
