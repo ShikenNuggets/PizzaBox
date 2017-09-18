@@ -6,7 +6,7 @@ using namespace Vault;
 
 //Initialize all variables to default values here
 //We don't necessarily need to do this for every variable, but it's generally a good idea to do it anyway
-GameManager::GameManager() : window(nullptr), inputManager(nullptr), sceneManager(nullptr), gameInterface(nullptr), isRunning(false){
+GameManager::GameManager() : window(nullptr), inputManager(nullptr), sceneManager(nullptr), audioManager(nullptr), gameInterface(nullptr), isRunning(false){
 }
 
 //We use Destroy to clean up the memory for this, so we don't need to put anything in here
@@ -42,6 +42,14 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	sceneManager = new SceneManager();
 	if(sceneManager->Initialize() == false){
 		std::cout << "Error: SceneManager could not be initialized!" << std::endl;
+		return false;
+	}
+
+	//Create and Initialize the AudioManager
+	audioManager = AudioManager::Instance();
+	if(audioManager->Initialize() == false){
+		std::cout << "Error: AudioManager could not be initialized!" << std::endl;
+		return false;
 	}
 
 	//Initialize the GameInterface
@@ -62,6 +70,10 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 void GameManager::Destroy(){
 	//We don't delete the gameInterface here, we just destroy it
 	gameInterface->Destroy();
+
+	//AudioManger is static, so the static function will delete it
+	AudioManager::Destroy();
+	audioManager = nullptr;
 
 	sceneManager->Destroy();
 	delete sceneManager;
@@ -88,15 +100,17 @@ void GameManager::Run(){
 			break;
 		}
 
+		audioManager->Update();
+
 		//To use the time between the last frame and this frame
 		//timer.GetDeltaTime();
 
 		//Other things that need to happen here (no particular order)
 		//Run 'Update' on any custom game logic
+		//Run 'LateUpdate' on any custom game logic (if we decide to have a LateUpdate)
 		//Update all physics objects in the current scene
-		//Test for collision
+		//Test and resolve collision
 		//Update animation
-		//Handle Audio Events
 		//Render all renderable objects in the current scene
 
 		//Draw the current frame

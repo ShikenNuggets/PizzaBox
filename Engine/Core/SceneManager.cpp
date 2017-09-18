@@ -1,5 +1,7 @@
 #include "SceneManager.h"
 
+#include <iostream>
+
 using namespace Vault;
 
 //Initialize all variables to default values
@@ -23,9 +25,18 @@ void SceneManager::AddScene(Scene* newScene_){
 }
 
 void SceneManager::LoadScene(int sceneIndex_){
-	if(sceneIndex_ > sceneList.size()){
+	unsigned int unsignedIndex_ = 0;
+	if(sceneIndex_ >= 0){
+		unsignedIndex_ = sceneIndex_;
+	}
+
+	//Use the unsigned index here to prevent a bug
+	//If the index was signed and negative, this statement would evaluate as true,
+	//which is unintuitive and not what we want
+	if(unsignedIndex_ > sceneList.size()){
 		//If the scene index is invalid, don't do anything
 		//Maybe print an error message?
+		std::cout << "Error: Invalid Scene Index" << std::endl;
 		return;
 	}
 
