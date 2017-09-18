@@ -19,6 +19,8 @@ namespace Vault{
 		FMOD_VECTOR Forward();
 		FMOD_VECTOR Up();
 	private:
+		//Note: We probably don't actually want to store these here
+		//We'll just get a reference to the GameObject's transform when we pass info back to the AudioManager
 		Vector3 position;
 		Vector3 velocity;
 		Vector3 forwardVector;
