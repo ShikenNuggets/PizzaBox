@@ -1,18 +1,14 @@
-#include "Texture.h"
 
+
+#include "Texture.h"
 #include <glew.h>
 
 using namespace Vault;
 
-<<<<<<< HEAD
 Texture::Texture() {} //do not use this constructor
-Texture::Texture(std::string filename) {}
-Texture::Texture(int id_) {
-=======
 Texture::Texture(std::string filename){}
 
 Texture::Texture(int id_){
->>>>>>> 48fee56357b3c66e716c922cb111f273eb9a73f9
 	id = id_;
 }
 

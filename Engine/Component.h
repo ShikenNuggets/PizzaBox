@@ -1,8 +1,9 @@
+#ifndef COMPONENT_H
+#define COMPONENT_H
+
 #include "Transform.h"
 #include "Graphics\Shader.h"
 
-#ifndef COMPONENT_H
-#define COMPONENT_H
 
 namespace Vault{
 	class Component{
