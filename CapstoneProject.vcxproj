@@ -103,6 +103,12 @@
     <Manifest>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
+    <PostBuildEvent>
+      <Command>xcopy $(SolutionDir)SDL2.dll $(TargetDir)
+xcopy $(SolutionDir)glew32.dll $(TargetDir)
+xcopy $(SolutionDir)fmodL.dll $(TargetDir)
+xcopy $(SolutionDir)fmodStudioL.dll $(TargetDir)</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -137,6 +143,12 @@
     <Manifest>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
+    <PostBuildEvent>
+      <Command>xcopy $(SolutionDir)SDL2.dll $(TargetDir)
+xcopy $(SolutionDir)glew32.dll $(TargetDir)
+xcopy $(SolutionDir)fmod.dll $(TargetDir)
+xcopy $(SolutionDir)fmodStudio.dll $(TargetDir)</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
