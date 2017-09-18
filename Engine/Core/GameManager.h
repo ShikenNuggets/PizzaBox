@@ -5,6 +5,7 @@
 #include "Timer.h"
 #include "InputManager.h"
 #include "SceneManager.h"
+#include "../Audio/AudioManager.h"
 #include "GameInterface.h"
 
 //We can rename this namespace to whatever, I just figured an actual name would be better than "Engine"
@@ -20,6 +21,7 @@ namespace Vault{
 		Window* window;
 		InputManager* inputManager;
 		SceneManager* sceneManager;
+		AudioManager* audioManager;
 		GameInterface* gameInterface;
 		bool isRunning;
 	};
