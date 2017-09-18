@@ -137,7 +137,7 @@ xcopy $(SolutionDir)fmodStudioL.dll $(TargetDir)</Command>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <SubSystem>Windows</SubSystem>
-      <AdditionalLibraryDirectories>$(SolutionDir)\SDK\FMOD\studio\lib;($SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;glew32.lib;glew32s.lib;opengl32.lib;fmod_vc.lib;fmodstudio_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
