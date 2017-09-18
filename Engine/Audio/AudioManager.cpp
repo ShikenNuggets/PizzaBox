@@ -75,6 +75,9 @@ void AudioManager::Destroy(){
 
 	Instance()->studioSystem = nullptr;
 	Instance()->system = nullptr;
+
+	delete instance;
+	instance = nullptr;
 }
 
 void AudioManager::Update(){
