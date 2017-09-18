@@ -20,7 +20,7 @@ RenderEngine::~RenderEngine() {
 }
 bool RenderEngine::Initialize() {
 
-	return 0;
+	return true;
 }
 
 void RenderEngine::Render(GameObject* object) {

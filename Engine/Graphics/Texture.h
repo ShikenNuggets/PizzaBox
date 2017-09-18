@@ -8,6 +8,7 @@ namespace Vault {
 	private:
 		int id;
 	public:
+		Texture(); //do not use this constructor
 		Texture(std::string filename);
 		Texture(int id);
 		~Texture();
@@ -17,5 +18,5 @@ namespace Vault {
 		static int LoadTexture(std::string filename);
 	};
 }
-#endif // !TEXTURE_H
+#endif //!TEXTURE_H
 

@@ -2,20 +2,21 @@
 using namespace Vault;
 
 
-Material::Material(/*Texture texture_*/) { 
-	//texture = texture_
+Material::Material() {} //do not use this constructor
+Material::Material(Texture texture_) { 
+	texture = texture_;
 	color = Vector3();
 }
-Material::Material(/*Texture texture_,*/ Vector3 color_) { 
-	//texture = texture_;
+Material::Material(Texture texture_, Vector3 color_) { 
+	texture = texture_;
 	color = color_;
 }
-/*Texture Material::GetTexture() { 
+Texture Material::GetTexture() { 
 	return texture;
 }
 void Material::SetTexture(Texture texture_) { 
 	texture = texture_;
-}*/
+}
 Vector3 Material::GetColor() { 
 	return color;
 }

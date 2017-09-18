@@ -3,10 +3,8 @@
 #include <glew.h>
 using namespace Vault;
 
-
-Texture::Texture(std::string filename) {
-	
-}
+Texture::Texture() {} //do not use this constructor
+Texture::Texture(std::string filename) {}
 Texture::Texture(int id_) {
 	id = id_;
 }

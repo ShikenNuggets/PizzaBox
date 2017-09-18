@@ -18,7 +18,7 @@ namespace Vault {
 		void Destroy();
 		void Input(Transform* transform);
 		void Update(Transform* transform);
-		void Render(Transform* transform, Shader shader);
+		void Render(Transform* transform, Shader* shader);
 	};
 }
 #endif //!MESH_RENDER_H

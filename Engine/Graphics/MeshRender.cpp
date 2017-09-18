@@ -23,8 +23,8 @@ void MeshRender::Input(Transform* transform) {
 void MeshRender::Update(Transform* transform) {
 
 }
-void MeshRender::Render(Transform* transform, Shader shader) {
-	shader.Bind();
-	//shader.UpdateUniforms(transform.GetTransformation(), material);
+void MeshRender::Render(Transform* transform, Shader* shader) {
+	shader->Bind();
+	//shader->UpdateUniforms(transform->GetTransformation(), material);
 	mesh.Draw();
 }

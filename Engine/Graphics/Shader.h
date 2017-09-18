@@ -8,7 +8,6 @@
 #include "Camera.h"
 #include "../Transform.h"
 #include "Material.h"
-#include "RenderEngine.h"
 
 #include <glew.h>
 namespace Vault {

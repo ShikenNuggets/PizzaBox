@@ -18,7 +18,7 @@ namespace Vault {
 
 		void Input();
 		void Update(float deltaTime_);
-		void Render(class Shader shader);
+		void Render(Shader* shader);
 
 		Transform* GetTransform();
 	private:
