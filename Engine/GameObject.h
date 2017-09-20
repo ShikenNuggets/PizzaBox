@@ -25,7 +25,6 @@ namespace Vault {
 		Transform* transform;
 		std::vector<GameObject*> childrens;
 		std::vector<Component*> components;
-	};//end of class GameObject
+	};
 }
-
 #endif //!GAME_OBJECT_H

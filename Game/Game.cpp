@@ -1,14 +1,16 @@
 #include "Game.h"
+#include "DefaultScene.h"
 
-using namespace SpaceGame;
+#include "../Engine/Core/SceneManager.h"
 
-Game::Game(std::string name_) : GameInterface(name_){
-}
+using namespace GamePackage;
 
-Game::~Game(){
-}
+Game::Game(std::string name_) : GameInterface(name_){}
+Game::~Game(){}
 
 bool Game::Initialize(){
+	Vault::SceneManager::AddScene(new DefaultScene());
+	Vault::SceneManager::LoadScene(0);
 	return true;
 }
 void Game::Input() {

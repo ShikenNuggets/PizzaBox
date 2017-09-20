@@ -2,6 +2,10 @@
 #define RENDERER_H
 
 #include "../GameObject.h"
+#include "Shader.h"
+
+#include "../Core/Scene.h"
+#include "../Core/SceneManager.h"
 
 namespace Vault{ 
 	class RenderEngine{
@@ -11,14 +15,14 @@ namespace Vault{
 		bool Initialize();
 		void Destroy();
 
-		void Render(GameObject* object);
+		void Render();
 
 		Camera GetMainCamera();
 		void SetMainCamera(Camera mainCamera_);	
 	private:
 		Camera mainCamera;	//not the best place for it but for now!!!!
-		GameObject* object;
 
+		Shader* shader;
 		void static SetClearColor(Vector3 color);
 		void static ClearScreen();
 		void static SetTexture(bool enabled);

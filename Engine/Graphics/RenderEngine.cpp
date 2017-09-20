@@ -1,4 +1,7 @@
 #include "RenderEngine.h"
+#include "../Core/Scene.h"
+#include "../Core/SceneManager.h"
+
 using namespace Vault;
 
 ///Requires you to input the screen sizes
@@ -19,13 +22,21 @@ RenderEngine::~RenderEngine() {
 
 }
 bool RenderEngine::Initialize() {
+	glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
 
+	shader = new Shader("Engine/Shaders/phongVert.glsl","Engine/Shaders/phongFrag.glsl");
 	return true;
 }
 
-void RenderEngine::Render(GameObject* object) {
+void RenderEngine::Render() {
 	ClearScreen();
-	//object.Render(shader.GetInstance);
+
+	Scene* currentScene = SceneManager::CurrentScene();
+
+	for(unsigned int i = 0; i < currentScene->gameObjectList.size(); i++){
+		currentScene->gameObjectList[i]->Render(shader);
+	}
+	
 }
 void RenderEngine::ClearScreen() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

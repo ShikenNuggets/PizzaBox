@@ -18,7 +18,7 @@ namespace Vault{
 		Matrix4 GetTransformation();
 
 		Vector3 GetPosition();
-		void SetPosition(Vector3 translation_);
+		void SetPosition(Vector3 position_);
 		void SetPosition(float x, float y, float z);
 
 		Vector3 GetRotation();

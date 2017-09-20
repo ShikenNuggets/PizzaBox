@@ -6,6 +6,7 @@
 #include "InputManager.h"
 #include "SceneManager.h"
 #include "GameInterface.h"
+#include "../Graphics/RenderEngine.h"
 
 //We can rename this namespace to whatever, I just figured an actual name would be better than "Engine"
 namespace Vault{
@@ -21,6 +22,7 @@ namespace Vault{
 		InputManager* inputManager;
 		SceneManager* sceneManager;
 		GameInterface* gameInterface;
+		RenderEngine* renderEngine;
 		bool isRunning;
 	};
 }
