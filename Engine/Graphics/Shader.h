@@ -7,17 +7,23 @@
 #include <iostream>
 
 #include <glew.h>
-namespace Vault {
-	class Shader {
 
+#include "Camera.h"
+#include "../Transform.h"
+#include "Material.h"
+
+namespace Vault{
+	class Shader{
 	public:
 		Shader(std::string vertexPath_, std::string fragmentPath_);
 		~Shader();
-		GLuint GetShaderProgram();
-		void Use();
 
+		GLuint GetShaderProgram();
+		void Bind();
+		void UpdateUniforms(Transform transform, Material material);
 	private:
 		GLuint shaderProgram;
 	};
 }
-#endif // !SHADER_H
+
+#endif //!SHADER_H

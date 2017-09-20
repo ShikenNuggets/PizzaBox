@@ -12,7 +12,7 @@ int main(int argc, char* argv[]){
 
 	//Create the Engine and the Game
 	Vault::GameManager* gameManager = new Vault::GameManager();
-	SpaceGame::Game* game = new SpaceGame::Game("Space Game");
+	GamePackage::Game* game = new GamePackage::Game("ProtoType");
 
 	//Initialize the engine, make sure to pass in the game
 	gameManager->Initialize(game);

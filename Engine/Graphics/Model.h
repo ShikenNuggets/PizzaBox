@@ -3,8 +3,8 @@
 
 #include "Mesh.h"
 
-namespace Vault {
-	class Model {
+namespace Vault{
+	class Model{
 	public:
 		Model();
 		virtual ~Model();
@@ -25,7 +25,6 @@ namespace Vault {
 		Vector3 GetRotation() const;
 		float GetAngle() const;
 		Vector3 GetScale() const;
-
 	protected:
 		std::vector<Mesh*> subMeshes;
 		Vector3 position;
@@ -36,4 +35,5 @@ namespace Vault {
 		Vault::Matrix4 CalculateTransform();
 	};
 }
-#endif // !MODEL_H
+
+#endif //!MODEL_H

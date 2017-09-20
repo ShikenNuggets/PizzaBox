@@ -1,8 +1,8 @@
 #include "Shader.h"
+
 using namespace Vault;
 
-Shader::Shader(std::string vertexPath_, std::string fragmentPath_) {
-
+Shader::Shader(std::string vertexPath_, std::string fragmentPath_){
 	//Declare variables that will be required to load the 
 	//code in the GLSL files for the fragment and vertex shaders
 	std::string vertexShaderCode;
@@ -23,7 +23,7 @@ Shader::Shader(std::string vertexPath_, std::string fragmentPath_) {
 	vertexFile.exceptions(std::ifstream::badbit);
 	fragmentFile.exceptions(std::ifstream::badbit);
 
-	try {
+	try{
 		//Open the shader code files from the link passed to the constructor
 		vertexFile.open(vertexPath_);
 		fragmentFile.open(fragmentPath_);
@@ -46,7 +46,7 @@ Shader::Shader(std::string vertexPath_, std::string fragmentPath_) {
 	}
 	//Using the exception flags we declared above (BadBit) an exception 
 	//will be thrown if the error occurs due to the stream being interrupted
-	catch (std::ifstream::failure error_) {
+	catch(std::ifstream::failure error_){
 		std::cout << "Error with the shader not being read" << std::endl;
 		//Stop the function if an error occurs because it will not be able
 		//to complete the rest of the initialization process
@@ -77,7 +77,7 @@ Shader::Shader(std::string vertexPath_, std::string fragmentPath_) {
 	//The result will be stored in the GLint we created above
 	glGetShaderiv(vertex, GL_COMPILE_STATUS, &success);
 	//Check to make sure that the compilation was a success
-	if (!success) {
+	if(!success){
 		//If an error occurred, ask the GPU what the error message is
 		glGetShaderInfoLog(vertex, 512, NULL, infoLog);
 		std::cout << "Error vertex compilation failed\n" << infoLog << std::endl;
@@ -91,7 +91,7 @@ Shader::Shader(std::string vertexPath_, std::string fragmentPath_) {
 	glCompileShader(fragment);
 
 	glGetShaderiv(fragment, GL_COMPILE_STATUS, &success);
-	if (!success) {
+	if(!success){
 		glGetShaderInfoLog(fragment, 512, NULL, infoLog);
 		std::cout << "Error vertex compilation failed\n" << infoLog << std::endl;
 		return;
@@ -109,7 +109,7 @@ Shader::Shader(std::string vertexPath_, std::string fragmentPath_) {
 
 	//Check for errorsbefore continuing 
 	glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
-	if (!success) {
+	if(!success){
 		glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
 		std::cout << "Error shader linking failed\n" << infoLog << std::endl;
 		return;
@@ -121,19 +121,17 @@ Shader::Shader(std::string vertexPath_, std::string fragmentPath_) {
 	glDeleteShader(fragment);
 }
 
-Shader::~Shader() {
+Shader::~Shader(){
 	//Remove the shader from the GPU freeing up memory
 	glDeleteProgram(shaderProgram);
 }
+void UpdateUniforms(Transform transform, Material material){}
 
-void Shader::Use() {
-
-	//Use the program that you just created
-	//You would call this before every batch of objects that need to be rendered
-	//with the same shader
+void Shader::Bind(){
+	//You would call this before every batch of objects that need to be rendered with the same shader
 	glUseProgram(shaderProgram);
 }
 
-GLuint Shader::GetShaderProgram() {
+GLuint Shader::GetShaderProgram(){
 	return shaderProgram;
 }

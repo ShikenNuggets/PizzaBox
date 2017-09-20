@@ -4,7 +4,7 @@
 #include "../Engine/Core/GameInterface.h"
 
 //I just made the namespace SpaceGame as an example, you can name it whatever is appropriate for your game
-namespace SpaceGame{
+namespace GamePackage{
 	class Game : public Vault::GameInterface{
 	public:
 		Game(std::string name_);
@@ -12,6 +12,10 @@ namespace SpaceGame{
 
 		bool Initialize();
 		void Destroy();
+
+		void Input();
+		void Update();
+		void Render();
 	};
 }
 

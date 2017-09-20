@@ -163,11 +163,11 @@
     <ClCompile Include="Engine\Graphics\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\Mesh.cpp" />
     <ClCompile Include="Engine\Graphics\Model.cpp" />
-    <ClCompile Include="Engine\Graphics\Renderer.cpp" />
+    <ClCompile Include="Engine\Graphics\RenderEngine.cpp" />
     <ClCompile Include="Engine\Core\InputManager.cpp" />
     <ClCompile Include="Engine\Core\SceneManager.cpp" />
     <ClCompile Include="Engine\Core\Timer.cpp" />
-    <ClCompile Include="Game\GameTemplate.cpp" />
+    <ClCompile Include="Engine\Transform.cpp" />
     <ClCompile Include="Game\DefaultScene.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Engine\Math\Matrix4.cpp" />
@@ -179,6 +179,10 @@
     <ClCompile Include="Game\Game.cpp" />
     <ClCompile Include="Engine\Graphics\Shader.cpp" />
     <ClCompile Include="ObjLoader.cpp" />
+    <ClCompile Include="Engine\Graphics\MeshRender.cpp" />
+    <ClCompile Include="Engine\Graphics\Material.cpp" />
+    <ClCompile Include="Engine\Graphics\Texture.cpp" />
+    <ClCompile Include="Engine\Core\ResourceManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Component.h" />
@@ -188,7 +192,7 @@
     <ClInclude Include="Engine\Graphics\Camera.h" />
     <ClInclude Include="Engine\Graphics\Mesh.h" />
     <ClInclude Include="Engine\Graphics\Model.h" />
-    <ClInclude Include="Engine\Graphics\Renderer.h" />
+    <ClInclude Include="Engine\Graphics\RenderEngine.h" />
     <ClInclude Include="Engine\Graphics\Vertex.h" />
     <ClInclude Include="Engine\Core\InputManager.h" />
     <ClInclude Include="Engine\Math\Matrix2.h" />
@@ -205,11 +209,14 @@
     <ClInclude Include="Engine\Core\Timer.h" />
     <ClInclude Include="Engine\Core\Window.h" />
     <ClInclude Include="Engine\Transform.h" />
-    <ClInclude Include="Game\GameTemplate.h" />
     <ClInclude Include="Game\DefaultScene.h" />
     <ClInclude Include="Game\Game.h" />
     <ClInclude Include="Engine\Graphics\Shader.h" />
     <ClInclude Include="ObjLoader.h" />
+    <ClInclude Include="Engine\Graphics\MeshRender.h" />
+    <ClInclude Include="Engine\Graphics\Material.h" />
+    <ClInclude Include="Engine\Graphics\Texture.h" />
+    <ClInclude Include="Engine\Core\ResourceManager.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

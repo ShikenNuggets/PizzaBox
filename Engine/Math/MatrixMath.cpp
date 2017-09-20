@@ -54,8 +54,7 @@ Matrix4 MatrixMath::lookAt(float eyeX, float eyeY, float eyeZ,
 Matrix4 MatrixMath::lookAt(const Vector3& eye, const Vector3& at, const Vector3& up) {
 	return lookAt(eye.x, eye.y, eye.z, at.x, at.y, at.z, up.x, up.y, up.z);
 }
-//TODO
-//This almost definitely doesn't work
+
 Matrix4 MatrixMath::Rotate(const Matrix4& Mat, const float angle_, const Vector3& v_){
 	float cosang, sinang, cosm,TempAngle;
 	Vector3 rotAxis(v_.x, v_.y, v_.z);

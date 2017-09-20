@@ -1,8 +1,9 @@
 #include "Mesh.h"
+
 using namespace Vault;
 
 Mesh::Mesh(std::vector<Vertex>* vertList_, std::vector<Vector3>* norm_, std::vector<Vector2>* uvcoords_)
-	: normals(std::vector<Vector3>()), uvCoords(std::vector<Vector2>()), vertexList(std::vector<Vertex>()) {
+	: normals(std::vector<Vector3>()), uvCoords(std::vector<Vector2>()), vertexList(std::vector<Vertex>()){
 
 	vertexList = *vertList_;
 	normals = *norm_;
@@ -11,14 +12,15 @@ Mesh::Mesh(std::vector<Vertex>* vertList_, std::vector<Vector3>* norm_, std::vec
 	GenerateBuffers();
 }
 
-Mesh::~Mesh() {
+Mesh::Mesh(){}
+
+Mesh::~Mesh(){
 	//Delete the VAO & VBO from the GPU and clear their data
 	glDeleteVertexArrays(1, &VAO);
 	glDeleteBuffers(1, &VBO);
 }
 
-void Mesh::GenerateBuffers() {
-
+void Mesh::GenerateBuffers(){
 	//Generate the VAO & VBO
 	//Pass in the VAO & VBO variable as a pointer to be filled by the GPU
 	glGenVertexArrays(1, &VAO);
@@ -51,7 +53,7 @@ void Mesh::GenerateBuffers() {
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
-void Mesh::Render(Camera* camera_, GLuint shader_, Vault::Matrix4 modelMatrix_)const {
+void Mesh::Draw() const{
 	//Bind the VAO that you want to use for drawing
 	glBindVertexArray(VAO);
 
