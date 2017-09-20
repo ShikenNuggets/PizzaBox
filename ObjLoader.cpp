@@ -1,11 +1,14 @@
 #include "ObjLoader.h"
+
 using namespace Vault;
+
 //Since the variables are static, this will initialize them.
-std::vector<Vector3> ObjLoader::normals;
-std::vector<Vector3> ObjLoader::vertices;
-std::vector<Vector2> ObjLoader::uvCoords;
-// Boolean used to load an .OBJ file.
-bool ObjLoader::loadOBJ(const char * path) {
+std::vector<Vector3> ObjLoader::normals = std::vector<Vector3>();
+std::vector<Vector3> ObjLoader::vertices = std::vector<Vector3>();
+std::vector<Vector2> ObjLoader::uvCoords = std::vector<Vector2>();
+
+//Boolean used to load an .OBJ file.
+bool ObjLoader::LoadOBJ(const char * path){
 	printf("Loading OBJ file %s...\n", path);
 	std::vector<unsigned int> vertexIndices, uvIndices, normalIndices;
 	std::vector<Vector3>temp_vertices;
@@ -22,43 +25,45 @@ bool ObjLoader::loadOBJ(const char * path) {
 	FILE * file;
 	fopen_s(&file, path, "r");
 	//If the path doesn't exist then it will return false.
-	if (file == NULL) {
+	if(file == nullptr){
 		printf("Can't open your file\n");
 		getchar();
 		return false;
 	}
+	
 	//If the object is found.
-	while(true) {
+	while(true){
 		char lineHeader[128];
 		//Reads the first word of the line.
 		int res = fscanf_s(file, "%s", lineHeader, sizeof(lineHeader));
-		if (res == EOF) {
+		
+		if(res == EOF){
 			break; //End Of File
 		}
-		if (strcmp(lineHeader, "v") == 0) {
+		
+		if(strcmp(lineHeader, "v") == 0){
 			Vector3 vertex;
 			fscanf_s(file, "%f %f %f\n", &vertex.x, &vertex.y, &vertex.z);
 			temp_vertices.push_back(vertex);
-		}
-		else if (strcmp(lineHeader, "vt") == 0) {
+		}else if (strcmp(lineHeader, "vt") == 0){
 			Vector2 uv;
 			fscanf_s(file, "%f %f\n", &uv.x, &uv.y);
 			uv.y = -uv.y; /// Grr 
 			temp_uvs.push_back(uv);
-		}
-		else if (strcmp(lineHeader, "vn") == 0) {
+		}else if (strcmp(lineHeader, "vn") == 0){
 			Vector3 normal;
 			fscanf_s(file, "%f %f %f\n", &normal.x, &normal.y, &normal.z);
 			temp_normals.push_back(normal);
-		}
-		else if (strcmp(lineHeader, "f") == 0) {
+		}else if (strcmp(lineHeader, "f") == 0){
 			std::string vertex1, vertex2, vertex3;
 			unsigned int vertexIndex[3], uvIndex[3], normalIndex[3];
 			int matches = fscanf_s(file, "%d/%d/%d %d/%d/%d %d/%d/%d\n", &vertexIndex[0], &uvIndex[0], &normalIndex[0], &vertexIndex[1], &uvIndex[1], &normalIndex[1], &vertexIndex[2], &uvIndex[2], &normalIndex[2]);
-			if (matches != 9) {
+			
+			if(matches != 9){
 				printf("Error: Can't read the file - this is a dumb reader");
 				return false;
 			}
+			
 			vertexIndices.push_back(vertexIndex[0]);
 			vertexIndices.push_back(vertexIndex[1]);
 			vertexIndices.push_back(vertexIndex[2]);
@@ -68,16 +73,15 @@ bool ObjLoader::loadOBJ(const char * path) {
 			normalIndices.push_back(normalIndex[0]);
 			normalIndices.push_back(normalIndex[1]);
 			normalIndices.push_back(normalIndex[2]);
-		}
-		else {
+		}else{
 			//The data is probably a comment, eat up the rest of the line
 			char stupidBuffer[1000];
 			fgets(stupidBuffer, 1000, file);
 		}
 	}
+	
 	//For each vertex of each triangle
-	for (unsigned int i = 0; i<vertexIndices.size(); i++) {
-
+	for(unsigned int i = 0; i < vertexIndices.size(); i++){
 		//Gets the indices of its attributes
 		unsigned int vertexIndex = vertexIndices[i];
 		unsigned int uvIndex = uvIndices[i];
@@ -91,6 +95,6 @@ bool ObjLoader::loadOBJ(const char * path) {
 		uvCoords.push_back(uv);
 		normals.push_back(normal);
 	}
+	
 	return true;
 }
-
