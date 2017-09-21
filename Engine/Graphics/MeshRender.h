@@ -6,18 +6,19 @@
 #include "../Component.h"
 
 namespace Vault{
-	class MeshRender : Component{
+	class MeshRender : public Component{
 	public:
-		MeshRender(Mesh mesh, Material material_);
+		MeshRender(/*Material material_*/);
 		~MeshRender();
 
 		bool Initialize();
 		void Destroy();
+		bool LoadMesh(const char* filename);
 		void Input(Transform* transform);
 		void Update(Transform* transform);
 		void Render(Transform* transform, Shader* shader);
 	private:
-		Mesh mesh;
+		std::vector<Mesh*> subMesh;
 		Material material;
 	};
 }

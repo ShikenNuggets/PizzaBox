@@ -2,18 +2,15 @@
 
 using namespace Vault;
 
-Mesh::Mesh(std::vector<Vertex>* vertList_, std::vector<Vector3>* norm_, std::vector<Vector2>* uvcoords_)
-	: normals(std::vector<Vector3>()), uvCoords(std::vector<Vector2>()), vertexList(std::vector<Vertex>()){
+Mesh::Mesh(std::vector<Vector3> vertList_, std::vector<Vector3> norm_, std::vector<Vector2> uvcoords_)
+	: normals(std::vector<Vector3>()), uvCoords(std::vector<Vector2>()), vertexList(std::vector<Vector3>()){
 
-	vertexList = *vertList_;
-	normals = *norm_;
-	uvCoords = *uvcoords_;
+	vertexList = vertList_;
+	normals = norm_;
+	uvCoords = uvcoords_;
 
 	GenerateBuffers();
 }
-
-Mesh::Mesh(){}
-
 Mesh::~Mesh(){
 	//Delete the VAO & VBO from the GPU and clear their data
 	glDeleteVertexArrays(1, &VAO);

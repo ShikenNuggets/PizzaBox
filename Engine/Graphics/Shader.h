@@ -5,9 +5,8 @@
 #include <fstream>
 #include <sstream>
 #include <iostream>
-
 #include <glew.h>
-
+//#include <map>
 #include "Camera.h"
 #include "../Transform.h"
 #include "Material.h"
@@ -21,8 +20,12 @@ namespace Vault{
 		GLuint GetShaderProgram();
 		void Bind();
 		void UpdateUniforms(Transform transform, Material material);
+		//void SetUniforms(std::string uniformName, float value);
+		//void SetUniforms(std::string uniformName, Vector3 value);
+		//void SetUniforms(std::string uniformName, Matrix4 value);
 	private:
 		GLuint shaderProgram;
+		//std::map<std::string, int>uniforms;
 	};
 }
 

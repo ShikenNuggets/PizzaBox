@@ -9,11 +9,10 @@
 namespace Vault{
 	class Mesh{
 	public:
-		Mesh(std::vector<Vertex>* vertList_, std::vector<Vector3>* norm_, std::vector<Vector2>* uvcoords_);
-		Mesh(); //just put this here so it would stop annoying me
+		Mesh(std::vector<Vector3> vertList_, std::vector<Vector3> norm_, std::vector<Vector2> uvcoords_);
 		~Mesh();
 
-		std::vector<Vertex> vertexList;
+		std::vector<Vector3> vertexList;
 		std::vector<Vector3> normals;
 		std::vector<Vector2> uvCoords;
 		std::vector<GLuint> indices;

@@ -95,6 +95,5 @@ bool ObjLoader::LoadOBJ(const char * path){
 		uvCoords.push_back(uv);
 		normals.push_back(normal);
 	}
-	
 	return true;
 }

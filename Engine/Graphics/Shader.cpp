@@ -125,7 +125,9 @@ Shader::~Shader(){
 	//Remove the shader from the GPU freeing up memory
 	glDeleteProgram(shaderProgram);
 }
-void UpdateUniforms(Transform transform, Material material){}
+void Shader::UpdateUniforms(Transform transform, Material material){
+	//
+}
 
 void Shader::Bind(){
 	//You would call this before every batch of objects that need to be rendered with the same shader

@@ -59,6 +59,9 @@ void GameObject::Update(float deltaTime_){
 		Child->Update(deltaTime_);
 	}
 }
+Component* GameObject::GetComponent() {
+	return components[0];							//this doesnt have multipurpose
+}				
 Transform* GameObject::GetTransform() {
 	return transform;
 }

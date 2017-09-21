@@ -20,6 +20,7 @@ namespace Vault {
 		void Update(float deltaTime_);
 		void Render(Shader* shader);
 
+		Component* GetComponent();
 		Transform* GetTransform();
 	private:
 		Transform* transform;
