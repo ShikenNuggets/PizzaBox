@@ -1,6 +1,6 @@
 #include "RenderEngine.h"
-#include "../Core/Scene.h"
-#include "../Core/SceneManager.h"
+
+
 
 using namespace Vault;
 Camera* RenderEngine::mainCamera = nullptr;
@@ -17,7 +17,6 @@ RenderEngine::RenderEngine(float screenW, float screenH) : screenWidth(screenW),
 	glEnable(GL_TEXTURE_2D);
 	
 	mainCamera = new Camera(Vector3(10.0f,-10.0f,-15.0f), Vector2(screenWidth, screenHight));
-	mainCamera->SetRotation(90.0f,0.0f);
 }
 RenderEngine::~RenderEngine() {
 

@@ -28,6 +28,8 @@
     <ClCompile Include="Engine\Object\Transform.cpp" />
     <ClCompile Include="Engine\ObjLoader.cpp" />
     <ClCompile Include="Engine\Graphics\Camera.cpp" />
+    <ClCompile Include="Engine\Physic\Rigidbody.cpp" />
+    <ClCompile Include="Engine\Physic\PhysicEngine.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -64,5 +66,7 @@
     <ClInclude Include="Engine\Object\GameObject.h" />
     <ClInclude Include="Engine\Object\Transform.h" />
     <ClInclude Include="Engine\ObjLoader.h" />
+    <ClInclude Include="Engine\Physic\Rigidbody.h" />
+    <ClInclude Include="Engine\Physic\PhysicEngine.h" />
   </ItemGroup>
 </Project>

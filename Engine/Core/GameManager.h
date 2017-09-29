@@ -7,7 +7,9 @@
 #include "SceneManager.h"
 #include "../Audio/AudioManager.h"
 #include "GameInterface.h"
+	//includes the other engines
 #include "../Graphics/RenderEngine.h"
+#include "../Physic/PhysicEngine.h"
 
 //We can rename this namespace to whatever, I just figured an actual name would be better than "Engine"
 namespace Vault{
@@ -25,6 +27,7 @@ namespace Vault{
 		AudioManager* audioManager;
 		GameInterface* gameInterface;
 		RenderEngine* renderEngine;
+		PhysicEngine* physicEngine;
 		bool isRunning;
 	};
 }

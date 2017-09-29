@@ -1,7 +1,6 @@
 #ifndef MESH_RENDER_H
 #define MESH_RENDER_H
 
-#include "../Object/Transform.h"
 #include "Mesh.h"
 #include "../Object/Component.h"
 #include "Material.h"
@@ -16,7 +15,7 @@ namespace Vault{
 		void Destroy();
 		bool LoadMesh(const char* filename);
 		void Input(Transform* transform);
-		void Update(Transform* transform);
+		void Update(Transform* transform, float deltaTime_);
 		void Render(Transform* transform, Shader* shader);
 	private:
 		std::vector<Mesh*> subMesh;

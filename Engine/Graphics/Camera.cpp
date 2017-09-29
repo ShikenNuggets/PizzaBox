@@ -9,7 +9,7 @@ Camera::Camera(){	//this is just here so the program will stop annoying me
 
 Camera::Camera(Vector3 position_, Vector2 screenSize_)
 	:position(Vector3()), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(0.0f),
-	yaw(0.0f), pitch(0.0f), forwardVector(Vector3()), upVector(Vector3()), rightVector(Vector3()),
+	yaw(90.0f), pitch(0.0f), forwardVector(Vector3()), upVector(Vector3()), rightVector(Vector3()),
 	worldUpVector(Vector3()), screenSize(Vector2()), nearPlane(0.0f), farPlane(0.0f){
 
 	position = position_;

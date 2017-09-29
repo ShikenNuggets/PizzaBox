@@ -44,7 +44,12 @@ bool GameManager::Initialize(GameInterface* gameInterface_) {
 		std::cout << "Error: RenderEngine could not be initialized!" << std::endl;
 		return false;
 	}
-
+	physicEngine = new PhysicEngine();
+	if (physicEngine->Initialize() == false) {
+		std::cout << "Error: PhysicEngine could not be initialized!" << std::endl;
+		return false;
+	}
+	
 	//Create and Initialize the SceneManager
 	if(SceneManager::Initialize() == false){
 		std::cout << "Error: SceneManager could not be initialized!" << std::endl;
@@ -91,6 +96,10 @@ void GameManager::Destroy(){
 	delete renderEngine;
 	renderEngine = nullptr;
 
+	physicEngine->Destroy();
+	delete physicEngine;
+	physicEngine = nullptr;
+
 	window->Destroy();
 	delete window;
 	window = nullptr;
@@ -115,7 +124,9 @@ void GameManager::Run(){
 		//Other things that need to happen here (no particular order)
 		//Run 'Update' on any custom game logic
 		//Run 'LateUpdate' on any custom game logic (if we decide to have a LateUpdate)
+
 		//Update all physics objects in the current scene
+		physicEngine->Update(timer.GetDeltaTime());
 		//Test and resolve collision
 		//Update animation
 

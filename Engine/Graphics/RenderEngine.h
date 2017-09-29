@@ -4,7 +4,6 @@
 #include "../Object/GameObject.h"
 #include "Shader.h"
 
-#include "../Core/Scene.h"
 #include "../Core/SceneManager.h"
 
 namespace Vault{ 

@@ -2,6 +2,7 @@
 #include "../ObjLoader.h"
 #include "RenderEngine.h"
 #include "../Math/Matrix3.h"
+
 using namespace Vault;
 
 MeshRender::MeshRender(/*Material material_*/) { //: material(material_){
@@ -14,11 +15,11 @@ bool MeshRender::Initialize() {
 }
 bool MeshRender::LoadMesh(const char* filename) {
 	if (ObjLoader::LoadOBJ(filename) == false) {
-		printf("Loading object failed");//just for testing
+		printf("Loading object failed\n");//just for testing
 		return false;
 	}
 	else {
-		printf("Loading object was successful");//just for testing
+		printf("Loading object was successful\n");//just for testing
 	}
 
 	/// Get the data out of the ObjLoader and into our own mesh
@@ -29,9 +30,7 @@ void MeshRender::Destroy() {}
 
 void MeshRender::Input(Transform* transform) {}
 
-void MeshRender::Update(Transform* transform) {
-
-}
+void MeshRender::Update(Transform* transform,float deltaTime_) {}
 void MeshRender::Render(Transform* transform, Shader* shader) {
 	shader->getProgram();
 	/// Get the locations of the of various uniforms

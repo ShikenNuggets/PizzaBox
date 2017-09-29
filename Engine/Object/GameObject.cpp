@@ -53,7 +53,7 @@ void GameObject::Render(Shader* shader) {
 }
 void GameObject::Update(float deltaTime_){
 	for (Component* component : components) {
-		component->Update(transform);
+		component->Update(transform, deltaTime_);
 	}
 	for(GameObject* Child : childrens){
 		Child->Update(deltaTime_);

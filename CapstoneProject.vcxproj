@@ -197,6 +197,8 @@ copy $(SolutionDir)fmodStudio.dll $(TargetDir)</Command>
     <ClCompile Include="Engine\Graphics\Material.cpp" />
     <ClCompile Include="Engine\Graphics\Texture.cpp" />
     <ClCompile Include="Engine\Core\ResourceManager.cpp" />
+    <ClCompile Include="Engine\Physic\Rigidbody.cpp" />
+    <ClCompile Include="Engine\Physic\PhysicEngine.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Audio\AudioListener.h" />
@@ -233,6 +235,8 @@ copy $(SolutionDir)fmodStudio.dll $(TargetDir)</Command>
     <ClInclude Include="Engine\Graphics\Material.h" />
     <ClInclude Include="Engine\Graphics\Texture.h" />
     <ClInclude Include="Engine\Core\ResourceManager.h" />
+    <ClInclude Include="Engine\Physic\Rigidbody.h" />
+    <ClInclude Include="Engine\Physic\PhysicEngine.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
