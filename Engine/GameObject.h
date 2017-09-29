@@ -2,24 +2,30 @@
 #define GAME_OBJECT_H
 
 #include <vector>
-
 #include "Transform.h"
 #include "Component.h"
 
-namespace Vault{
-	class GameObject{
+namespace Vault {
+	class GameObject {
 	public:
 		GameObject();
-		virtual ~GameObject();
+		~GameObject();
 
-		virtual bool Initialize();
-		virtual void Destroy();
+		bool Initialize();
+		void Destroy();
+		void AddChild(GameObject* child_);
+		void AddComponent(Component* component_);
 
-		virtual void Update(float deltaTime_);
+		void Input();
+		void Update(float deltaTime_);
+		void Render(Shader* shader);
+
+		Component* GetComponent();
+		Transform* GetTransform();
 	private:
 		Transform* transform;
+		std::vector<GameObject*> childrens;
 		std::vector<Component*> components;
 	};
 }
-
 #endif //!GAME_OBJECT_H

@@ -8,8 +8,8 @@ Matrix4::Matrix4(	const float x1_, const float x2_, const float x3_, const float
 					const float y1_, const float y2_, const float y3_, const float y4_,
 					const float z1_, const float z2_, const float z3_, const float z4_,
 					const float w1_, const float w2_, const float w3_, const float w4_){
-	m[0] = x1_; m[4] = y1_; m[8] = z1_; m[12] = w1_;
-	m[1] = x2_; m[5] = y2_; m[9] = z2_; m[13] = w2_;
+	m[0] = x1_; m[4] = y1_; m[8] = z1_;  m[12] = w1_;
+	m[1] = x2_; m[5] = y2_; m[9] = z2_;  m[13] = w2_;
 	m[2] = x3_; m[6] = y3_; m[10] = z3_; m[14] = w3_;
 	m[3] = x4_; m[7] = y4_; m[11] = z4_; m[15] = w4_;
 }

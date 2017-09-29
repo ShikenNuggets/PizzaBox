@@ -15,7 +15,7 @@ GameManager::~GameManager(){
 
 //If any initializations fail, stop and return false
 //If everything works, return true
-bool GameManager::Initialize(GameInterface* gameInterface_){
+bool GameManager::Initialize(GameInterface* gameInterface_) {
 	//If no game is passed in, there's no point in initializing the engine
 	if(gameInterface_ == nullptr){
 		std::cout << "Error: No GameInterface found!" << std::endl;
@@ -23,7 +23,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	}else{
 		gameInterface = gameInterface_;
 	}
-
+	 
 	//Create and initialize a Window
 	window = new Window(gameInterface_->name, 800, 600);
 	if(window->Initialize() == false){
@@ -38,9 +38,15 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
+	//Create and initialize the InputManager
+	renderEngine = new RenderEngine(800.0f, 600.0f);
+	if (renderEngine->Initialize() == false) {
+		std::cout << "Error: RenderEngine could not be initialized!" << std::endl;
+		return false;
+	}
+
 	//Create and Initialize the SceneManager
-	sceneManager = new SceneManager();
-	if(sceneManager->Initialize() == false){
+	if(SceneManager::Initialize() == false){
 		std::cout << "Error: SceneManager could not be initialized!" << std::endl;
 		return false;
 	}
@@ -75,13 +81,15 @@ void GameManager::Destroy(){
 	AudioManager::Destroy();
 	audioManager = nullptr;
 
-	sceneManager->Destroy();
-	delete sceneManager;
-	sceneManager = nullptr;
+	SceneManager::Destroy();
 
 	inputManager->Destroy();
 	delete inputManager;
 	inputManager = nullptr;
+
+	renderEngine->Destroy();
+	delete renderEngine;
+	renderEngine = nullptr;
 
 	window->Destroy();
 	delete window;
@@ -89,12 +97,11 @@ void GameManager::Destroy(){
 }
 
 void GameManager::Run(){
+	Timer timer = Timer();
+	timer.Start();
 	//Main Game Loop
 	//If initialization was successful, isRunning will be true and the game loop will run
 	while(isRunning){
-		Timer timer = Timer();
-		timer.Start();
-
 		//If a quit event is triggered, PollInput will return false
 		if(inputManager->PollInput() == false){
 			break;
@@ -111,7 +118,9 @@ void GameManager::Run(){
 		//Update all physics objects in the current scene
 		//Test and resolve collision
 		//Update animation
+
 		//Render all renderable objects in the current scene
+		renderEngine->Render();
 
 		//Draw the current frame
 		window->UpdateWindow();

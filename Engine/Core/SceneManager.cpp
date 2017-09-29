@@ -4,20 +4,23 @@
 
 using namespace Vault;
 
-//Initialize all variables to default values
-//A current scene index of -1 means no scene is loaded
-SceneManager::SceneManager() : sceneList(std::vector<Scene*>()), currentSceneIndex(-1){
-}
-
-SceneManager::~SceneManager(){
-}
+std::vector<Scene*> SceneManager::sceneList = std::vector<Scene*>();
+int SceneManager::currentSceneIndex = -1;
 
 bool SceneManager::Initialize(){
 	return true;
 }
 
-//Not sure if we really need this, I doubt we'll be destroying this without destroying the whole engine
 void SceneManager::Destroy(){
+	for(Scene* scene : sceneList){
+		if(scene != nullptr){
+			scene->Destroy();
+			delete scene;
+			scene = nullptr;
+		}
+	}
+	sceneList.clear();
+	sceneList.shrink_to_fit();
 }
 
 void SceneManager::AddScene(Scene* newScene_){
@@ -35,13 +38,14 @@ void SceneManager::LoadScene(int sceneIndex_){
 	//which is unintuitive and not what we want
 	if(unsignedIndex_ > sceneList.size()){
 		//If the scene index is invalid, don't do anything
-		//Maybe print an error message?
 		std::cout << "Error: Invalid Scene Index" << std::endl;
 		return;
 	}
 
 	//Unload the current scene
-	sceneList[currentSceneIndex]->Destroy();
+	if(currentSceneIndex != -1){
+		sceneList[currentSceneIndex]->Destroy();
+	}
 
 	if(sceneIndex_ < 0){
 		//No need to load a new scene

@@ -1,23 +1,28 @@
 #ifndef SHADER_H
 #define SHADER_H
 
-#include <string>
-#include <fstream>
-#include <sstream>
-#include <iostream>
+namespace Vault{
+		class Shader {
+		public:
+			Shader(const Shader&) = delete;
+			Shader(Shader&&) = delete;
+			Shader& operator = (const Shader&) = delete;
+			Shader& operator = (Shader&&) = delete;
 
-#include <glew.h>
-namespace Vault {
-	class Shader {
+			Shader(const char *vsFilename, const char *fsFilename, int numAttributes, ...);
+			~Shader();
+			unsigned int getProgram();
+		private:
+			char* readTextFile(const char *fileName);
+			void readCompileAttach(const char *vsFilename, const char *fsFilename);
+			void link();
 
-	public:
-		Shader(std::string vertexPath_, std::string fragmentPath_);
-		~Shader();
-		GLuint GetShaderProgram();
-		void Use();
+			void exploreUniforms();
 
-	private:
-		GLuint shaderProgram;
-	};
-}
-#endif // !SHADER_H
+			unsigned int shader;
+			unsigned int vertShader;
+			unsigned int fragShader;
+		};
+
+} 
+#endif //!SHADER_H

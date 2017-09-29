@@ -1,6 +1,10 @@
 #ifndef COMPONENT_H
 #define COMPONENT_H
 
+#include "Transform.h"
+#include "Graphics\Shader.h"
+
+
 namespace Vault{
 	class Component{
 	public:
@@ -9,7 +13,9 @@ namespace Vault{
 
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
-		virtual void Update(float deltaTime_) = 0;
+		virtual void Input(Transform* transform) = 0;
+		virtual void Update(Transform* transform) = 0;
+		virtual void Render(Transform* transform, Shader* shader) = 0;
 	};
 }
 

@@ -8,18 +8,15 @@
 namespace Vault{
 	class SceneManager{
 	public:
-		SceneManager();
-		~SceneManager();
+		static bool Initialize();
+		static void Destroy();
 
-		bool Initialize();
-		void Destroy();
-
-		void AddScene(Scene* newScene_);
-		void LoadScene(int sceneIndex_);
-		Scene* CurrentScene();
+		static void AddScene(Scene* newScene_);
+		static void LoadScene(int sceneIndex_);
+		static Scene* CurrentScene();
 	private:
-		std::vector<Scene*> sceneList;
-		int currentSceneIndex;
+		static std::vector<Scene*> sceneList;
+		static int currentSceneIndex;
 	};
 }
 

@@ -9,7 +9,7 @@ int main(int argc, char* argv[]){
 
 	//Create the Engine and the Game
 	Vault::GameManager* gameManager = new Vault::GameManager();
-	SpaceGame::Game* game = new SpaceGame::Game("Space Game");
+	GamePackage::Game* game = new GamePackage::Game("ProtoType");
 
 	//Initialize the engine, make sure to pass in the game
 	gameManager->Initialize(game);
@@ -25,7 +25,7 @@ int main(int argc, char* argv[]){
 	//We don't really need the pre-processor statements since there is no console
 	//in the Release configuration, but it's a bit cleaner this way
 #ifdef _DEBUG
-	std::cout << "The program is now complete. Press enter to exit." << std::endl;
+	std::cout << "\nThe program is now complete. Press enter to exit." << std::endl;
 	std::cin.get();
 #endif //_DEBUG
 	return 0;

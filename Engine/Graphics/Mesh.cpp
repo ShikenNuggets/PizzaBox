@@ -1,57 +1,62 @@
 #include "Mesh.h"
+
 using namespace Vault;
 
-Mesh::Mesh(std::vector<Vertex>* vertList_, std::vector<Vector3>* norm_, std::vector<Vector2>* uvcoords_)
-	: normals(std::vector<Vector3>()), uvCoords(std::vector<Vector2>()), vertexList(std::vector<Vertex>()) {
+Mesh::Mesh(std::vector<Vector3> vertList_, std::vector<Vector3> norm_, std::vector<Vector2> uvcoords_)
+	: normals(std::vector<Vector3>()), uvCoords(std::vector<Vector2>()), vertexList(std::vector<Vector3>()){
 
-	vertexList = *vertList_;
-	normals = *norm_;
-	uvCoords = *uvcoords_;
+	this->vertexList = vertList_;
+	this->normals = norm_;
+	this->uvCoords = uvcoords_;
 
-	GenerateBuffers();
+	this->GenerateBuffers();
 }
-
-Mesh::~Mesh() {
+Mesh::~Mesh(){
 	//Delete the VAO & VBO from the GPU and clear their data
 	glDeleteVertexArrays(1, &VAO);
 	glDeleteBuffers(1, &VBO);
 }
 
-void Mesh::GenerateBuffers() {
+void Mesh::GenerateBuffers(){
+#define VERTEX_LENGTH 	(vertexList.size() * (sizeof(Vector3))) 
+#define NORMAL_LENGTH 	(vertexList.size() * (sizeof(Vector3))) 
+#define TEXCOORD_LENGTH (vertexList.size() * (sizeof(Vector2)))
 
-	//Generate the VAO & VBO
-	//Pass in the VAO & VBO variable as a pointer to be filled by the GPU
+	/// Create and initialize vertex buffer object VBO
 	glGenVertexArrays(1, &VAO);
-	glGenBuffers(1, &VBO);
-
-	//Bind the VAO and VBO to the GPU to activate them for use
 	glBindVertexArray(VAO);
+	glGenBuffers(1, &VBO);
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+	glBufferData(GL_ARRAY_BUFFER, VERTEX_LENGTH + NORMAL_LENGTH + TEXCOORD_LENGTH, NULL, GL_STATIC_DRAW);
 
-	//Fills VBO 
-	//(type of Buffer, size [], pointer to first item, type of draw call)
-	glBufferData(GL_ARRAY_BUFFER, vertexList.size() * sizeof(Vertex), &vertexList[0], GL_STATIC_DRAW);
+	/// assigns the addr of "points" to be the beginning of the array buffer "sizeof(points)" in length
+	glBufferSubData(GL_ARRAY_BUFFER, 0, VERTEX_LENGTH, &vertexList[0]);
+	/// assigns the addr of "normals" to be "sizeof(points)" offset from the beginning and "sizeof(normals)" in length  
+	glBufferSubData(GL_ARRAY_BUFFER, VERTEX_LENGTH, NORMAL_LENGTH, &normals[0]);
+	/// assigns the addr of "texCoords" to be "sizeof(points) + sizeof(normals)" offset from the beginning and "sizeof(texCoords)" in length  
+	glBufferSubData(GL_ARRAY_BUFFER, VERTEX_LENGTH + NORMAL_LENGTH, TEXCOORD_LENGTH, &uvCoords[0]);
 
 	int verticiesID = 0;
 	int normalsID = 1;
 	int uvCoordsID = 2;
 
-	//POSITION
 	glEnableVertexAttribArray(verticiesID);
-	glVertexAttribPointer(verticiesID, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (GLvoid*)0);			
-
-	//COLOR
+	glVertexAttribPointer(verticiesID, 3, GL_FLOAT, GL_FALSE, 0, (GLvoid*)(0));
 	glEnableVertexAttribArray(normalsID);
-	glVertexAttribPointer(normalsID, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (GLvoid*)offsetof(Vertex, color));		
-
+	glVertexAttribPointer(normalsID, 3, GL_FLOAT, GL_FALSE, 0, (GLvoid*)(VERTEX_LENGTH));
 	glEnableVertexAttribArray(uvCoordsID);
-	glVertexAttribPointer(uvCoordsID, 2, GL_FLOAT, GL_FALSE, 0, (GLvoid*)(vertexList.size() * (sizeof(Vector3)) + vertexList.size() * (sizeof(Vector3))));
-	//Clear the vertex array and the buffer so no one else can access it or push to it
-	glBindVertexArray(0);
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glVertexAttribPointer(uvCoordsID, 2, GL_FLOAT, GL_FALSE, 0, (GLvoid*)(VERTEX_LENGTH + NORMAL_LENGTH));
+
+	glBindBuffer(GL_ARRAY_BUFFER, 0); /// Unbinds the buffer by setting it to zero   
+	glBindVertexArray(0); // Disable the VBO  
+	glEnableVertexAttribArray(0); // Disable the VAO
+
+#undef VERTEX_LENGTH
+#undef NORMAL_LENGTH
+#undef TEXCOORD_LENGTH
 }
 
-void Mesh::Render(Camera* camera_, GLuint shader_, Vault::Matrix4 modelMatrix_)const {
+void Mesh::Draw() const{
 	//Bind the VAO that you want to use for drawing
 	glBindVertexArray(VAO);
 
