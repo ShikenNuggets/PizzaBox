@@ -159,10 +159,10 @@ Vector4 Vector4::Normalized(const Vector4& v_){
 	return Vector4(v_.x / magnitude, v_.y / magnitude, v_.z / magnitude);
 }
 
-Vector3::operator const float* () const{
+Vector4::operator const float* () const{
 	return static_cast<const float*>(&x);
 }
 
-Vector3::operator float* (){
+Vector4::operator float* (){
 	return static_cast<float*>(&x);
 }
