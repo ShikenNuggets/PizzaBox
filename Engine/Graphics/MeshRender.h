@@ -4,6 +4,7 @@
 #include "../Transform.h"
 #include "Mesh.h"
 #include "../Component.h"
+#include "Material.h"
 
 namespace Vault{
 	class MeshRender : public Component{
@@ -18,6 +19,7 @@ namespace Vault{
 		void Update(Transform* transform);
 		void Render(Transform* transform, Shader* shader);
 	private:
+		Matrix4 modelMatrix;
 		std::vector<Mesh*> subMesh;
 		Material material;
 	};

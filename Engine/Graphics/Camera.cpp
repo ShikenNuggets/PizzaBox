@@ -30,6 +30,8 @@ Camera::Camera(Vector3 position_, Vector2 screenSize_)
 	perspective = MatrixMath::Perspective(fieldOfView, screenSize.x / screenSize.y, nearPlane, farPlane);
 	orthographic = MatrixMath::Orthographic(0.0f, screenSize.x, 0.0f, screenSize.y, -1.0f, 1.0f);
 
+	float aspect = float(screenSize_.x) / float(screenSize_.y);
+	projectionMatrix = MatrixMath::Orthographic(0.0f, 20.0f * aspect, 0.0f, 20.0f, 0.0f, 20.0f);
 	UpdateCameraVectors();
 }
 
@@ -45,8 +47,12 @@ void Camera::SetRotation(GLfloat yaw_, GLfloat pitch_){
 	pitch = pitch_;
 	UpdateCameraVectors();
 }
+Matrix4&  Camera::getProjectionMatrix()
+{
+	return projectionMatrix;
+}
 
-Matrix4 Camera::GetViewMatrix() const{
+Matrix4& Camera::GetViewMatrix() const{
 	return MatrixMath::lookAt(position, position + forwardVector, upVector);
 }
 

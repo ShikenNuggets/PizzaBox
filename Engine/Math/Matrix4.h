@@ -48,6 +48,11 @@ namespace Vault{
 				(m[0 * 4 + 2] * n[3 * 4 + 0]) + (m[1 * 4 + 2] * n[3 * 4 + 1]) + (m[2 * 4 + 2] * n[3 * 4 + 2]) + (m[3 * 4 + 2] * n[3 * 4 + 3]),
 				(m[0 * 4 + 3] * n[3 * 4 + 0]) + (m[1 * 4 + 3] * n[3 * 4 + 1]) + (m[2 * 4 + 3] * n[3 * 4 + 2]) + (m[3 * 4 + 3] * n[3 * 4 + 3]));
 		}
+
+		/// These allow me convert from type Matrix to const float * without issues
+		inline operator float* () { return static_cast<float*>(&m[0]); }
+		inline operator const float* () const { return static_cast<const float*>(&m[0]); }
+
 	private:
 		float m[16];
 	};

@@ -45,7 +45,7 @@ void GameObject::Input() {
 }
 void GameObject::Render(Shader* shader) {
 	for (Component* component : components) {
-		component->Render( transform, shader );
+		component->Render(transform, shader );
 	}
 	for (GameObject* Child : childrens) {
 		Child->Render(shader);

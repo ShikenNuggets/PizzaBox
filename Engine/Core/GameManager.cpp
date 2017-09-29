@@ -39,7 +39,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_) {
 	}
 
 	//Create and initialize the InputManager
-	renderEngine = new RenderEngine();
+	renderEngine = new RenderEngine(800.0f, 600.0f);
 	if (renderEngine->Initialize() == false) {
 		std::cout << "Error: RenderEngine could not be initialized!" << std::endl;
 		return false;

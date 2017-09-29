@@ -3,9 +3,9 @@
 #include "../Core/SceneManager.h"
 
 using namespace Vault;
-
+Camera* RenderEngine::mainCamera = nullptr;
 ///Requires you to input the screen sizes
-RenderEngine::RenderEngine() {
+RenderEngine::RenderEngine(float screenW, float screenH) : screenWidth(screenW),screenHight(screenH){
 	glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
 	glFrontFace(GL_CW);
@@ -15,16 +15,18 @@ RenderEngine::RenderEngine() {
 
 	glEnable(GL_DEPTH_CLAMP);
 	glEnable(GL_TEXTURE_2D);
-
-	mainCamera = Camera();
+	Vector2 screenSize = Vector2(screenWidth, screenHight);
+	mainCamera = new Camera(Vector3(0.0f,-10.0f,-20.0f), screenSize);
+	
 }
 RenderEngine::~RenderEngine() {
 
 }
 bool RenderEngine::Initialize() {
 	glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
-
-	shader = new Shader("Engine/Shaders/phongVert.glsl","Engine/Shaders/phongFrag.glsl");
+	
+	shader = new Shader("Engine/Shaders/phongVert.glsl", "Engine/Shaders/phongFrag.glsl", 
+		3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
 	return true;
 }
 
@@ -32,7 +34,7 @@ void RenderEngine::Render() {
 	ClearScreen();
 
 	Scene* currentScene = SceneManager::CurrentScene();
-
+	
 	for(unsigned int i = 0; i < currentScene->gameObjectList.size(); i++){
 		currentScene->gameObjectList[i]->Render(shader);
 	}
@@ -57,9 +59,9 @@ void RenderEngine::Destroy() {
 
 }
 
-Camera RenderEngine::GetMainCamera() {
+Camera* RenderEngine::GetMainCamera() {
 	return mainCamera;
 }
-void RenderEngine::SetMainCamera(Camera mainCamera_) {
+void RenderEngine::SetMainCamera(Camera* mainCamera_) {
 	mainCamera = mainCamera_;
 }

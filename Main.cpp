@@ -25,7 +25,7 @@ int main(int argc, char* argv[]){
 	game = nullptr;
 
 	//This is to keep the console from closing when the game ends
-	std::cout << "The program is now complete. Press enter to exit." << std::endl;
+	std::cout << "\nThe program is now complete. Press enter to exit." << std::endl;
 	std::cin.get();
 	return 0;
 }

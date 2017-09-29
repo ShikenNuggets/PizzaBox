@@ -15,12 +15,14 @@ namespace Vault{
 		void SetPosition(Vector3 position_);
 		void SetRotation(GLfloat yaw_, GLfloat pitch_);
 		//Getters
-		Matrix4 GetViewMatrix() const;
+		Matrix4& GetViewMatrix() const;
 		Matrix4 GetPerspective() const;
 		Matrix4 GetOrthographic() const;
 
+		Matrix4&  getProjectionMatrix();
 	private:
 		void UpdateCameraVectors();
+		Matrix4 projectionMatrix;
 
 		Vector3 position;
 		Matrix4 perspective;

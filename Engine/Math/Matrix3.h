@@ -29,6 +29,21 @@ namespace Vault{
 		}
 
 		~Matrix3(){}
+		inline Matrix3& operator = (const Matrix4 &m_) {
+			this->m[0] = m_[0]; this->m[1] = m_[1]; this->m[2] = m_[2];
+			this->m[3] = m_[4]; this->m[4] = m_[5]; this->m[5] = m_[6];
+			this->m[6] = m_[8]; this->m[7] = m_[9]; this->m[8] = m_[10];
+			return *this;
+		}
+
+		/// Extracts the inner 3x3 from a 4x4 matrix
+		inline Matrix3(const Matrix4 &m_) {
+			this->m[0] = m_[0]; this->m[1] = m_[1]; this->m[2] = m_[2];
+			this->m[3] = m_[4]; this->m[4] = m_[5]; this->m[5] = m_[6];
+			this->m[6] = m_[8]; this->m[7] = m_[9]; this->m[8] = m_[10];
+		}
+		inline operator float* () { return static_cast<float*>(&m[0]); }
+		inline operator const float* () const { return static_cast<const float*>(&m[0]); }
 	private:
 		float m[9];
 	};
