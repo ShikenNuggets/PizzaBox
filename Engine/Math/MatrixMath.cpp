@@ -2,15 +2,11 @@
 
 using namespace Vault;
 
-Matrix4 MatrixMath::Translate(const Matrix4& m_, const Vector3& v_){
-	Matrix4 translation = Matrix4();
-
-	translation[12] = v_.x;
-	translation[13] = v_.y;
-	translation[14] = v_.z;
-
-	translation += m_;
-	return translation;
+Matrix4 MatrixMath::Translate(const Vector3& v_){
+	return Matrix4(	1.0f, 0.0f, 0.0f, 0.0f,
+					0.0f, 1.0f, 0.0f, 0.0f,
+					0.0f, 0.0f, 1.0f, 0.0f,
+					v_.x, v_.y, v_.z, 1.0f);
 }
 
 Matrix4 MatrixMath::lookAt(float eyeX, float eyeY, float eyeZ,
@@ -120,9 +116,18 @@ Matrix4 MatrixMath::Orthographic(const float left_, const float right_, const fl
 	return ortho;
 }
 
-//TODO
-//This probably doesn't work either
+//Courtesy of Scott
 Matrix4 MatrixMath::Perspective(const float fov_, const float aspect_, const float nearPlane_, const float farPlane_){
+	float cot = 1.0f / tan(VaultMath::ConvertToRadians(fov_* 0.5f));
+	/// Don't forget, this looks row centric but it really is a column matrix - right-hand rule rules
+	Matrix4 result(cot/aspect_, 0.0f,   0.0f,                             0.0f,
+		0.0f,		  cot,	  0.0f, 	                        0.0f,
+		0.0f,       0.0f,   (nearPlane_ + farPlane_)/(nearPlane_ - farPlane_),       -1.0,
+		0.0,        0.0,    (2.0f*nearPlane_*farPlane_)/(nearPlane_-farPlane_),   0.0);
+	return result;
+
+	//Old one by Carter which probably doesn't work
+	/*
 	const float tanHalfFovy = tan(fov_ / 2.0f);
 
 	Matrix4 perspective(0);
@@ -132,4 +137,5 @@ Matrix4 MatrixMath::Perspective(const float fov_, const float aspect_, const flo
 	perspective[14] = - 1.0f;
 	perspective[11] = - (2.0f * farPlane_ * nearPlane_) / (farPlane_ - nearPlane_);
 	return perspective;
+	*/
 }

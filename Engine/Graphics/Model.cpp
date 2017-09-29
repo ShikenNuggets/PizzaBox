@@ -59,7 +59,7 @@ Vector3 Model::GetScale() const{
 
 Vault::Matrix4 Model::CalculateTransform(){
 	Vault::Matrix4 modelMatrix;
-	modelMatrix = Vault::MatrixMath::Translate(modelMatrix, position);
+	modelMatrix = Vault::MatrixMath::Translate(position);
 	modelMatrix = Vault::MatrixMath::Rotate(modelMatrix, angle, rotation);
 	modelMatrix = Vault::MatrixMath::Scale(modelMatrix, scale);
 	return modelMatrix;
