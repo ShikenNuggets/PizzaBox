@@ -19,7 +19,6 @@ namespace Vault{
 		void Update(Transform* transform);
 		void Render(Transform* transform, Shader* shader);
 	private:
-		Matrix4 modelMatrix;
 		std::vector<Mesh*> subMesh;
 		Material material;
 	};

@@ -25,12 +25,16 @@ bool MeshRender::LoadMesh(const char* filename) {
 	subMesh.push_back(new Mesh(ObjLoader::vertices, ObjLoader::normals, ObjLoader::uvCoords));
 	return true;
 }
+
 void MeshRender::Destroy(){}
 
 void MeshRender::Input(Transform* transform){}
 
 void MeshRender::Update(Transform* transform){}
+
 void MeshRender::Render(Transform* transform, Shader* shader){
+	Matrix4 modelMatrix = transform->GetTransformation();
+
 	shader->getProgram();
 	/// Get the locations of the of various uniforms
 	GLint projectionMatrixID = glGetUniformLocation(shader->getProgram(), "projectionMatrix");
