@@ -1,7 +1,8 @@
 //Vector4.cpp
 //Source code for Vector4
-//Contributors: Carter Rennick
 #include "Vector4.h"
+
+#include <iostream>
 
 //We're in the Vault namespace
 using namespace Vault;
@@ -120,4 +121,48 @@ void Vector4::operator /=(const float s_){
 	//This doesn't need to check for nearZero because the division operator already does
 	//If this is changed to not use the division operator then make sure it checks for nearZero
 	*this = *this * s_;
+}
+
+void Vector4::Normalize(){
+	const float magnitude = sqrt((x * x) + (y * y) + (z * z) + (w * w));
+
+	if(magnitude < nearZero && magnitude > nearZero){
+		std::cout << "Error: Division by near zero attempted!" << std::endl;
+		return;
+	}
+
+	x /= magnitude;
+	y /= magnitude;
+	z /= magnitude;
+	w /= magnitude;
+}
+
+Vector4 Vector4::Normalized() const{
+	const float magnitude = sqrt((x * x) + (y * y) + (z * z) + (w * w));
+
+	if(magnitude < nearZero && magnitude > nearZero){
+		std::cout << "Error: Division by near zero attempted!" << std::endl;
+		return *this;
+	}
+
+	return Vector4(x / magnitude, y / magnitude, z / magnitude, w / magnitude);
+}
+
+Vector4 Vector4::Normalized(const Vector4& v_){
+	const float magnitude = sqrt((v_.x * v_.x) + (v_.y * v_.y) + (v_.z * v_.z) + (v_.w * v_.w));
+
+	if(magnitude < nearZero && magnitude > nearZero){
+		std::cout << "Error: Division by near zero attempted!" << std::endl;
+		return v_;
+	}
+
+	return Vector4(v_.x / magnitude, v_.y / magnitude, v_.z / magnitude);
+}
+
+Vector3::operator const float* () const{
+	return static_cast<const float*>(&x);
+}
+
+Vector3::operator float* (){
+	return static_cast<float*>(&x);
 }

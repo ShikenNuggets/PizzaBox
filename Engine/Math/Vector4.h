@@ -1,6 +1,5 @@
 //Vector4.h
 //4D Vector
-//Contributors: Carter Rennick
 #ifndef VAULT_MATH_VECTOR_4_H
 #define VAULT_MATH_VECTOR_4_H
 
@@ -38,6 +37,14 @@ namespace Vault{
 		void operator -=(const Vector4& v_);
 		void operator *=(const float s_);
 		void operator /=(const float s_);
+
+		void Normalize();
+		Vector4 Normalized() const;
+		static Vector4 Normalized(const Vector4& v_);
+
+		//Type conversion operators - courtesy of Scott
+		inline operator const float* () const;
+		inline operator float* ();
 	};
 }
 

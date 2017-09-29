@@ -1,7 +1,8 @@
 //Vector2.cpp
 //Source code for Vector2 class
-//Contributors: Carter Rennick
 #include "Vector2.h"
+
+#include <iostream>
 
 using namespace Vault;
 
@@ -71,4 +72,46 @@ void Vector2::operator /=(const float s_){
 	//This doesn't need to check for nearZero because the division operator already does
 	//If this is changed to not use the division operator then make sure it checks for nearZero
 	*this = *this / s_;
+}
+
+void Vector2::Normalize(){
+	const float magnitude = sqrt((x * x) + (y * y));
+
+	if(magnitude < nearZero && magnitude > nearZero){
+		std::cout << "Error: Division by near zero attempted!" << std::endl;
+		return;
+	}
+
+	x /= magnitude;
+	y /= magnitude;
+}
+
+Vector2 Vector2::Normalized() const{
+	const float magnitude = sqrt((x * x) + (y * y));
+
+	if(magnitude < nearZero && magnitude > nearZero){
+		std::cout << "Error: Division by near zero attempted!" << std::endl;
+		return *this;
+	}
+
+	return Vector2(x / magnitude, y / magnitude);
+}
+
+Vector2 Vector2::Normalized(const Vector2& v_){
+	const float magnitude = sqrt((v_.x * v_.x) + (v_.y * v_.y));
+
+	if(magnitude < nearZero && magnitude > nearZero){
+		std::cout << "Error: Division by near zero attempted!" << std::endl;
+		return v_;
+	}
+
+	return Vector2(v_.x / magnitude, v_.y / magnitude);
+}
+
+Vector2::operator const float* () const{
+	return static_cast<const float*>(&x);
+}
+
+Vector2::operator float* (){
+	return static_cast<float*>(&x);
 }

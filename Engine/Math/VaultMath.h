@@ -4,6 +4,8 @@
 #include "VectorMath.h"
 #include "MatrixMath.h"
 
+#include <iostream>
+
 namespace Vault{
 	class VaultMath{
 	public:

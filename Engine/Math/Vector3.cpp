@@ -1,7 +1,8 @@
 //Vector3.cpp
 //Source code for Vector3 class
-//Contributors: Carter Rennick
 #include "Vector3.h"
+
+#include <iostream>
 
 //We're in the Vault namespace so it's safe to include this
 using namespace Vault;
@@ -99,7 +100,7 @@ void Vector3::operator /=(const float s_){
 }
 
 void Vector3::Normalize(){
-	const float magnitude = (x * x) + (y * y) + (z * z);
+	const float magnitude = sqrt((x * x) + (y * y) + (z * z));
 
 	if(magnitude < nearZero && magnitude > nearZero){
 		std::cout << "Error: Division by near zero attempted!" << std::endl;
@@ -112,7 +113,7 @@ void Vector3::Normalize(){
 }
 
 Vector3 Vector3::Normalized() const{
-	const float magnitude = (x * x) + (y * y) + (z * z);
+	const float magnitude = sqrt((x * x) + (y * y) + (z * z));
 
 	if(magnitude < nearZero && magnitude > nearZero){
 		std::cout << "Error: Division by near zero attempted!" << std::endl;
@@ -124,7 +125,7 @@ Vector3 Vector3::Normalized() const{
 }
 
 Vector3 Vector3::Normalized(const Vector3& v_){
-	const float magnitude = (v_.x * v_.x) + (v_.y * v_.y) + (v_.z * v_.z);
+	const float magnitude = sqrt((v_.x * v_.x) + (v_.y * v_.y) + (v_.z * v_.z));
 
 	if(magnitude < nearZero && magnitude > nearZero){
 		std::cout << "Error: Division by near zero attempted!" << std::endl;
@@ -133,4 +134,12 @@ Vector3 Vector3::Normalized(const Vector3& v_){
 
 	Vector3 result = Vector3(v_.x / magnitude, v_.y / magnitude, v_.z / magnitude);
 	return result;
+}
+
+Vector3::operator const float* () const{
+	return static_cast<const float*>(&x);
+}
+
+Vector3::operator float* (){
+	return static_cast<float*>(&x);
 }

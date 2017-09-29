@@ -1,10 +1,7 @@
 //Vector2.h
 //2D Vector
-//Contributors: Carter Rennick
 #ifndef VAULT_MATH_VECTOR_2_H
 #define VAULT_MATH_VECTOR_2_H
-
-#include <iostream>
 
 namespace Vault{
 	struct Vector2{
@@ -28,6 +25,14 @@ namespace Vault{
 		void operator -=(const Vector2& v_);
 		void operator *=(const float s_);
 		void operator /=(const float s_);
+
+		void Normalize();
+		Vector2 Normalized() const;
+		static Vector2 Normalized(const Vector2& v_);
+
+		//Type conversion operators - courtesy of Scott
+		inline operator const float* () const;
+		inline operator float* ();
 	};
 }
 

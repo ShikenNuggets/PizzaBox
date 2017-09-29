@@ -1,6 +1,5 @@
 //Vector3.h
 //3D Vector
-//Contributors: Carter Rennick
 #ifndef VAULT_MATH_VECTOR_3_H
 #define VAULT_MATH_VECTOR_3_H
 
@@ -38,16 +37,9 @@ namespace Vault{
 		Vector3 Normalized() const;
 		static Vector3 Normalized(const Vector3& v_);
 
-		///
-		/// Type conversion operators 
-		///
-		inline operator const float* () const {
-			return static_cast<const float*>(&x);
-		}
-
-		inline operator float* () {
-			return static_cast<float*>(&x);
-		}
+		//Type conversion operators - courtesy of Scott
+		inline operator const float* () const;
+		inline operator float* ();
 	};
 }
 
