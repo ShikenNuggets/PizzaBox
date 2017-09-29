@@ -2,15 +2,11 @@
 
 using namespace Vault;
 
-Matrix4 MatrixMath::Translate(const Matrix4& m_, const Vector3& v_){
-	Matrix4 translation = Matrix4();
-
-	translation[12] = v_.x;
-	translation[13] = v_.y;
-	translation[14] = v_.z;
-
-	translation += m_;
-	return translation;
+Matrix4 MatrixMath::Translate(const Vector3& v_) {
+	return Matrix4(1.0f, 0.0f, 0.0f, 0.0f,
+		0.0f, 1.0f, 0.0f, 0.0f,
+		0.0f, 0.0f, 1.0f, 0.0f,
+		v_.x, v_.y, v_.z, 1.0f);
 }
 
 Matrix4 MatrixMath::lookAt(float eyeX, float eyeY, float eyeZ,
@@ -55,8 +51,8 @@ Matrix4 MatrixMath::lookAt(const Vector3& eye, const Vector3& at, const Vector3&
 	return lookAt(eye.x, eye.y, eye.z, at.x, at.y, at.z, up.x, up.y, up.z);
 }
 
-Matrix4 MatrixMath::Rotate(const Matrix4& Mat, const float angle_, const Vector3& v_){
-	float cosang, sinang, cosm,TempAngle;
+Matrix4 MatrixMath::Rotate(const Matrix4& Mat, const float angle_, const Vector3& v_) {
+	float cosang, sinang, cosm, TempAngle;
 	Vector3 rotAxis(v_.x, v_.y, v_.z);
 	rotAxis = VaultMath::normalize(rotAxis);
 	TempAngle = VaultMath::ConvertToRadians(angle_);
@@ -85,14 +81,14 @@ Matrix4 MatrixMath::Rotate(const Matrix4& Mat, const float angle_, const Vector3
 	return m;
 }
 
-Matrix4 MatrixMath::Scale(const Matrix4& Mat, const Vector3& v_){
+Matrix4 MatrixMath::Scale(const Matrix4& Mat, const Vector3& v_) {
 	return Matrix4(Mat[0], Mat[1], Mat[2], Mat[3],
 		Mat[4], Mat[5], Mat[6], Mat[7],
 		Mat[8], Mat[9], Mat[10], Mat[11],
 		Mat[12], Mat[13], Mat[14], Mat[15]);
 }
 
-Matrix4 MatrixMath::Orthographic(const float left_, const float right_, const float bottom_, const float top_){
+Matrix4 MatrixMath::Orthographic(const float left_, const float right_, const float bottom_, const float top_) {
 	Matrix4 ortho = Matrix4(0);
 
 	ortho[0] = 2.0f / (right_ - left_);
@@ -106,7 +102,7 @@ Matrix4 MatrixMath::Orthographic(const float left_, const float right_, const fl
 	return ortho;
 }
 
-Matrix4 MatrixMath::Orthographic(const float left_, const float right_, const float bottom_, const float top_, const float near_, const float far_){
+Matrix4 MatrixMath::Orthographic(const float left_, const float right_, const float bottom_, const float top_, const float near_, const float far_) {
 	Matrix4 ortho = Matrix4(0);
 
 	ortho[0] = 2.0f / (right_ - left_);
@@ -122,14 +118,14 @@ Matrix4 MatrixMath::Orthographic(const float left_, const float right_, const fl
 
 //TODO
 //This probably doesn't work either
-Matrix4 MatrixMath::Perspective(const float fov_, const float aspect_, const float nearPlane_, const float farPlane_){
+Matrix4 MatrixMath::Perspective(const float fov_, const float aspect_, const float nearPlane_, const float farPlane_) {
 	const float tanHalfFovy = tan(fov_ / 2.0f);
 
 	Matrix4 perspective(0);
 	perspective[0] = 1.0f / (aspect_ * tanHalfFovy);
 	perspective[5] = 1.0f / (tanHalfFovy);
-	perspective[10] = - (farPlane_ + nearPlane_) / (farPlane_ - nearPlane_);
-	perspective[14] = - 1.0f;
-	perspective[11] = - (2.0f * farPlane_ * nearPlane_) / (farPlane_ - nearPlane_);
+	perspective[10] = -(farPlane_ + nearPlane_) / (farPlane_ - nearPlane_);
+	perspective[14] = -1.0f;
+	perspective[11] = -(2.0f * farPlane_ * nearPlane_) / (farPlane_ - nearPlane_);
 	return perspective;
 }

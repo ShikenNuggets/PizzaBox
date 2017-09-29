@@ -15,9 +15,9 @@ RenderEngine::RenderEngine(float screenW, float screenH) : screenWidth(screenW),
 
 	glEnable(GL_DEPTH_CLAMP);
 	glEnable(GL_TEXTURE_2D);
-	Vector2 screenSize = Vector2(screenWidth, screenHight);
-	mainCamera = new Camera(Vector3(0.0f,-10.0f,-20.0f), screenSize);
 	
+	mainCamera = new Camera(Vector3(10.0f,-10.0f,-15.0f), Vector2(screenWidth, screenHight));
+	mainCamera->SetRotation(90.0f,0.0f);
 }
 RenderEngine::~RenderEngine() {
 

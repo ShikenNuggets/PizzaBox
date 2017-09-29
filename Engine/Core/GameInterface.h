@@ -2,7 +2,7 @@
 #define GAME_INTERFACE_H
 
 #include <string>
-#include "../GameObject.h"
+#include "../Object/GameObject.h"
 
 
 namespace Vault{

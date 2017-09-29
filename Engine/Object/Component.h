@@ -2,7 +2,7 @@
 #define COMPONENT_H
 
 #include "Transform.h"
-#include "Graphics\Shader.h"
+#include "../Graphics/Shader.h"
 
 
 namespace Vault{

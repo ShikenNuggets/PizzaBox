@@ -2,7 +2,7 @@
 #define OBJ_LOADER_H
 
 #include <vector>
-#include "Engine\Math\Vector3.h"
+#include "Math\Vector3.h"
 
 namespace Vault{
 	class ObjLoader{

@@ -1,7 +1,7 @@
 #ifndef RENDERER_H
 #define RENDERER_H
 
-#include "../GameObject.h"
+#include "../Object/GameObject.h"
 #include "Shader.h"
 
 #include "../Core/Scene.h"

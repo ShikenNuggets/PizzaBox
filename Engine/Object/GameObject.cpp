@@ -1,5 +1,5 @@
 #include "GameObject.h"
-#include "Graphics\Shader.h"
+#include "../Graphics/Shader.h"
 #include <iostream>
 
 using namespace Vault;
