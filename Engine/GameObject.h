@@ -5,8 +5,8 @@
 #include "Transform.h"
 #include "Component.h"
 
-namespace Vault {
-	class GameObject {
+namespace Vault{
+	class GameObject{
 	public:
 		GameObject();
 		~GameObject();
@@ -20,8 +20,21 @@ namespace Vault {
 		void Update(float deltaTime_);
 		void Render(Shader* shader);
 
-		Component* GetComponent();
 		Transform* GetTransform();
+
+		template <class T> T* GetComponent(){
+			T* comp = nullptr;
+
+			for(Component* c : components){
+				comp = dynamic_cast<T*>(c);
+
+				if(comp != nullptr){
+					return comp;
+				}
+			}
+
+			return nullptr;
+		}
 	private:
 		Transform* transform;
 		std::vector<GameObject*> childrens;
