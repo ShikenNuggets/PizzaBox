@@ -2,9 +2,12 @@
 
 using namespace Vault;
 
-
+//TODO
 //Needs to finish rotation matrix before this method works
-Matrix4 Transform::GetTransformation() {
+Matrix4 Transform::GetTransformation(){
+	return MatrixMath::Translate(position);
+
+	/*
 	//Translation Matrix
 	Matrix4 postionMatrix = Matrix4(1.0f, 0.0f, 0.0f, 0.0f,
 									0.0f, 1.0f, 0.0f, 0.0f, 
@@ -21,6 +24,7 @@ Matrix4 Transform::GetTransformation() {
 								  0.0f, 0.0f, scale.z, 0.0f,
 								  0.0f, 0.0f, 0.0f, 1.0f);
 	return (postionMatrix * ( rotationMatrix * scaleMatrix ));
+	*/
 }
 Vector3 Transform::GetPosition() {
 	return position;
