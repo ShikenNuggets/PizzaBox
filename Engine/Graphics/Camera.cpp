@@ -52,7 +52,7 @@ Matrix4&  Camera::getProjectionMatrix()
 	return projectionMatrix;
 }
 
-Matrix4& Camera::GetViewMatrix() const{
+Matrix4 Camera::GetViewMatrix() const{
 	return MatrixMath::lookAt(position, position + forwardVector, upVector);
 }
 
