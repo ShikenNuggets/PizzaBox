@@ -5,6 +5,7 @@
 #include "Timer.h"
 #include "InputManager.h"
 #include "SceneManager.h"
+#include "../Audio/AudioManager.h"
 #include "GameInterface.h"
 #include "../Graphics/RenderEngine.h"
 
@@ -21,6 +22,7 @@ namespace Vault{
 		Window* window;
 		InputManager* inputManager;
 		SceneManager* sceneManager;
+		AudioManager* audioManager;
 		GameInterface* gameInterface;
 		RenderEngine* renderEngine;
 		bool isRunning;
