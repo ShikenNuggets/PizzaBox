@@ -20,6 +20,7 @@ namespace Vault{
 	private:
 		std::vector<Mesh*> subMesh;
 		Material material;
+		Matrix4 viewMatrix;
 	};
 }
 

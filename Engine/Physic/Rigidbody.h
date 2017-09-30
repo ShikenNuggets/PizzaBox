@@ -22,6 +22,7 @@ namespace Vault {
 		Vector3 velocity;
 
 		float mass;
+		float angle;
 	};
 }
 #endif //!RIGIDBODY_H

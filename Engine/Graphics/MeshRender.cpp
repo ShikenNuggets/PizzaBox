@@ -6,7 +6,11 @@
 using namespace Vault;
 
 MeshRender::MeshRender(/*Material material_*/) { //: material(material_){
-	LoadMesh("skull.obj");
+	LoadMesh("chair.obj");
+	viewMatrix = (viewMatrix[0] = 1.0f,   viewMatrix[4] = 0.0f,   viewMatrix[8] = 0.0f,   viewMatrix[12] = 0.0f,
+	viewMatrix[1] = 0.0f,   viewMatrix[5] = 1.0f,   viewMatrix[9] = 0.0f,   viewMatrix[13] = 0.0f,
+	viewMatrix[2] = 0.0f,   viewMatrix[6] = 0.0f,   viewMatrix[10] = 1.0f,   viewMatrix[14] = 0.0f,
+	viewMatrix[3] = 0.0f,   viewMatrix[7] = 0.0f,   viewMatrix[11] = 0.0f,   viewMatrix[15] = 1.0f);
 }
 MeshRender::~MeshRender() {}
 
@@ -44,11 +48,9 @@ void MeshRender::Render(Transform* transform, Shader* shader) {
 
 	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, RenderEngine::GetMainCamera()->getProjectionMatrix());
 	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, RenderEngine::GetMainCamera()->GetViewMatrix());
-	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, transform->GetTransformation());
-	/// Assigning the 4x4 modelMatrix to the 3x3 normalMatrix 
-	/// copies just the upper 3x3 of the modelMatrix
-	Matrix3 normalMatrix = transform->GetTransformation();
+	Matrix3 normalMatrix;
 	glUniformMatrix3fv(normalMatrixID, 1, GL_FALSE, normalMatrix);
+	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, viewMatrix * transform->GetTransformation());
 	for (Mesh* mesh : subMesh) {
 		mesh->Draw();
 	}
