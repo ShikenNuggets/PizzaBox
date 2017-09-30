@@ -1,21 +1,28 @@
 #include "RenderEngine.h"
+
 #include "../Core/Scene.h"
 #include "../Core/SceneManager.h"
+#include "../Core/GameManager.h"
 
 using namespace Vault;
 
-RenderEngine* RenderEngine::instance = nullptr;
+//Initialize Static Variables Here
+Window* RenderEngine::window = nullptr;
 Camera* RenderEngine::mainCamera = nullptr;
-
-//Requires you to input the screen size
-RenderEngine::RenderEngine(float screenW, float screenH) : screenWidth(screenW), screenHeight(screenH){
-}
-
-RenderEngine::~RenderEngine(){
-}
+Shader* RenderEngine::shader = nullptr;
+float RenderEngine::screenWidth = 800;
+float RenderEngine::screenHeight = 600;
 
 bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_){
-	instance = new RenderEngine(static_cast<float>(screenWidth_), static_cast<float>(screenHeight_));
+	screenWidth = static_cast<float>(screenWidth_);
+	screenHeight = static_cast<float>(screenHeight_);
+
+	//Create and initialize a Window
+	window = new Window(GameManager::Name(), 800, 600);
+	if(window->Initialize() == false){
+		std::cout << "Error: Window could not be initialized!" << std::endl;
+		return false;
+	}
 
 	glFrontFace(GL_CW);
 	glCullFace(GL_BACK);
@@ -26,15 +33,18 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 	glEnable(GL_TEXTURE_2D);
 	glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
 	
-	mainCamera = new Camera(Vector3(0.0f, -5.0f, -20.0f), Vector2(instance->screenWidth, instance->screenHeight));
+	mainCamera = new Camera(Vector3(0.0f, -5.0f, -20.0f), Vector2(screenWidth, screenHeight));
 
-	instance->shader = new Shader("Engine/Shaders/phongVert.glsl", "Engine/Shaders/phongFrag.glsl", 
+	shader = new Shader("Engine/Shaders/phongVert.glsl", "Engine/Shaders/phongFrag.glsl", 
 		3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
 
 	return true;
 }
 
 void RenderEngine::Destroy(){
+	window->Destroy();
+	delete window;
+	window = nullptr;
 }
 
 void RenderEngine::Render(){
@@ -43,8 +53,11 @@ void RenderEngine::Render(){
 	Scene* currentScene = SceneManager::CurrentScene();
 	
 	for(unsigned int i = 0; i < currentScene->gameObjectList.size(); i++){
-		currentScene->gameObjectList[i]->Render(instance->shader);
+		currentScene->gameObjectList[i]->Render(shader);
 	}
+
+	//Draw the rendered frame to the window
+	window->UpdateWindow();
 }
 
 void RenderEngine::ClearScreen(){

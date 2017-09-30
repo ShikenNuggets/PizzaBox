@@ -4,6 +4,8 @@
 #include "../GameObject.h"
 #include "Shader.h"
 
+#include "../Core/Window.h"
+
 #include "../Core/Scene.h"
 #include "../Core/SceneManager.h"
 
@@ -18,20 +20,17 @@ namespace Vault{
 		static Camera* GetMainCamera();
 		static void SetMainCamera(Camera* mainCamera_);	
 	private:
-		RenderEngine(float screenW, float screenH);
-		~RenderEngine();
-
-		static RenderEngine* instance;
+		static Window* window;
 		static Camera* mainCamera;	//not the best place for it but for now!!!!
+		static Shader* shader;
 
-		Shader* shader;
 		void static SetClearColor(Vector3 color);
 		void static ClearScreen();
 		void static SetTexture(bool enabled);
 		void static UnbindTexture();
 
-		float screenWidth;
-		float screenHeight;
+		static float screenWidth;
+		static float screenHeight;
 	};
 }
 

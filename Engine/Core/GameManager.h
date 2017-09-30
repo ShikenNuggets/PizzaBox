@@ -15,13 +15,14 @@ namespace Vault{
 	class GameManager{
 	public:
 		static void Run(GameInterface* gameInterface_);
+		static std::string Name();
 	private:
 		GameManager();
 		~GameManager();
 
 		static GameManager* instance;
+		static std::string name;
 
-		Window* window;
 		InputManager* inputManager;
 		SceneManager* sceneManager;
 		AudioManager* audioManager;

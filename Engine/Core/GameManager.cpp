@@ -6,10 +6,11 @@ using namespace Vault;
 
 //Static Instance
 GameManager* GameManager::instance = nullptr;
+std::string GameManager::name = "VaultEngine";
 
 //Initialize all member variables to default values here
 //We don't necessarily need to do this for every variable, but it's generally a good idea to do it anyway
-GameManager::GameManager() : window(nullptr), inputManager(nullptr), sceneManager(nullptr), audioManager(nullptr), gameInterface(nullptr), isRunning(false){
+GameManager::GameManager() : inputManager(nullptr), sceneManager(nullptr), audioManager(nullptr), gameInterface(nullptr), isRunning(false){
 }
 
 //We use Destroy to clean up the memory for this, so we don't need to put anything in here
@@ -32,6 +33,10 @@ void GameManager::Run(GameInterface* gameInterface_){
 	instance = nullptr;
 }
 
+std::string GameManager::Name(){
+	return name;
+}
+
 //If any initializations fail, stop and return false
 //If everything works, return true
 bool GameManager::Initialize(GameInterface* gameInterface_) {
@@ -42,23 +47,16 @@ bool GameManager::Initialize(GameInterface* gameInterface_) {
 	}else{
 		gameInterface = gameInterface_;
 	}
-	 
-	//Create and initialize a Window
-	window = new Window(gameInterface_->name, 800, 600);
-	if(window->Initialize() == false){
-		std::cout << "Error: Window could not be initialized!" << std::endl;
+
+	//Create and initialize the RenderEngine (pass in Window Width and Height)
+	if(RenderEngine::Initialize(800, 600) == false){
+		std::cout << "Error: RenderEngine could not be initialized!" << std::endl;
 		return false;
 	}
 
 	//Create and initialize the InputManager
 	if(InputManager::Initialize() == false){
 		std::cout << "Error: InputManager could not be initialized!" << std::endl;
-		return false;
-	}
-
-	//Create and initialize the RenderEngine
-	if (RenderEngine::Initialize(800, 600) == false) {
-		std::cout << "Error: RenderEngine could not be initialized!" << std::endl;
 		return false;
 	}
 
@@ -93,6 +91,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_) {
 void GameManager::Destroy(){
 	//We don't delete the gameInterface here, we just destroy it
 	gameInterface->Destroy();
+	gameInterface = nullptr;
 
 	//AudioManger is static, so the static function will delete it
 	AudioManager::Destroy();
@@ -100,15 +99,11 @@ void GameManager::Destroy(){
 
 	SceneManager::Destroy();
 
-	//AudioManger is static, so the static function will delete it
+	//InputManager is static, so the static function will delete it
 	InputManager::Destroy();
 	inputManager = nullptr;
 
 	RenderEngine::Destroy();
-
-	window->Destroy();
-	delete window;
-	window = nullptr;
 }
 
 void GameManager::RunGameLoop(){
@@ -138,10 +133,8 @@ void GameManager::RunGameLoop(){
 		//Update animation
 
 		//Render all renderable objects in the current scene
+		//Draw the rendered frame to the window
 		renderEngine->Render();
-
-		//Draw the current frame
-		window->UpdateWindow();
 
 		//Wait the appropriate amount of time before starting the next frame
 		timer.Delay();
