@@ -2,9 +2,9 @@
 
 using namespace Vault;
 
-//Since the variables are static, this will initialize them.
-std::vector<Vector3> ObjLoader::normals = std::vector<Vector3>();
+//Since these variables are static, they need to be initialized like this
 std::vector<Vector3> ObjLoader::vertices = std::vector<Vector3>();
+std::vector<Vector3> ObjLoader::normals = std::vector<Vector3>();
 std::vector<Vector2> ObjLoader::uvCoords = std::vector<Vector2>();
 
 //Boolean used to load an .OBJ file.
@@ -95,5 +95,6 @@ bool ObjLoader::LoadOBJ(const char * path){
 		uvCoords.push_back(uv);
 		normals.push_back(normal);
 	}
+
 	return true;
 }
