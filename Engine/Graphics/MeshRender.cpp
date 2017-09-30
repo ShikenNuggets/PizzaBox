@@ -12,12 +12,11 @@ MeshRender::~MeshRender(){}
 bool MeshRender::Initialize(){
 	return true;
 }
-bool MeshRender::LoadMesh(const char* filename) {
-	if (ObjLoader::LoadOBJ(filename) == false) {
+bool MeshRender::LoadMesh(const char* filename){
+	if(ObjLoader::LoadOBJ(filename) == false){
 		printf("Loading object failed");//just for testing
 		return false;
-	}
-	else {
+	}else{
 		printf("Loading object was successful");//just for testing
 	}
 	
@@ -53,6 +52,10 @@ void MeshRender::Render(Transform* transform, Shader* shader){
 	/// copies just the upper 3x3 of the modelMatrix
 	Matrix3 normalMatrix = modelMatrix;
 	glUniformMatrix3fv(normalMatrixID, 1, GL_FALSE, normalMatrix);
+
+	Vector3 lightPos = Vector3(0.0f, 0.0f, 0.0f);
+	glUniformMatrix3fv(lightPosID, 1, GL_FALSE, lightPos);
+
 	for (Mesh* mesh : subMesh) {
 		mesh->Draw();
 	}

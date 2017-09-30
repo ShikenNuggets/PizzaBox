@@ -10,16 +10,18 @@
 namespace Vault{ 
 	class RenderEngine{
 	public:
-		RenderEngine(float screenW, float screenH);
-		~RenderEngine();
-		bool Initialize();
-		void Destroy();
+		static bool Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_);
+		static void Destroy();
 
-		void Render();
+		static void Render();
 
 		static Camera* GetMainCamera();
 		static void SetMainCamera(Camera* mainCamera_);	
 	private:
+		RenderEngine(float screenW, float screenH);
+		~RenderEngine();
+
+		static RenderEngine* instance;
 		static Camera* mainCamera;	//not the best place for it but for now!!!!
 
 		Shader* shader;
@@ -29,7 +31,7 @@ namespace Vault{
 		void static UnbindTexture();
 
 		float screenWidth;
-		float screenHight;
+		float screenHeight;
 	};
 }
 

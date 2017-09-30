@@ -4,13 +4,32 @@
 
 using namespace Vault;
 
-//Initialize all variables to default values here
+//Static Instance
+GameManager* GameManager::instance = nullptr;
+
+//Initialize all member variables to default values here
 //We don't necessarily need to do this for every variable, but it's generally a good idea to do it anyway
 GameManager::GameManager() : window(nullptr), inputManager(nullptr), sceneManager(nullptr), audioManager(nullptr), gameInterface(nullptr), isRunning(false){
 }
 
 //We use Destroy to clean up the memory for this, so we don't need to put anything in here
 GameManager::~GameManager(){
+}
+
+void GameManager::Run(GameInterface* gameInterface_){
+	instance = new GameManager();
+
+	if(instance->Initialize(gameInterface_) == false){
+		#ifdef _DEBUG
+		std::cout << "Error! GameManager could not be initialized" << std::endl;
+		#endif
+	}
+
+	instance->RunGameLoop();
+
+	instance->Destroy();
+	delete instance;
+	instance = nullptr;
 }
 
 //If any initializations fail, stop and return false
@@ -32,15 +51,13 @@ bool GameManager::Initialize(GameInterface* gameInterface_) {
 	}
 
 	//Create and initialize the InputManager
-	inputManager = new InputManager();
-	if(inputManager->Initialize() == false){
+	if(InputManager::Initialize() == false){
 		std::cout << "Error: InputManager could not be initialized!" << std::endl;
 		return false;
 	}
 
-	//Create and initialize the InputManager
-	renderEngine = new RenderEngine(800.0f, 600.0f);
-	if (renderEngine->Initialize() == false) {
+	//Create and initialize the RenderEngine
+	if (RenderEngine::Initialize(800, 600) == false) {
 		std::cout << "Error: RenderEngine could not be initialized!" << std::endl;
 		return false;
 	}
@@ -83,25 +100,26 @@ void GameManager::Destroy(){
 
 	SceneManager::Destroy();
 
-	inputManager->Destroy();
-	delete inputManager;
+	//AudioManger is static, so the static function will delete it
+	InputManager::Destroy();
 	inputManager = nullptr;
 
-	renderEngine->Destroy();
-	delete renderEngine;
-	renderEngine = nullptr;
+	RenderEngine::Destroy();
 
 	window->Destroy();
 	delete window;
 	window = nullptr;
 }
 
-void GameManager::Run(){
+void GameManager::RunGameLoop(){
 	Timer timer = Timer();
-	timer.Start();
+	timer.Start(60U); //Start a 60FPS timer
 	//Main Game Loop
 	//If initialization was successful, isRunning will be true and the game loop will run
 	while(isRunning){
+		//Update the timer for this frame
+		timer.UpdateFrameTicks();
+
 		//If a quit event is triggered, PollInput will return false
 		if(inputManager->PollInput() == false){
 			break;
@@ -125,6 +143,7 @@ void GameManager::Run(){
 		//Draw the current frame
 		window->UpdateWindow();
 
-		SDL_Delay(timer.GetSleepTime(60U));
+		//Wait the appropriate amount of time before starting the next frame
+		timer.Delay();
 	}
 }

@@ -9,16 +9,18 @@
 #include "GameInterface.h"
 #include "../Graphics/RenderEngine.h"
 
-//We can rename this namespace to whatever, I just figured an actual name would be better than "Engine"
+//We can rename this namespace to whatever
+//I just figured an actual name would be better than "Engine"
 namespace Vault{
 	class GameManager{
 	public:
+		static void Run(GameInterface* gameInterface_);
+	private:
 		GameManager();
 		~GameManager();
-		bool Initialize(GameInterface* gameInterface_);
-		void Destroy();
-		void Run();
-	private:
+
+		static GameManager* instance;
+
 		Window* window;
 		InputManager* inputManager;
 		SceneManager* sceneManager;
@@ -26,6 +28,10 @@ namespace Vault{
 		GameInterface* gameInterface;
 		RenderEngine* renderEngine;
 		bool isRunning;
+
+		bool Initialize(GameInterface* gameInterface_);
+		void Destroy();
+		void RunGameLoop();
 	};
 }
 

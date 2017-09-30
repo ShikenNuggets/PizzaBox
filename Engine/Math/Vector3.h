@@ -38,8 +38,8 @@ namespace Vault{
 		static Vector3 Normalized(const Vector3& v_);
 
 		//Type conversion operators - courtesy of Scott
-		inline operator const float* () const;
-		inline operator float* ();
+		operator const float* () const;
+		operator float* ();
 	};
 }
 

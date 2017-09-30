@@ -177,7 +177,6 @@ copy $(SolutionDir)fmodStudio.dll $(TargetDir)</Command>
     <ClCompile Include="Engine\GameObject.cpp" />
     <ClCompile Include="Engine\Graphics\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\Mesh.cpp" />
-    <ClCompile Include="Engine\Graphics\Model.cpp" />
     <ClCompile Include="Engine\Graphics\RenderEngine.cpp" />
     <ClCompile Include="Engine\Core\InputManager.cpp" />
     <ClCompile Include="Engine\Core\SceneManager.cpp" />
@@ -209,7 +208,6 @@ copy $(SolutionDir)fmodStudio.dll $(TargetDir)</Command>
     <ClInclude Include="Engine\GameObject.h" />
     <ClInclude Include="Engine\Graphics\Camera.h" />
     <ClInclude Include="Engine\Graphics\Mesh.h" />
-    <ClInclude Include="Engine\Graphics\Model.h" />
     <ClInclude Include="Engine\Graphics\RenderEngine.h" />
     <ClInclude Include="Engine\Graphics\Vertex.h" />
     <ClInclude Include="Engine\Core\InputManager.h" />

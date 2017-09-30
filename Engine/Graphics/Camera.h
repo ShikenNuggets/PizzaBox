@@ -20,11 +20,14 @@ namespace Vault{
 		Matrix4 GetOrthographic() const;
 
 		Matrix4&  getProjectionMatrix();
+
+		Vector3 position;
+
 	private:
 		void UpdateCameraVectors();
 		Matrix4 projectionMatrix;
 
-		Vector3 position;
+		
 		Matrix4 perspective;
 		Matrix4 orthographic;
 		//Frustum

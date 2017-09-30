@@ -4,7 +4,6 @@
 #include "Transform.h"
 #include "Graphics\Shader.h"
 
-
 namespace Vault{
 	class Component{
 	public:
