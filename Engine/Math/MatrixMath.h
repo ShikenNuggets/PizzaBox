@@ -9,7 +9,7 @@ namespace Vault{
 	public:
 		static Matrix4 Translate(const Vector3& v_);
 		static Matrix4 Rotate(const Matrix4& m_, const float angle_, const Vector3& v_);
-		static Matrix4 Scale(const Matrix4& m_, const Vector3& v_);
+		static Matrix4 Scale(const Vector3& v_);
 
 		static Matrix4 lookAt(float eyeX, float eyeY, float eyeZ, float atX, float atY, float atZ, float upX, float upY, float upZ);
 		static Matrix4 lookAt(const Vector3& eye, const Vector3& at, const Vector3& up);

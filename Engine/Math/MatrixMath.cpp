@@ -81,11 +81,11 @@ Matrix4 MatrixMath::Rotate(const Matrix4& Mat, const float angle_, const Vector3
 	return m;
 }
 
-Matrix4 MatrixMath::Scale(const Matrix4& Mat, const Vector3& v_){
-	return Matrix4(Mat[0], Mat[1], Mat[2], Mat[3],
-		Mat[4], Mat[5], Mat[6], Mat[7],
-		Mat[8], Mat[9], Mat[10], Mat[11],
-		Mat[12], Mat[13], Mat[14], Mat[15]);
+Matrix4 MatrixMath::Scale(const Vector3& v_){
+	return Matrix4(	v_.x, 0.0f, 0.0f, 0.0f,
+					0.0f, v_.y, 0.0f, 0.0f,
+					0.0f, 0.0f, v_.z, 0.0f,
+					0.0f, 0.0f, 0.0f, 1.0f);
 }
 
 Matrix4 MatrixMath::Orthographic(const float left_, const float right_, const float bottom_, const float top_){
