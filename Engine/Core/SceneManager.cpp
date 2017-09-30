@@ -8,6 +8,9 @@ std::vector<Scene*> SceneManager::sceneList = std::vector<Scene*>();
 int SceneManager::currentSceneIndex = -1;
 
 bool SceneManager::Initialize(){
+	//These probably aren't necessary but it's best to play it safe
+	sceneList.clear();
+	sceneList.shrink_to_fit();
 	return true;
 }
 
@@ -19,6 +22,7 @@ void SceneManager::Destroy(){
 			scene = nullptr;
 		}
 	}
+
 	sceneList.clear();
 	sceneList.shrink_to_fit();
 }
@@ -48,7 +52,7 @@ void SceneManager::LoadScene(int sceneIndex_){
 	}
 
 	if(sceneIndex_ < 0){
-		//No need to load a new scene
+		//Don't load a new scene if a negative number was entered
 		currentSceneIndex = -1;
 	}else{
 		currentSceneIndex = sceneIndex_;
@@ -58,7 +62,7 @@ void SceneManager::LoadScene(int sceneIndex_){
 
 Scene* SceneManager::CurrentScene(){
 	if(currentSceneIndex < 0){
-		return nullptr;
+		return nullptr; //No scene is currently loaded
 	}else{
 		return sceneList[currentSceneIndex];
 	}
