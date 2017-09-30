@@ -17,10 +17,17 @@ void Rigidbody::Update(Transform* transform, float deltaTime){
 	forces = Vector3(0.0f, 0.0f, 0.0f);
 	forces = PhysicEngine::gravity * mass;
 	//add force here from keypress
-	
+	if (transform->GetPosition().y < -8.0f) {
+		velocity = Vector3(0.0f, 0.5f, 0.0f);
+		
+	}
+	if (transform->GetPosition().y > 10.0f) {
+		velocity = Vector3(0.0f, -0.5f, 0.0f);
+	}
 	acceleration = forces / mass;
-	velocity += acceleration*(deltaTime * deltaTime);
+	velocity += acceleration * (deltaTime * deltaTime);
 	transform->SetPosition(transform->GetPosition() + velocity);
+	//transform->SetRotation(Vault::Vector3(0.0f, 180.0f, 0.0f));
 }
 void Rigidbody::Render(Transform* transform, Shader* shader){}
 

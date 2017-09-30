@@ -11,9 +11,8 @@ namespace Vault {
 		Vector3 scale;
 		Vector3 position;
 	public:
-		Transform(Vector3 pos_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 rot_ = Vector3(0.0f, 0.0f, 0.0f),
-			Vector3 scale_ = Vector3(1.0f, 1.0f, 1.0f)) : position(pos_), rotation(rot_), scale(scale_) {};
-		~Transform() {}
+		Transform(Vector3 pos, Vector3 rot, Vector3 scale);
+		~Transform();
 
 		Matrix4 GetTransformation();
 
@@ -28,6 +27,8 @@ namespace Vault {
 		Vector3 GetScale();
 		void SetScale(Vector3 scale_);
 		void SetScale(float x, float y, float z);
+
+		Matrix4 initRotationM();
 	};
 }
 

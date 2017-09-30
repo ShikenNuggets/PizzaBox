@@ -45,7 +45,6 @@ void MeshRender::Render(Transform* transform, Shader* shader) {
 	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, RenderEngine::GetMainCamera()->getProjectionMatrix());
 	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, RenderEngine::GetMainCamera()->GetViewMatrix());
 	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, transform->GetTransformation());
-
 	/// Assigning the 4x4 modelMatrix to the 3x3 normalMatrix 
 	/// copies just the upper 3x3 of the modelMatrix
 	Matrix3 normalMatrix = transform->GetTransformation();

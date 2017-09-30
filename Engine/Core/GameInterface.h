@@ -8,7 +8,7 @@
 namespace Vault{
 	class GameInterface{
 	private:
-		GameObject root;
+		
 	public:
 		GameInterface(std::string name_) : name(name_){};
 		virtual ~GameInterface(){};
@@ -18,15 +18,8 @@ namespace Vault{
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
 
-		virtual void Input() {
-			root.Input();
-		}
-		virtual void Update(float deltaTime_) {
-			root.Update(deltaTime_);
-		}
-		GameObject GetRootObject() {
-			return root;
-		}
+		virtual void Input() = 0;
+		virtual void Update(float deltaTime_) = 0;
 	};
 }
 

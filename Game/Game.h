@@ -14,7 +14,7 @@ namespace GamePackage{
 		void Destroy();
 
 		void Input();
-		void Update();
+		void Update(float deltaTime_);
 		void Render();
 	};
 }

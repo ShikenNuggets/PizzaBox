@@ -16,7 +16,7 @@ bool Game::Initialize(){
 }
 void Game::Input() {
 }
-void Game::Update() {
+void Game::Update(float deltaTime_) {
 }
 void Game::Render() {
 }

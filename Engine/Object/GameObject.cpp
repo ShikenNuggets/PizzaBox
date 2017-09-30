@@ -4,7 +4,8 @@
 
 using namespace Vault;
 
-GameObject::GameObject() : transform(new Transform()), components(std::vector<Component*>()), childrens(std::vector<GameObject*>()) {}
+GameObject::GameObject() : transform(new Transform(Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))), 
+components(std::vector<Component*>()), childrens(std::vector<GameObject*>()) {}
 
 GameObject::~GameObject(){
 }
