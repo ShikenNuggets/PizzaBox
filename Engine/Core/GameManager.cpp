@@ -111,6 +111,7 @@ void GameManager::Run(){
 	//Main Game Loop
 	//If initialization was successful, isRunning will be true and the game loop will run
 	while(isRunning){
+		timer.UpdateFrameTicks();
 		//If a quit event is triggered, PollInput will return false
 		if(inputManager->PollInput() == false){
 			break;

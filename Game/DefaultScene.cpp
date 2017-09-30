@@ -1,5 +1,6 @@
 #include "DefaultScene.h"
 #include "../Engine/Graphics/MeshRender.h"
+#include "../Engine/Physic/Rigidbody.h"
 
 using namespace GamePackage;
 
@@ -8,6 +9,7 @@ DefaultScene::~DefaultScene(){}
 bool DefaultScene::Initialize(){
 	gameObjectList.push_back(new Vault::GameObject);
 	gameObjectList[0]->AddComponent(new Vault::MeshRender(/*material*/));
+	gameObjectList[0]->AddComponent(new Vault::Rigidbody(10));
 	gameObjectList[0]->GetTransform()->SetPosition(Vault::Vector3(0.0f, 0.0f, -10.0f));
 
 	gameObjectList.push_back(new Vault::GameObject);
