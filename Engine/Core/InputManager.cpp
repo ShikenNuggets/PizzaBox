@@ -1,20 +1,26 @@
 #include "InputManager.h"
 
+#include <iostream>
+
 using namespace Vault;
 
-//Initialize any variables to default values
-InputManager::InputManager(){
-}
-
-InputManager::~InputManager(){
-}
+InputManager* InputManager::instance = nullptr;
 
 bool InputManager::Initialize(){
+	if(instance != nullptr){
+		std::cout << "Warning: InputManager has already been initialized! Ending function prematurely to avoid memory leak." << std::endl;
+		return true;
+	}
+
+	instance = new InputManager();
 	return true;
 }
 
-//Not sure if we really need this, I doubt we'll be destroying this without destroying the whole engine
 void InputManager::Destroy(){
+	if(instance != nullptr){
+		delete instance;
+		instance = nullptr;
+	}
 }
 
 //Check all input events
@@ -36,4 +42,12 @@ bool InputManager::PollInput(){
 	}
 
 	return true;
+}
+
+//Initialize any variables to default values
+InputManager::InputManager(){
+}
+
+//This class has no pointer member variables so this doesn't need to do anything
+InputManager::~InputManager(){
 }

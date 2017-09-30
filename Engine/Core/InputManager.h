@@ -6,13 +6,13 @@
 namespace Vault{
 	class InputManager{
 	public:
+		static bool Initialize();
+		static void Destroy();
+		static bool PollInput();
+	private:
 		InputManager();
 		~InputManager();
-
-		bool Initialize();
-		void Destroy();
-
-		bool PollInput();
+		static InputManager* instance;
 	};
 }
 
