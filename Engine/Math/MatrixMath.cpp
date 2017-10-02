@@ -9,7 +9,7 @@ Matrix4 MatrixMath::Translate(const Vector3& v_){
 					v_.x, v_.y, v_.z, 1.0f);
 }
 
-Matrix4 MatrixMath::lookAt(float eyeX, float eyeY, float eyeZ,
+Matrix4 MatrixMath::LookAt(float eyeX, float eyeY, float eyeZ,
 	float atX, float atY, float atZ,
 	float upX, float upY, float upZ) {
 
@@ -47,8 +47,8 @@ Matrix4 MatrixMath::lookAt(float eyeX, float eyeY, float eyeZ,
 	return result;
 }
 
-Matrix4 MatrixMath::lookAt(const Vector3& eye, const Vector3& at, const Vector3& up) {
-	return lookAt(eye.x, eye.y, eye.z, at.x, at.y, at.z, up.x, up.y, up.z);
+Matrix4 MatrixMath::LookAt(const Vector3& eye, const Vector3& at, const Vector3& up) {
+	return LookAt(eye.x, eye.y, eye.z, at.x, at.y, at.z, up.x, up.y, up.z);
 }
 
 Matrix4 MatrixMath::Rotate(const Matrix4& Mat, const float angle_, const Vector3& v_){

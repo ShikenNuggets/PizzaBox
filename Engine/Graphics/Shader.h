@@ -2,27 +2,28 @@
 #define SHADER_H
 
 namespace Vault{
-		class Shader {
-		public:
-			Shader(const Shader&) = delete;
-			Shader(Shader&&) = delete;
-			Shader& operator = (const Shader&) = delete;
-			Shader& operator = (Shader&&) = delete;
+	class Shader{
+	public:
+		Shader(const char *vsFilename, const char *fsFilename, int numAttributes, ...);
+		~Shader();
+		unsigned int getProgram();
+		void Use();
+	private:
+		Shader(const Shader&) = delete;
+		Shader(Shader&&) = delete;
+		Shader& operator = (const Shader&) = delete;
+		Shader& operator = (Shader&&) = delete;
 
-			Shader(const char *vsFilename, const char *fsFilename, int numAttributes, ...);
-			~Shader();
-			unsigned int getProgram();
-		private:
-			char* readTextFile(const char *fileName);
-			void readCompileAttach(const char *vsFilename, const char *fsFilename);
-			void link();
+		char* readTextFile(const char *fileName);
+		void readCompileAttach(const char *vsFilename, const char *fsFilename);
+		void link();
 
-			void exploreUniforms();
+		void exploreUniforms();
 
-			unsigned int shader;
-			unsigned int vertShader;
-			unsigned int fragShader;
-		};
+		unsigned int shader;
+		unsigned int vertShader;
+		unsigned int fragShader;
+	};
+}
 
-} 
 #endif //!SHADER_H

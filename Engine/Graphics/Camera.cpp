@@ -2,58 +2,42 @@
 
 using namespace Vault;
 
-Camera::Camera(){	//this is just here so the program will stop annoying me
-	position = Vector3();
-	screenSize = Vector2();
-}
+//World up should always be (0, 1, 0)
+const Vector3 Camera::worldUpVector = Vector3(0.0f, 1.0f, 0.0f);
 
-Camera::Camera(Vector3 position_, Vector2 screenSize_)
-	:position(Vector3()), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(0.0f),
-	yaw(0.0f), pitch(0.0f), forwardVector(Vector3()), upVector(Vector3()), rightVector(Vector3()),
-	worldUpVector(Vector3()), screenSize(Vector2()), nearPlane(0.0f), farPlane(0.0f){
+Camera::Camera(const Vector3& position_, const Vector2& screenSize_)
+	: position(position_), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
+	yaw(0.0f), pitch(0.0f), forwardVector(Vector3(0.0f, 0.0f, -1.0f)), upVector(worldUpVector), rightVector(Vector3()),
+	screenSize(screenSize_), nearPlane(2.0f), farPlane(50.0f), projectionMatrix(Matrix4()){
 
-	position = position_;
-	screenSize = screenSize_;
-
-	//45 degress is usually a golden angle for field of view
-	fieldOfView = 45.0f;
-	//Make camera look into the screen
-	forwardVector = Vector3(0.0f, 0.0f, -1.0f);
-	//World up should always be (0, 1, 0)
-	worldUpVector = Vector3(0.0f, 1.0f, 0.0f);
-	//Setting the camera's up vector to equal the world's up
-	upVector = worldUpVector;
-
-	nearPlane = 2.0f;
-	farPlane = 50.0f;
-
-	perspective = MatrixMath::Perspective(fieldOfView, screenSize.x / screenSize.y, nearPlane, farPlane);
+	perspective = MatrixMath::Perspective(fieldOfView, (screenSize.x / screenSize.y), nearPlane, farPlane);
 	orthographic = MatrixMath::Orthographic(0.0f, screenSize.x, 0.0f, screenSize.y, -1.0f, 1.0f);
 
-	float aspect = float(screenSize_.x) / float(screenSize_.y);
-	projectionMatrix = MatrixMath::Orthographic(0.0f, 20.0f * aspect, 0.0f, 20.0f, 0.0f, 20.0f);
+	float aspect = (screenSize.x / screenSize.y);
+	//projectionMatrix = MatrixMath::Orthographic(0.0f, 20.0f * aspect, 0.0f, 20.0f, 0.0f, 20.0f);
+	projectionMatrix = MatrixMath::Perspective(60.0f, aspect, 0.1f, 100.0f);
 	UpdateCameraVectors();
 }
 
 Camera::~Camera(){}
 
-void Camera::SetPosition(Vector3 position_){
+void Camera::SetPosition(const Vector3& position_){
 	position = position_;
 	UpdateCameraVectors();
 }
 
-void Camera::SetRotation(GLfloat yaw_, GLfloat pitch_){
+void Camera::SetRotation(const GLfloat yaw_, const GLfloat pitch_){
 	yaw = yaw_;
 	pitch = pitch_;
 	UpdateCameraVectors();
 }
-Matrix4&  Camera::getProjectionMatrix()
-{
+
+Matrix4& Camera::GetProjectionMatrix(){
 	return projectionMatrix;
 }
 
 Matrix4 Camera::GetViewMatrix() const{
-	return MatrixMath::lookAt(position, position + forwardVector, upVector);
+	return MatrixMath::LookAt(position, position + forwardVector, upVector);
 }
 
 Matrix4 Camera::GetPerspective() const{

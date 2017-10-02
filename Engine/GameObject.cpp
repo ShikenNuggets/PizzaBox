@@ -8,12 +8,15 @@ GameObject::GameObject() : transform(new Transform()), components(std::vector<Co
 
 GameObject::~GameObject(){
 }
+
 void GameObject::AddChild(GameObject* child_) {
 	childrens.push_back(child_);
 }
+
 void GameObject::AddComponent(Component* component_) {
 	components.push_back(component_);
 }
+
 bool GameObject::Initialize(){
 	for(Component* component : components){
 		if(component->Initialize() == false){
@@ -35,6 +38,7 @@ void GameObject::Destroy(){
 	delete transform;
 	transform = nullptr;
 }
+
 void GameObject::Input() {
 	for (Component* component : components) {
 		component->Input(transform);
@@ -43,6 +47,7 @@ void GameObject::Input() {
 		Child->Input();
 	}
 }
+
 void GameObject::Render(Shader* shader) {
 	for (Component* component : components) {
 		component->Render(transform, shader );
@@ -51,6 +56,7 @@ void GameObject::Render(Shader* shader) {
 		Child->Render(shader);
 	}
 }
+
 void GameObject::Update(float deltaTime_){
 	for (Component* component : components) {
 		component->Update(transform);

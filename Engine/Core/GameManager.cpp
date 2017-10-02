@@ -6,11 +6,10 @@ using namespace Vault;
 
 //Static Instance
 GameManager* GameManager::instance = nullptr;
-std::string GameManager::name = "VaultEngine";
 
 //Initialize all member variables to default values here
 //We don't necessarily need to do this for every variable, but it's generally a good idea to do it anyway
-GameManager::GameManager() : inputManager(nullptr), sceneManager(nullptr), audioManager(nullptr), gameInterface(nullptr), isRunning(false){
+GameManager::GameManager() : name("VaultEngine"), inputManager(nullptr), sceneManager(nullptr), audioManager(nullptr), gameInterface(nullptr), isRunning(false){
 }
 
 //We use Destroy to clean up the memory for this, so we don't need to put anything in here
@@ -33,19 +32,24 @@ void GameManager::Run(GameInterface* gameInterface_){
 	instance = nullptr;
 }
 
+void GameManager::Stop(){
+	instance->isRunning = false;
+}
+
 std::string GameManager::Name(){
-	return name;
+	return instance->name;
 }
 
 //If any initializations fail, stop and return false
 //If everything works, return true
-bool GameManager::Initialize(GameInterface* gameInterface_) {
+bool GameManager::Initialize(GameInterface* gameInterface_){
 	//If no game is passed in, there's no point in initializing the engine
 	if(gameInterface_ == nullptr){
 		std::cout << "Error: No GameInterface found!" << std::endl;
 		return false;
 	}else{
 		gameInterface = gameInterface_;
+		name = gameInterface->name;
 	}
 
 	//Create and initialize the RenderEngine (pass in Window Width and Height)
@@ -114,16 +118,13 @@ void GameManager::RunGameLoop(){
 	while(isRunning){
 		//Update the timer for this frame
 		timer.UpdateFrameTicks();
-
-		//If a quit event is triggered, PollInput will return false
-		if(inputManager->PollInput() == false){
-			break;
-		}
-
-		audioManager->Update();
-
 		//To use the time between the last frame and this frame
 		//timer.GetDeltaTime();
+
+		//Check all input for this frame
+		//If a quit event is triggered, PollInput will call GameManager::Stop()
+		//This should be the first thing that happens after updating the timer
+		inputManager->PollInput();
 
 		//Other things that need to happen here (no particular order)
 		//Run 'Update' on any custom game logic
@@ -132,8 +133,11 @@ void GameManager::RunGameLoop(){
 		//Test and resolve collision
 		//Update animation
 
+		//Update the Audio Engine
+		audioManager->Update();
+
 		//Render all renderable objects in the current scene
-		//Draw the rendered frame to the window
+		//Render the rendered frame to the window
 		renderEngine->Render();
 
 		//Wait the appropriate amount of time before starting the next frame

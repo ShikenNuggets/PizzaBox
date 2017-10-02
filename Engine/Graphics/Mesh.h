@@ -17,7 +17,7 @@ namespace Vault{
 		std::vector<Vector2> uvCoords;
 		std::vector<GLuint> indices;
 
-		void Draw() const;
+		void Render() const;
 	private:
 		GLuint VAO, VBO;		//VBO: Vertex Buffer Object / VAO: Vertex Array Object
 		void GenerateBuffers();

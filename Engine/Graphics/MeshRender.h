@@ -4,7 +4,7 @@
 #include "../Transform.h"
 #include "Mesh.h"
 #include "../Component.h"
-#include "Material.h"
+//#include "Material.h"
 
 namespace Vault{
 	class MeshRender : public Component{
@@ -20,7 +20,7 @@ namespace Vault{
 		void Render(Transform* transform, Shader* shader);
 	private:
 		std::vector<Mesh*> subMesh;
-		Material material;
+		//Material material;
 	};
 }
 

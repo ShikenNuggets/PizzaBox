@@ -24,7 +24,7 @@ void ResourceManager::Destroy(){
 }
 
 //TODO
-void ResourceManager::TextureLoader(){
+void ResourceManager::LoadTexture(){
 }
 
 //Initialize any member variables to default values

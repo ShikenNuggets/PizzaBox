@@ -8,7 +8,7 @@ namespace Vault{
 	public:
 		static bool Initialize();
 		static void Destroy();
-		static bool PollInput();
+		static void PollInput();
 	private:
 		InputManager();
 		~InputManager();

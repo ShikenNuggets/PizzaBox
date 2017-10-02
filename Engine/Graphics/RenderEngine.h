@@ -3,9 +3,7 @@
 
 #include "../GameObject.h"
 #include "Shader.h"
-
 #include "../Core/Window.h"
-
 #include "../Core/Scene.h"
 #include "../Core/SceneManager.h"
 

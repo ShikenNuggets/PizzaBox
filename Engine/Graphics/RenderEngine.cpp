@@ -14,9 +14,6 @@ float RenderEngine::screenWidth = 800;
 float RenderEngine::screenHeight = 600;
 
 bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_){
-	screenWidth = static_cast<float>(screenWidth_);
-	screenHeight = static_cast<float>(screenHeight_);
-
 	//Create and initialize a Window
 	window = new Window(GameManager::Name(), 800, 600);
 	if(window->Initialize() == false){
@@ -33,7 +30,9 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 	glEnable(GL_TEXTURE_2D);
 	glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
 	
-	mainCamera = new Camera(Vector3(0.0f, -5.0f, -20.0f), Vector2(screenWidth, screenHeight));
+	screenWidth = static_cast<float>(screenWidth_);
+	screenHeight = static_cast<float>(screenHeight_);
+	mainCamera = new Camera(Vector3(0.0f, 0.0f, 10.0f), Vector2(screenWidth, screenHeight));
 
 	shader = new Shader("Engine/Shaders/phongVert.glsl", "Engine/Shaders/phongFrag.glsl", 
 		3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
@@ -42,9 +41,11 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 }
 
 void RenderEngine::Destroy(){
-	window->Destroy();
-	delete window;
-	window = nullptr;
+	if(window != nullptr){
+		window->Destroy();
+		delete window;
+		window = nullptr;
+	}
 }
 
 void RenderEngine::Render(){
@@ -56,7 +57,7 @@ void RenderEngine::Render(){
 		currentScene->gameObjectList[i]->Render(shader);
 	}
 
-	//Draw the rendered frame to the window
+	//Render the rendered frame to the window
 	window->UpdateWindow();
 }
 

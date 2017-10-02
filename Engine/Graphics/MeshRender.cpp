@@ -1,12 +1,15 @@
 #include "MeshRender.h"
+
 #include "../../ObjLoader.h"
 #include "RenderEngine.h"
 #include "../Math/Matrix3.h"
+
 using namespace Vault;
 
 MeshRender::MeshRender(/*Material material_*/) { //: material(material_){
-	LoadMesh("sphere.obj");
+	LoadMesh("cube.obj");
 }
+
 MeshRender::~MeshRender(){}
 
 bool MeshRender::Initialize(){
@@ -44,7 +47,7 @@ void MeshRender::Render(Transform* transform, Shader* shader){
 
 	glUseProgram(shader->getProgram());
 
-	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, RenderEngine::GetMainCamera()->getProjectionMatrix());
+	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, RenderEngine::GetMainCamera()->GetProjectionMatrix());
 	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, RenderEngine::GetMainCamera()->GetViewMatrix());
 	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, modelMatrix);
 
@@ -57,6 +60,6 @@ void MeshRender::Render(Transform* transform, Shader* shader){
 	glUniformMatrix3fv(lightPosID, 1, GL_FALSE, lightPos);
 
 	for (Mesh* mesh : subMesh) {
-		mesh->Draw();
+		mesh->Render();
 	}
 }

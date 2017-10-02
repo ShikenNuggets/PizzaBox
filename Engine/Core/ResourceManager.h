@@ -11,7 +11,7 @@ namespace Vault{
 		static bool Initialize();
 		static void Destroy();
 
-		static void TextureLoader();
+		static void LoadTexture();
 	private:
 		ResourceManager();
 		~ResourceManager();

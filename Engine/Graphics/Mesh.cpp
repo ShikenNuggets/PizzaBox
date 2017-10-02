@@ -11,6 +11,7 @@ Mesh::Mesh(std::vector<Vector3> vertList_, std::vector<Vector3> norm_, std::vect
 
 	this->GenerateBuffers();
 }
+
 Mesh::~Mesh(){
 	//Delete the VAO & VBO from the GPU and clear their data
 	glDeleteVertexArrays(1, &VAO);
@@ -18,9 +19,9 @@ Mesh::~Mesh(){
 }
 
 void Mesh::GenerateBuffers(){
-#define VERTEX_LENGTH 	(vertexList.size() * (sizeof(Vector3))) 
-#define NORMAL_LENGTH 	(vertexList.size() * (sizeof(Vector3))) 
-#define TEXCOORD_LENGTH (vertexList.size() * (sizeof(Vector2)))
+	#define VERTEX_LENGTH 	(vertexList.size() * (sizeof(Vector3))) 
+	#define NORMAL_LENGTH 	(vertexList.size() * (sizeof(Vector3))) 
+	#define TEXCOORD_LENGTH (vertexList.size() * (sizeof(Vector2)))
 
 	/// Create and initialize vertex buffer object VBO
 	glGenVertexArrays(1, &VAO);
@@ -51,16 +52,16 @@ void Mesh::GenerateBuffers(){
 	glBindVertexArray(0); // Disable the VBO  
 	glEnableVertexAttribArray(0); // Disable the VAO
 
-#undef VERTEX_LENGTH
-#undef NORMAL_LENGTH
-#undef TEXCOORD_LENGTH
+	#undef VERTEX_LENGTH
+	#undef NORMAL_LENGTH
+	#undef TEXCOORD_LENGTH
 }
 
-void Mesh::Draw() const{
+void Mesh::Render() const{
 	//Bind the VAO that you want to use for drawing
 	glBindVertexArray(VAO);
 
-	//Draw the array stored in the bound VAO
+	//Render the array stored in the bound VAO
 	glDrawArrays(GL_TRIANGLES, 0, vertexList.size());
 
 	//Clear the vertex array for future use

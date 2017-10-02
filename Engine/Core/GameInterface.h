@@ -2,7 +2,6 @@
 #define GAME_INTERFACE_H
 
 #include <string>
-#include "../GameObject.h"
 
 namespace Vault{
 	class GameInterface{
@@ -14,10 +13,6 @@ namespace Vault{
 
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
-
-		//These don't seem to be needed
-		//virtual void Input(){}
-		//virtual void Update(float deltaTime_){}
 	};
 }
 
