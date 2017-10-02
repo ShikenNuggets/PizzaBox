@@ -8,7 +8,7 @@
 namespace Vault{
 	class MeshRender : public Component {
 	public:
-		MeshRender(/*Material material_*/);
+		MeshRender(const char* path);
 		~MeshRender();
 
 		bool Initialize();

@@ -12,6 +12,9 @@ GameObject::~GameObject(){
 void GameObject::AddChild(GameObject* child_) {
 	childrens.push_back(child_);
 }
+GameObject* GameObject::GetChild(/*int index*/) {
+	return childrens[0];
+}
 void GameObject::AddComponent(Component* component_) {
 	components.push_back(component_);
 }

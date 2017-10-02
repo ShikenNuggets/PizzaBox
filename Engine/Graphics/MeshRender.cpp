@@ -5,12 +5,12 @@
 
 using namespace Vault;
 
-MeshRender::MeshRender(/*Material material_*/) { //: material(material_){
-	LoadMesh("chair.obj");
+MeshRender::MeshRender(const char* path) { //: material(material_){
+	LoadMesh(path);
 	viewMatrix = (viewMatrix[0] = 1.0f,   viewMatrix[4] = 0.0f,   viewMatrix[8] = 0.0f,   viewMatrix[12] = 0.0f,
-	viewMatrix[1] = 0.0f,   viewMatrix[5] = 1.0f,   viewMatrix[9] = 0.0f,   viewMatrix[13] = 0.0f,
-	viewMatrix[2] = 0.0f,   viewMatrix[6] = 0.0f,   viewMatrix[10] = 1.0f,   viewMatrix[14] = 0.0f,
-	viewMatrix[3] = 0.0f,   viewMatrix[7] = 0.0f,   viewMatrix[11] = 0.0f,   viewMatrix[15] = 1.0f);
+				  viewMatrix[1] = 0.0f,   viewMatrix[5] = 1.0f,   viewMatrix[9] = 0.0f,   viewMatrix[13] = 0.0f,
+				  viewMatrix[2] = 0.0f,   viewMatrix[6] = 0.0f,   viewMatrix[10] = 1.0f,   viewMatrix[14] = 0.0f,
+				  viewMatrix[3] = 0.0f,   viewMatrix[7] = 0.0f,   viewMatrix[11] = 0.0f,   viewMatrix[15] = 1.0f);
 }
 MeshRender::~MeshRender() {}
 
@@ -35,6 +35,7 @@ void MeshRender::Destroy() {}
 void MeshRender::Input(Transform* transform) {}
 
 void MeshRender::Update(Transform* transform,float deltaTime_) {}
+
 void MeshRender::Render(Transform* transform, Shader* shader) {
 	shader->getProgram();
 	/// Get the locations of the of various uniforms

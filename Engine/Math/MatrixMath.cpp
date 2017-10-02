@@ -54,6 +54,7 @@ Matrix4 MatrixMath::lookAt(const Vector3& eye, const Vector3& at, const Vector3&
 Matrix4 MatrixMath::Rotate(const Matrix4& Mat, const float angle_, const Vector3& v_) {
 	float cosang, sinang, cosm, TempAngle;
 	Vector3 rotAxis(v_.x, v_.y, v_.z);
+	
 	rotAxis = VaultMath::normalize(rotAxis);
 	TempAngle = VaultMath::ConvertToRadians(angle_);
 	cosang = cos(TempAngle);

@@ -11,6 +11,11 @@ namespace Vault {
 		Vector3 scale;
 		Vector3 position;
 		float angle;
+
+		Matrix4 postionMatrix;
+		Matrix4 rotationMatrix;
+		Matrix4 scaleMatrix;
+
 	public:
 		Transform(Vector3 pos, Vector3 rot, Vector3 scale);
 		~Transform();
@@ -29,8 +34,8 @@ namespace Vault {
 		void SetScale(Vector3 scale_);
 		void SetScale(float x, float y, float z);
 
-		Matrix4 initRotationM();
-		//Matrix4 initRotationM();			use if rotation is used once
+		Matrix4 InitRotationM();
+		Matrix4 InitIdentity();			
 	};
 }
 
