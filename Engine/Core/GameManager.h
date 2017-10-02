@@ -21,7 +21,6 @@ namespace Vault{
 		~GameManager();
 		static GameManager* instance;
 
-		SceneManager* sceneManager;
 		GameInterface* gameInterface;
 
 		bool isRunning;

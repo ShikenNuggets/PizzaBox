@@ -9,7 +9,7 @@ GameManager* GameManager::instance = nullptr;
 
 //Initialize all member variables to default values here
 //We don't necessarily need to do this for every variable, but it's generally a good idea to do it anyway
-GameManager::GameManager() : name("VaultEngine"), sceneManager(nullptr), gameInterface(nullptr), isRunning(false){
+GameManager::GameManager() : name("VaultEngine"), gameInterface(nullptr), isRunning(false){
 }
 
 //We use Destroy to clean up the memory for this, so we don't need to put anything in here
@@ -109,7 +109,9 @@ void GameManager::RunGameLoop(){
 	//If initialization was successful, isRunning will be true and the game loop will run
 	while(isRunning){
 		//Update the timer for this frame
+		//This should be the first thing that happens
 		timer.UpdateFrameTicks();
+
 		//To use the time between the last frame and this frame
 		//timer.GetDeltaTime();
 
@@ -130,9 +132,11 @@ void GameManager::RunGameLoop(){
 
 		//Render all renderable objects in the current scene
 		//Render the rendered frame to the window
+		//This should be the last thing that happens before delaying the timer
 		RenderEngine::Render();
 
 		//Wait the appropriate amount of time before starting the next frame
+		//This should be the last thing that happens in the game loop
 		timer.Delay();
 	}
 }
