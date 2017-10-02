@@ -24,7 +24,6 @@ namespace Vault{
 		RenderEngine* renderEngine;
 		InputManager* inputManager;
 		SceneManager* sceneManager;
-		AudioManager* audioManager;
 		GameInterface* gameInterface;
 
 		bool isRunning;

@@ -13,25 +13,20 @@
 namespace Vault{
 	class AudioManager{
 	public:
-		static AudioManager* Instance();
 		static bool Initialize();
 		static void Destroy();
 
-		void Update();
+		static void Update();
 
-		FMOD::Studio::System* StudioSystem();
-		FMOD::System* System();
+		static FMOD::Studio::System* StudioSystem();
+		static FMOD::System* System();
 	private:
-		AudioManager();
-		~AudioManager();
-		static AudioManager* instance;
+		static FMOD::Studio::System* studioSystem;
+		static FMOD::System* system;
 
-		FMOD::Studio::System* studioSystem;
-		FMOD::System* system;
+		static std::vector<AudioListener*> audioListeners;
 
-		std::vector<AudioListener*> audioListeners;
-
-		void ReverbEffect();
+		static void ReverbEffect();
 	};
 }
 

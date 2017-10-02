@@ -9,7 +9,7 @@ GameManager* GameManager::instance = nullptr;
 
 //Initialize all member variables to default values here
 //We don't necessarily need to do this for every variable, but it's generally a good idea to do it anyway
-GameManager::GameManager() : name("VaultEngine"), inputManager(nullptr), sceneManager(nullptr), audioManager(nullptr), gameInterface(nullptr), isRunning(false){
+GameManager::GameManager() : name("VaultEngine"), inputManager(nullptr), sceneManager(nullptr), gameInterface(nullptr), isRunning(false){
 }
 
 //We use Destroy to clean up the memory for this, so we don't need to put anything in here
@@ -52,27 +52,26 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		name = gameInterface->name;
 	}
 
-	//Create and initialize the RenderEngine (pass in Window Width and Height)
+	//Initialize the RenderEngine (pass in width and height for the Window)
 	if(RenderEngine::Initialize(800, 600) == false){
 		std::cout << "Error: RenderEngine could not be initialized!" << std::endl;
 		return false;
 	}
 
-	//Create and initialize the InputManager
+	//Initialize the InputManager
 	if(InputManager::Initialize() == false){
 		std::cout << "Error: InputManager could not be initialized!" << std::endl;
 		return false;
 	}
 
-	//Create and Initialize the SceneManager
+	//Initialize the SceneManager
 	if(SceneManager::Initialize() == false){
 		std::cout << "Error: SceneManager could not be initialized!" << std::endl;
 		return false;
 	}
 
-	//Create and Initialize the AudioManager
-	audioManager = AudioManager::Instance();
-	if(audioManager->Initialize() == false){
+	//Initialize the AudioManager
+	if(AudioManager::Initialize() == false){
 		std::cout << "Error: AudioManager could not be initialized!" << std::endl;
 		return false;
 	}
@@ -99,7 +98,6 @@ void GameManager::Destroy(){
 
 	//AudioManger is static, so the static function will delete it
 	AudioManager::Destroy();
-	audioManager = nullptr;
 
 	SceneManager::Destroy();
 
@@ -134,7 +132,7 @@ void GameManager::RunGameLoop(){
 		//Update animation
 
 		//Update the Audio Engine
-		audioManager->Update();
+		AudioManager::Update();
 
 		//Render all renderable objects in the current scene
 		//Render the rendered frame to the window

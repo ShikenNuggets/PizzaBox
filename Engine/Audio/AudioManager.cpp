@@ -2,40 +2,28 @@
 
 using namespace Vault;
 
-AudioManager* AudioManager::instance = nullptr;
-
-AudioManager::AudioManager() : studioSystem(nullptr){
-}
-
-AudioManager::~AudioManager(){
-}
-
-AudioManager* AudioManager::Instance(){
-	if(instance == nullptr){
-		instance = new AudioManager();
-	}
-
-	return instance;
-}
+FMOD::Studio::System* AudioManager::studioSystem = nullptr;
+FMOD::System* AudioManager::system = nullptr;
+std::vector<AudioListener*> AudioManager::audioListeners = std::vector<AudioListener*>();
 
 bool AudioManager::Initialize(){
 	FMOD_RESULT result;
 
 	//Create the FMOD Studio System and check if the operation was successful
-	result = FMOD::Studio::System::create(&(Instance()->studioSystem));
+	result = FMOD::Studio::System::create(&studioSystem);
 	if(result != FMOD_OK){
 		std::cout << "Error: FMOD Studio System could not be created! FMOD ERROR: " << result << std::endl;
 		return false;
 	}
 
-	result = Instance()->studioSystem->getLowLevelSystem(&(Instance()->system));
+	result = studioSystem->getLowLevelSystem(&system);
 	if(result != FMOD_OK){
 		std::cout << "Error: Could not get the Low Level System! FMOD ERROR: " << result << std::endl;
 		return false;
 	}
 
 	unsigned int version;
-	result = Instance()->system->getVersion(&version);
+	result = system->getVersion(&version);
 	if(result != FMOD_OK){
 		std::cout << "Error: FMOD Studio System version could not be found! FMOD ERROR: " << result << std::endl;
 		return false;
@@ -50,7 +38,7 @@ bool AudioManager::Initialize(){
 	//system->setAdvancedSettings(FMOD_STUDIO_ADVANCEDSETTINGS);
 
 	//Initialize the FMOD studio system and check if the operation was successful
-	result = Instance()->studioSystem->initialize(1024, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, 0);
+	result = studioSystem->initialize(1024, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, 0);
 	if(result != FMOD_OK){
 		std::cout << "Error: FMOD Studio System could not be initialized! FMOD ERROR: " << result << std::endl;
 		return false;
@@ -63,21 +51,28 @@ bool AudioManager::Initialize(){
 }
 
 void AudioManager::Destroy(){
-	if(instance == nullptr){
-		return;
-	}
-
 	FMOD_RESULT result;
-	result = Instance()->studioSystem->release();
-	if(result != FMOD_OK){
-		std::cout << "Error: FMOD Studio System was not released! FMOD ERROR: " << result << std::endl;
+
+	if(studioSystem != nullptr){
+		result = studioSystem->release();
+		if(result != FMOD_OK){
+			std::cout << "Error: FMOD Studio System was not released! FMOD ERROR: " << result << std::endl;
+		}
+
+		studioSystem = nullptr;
+		system = nullptr;
 	}
 
-	Instance()->studioSystem = nullptr;
-	Instance()->system = nullptr;
+	for(int i = 0; i < audioListeners.size(); i++){
+		if(audioListeners[i] != nullptr){
+			audioListeners[i]->Destroy();
+			delete audioListeners[i];
+			audioListeners[i] = nullptr;
+		}
+	}
 
-	delete instance;
-	instance = nullptr;
+	audioListeners.clear();
+	audioListeners.shrink_to_fit();
 }
 
 void AudioManager::Update(){
@@ -91,24 +86,6 @@ void AudioManager::Update(){
 	}
 
 	studioSystem->update();
-}
-
-void AudioManager::ReverbEffect(){
-	//Some random code I found for making a reverb effect
-	//No idea how to actually implement it though, so it stays private for now
-	FMOD_RESULT result;
-
-	FMOD::Reverb3D* reverb;
-	result = system->createReverb3D(&reverb);
-	reverb->setProperties(new FMOD_REVERB_PROPERTIES(FMOD_PRESET_CONCERTHALL));
-
-	FMOD_VECTOR pos = { -10.0f, 0.0f, 0.0f };
-	float mindist = 10.0f;
-	float maxdist = 20.0f;
-	reverb->set3DAttributes(&pos, mindist, maxdist);
-
-	FMOD_VECTOR listenerpos  = { 0.0f, 0.0f, -1.0f };
-	system->set3DListenerAttributes(0, &listenerpos, 0, 0, 0);
 }
 
 FMOD::Studio::System* AudioManager::StudioSystem(){

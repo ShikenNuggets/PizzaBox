@@ -2,13 +2,15 @@
 
 using namespace Vault;
 
-AudioListener::AudioListener() : position(), velocity(), forwardVector(), upVector(){
+AudioListener::AudioListener() : position(Vector3(0.0f, 0.0f, 0.0f)), velocity(Vector3(0.0f, 0.0f, 0.0f)), forwardVector(Vector3(0.0f, 0.0f, -1.0f)), upVector(Vector3(0.0f, 1.0f, 0.0f)){
 }
 
 AudioListener::~AudioListener(){
 }
 
 bool AudioListener::Initialize(){
+	forwardVector.Normalize();
+	upVector.Normalize();
 	return true;
 }
 
