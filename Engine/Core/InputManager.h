@@ -9,10 +9,6 @@ namespace Vault{
 		static bool Initialize();
 		static void Destroy();
 		static void PollInput();
-	private:
-		InputManager();
-		~InputManager();
-		static InputManager* instance;
 	};
 }
 

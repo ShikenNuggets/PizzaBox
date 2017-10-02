@@ -9,7 +9,7 @@ GameManager* GameManager::instance = nullptr;
 
 //Initialize all member variables to default values here
 //We don't necessarily need to do this for every variable, but it's generally a good idea to do it anyway
-GameManager::GameManager() : name("VaultEngine"), inputManager(nullptr), sceneManager(nullptr), gameInterface(nullptr), isRunning(false){
+GameManager::GameManager() : name("VaultEngine"), sceneManager(nullptr), gameInterface(nullptr), isRunning(false){
 }
 
 //We use Destroy to clean up the memory for this, so we don't need to put anything in here
@@ -96,15 +96,9 @@ void GameManager::Destroy(){
 	gameInterface->Destroy();
 	gameInterface = nullptr;
 
-	//AudioManger is static, so the static function will delete it
 	AudioManager::Destroy();
-
 	SceneManager::Destroy();
-
-	//InputManager is static, so the static function will delete it
 	InputManager::Destroy();
-	inputManager = nullptr;
-
 	RenderEngine::Destroy();
 }
 
@@ -122,7 +116,7 @@ void GameManager::RunGameLoop(){
 		//Check all input for this frame
 		//If a quit event is triggered, PollInput will call GameManager::Stop()
 		//This should be the first thing that happens after updating the timer
-		inputManager->PollInput();
+		InputManager::PollInput();
 
 		//Other things that need to happen here (no particular order)
 		//Run 'Update' on any custom game logic
@@ -136,7 +130,7 @@ void GameManager::RunGameLoop(){
 
 		//Render all renderable objects in the current scene
 		//Render the rendered frame to the window
-		renderEngine->Render();
+		RenderEngine::Render();
 
 		//Wait the appropriate amount of time before starting the next frame
 		timer.Delay();

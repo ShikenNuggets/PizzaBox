@@ -21,8 +21,6 @@ namespace Vault{
 		~GameManager();
 		static GameManager* instance;
 
-		RenderEngine* renderEngine;
-		InputManager* inputManager;
 		SceneManager* sceneManager;
 		GameInterface* gameInterface;
 
