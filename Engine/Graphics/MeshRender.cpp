@@ -1,6 +1,6 @@
 #include "MeshRender.h"
 
-#include "../../ObjLoader.h"
+#include "../ObjLoader.h"
 #include "RenderEngine.h"
 #include "../Math/Matrix3.h"
 

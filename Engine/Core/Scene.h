@@ -1,7 +1,7 @@
 #ifndef SCENE_H
 #define SCENE_H
 
-#include "../GameObject.h"
+#include "../Object/GameObject.h"
 
 namespace Vault{
 	class Scene{

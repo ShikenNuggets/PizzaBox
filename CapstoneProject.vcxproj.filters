@@ -2,7 +2,6 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <ClCompile Include="Engine\Core\GameManager.cpp" />
-    <ClCompile Include="Engine\GameObject.cpp" />
     <ClCompile Include="Engine\Graphics\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\Mesh.cpp" />
     <ClCompile Include="Engine\Core\InputManager.cpp" />
@@ -23,16 +22,16 @@
     <ClCompile Include="Engine\Audio\AudioSource.cpp" />
     <ClCompile Include="Engine\Graphics\RenderEngine.cpp" />
     <ClCompile Include="Engine\Graphics\MeshRender.cpp" />
-    <ClCompile Include="Engine\Transform.cpp" />
     <ClCompile Include="Engine\Graphics\Material.cpp" />
     <ClCompile Include="Engine\Graphics\Texture.cpp" />
     <ClCompile Include="Engine\Core\ResourceManager.cpp" />
-    <ClCompile Include="ObjLoader.cpp" />
+    <ClCompile Include="Engine\ObjLoader.cpp" />
+    <ClCompile Include="Engine\Object\GameObject.cpp" />
+    <ClCompile Include="Engine\Object\Transform.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
     <ClInclude Include="Engine\Core\GameManager.h" />
-    <ClInclude Include="Engine\GameObject.h" />
     <ClInclude Include="Engine\Graphics\Camera.h" />
     <ClInclude Include="Engine\Graphics\Mesh.h" />
     <ClInclude Include="Engine\Graphics\Vertex.h" />
@@ -53,7 +52,6 @@
     <ClInclude Include="Game\DefaultScene.h" />
     <ClInclude Include="Game\Game.h" />
     <ClInclude Include="Engine\Graphics\Shader.h" />
-    <ClInclude Include="Engine\Transform.h" />
     <ClInclude Include="Engine\Audio\AudioListener.h" />
     <ClInclude Include="Engine\Audio\AudioManager.h" />
     <ClInclude Include="Engine\Audio\AudioSource.h" />
@@ -62,7 +60,9 @@
     <ClInclude Include="Engine\Graphics\Material.h" />
     <ClInclude Include="Engine\Graphics\Texture.h" />
     <ClInclude Include="Engine\Core\ResourceManager.h" />
-    <ClInclude Include="ObjLoader.h" />
-    <ClInclude Include="Engine\Component.h" />
+    <ClInclude Include="Engine\ObjLoader.h" />
+    <ClInclude Include="Engine\Object\Component.h" />
+    <ClInclude Include="Engine\Object\GameObject.h" />
+    <ClInclude Include="Engine\Object\Transform.h" />
   </ItemGroup>
 </Project>
