@@ -7,15 +7,15 @@ const Vector3 Camera::worldUpVector = Vector3(0.0f, 1.0f, 0.0f);
 
 Camera::Camera(const Vector3& position_, const Vector2& screenSize_)
 	: position(position_), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
-	yaw(0.0f), pitch(0.0f), forwardVector(Vector3(0.0f, 0.0f, -1.0f)), upVector(worldUpVector), rightVector(Vector3()),
+	yaw(90.0f), pitch(0.0f), forwardVector(Vector3(0.0f, 0.0f, -1.0f)), upVector(worldUpVector), rightVector(Vector3()),
 	screenSize(screenSize_), nearPlane(2.0f), farPlane(50.0f), projectionMatrix(Matrix4()){
 
 	perspective = MatrixMath::Perspective(fieldOfView, (screenSize.x / screenSize.y), nearPlane, farPlane);
 	orthographic = MatrixMath::Orthographic(0.0f, screenSize.x, 0.0f, screenSize.y, -1.0f, 1.0f);
 
 	float aspect = (screenSize.x / screenSize.y);
-	//projectionMatrix = MatrixMath::Orthographic(0.0f, 20.0f * aspect, 0.0f, 20.0f, 0.0f, 20.0f);
-	projectionMatrix = MatrixMath::Perspective(60.0f, aspect, 0.1f, 100.0f);
+	projectionMatrix = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f, -10.0f, 10.0f);
+	//projectionMatrix = MatrixMath::Perspective(60.0f, aspect, 0.1f, 100.0f);
 	UpdateCameraVectors();
 }
 
