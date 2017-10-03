@@ -42,30 +42,30 @@ void GameObject::Destroy(){
 }
 
 void GameObject::Input() {
-	for (Component* component : components) {
-		component->Input(transform);
-	}
-	for (GameObject* Child : childrens) {
-		Child->Input();
-	}
+	//for (Component* component : components) {
+	//	component->Input(transform);
+	//}
+	//for (GameObject* Child : childrens) {
+	//	Child->Input();
+	//}
 }
 
 void GameObject::Render(Shader* shader) {
-	for (Component* component : components) {
-		component->Render(transform, shader );
-	}
-	for (GameObject* Child : childrens) {
-		Child->Render(shader);
-	}
+	//for (Component* component : components) {
+	//	component->Render(transform, shader );
+	//}
+	//for (GameObject* Child : childrens) {
+	//	Child->Render(shader);
+	//}
 }
 
 void GameObject::Update(float deltaTime_){
-	for (Component* component : components) {
-		component->Update(transform);
-	}
-	for(GameObject* Child : childrens){
-		Child->Update(deltaTime_);
-	}
+	//for (Component* component : components) {
+	//	component->Update(transform);
+	//}
+	//for(GameObject* Child : childrens){
+	//	Child->Update(deltaTime_);
+	//}
 }
 
 Transform* GameObject::GetTransform() {

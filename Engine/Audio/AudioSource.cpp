@@ -53,10 +53,10 @@ void AudioSource::PlayOnce(){
 		std::cout << "Error! Sound could not be played! FMOD Error: " << result << std::endl;
 	}
 
-	const FMOD_VECTOR position = { 0.0f, 0.0f, 0.0f }; //Position in 3D space
-	const FMOD_VECTOR velocity = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
+	const FMOD_VECTOR _pos = { position.x, position.y, position.z }; //Position in 3D space
+	const FMOD_VECTOR _vel = { velocity.x, velocity.y, velocity.z }; //Velocity in m/s
 
-	result = channel->set3DAttributes(&position, &velocity);
+	result = channel->set3DAttributes(&_pos, &_vel);
 	if(result != FMOD_OK){
 		std::cout << "Error! Channel attributes could not be set! FMOD Error: " << result << std::endl;
 	}
@@ -79,10 +79,10 @@ void AudioSource::PlayContinuous(){
 		std::cout << "Error! Sound could not be played! FMOD Error: " << result << std::endl;
 	}
 
-	const FMOD_VECTOR position = { 0.0f, 0.0f, 0.0f }; //Position in 3D space
-	const FMOD_VECTOR velocity = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
+	const FMOD_VECTOR _position = { position.x, position.y, position.z }; //Position in 3D space
+	const FMOD_VECTOR _velocity = { velocity.x, velocity.y, velocity.z }; //Velocity in m/s
 
-	result = channel->set3DAttributes(&position, &velocity);
+	result = channel->set3DAttributes(&_position, &_velocity);
 	if(result != FMOD_OK){
 		std::cout << "Error! Channel attributes could not be set! FMOD Error: " << result << std::endl;
 	}

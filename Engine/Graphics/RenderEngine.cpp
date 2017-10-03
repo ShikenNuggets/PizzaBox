@@ -3,6 +3,7 @@
 #include "../Core/Scene.h"
 #include "../Core/SceneManager.h"
 #include "../Core/GameManager.h"
+#include "../Graphics/MeshRender.h"
 
 using namespace Vault;
 
@@ -32,7 +33,7 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 	
 	screenWidth = static_cast<float>(screenWidth_);
 	screenHeight = static_cast<float>(screenHeight_);
-	mainCamera = new Camera(Vector3(0.0f, 0.0f, 10.0f), Vector2(screenWidth, screenHeight));
+	mainCamera = new Camera(Vector3(10.0f, -10.0f, -15.0f), Vector2(screenWidth, screenHeight));
 
 	shader = new Shader("Resources/Shaders/phongVert.glsl", "Resources/Shaders/phongFrag.glsl", 
 		3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
@@ -52,10 +53,15 @@ void RenderEngine::Render(){
 	ClearScreen();
 
 	Scene* currentScene = SceneManager::CurrentScene();
-	
-	for(unsigned int i = 0; i < currentScene->gameObjectList.size(); i++){
-		currentScene->gameObjectList[i]->Render(shader);
+	for(GameObject* go : currentScene->gameObjectList){
+		if(go->GetComponent<MeshRender>() != nullptr){
+			go->GetComponent<MeshRender>()->Render(go->GetTransform(), shader);
+		}
 	}
+
+	//for(unsigned int i = 0; i < currentScene->gameObjectList.size(); i++){
+	//	currentScene->gameObjectList[i]->Render(shader);
+	//}
 
 	//Render the rendered frame to the window
 	window->UpdateWindow();

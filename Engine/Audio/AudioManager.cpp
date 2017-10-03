@@ -1,5 +1,7 @@
 #include "AudioManager.h"
 
+#include "../Core/SceneManager.h"
+
 using namespace Vault;
 
 FMOD::Studio::System* AudioManager::studioSystem = nullptr;
@@ -63,12 +65,9 @@ void AudioManager::Destroy(){
 		system = nullptr;
 	}
 
-	for(int i = 0; i < audioListeners.size(); i++){
-		if(audioListeners[i] != nullptr){
-			audioListeners[i]->Destroy();
-			delete audioListeners[i];
-			audioListeners[i] = nullptr;
-		}
+	for(AudioListener* aL : audioListeners){
+		//We don't make the AudioListeners here, so don't delete them here
+		aL = nullptr;
 	}
 
 	audioListeners.clear();
@@ -76,7 +75,20 @@ void AudioManager::Destroy(){
 }
 
 void AudioManager::Update(){
+	Scene* currentScene = SceneManager::CurrentScene();
+
+	audioListeners.clear();
+	audioListeners.shrink_to_fit();
+
+	//Find AudioListeners in the scene
+	for(GameObject* go : currentScene->gameObjectList){
+		if(go->GetComponent<AudioListener>() != nullptr){
+			audioListeners.push_back(go->GetComponent<AudioListener>());
+		}
+	}
+
 	//Audio Listener(s) need to be updated every frame
+	//TODO - Swap out unsigned int with size_t
 	for(unsigned int i = 0; i < audioListeners.size(); i++){
 		FMOD_VECTOR pos = audioListeners[i]->Position();
 		FMOD_VECTOR vel = audioListeners[i]->Velocity();

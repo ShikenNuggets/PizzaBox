@@ -16,6 +16,23 @@ namespace Vault{
 		void AddChild(GameObject* child_);
 		void AddComponent(Component* component_);
 
+		//TODO - Replace int with size_t
+		//TODO - Test this
+		template <class T> void RemoveComponent(){
+			T* comp = nullptr;
+
+			for(int i = 0; i < components.size(); i++){
+				comp = dynamic_cast<T*>(components[i]);
+
+				if(comp != nullptr){
+					components.erase(components.begin() + i);
+				}
+			}
+
+			return nullptr;
+		}
+
+
 		void Input();
 		void Update(float deltaTime_);
 		void Render(Shader* shader);

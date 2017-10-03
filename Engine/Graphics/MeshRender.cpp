@@ -6,21 +6,25 @@
 
 using namespace Vault;
 
-MeshRender::MeshRender(/*Material material_*/) { //: material(material_){
-	LoadMesh("Resources/Models/cube.obj");
+MeshRender::MeshRender(/*Material material_*/) : subMesh(std::vector<Mesh*>()){ //: material(material_){
 }
 
 MeshRender::~MeshRender(){}
 
 bool MeshRender::Initialize(){
+	if(LoadMesh("Resources/Models/sphere.obj") == false){
+		return false;
+	}
+
 	return true;
 }
+
 bool MeshRender::LoadMesh(const char* filename){
 	if(ObjLoader::LoadOBJ(filename) == false){
-		printf("Loading object failed");//just for testing
+		printf("Loading object failed\n");//just for testing
 		return false;
 	}else{
-		printf("Loading object was successful");//just for testing
+		printf("Loading object was successful\n");//just for testing
 	}
 	
 	/// Get the data out of the ObjLoader and into our own mesh
@@ -28,7 +32,15 @@ bool MeshRender::LoadMesh(const char* filename){
 	return true;
 }
 
-void MeshRender::Destroy(){}
+void MeshRender::Destroy(){
+	for(Mesh* m : subMesh){
+		delete m;
+		m = nullptr;
+	}
+
+	subMesh.clear();
+	subMesh.shrink_to_fit();
+}
 
 void MeshRender::Input(Transform* transform){}
 
@@ -56,8 +68,8 @@ void MeshRender::Render(Transform* transform, Shader* shader){
 	Matrix3 normalMatrix = modelMatrix;
 	glUniformMatrix3fv(normalMatrixID, 1, GL_FALSE, normalMatrix);
 
-	Vector3 lightPos = Vector3(0.0f, 0.0f, 0.0f);
-	glUniformMatrix3fv(lightPosID, 1, GL_FALSE, lightPos);
+	//Vector3 lightPos = Vector3(5.0f, 0.0f, 5.0f);
+	//glUniformMatrix3fv(lightPosID, 1, GL_FALSE, lightPos);
 
 	for (Mesh* mesh : subMesh) {
 		mesh->Render();

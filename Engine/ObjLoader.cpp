@@ -60,7 +60,7 @@ bool ObjLoader::LoadOBJ(const char * path){
 			int matches = fscanf_s(file, "%d/%d/%d %d/%d/%d %d/%d/%d\n", &vertexIndex[0], &uvIndex[0], &normalIndex[0], &vertexIndex[1], &uvIndex[1], &normalIndex[1], &vertexIndex[2], &uvIndex[2], &normalIndex[2]);
 			
 			if(matches != 9){
-				printf("Error: Can't read the file - this is a dumb reader");
+				printf("Error: Can't read the file - this is a dumb reader\n");
 				return false;
 			}
 			

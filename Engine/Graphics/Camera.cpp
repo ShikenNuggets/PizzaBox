@@ -14,7 +14,7 @@ Camera::Camera(const Vector3& position_, const Vector2& screenSize_)
 	orthographic = MatrixMath::Orthographic(0.0f, screenSize.x, 0.0f, screenSize.y, -1.0f, 1.0f);
 
 	float aspect = (screenSize.x / screenSize.y);
-	projectionMatrix = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f, -10.0f, 10.0f);
+	projectionMatrix = MatrixMath::Orthographic(0.0f, 20.0f * aspect, 0.0f, 20.0f, 0.0f, 20.0f);
 	//projectionMatrix = MatrixMath::Perspective(60.0f, aspect, 0.1f, 100.0f);
 	UpdateCameraVectors();
 }

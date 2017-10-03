@@ -23,9 +23,9 @@ void GameManager::Run(GameInterface* gameInterface_){
 		#ifdef _DEBUG
 		std::cout << "Error! GameManager could not be initialized" << std::endl;
 		#endif
+	}else{
+		instance->RunGameLoop();	
 	}
-
-	instance->RunGameLoop();
 
 	instance->Destroy();
 	delete instance;
@@ -93,8 +93,10 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 //Example, the gameInterface depends on the whole engine, so it should be initialized last and destroyed first
 void GameManager::Destroy(){
 	//We don't delete the gameInterface here, we just destroy it
-	gameInterface->Destroy();
-	gameInterface = nullptr;
+	if(gameInterface != nullptr){
+		gameInterface->Destroy();
+		gameInterface = nullptr;
+	}
 
 	AudioManager::Destroy();
 	SceneManager::Destroy();
