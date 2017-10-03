@@ -7,24 +7,25 @@
 namespace Vault{
 	class Camera{
 	public:
-		Camera(Vector3 position_, Vector2 screenSize_);
-		Camera();
+		Camera(const Vector3& position_, const Vector2& screenSize_);
 		~Camera();
 
 		//Setters
-		void SetPosition(Vector3 position_);
-		void SetRotation(GLfloat yaw_, GLfloat pitch_);
+		void SetPosition(const Vector3& position_);
+		void SetRotation(const GLfloat yaw_, const GLfloat pitch_);
 		//Getters
 		Matrix4 GetViewMatrix() const;
 		Matrix4 GetPerspective() const;
 		Matrix4 GetOrthographic() const;
 
-		Matrix4&  getProjectionMatrix();
-	private:
-		void UpdateCameraVectors();
-		Matrix4 projectionMatrix;
+		Matrix4& GetProjectionMatrix();
 
 		Vector3 position;
+	private:
+		const static Vector3 worldUpVector;
+
+		Matrix4 projectionMatrix;
+		
 		Matrix4 perspective;
 		Matrix4 orthographic;
 		//Frustum
@@ -37,9 +38,10 @@ namespace Vault{
 		Vector3 forwardVector;
 		Vector3 upVector;
 		Vector3 rightVector;
-		Vector3 worldUpVector;
 
 		Vector2 screenSize;
+
+		void UpdateCameraVectors();
 	};
 }
 

@@ -1,8 +1,8 @@
 #ifndef TRANSFORM_H
 #define TRANSFORM_H
 
-#include "Math/VaultMath.h"
-#include "Graphics\Camera.h"
+#include "../Math/VaultMath.h"
+#include "../Graphics/Camera.h"
 
 namespace Vault{
 	class Transform{

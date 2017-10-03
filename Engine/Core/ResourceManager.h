@@ -1,20 +1,25 @@
-#ifndef RESOURCEMANAGER_H
-#define RESOURCEMANAGER_H
+#ifndef RESOURCE_MANAGER_H
+#define RESOURCE_MANAGER_H
 
 #include "../Graphics/Texture.h"
 #include <map>
 
 namespace Vault{
+	//TODO - This class
 	class ResourceManager{
 	public:
-		
+		static bool Initialize();
+		static void Destroy();
 
-		static void TextureLoader();
+		static void LoadTexture();
 	private:
-		static ResourceManager Instance();
+		ResourceManager();
+		~ResourceManager();
 
-		std::map<std::string, Texture*> mTexture;
+		static ResourceManager* instance;
+
+		//std::map<std::string, Texture*> mTexture;
 	};
 }
-#endif //!RESOURCEMANAGER_H
 
+#endif //!RESOURCE_MANAGER_H

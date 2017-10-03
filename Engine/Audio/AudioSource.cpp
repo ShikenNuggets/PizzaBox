@@ -18,9 +18,9 @@ bool AudioSource::Initialize(){
 	//You can use the FMOD_NONBLOCKING flag to load the sound asynchronously
 	//We'll probably want this eventually, but for now synchronous is fine
 	if(soundType == AUDIOSOURCE_2D){
-		result = AudioManager::Instance()->System()->createSound(soundFile.c_str(), FMOD_2D, 0, &sound);
+		result = AudioManager::System()->createSound(soundFile.c_str(), FMOD_2D, 0, &sound);
 	}else if(soundType == AUDIOSOURCE_3D){
-		result = AudioManager::Instance()->System()->createSound(soundFile.c_str(), FMOD_3D, 0, &sound);
+		result = AudioManager::System()->createSound(soundFile.c_str(), FMOD_3D, 0, &sound);
 	}
 
 	if(result != FMOD_OK){
@@ -33,27 +33,30 @@ bool AudioSource::Initialize(){
 
 void AudioSource::Destroy(){
 	FMOD_RESULT result;
-	result = sound->release();
-	if(result != FMOD_OK){
-		std::cout << "Error! Sound was not properly released! FMOD Error: " << result << std::endl;
-	}
 
-	sound = nullptr;
+	if(sound != nullptr){
+		result = sound->release();
+		if(result != FMOD_OK){
+			std::cout << "Error! Sound was not properly released! FMOD Error: " << result << std::endl;
+		}
+
+		sound = nullptr;
+	}
 }
 
 void AudioSource::PlayOnce(){
 	FMOD_RESULT result;
 	FMOD::Channel* channel; //FMOD keeps track of channels on its own, so we don't need to worry about cleaning this up
 
-	result = AudioManager::Instance()->System()->playSound(sound, 0, true, &channel);
+	result = AudioManager::System()->playSound(sound, 0, true, &channel);
 	if(result != FMOD_OK){
 		std::cout << "Error! Sound could not be played! FMOD Error: " << result << std::endl;
 	}
 
-	const FMOD_VECTOR position = { 0.0f, 0.0f, 0.0f }; //Position in 3D space
-	const FMOD_VECTOR velocity = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
+	const FMOD_VECTOR _pos = { position.x, position.y, position.z }; //Position in 3D space
+	const FMOD_VECTOR _vel = { velocity.x, velocity.y, velocity.z }; //Velocity in m/s
 
-	result = channel->set3DAttributes(&position, &velocity);
+	result = channel->set3DAttributes(&_pos, &_vel);
 	if(result != FMOD_OK){
 		std::cout << "Error! Channel attributes could not be set! FMOD Error: " << result << std::endl;
 	}
@@ -71,15 +74,15 @@ void AudioSource::PlayContinuous(){
 	FMOD_RESULT result;
 	FMOD::Channel* channel; //FMOD keeps track of channels on its own, so we don't need to worry about cleaning this up
 
-	result = AudioManager::Instance()->System()->playSound(sound, 0, true, &channel);
+	result = AudioManager::System()->playSound(sound, 0, true, &channel);
 	if(result != FMOD_OK){
 		std::cout << "Error! Sound could not be played! FMOD Error: " << result << std::endl;
 	}
 
-	const FMOD_VECTOR position = { 0.0f, 0.0f, 0.0f }; //Position in 3D space
-	const FMOD_VECTOR velocity = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
+	const FMOD_VECTOR _position = { position.x, position.y, position.z }; //Position in 3D space
+	const FMOD_VECTOR _velocity = { velocity.x, velocity.y, velocity.z }; //Velocity in m/s
 
-	result = channel->set3DAttributes(&position, &velocity);
+	result = channel->set3DAttributes(&_position, &_velocity);
 	if(result != FMOD_OK){
 		std::cout << "Error! Channel attributes could not be set! FMOD Error: " << result << std::endl;
 	}

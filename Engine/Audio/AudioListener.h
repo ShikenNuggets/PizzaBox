@@ -3,10 +3,11 @@
 
 #include <fmod.hpp>
 
+#include "../Object/Component.h"
 #include "../Math/Vector3.h"
 
 namespace Vault{
-	class AudioListener{
+	class AudioListener : public Component{
 	public:
 		AudioListener();
 		~AudioListener();
@@ -20,7 +21,7 @@ namespace Vault{
 		FMOD_VECTOR Up();
 	private:
 		//Note: We probably don't actually want to store these here
-		//We'll just get a reference to the GameObject's transform when we pass info back to the AudioManager
+		//We'll just get info from the GameObject's transform when we pass info back to the AudioManager
 		Vector3 position;
 		Vector3 velocity;
 		Vector3 forwardVector;

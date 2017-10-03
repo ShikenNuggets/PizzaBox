@@ -3,12 +3,9 @@
 
 #include <string>
 
-namespace Vault {
-	class Texture {
-	private:
-		int id;
+namespace Vault{
+	class Texture{
 	public:
-		Texture(); //do not use this constructor
 		Texture(std::string filename);
 		Texture(int id);
 		~Texture();
@@ -16,6 +13,8 @@ namespace Vault {
 		void Bind();
 		int GetID();
 		static int LoadTexture(std::string filename);
+	private:
+		int id;
 	};
 }
 #endif //!TEXTURE_H

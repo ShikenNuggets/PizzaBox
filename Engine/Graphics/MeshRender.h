@@ -1,10 +1,10 @@
 #ifndef MESH_RENDER_H
 #define MESH_RENDER_H
 
-#include "../Transform.h"
 #include "Mesh.h"
-#include "../Component.h"
-#include "Material.h"
+//#include "Material.h"
+#include "../Object/Transform.h"
+#include "../Object/Component.h"
 
 namespace Vault{
 	class MeshRender : public Component{
@@ -19,9 +19,8 @@ namespace Vault{
 		void Update(Transform* transform);
 		void Render(Transform* transform, Shader* shader);
 	private:
-		Matrix4 modelMatrix;
 		std::vector<Mesh*> subMesh;
-		Material material;
+		//Material material;
 	};
 }
 

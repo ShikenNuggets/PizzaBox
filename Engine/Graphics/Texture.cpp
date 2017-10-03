@@ -1,11 +1,11 @@
-
-
 #include "Texture.h"
+
 #include <glew.h>
+
+#include "../Core/ResourceManager.h"
 
 using namespace Vault;
 
-Texture::Texture() {} //do not use this constructor
 Texture::Texture(std::string filename){}
 
 Texture::Texture(int id_){
@@ -28,7 +28,7 @@ int Texture::LoadTexture(std::string filename){
 	std::string ext = splitArray[splitArray.length - 1];
 
 	try {
-		int id = TextureLoader.getTexture(ext, new FileInputStream(new File("./res/texture/" + filename)));
+		int id = ResourceManager.LoadTexture().getTexture(ext, new FileInputStream(new File("./res/texture/" + filename)));
 
 		return id;
 	}

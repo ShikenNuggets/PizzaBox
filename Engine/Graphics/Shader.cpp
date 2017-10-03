@@ -1,16 +1,17 @@
+#include "Shader.h"
 
-#include "shader.h"
-#include "glew.h"
 #include <fstream>
 #include <string.h>
 #include <stdarg.h>
+
+#include <glew.h>
 
 using namespace Vault;
 
 /// Vertex and Fragment Shader filenames,
 /// Next, the number of attributes (in pairs)
 /// The pair consists of (int)attribute index, (char*) attribute name
-Shader::Shader(const char *vsFilename, const char *fsFilename, int numAttributes, ...) {
+Shader::Shader(const char *vsFilename, const char *fsFilename, int numAttributes, ...){
 	char* name;
 	int index;
 	readCompileAttach(vsFilename, fsFilename);
@@ -127,6 +128,10 @@ Shader::~Shader() {
 
 unsigned int Shader::getProgram() {
 	return shader;
+}
+
+void Shader::Use(){
+	glUseProgram(shader);
 }
 
 /// Read from a specified file and return a char array from the heap 
