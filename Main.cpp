@@ -4,8 +4,8 @@
 #include "Game/Game.h"
 
 int main(int argc, char* argv[]){
-	//This will cause compilation to fail for a 64-bit build (we aren't prepared to do this yet)
-	static_assert(sizeof(void*) == 4, "This program is not ready for 64-bit build");
+	//This will cause compilation to fail for a 64-bit build
+	//static_assert(sizeof(void*) == 4, "This program is not ready for 64-bit build");
 
 	//Create the Game
 	GamePackage::Game* game = new GamePackage::Game("ProtoType");
