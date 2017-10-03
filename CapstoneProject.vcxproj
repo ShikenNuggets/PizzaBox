@@ -73,27 +73,40 @@
     <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
     <OutDir>$(SolutionDir)Build\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\Intermediate\$(Configuration)\$(Platform)\</IntDir>
+    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);$(NETFXKitsDir)Lib\um\x86</LibraryPath>
+    <PreBuildEventUseInBuild>false</PreBuildEventUseInBuild>
+    <PreLinkEventUseInBuild>false</PreLinkEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
     <OutDir>$(SolutionDir)Build\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\Intermediate\$(Configuration)\$(Platform)\</IntDir>
+    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x64;$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);$(NETFXKitsDir)Lib\um\x64</LibraryPath>
+    <PreBuildEventUseInBuild>false</PreBuildEventUseInBuild>
+    <PreLinkEventUseInBuild>false</PreLinkEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(SolutionDir)Build\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\Intermediate\$(Configuration)\$(Platform)\</IntDir>
     <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);$(NETFXKitsDir)Lib\um\x86</LibraryPath>
+    <PreBuildEventUseInBuild>false</PreBuildEventUseInBuild>
+    <PreLinkEventUseInBuild>false</PreLinkEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)Build\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\Intermediate\$(Configuration)\$(Platform)\</IntDir>
     <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x64;$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);$(NETFXKitsDir)Lib\um\x64</LibraryPath>
+    <PreBuildEventUseInBuild>false</PreBuildEventUseInBuild>
+    <PreLinkEventUseInBuild>false</PreLinkEventUseInBuild>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;glew32.lib;glew32s.lib;opengl32.lib;fmodL_vc.lib;fmodstudioL_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -116,6 +129,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;glew32.lib;glew32s.lib;opengl32.lib;fmodL64_vc.lib;fmodstudioL64_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -140,6 +154,8 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;</AdditionalIncludeDirectories>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
@@ -166,6 +182,8 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;</AdditionalIncludeDirectories>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
