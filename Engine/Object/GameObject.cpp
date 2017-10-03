@@ -4,16 +4,16 @@
 
 using namespace Vault;
 
-GameObject::GameObject() : transform(new Transform(Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))), 
-components(std::vector<Component*>()), childrens(std::vector<GameObject*>()) {}
+GameObject::GameObject() : transform(new Transform(Vector3(), Vector3(), Vector3(1.0f, 1.0f, 1.0f))), 
+components(std::vector<Component*>()), childrens(std::vector<GameObject*>()){}
 
 GameObject::~GameObject(){
 }
 void GameObject::AddChild(GameObject* child_) {
 	childrens.push_back(child_);
 }
-GameObject* GameObject::GetChild(/*int index*/) {
-	return childrens[0];
+GameObject* GameObject::GetChild(int index) {
+	return childrens[index];
 }
 void GameObject::AddComponent(Component* component_) {
 	components.push_back(component_);
@@ -25,7 +25,6 @@ bool GameObject::Initialize(){
 			return false;
 		}
 	}
-
 	return true;
 }
 
@@ -35,7 +34,11 @@ void GameObject::Destroy(){
 		delete component;
 		component = nullptr;
 	}
-
+	for (GameObject* Child : childrens) {
+		Child->Destroy();
+		delete Child;
+		Child = nullptr;
+	}
 	delete transform;
 	transform = nullptr;
 }

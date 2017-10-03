@@ -3,7 +3,7 @@
 
 #include "../Object/GameObject.h"
 #include "Shader.h"
-
+#include "../Graphics/Camera.h"
 #include "../Core/SceneManager.h"
 
 namespace Vault{ 

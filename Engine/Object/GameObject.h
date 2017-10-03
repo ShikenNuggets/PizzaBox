@@ -14,7 +14,7 @@ namespace Vault {
 		bool Initialize();
 		void Destroy();
 		void AddChild(GameObject* child_);
-		GameObject* GetChild(/*int index*/);
+		GameObject* GetChild(int index);
 		void AddComponent(Component* component_);
 
 		void Input();

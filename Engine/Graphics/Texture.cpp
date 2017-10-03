@@ -5,10 +5,12 @@
 
 using namespace Vault;
 
-Texture::Texture() {} //do not use this constructor
-Texture::Texture(std::string filename){}
+Texture::Texture(){}
+Texture::Texture(std::string filename){
 
-Texture::Texture(int id_){
+}
+
+Texture::Texture(unsigned int id_){
 	id = id_;
 }
 

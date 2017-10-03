@@ -18,8 +18,6 @@ namespace Vault{
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
 
-		virtual void Input() = 0;
-		virtual void Update(float deltaTime_) = 0;
 	};
 }
 

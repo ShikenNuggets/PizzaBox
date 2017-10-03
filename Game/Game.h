@@ -13,9 +13,6 @@ namespace GamePackage{
 		bool Initialize();
 		void Destroy();
 
-		void Input();
-		void Update(float deltaTime_);
-		void Render();
 	};
 }
 

@@ -6,11 +6,12 @@
 namespace Vault {
 	class Texture {
 	private:
-		int id;
+		unsigned int id;
+		//GLuint tex;
 	public:
-		Texture(); //do not use this constructor
+		Texture();
 		Texture(std::string filename);
-		Texture(int id);
+		Texture(unsigned int id);
 		~Texture();
 
 		void Bind();

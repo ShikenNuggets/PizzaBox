@@ -1,4 +1,5 @@
 #include "Transform.h"
+#include "GameObject.h"
 
 using namespace Vault;
 
@@ -17,25 +18,22 @@ Transform::~Transform() {}
 
 //Needs to finish rotation matrix before this method works
 Matrix4 Transform::GetTransformation() {
-	//Translation Matrix
-	postionMatrix = Matrix4(1.0f, 0.0f, 0.0f, 0.0f,
-	0.0f, 1.0f, 0.0f, 0.0f,
-	0.0f, 0.0f, 1.0f, 0.0f,
-	position.x, position.y, position.z, 1.0f);
-	//Rotation Matrix														
-	if (rotation == Vector3(0.0f, 0.0f, 0.0f)) {
-		rotationMatrix = InitIdentity();
-		
-	}
-	else 
-		rotationMatrix = InitRotationM();
-	//Scale Matrix
-	scaleMatrix = Matrix4(scale.x, 0.0f, 0.0f, 0.0f,
-	0.0f, scale.y, 0.0f, 0.0f,
-	0.0f, 0.0f, scale.z, 0.0f,
-	0.0f, 0.0f, 0.0f, 1.0f);
-	return (postionMatrix * ( rotationMatrix * scaleMatrix ));
-	
+		//Translation Matrix
+		postionMatrix = Matrix4(1.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 1.0f, 0.0f, 0.0f,
+			0.0f, 0.0f, 1.0f, 0.0f,
+			position.x, position.y, position.z, 1.0f);
+		//Rotation Matrix														
+		if (rotation == Vector3(0.0f, 0.0f, 0.0f))
+			rotationMatrix = InitIdentity();
+		else
+			rotationMatrix = InitRotationM();
+		//Scale Matrix
+		scaleMatrix = Matrix4(scale.x, 0.0f, 0.0f, 0.0f,
+			0.0f, scale.y, 0.0f, 0.0f,
+			0.0f, 0.0f, scale.z, 0.0f,
+			0.0f, 0.0f, 0.0f, 1.0f);
+		return (postionMatrix * (rotationMatrix * scaleMatrix));
 }
 Vector3 Transform::GetPosition() {
 	return position;
@@ -70,8 +68,7 @@ void Transform::SetScale(float x, float y, float z) {
 }
 Matrix4 Transform::InitRotationM() {
 	Matrix4 RotM = Matrix4();
-	Matrix4 m = Matrix4();
-	m = MatrixMath::Rotate(RotM, angle, rotation);
+	Matrix4 m = MatrixMath::Rotate(RotM, angle, rotation);
 	return m;
 }
 Matrix4 Transform::InitIdentity() {

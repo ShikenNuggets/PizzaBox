@@ -14,12 +14,7 @@ bool Game::Initialize(){
 	Vault::SceneManager::LoadScene(0);
 	return true;
 }
-void Game::Input() {
-}
-void Game::Update(float deltaTime_) {
-}
-void Game::Render() {
-}
+
 
 void Game::Destroy(){
 }

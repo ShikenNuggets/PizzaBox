@@ -2,7 +2,6 @@
 #define TRANSFORM_H
 
 #include "../Math/MatrixMath.h"
-#include "../Graphics/Camera.h"
 
 namespace Vault {
 	class Transform {
@@ -35,7 +34,10 @@ namespace Vault {
 		void SetScale(float x, float y, float z);
 
 		Matrix4 InitRotationM();
-		Matrix4 InitIdentity();			
+		Matrix4 InitIdentity();		
+
+		class GameObject* GetParent();
+		void SetParent(GameObject* temp_);
 	};
 }
 
