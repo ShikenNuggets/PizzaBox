@@ -7,7 +7,7 @@
 using namespace Vault;
 
 MeshRender::MeshRender(/*Material material_*/) { //: material(material_){
-	LoadMesh("cube.obj");
+	LoadMesh("Resources/Models/cube.obj");
 }
 
 MeshRender::~MeshRender(){}

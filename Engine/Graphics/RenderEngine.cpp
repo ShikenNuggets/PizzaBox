@@ -34,7 +34,7 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 	screenHeight = static_cast<float>(screenHeight_);
 	mainCamera = new Camera(Vector3(0.0f, 0.0f, 10.0f), Vector2(screenWidth, screenHeight));
 
-	shader = new Shader("Engine/Shaders/phongVert.glsl", "Engine/Shaders/phongFrag.glsl", 
+	shader = new Shader("Resources/Shaders/phongVert.glsl", "Resources/Shaders/phongFrag.glsl", 
 		3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
 
 	return true;
