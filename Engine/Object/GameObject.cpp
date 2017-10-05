@@ -22,7 +22,7 @@ GameObject* GameObject::GetChild(int index) {
 
 void GameObject::AddComponent(Component* component_) {
 	components.push_back(component_);
-	component_->Initialize();
+	component_->Initialize(this);
 }
 
 bool GameObject::Initialize(){

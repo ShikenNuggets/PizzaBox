@@ -12,7 +12,7 @@ namespace Vault{
 		AudioListener();
 		~AudioListener();
 
-		bool Initialize();
+		bool Initialize(GameObject* go_);
 		void Destroy();
 
 		FMOD_VECTOR Position();
@@ -20,10 +20,8 @@ namespace Vault{
 		FMOD_VECTOR Forward();
 		FMOD_VECTOR Up();
 	private:
-		//Note: We probably don't actually want to store these here
-		//We'll just get info from the GameObject's transform when we pass info back to the AudioManager
-		Vector3 position;
-		Vector3 velocity;
+		//TODO - We don't actually want to store these here
+		//We should get them transform once that's implemented
 		Vector3 forwardVector;
 		Vector3 upVector;
 	};

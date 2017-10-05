@@ -10,12 +10,10 @@ namespace Vault {
 		Rigidbody(float mass_);
 		~Rigidbody();
 
-		bool Initialize();
+		bool Initialize(GameObject* go_);
 		void Destroy();
 
-		void Input(Transform* transform);
-		void Update(Transform* transform, float deltaTime);
-		void Render(Transform* transform, Shader* shader);
+		void Update(float deltaTime);
 	private:
 		Vector3 forces;
 		Vector3 acceleration;

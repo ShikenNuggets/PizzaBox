@@ -80,18 +80,20 @@ void AudioManager::Update(){
 	audioListeners.clear();
 	audioListeners.shrink_to_fit();
 
+	std::vector<AudioListener*> alList = std::vector<AudioListener*>(); //Temporary AudioListener holder
+
 	//Find AudioListeners in the scene
-	//TODO - Modify to only use GetComponent once
-	//TODO - Get all components in children for this as well
 	for(GameObject* go : currentScene->gameObjectList){
-		if(go->GetComponent<AudioListener>() != nullptr){
-			audioListeners.push_back(go->GetComponent<AudioListener>());
+		alList = go->GetComponentsInFamily<AudioListener>();
+
+		for(AudioListener* aL : alList){
+			audioListeners.push_back(aL);
 		}
 	}
 
 	//Audio Listener(s) need to be updated every frame
-	//TODO - Swap out unsigned int with size_t
-	for(unsigned int i = 0; i < audioListeners.size(); i++){
+	//TODO - Swap out int with proper iterator
+	for(int i = 0; i < audioListeners.size(); i++){
 		FMOD_VECTOR pos = audioListeners[i]->Position();
 		FMOD_VECTOR vel = audioListeners[i]->Velocity();
 		FMOD_VECTOR forw = audioListeners[i]->Forward();

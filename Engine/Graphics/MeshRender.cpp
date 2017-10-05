@@ -6,12 +6,14 @@
 using namespace Vault;
 
 //TODO - viewMatrix(Matrix4::Identity())
-MeshRender::MeshRender(std::string path_) : subMesh(std::vector<Mesh*>()), filePath(path_), viewMatrix(){
+MeshRender::MeshRender(std::string path_) : Component(), subMesh(std::vector<Mesh*>()), filePath(path_), viewMatrix(){
 }
 
 MeshRender::~MeshRender(){}
 
-bool MeshRender::Initialize(){
+bool MeshRender::Initialize(GameObject* go_){
+	gameObject = go_;
+
 	if(LoadMesh(filePath.c_str()) == false){
 		return false;
 	}
@@ -21,6 +23,18 @@ bool MeshRender::Initialize(){
 				  viewMatrix[2] = 0.0f,   viewMatrix[6] = 0.0f,   viewMatrix[10] = 1.0f,   viewMatrix[14] = 0.0f,
 				  viewMatrix[3] = 0.0f,   viewMatrix[7] = 0.0f,   viewMatrix[11] = 0.0f,   viewMatrix[15] = 1.0f);
 	return true;
+}
+
+void MeshRender::Destroy(){
+	for(Mesh* m : subMesh){
+		delete m;
+		m = nullptr;
+	}
+
+	subMesh.clear();
+	subMesh.shrink_to_fit();
+
+	gameObject = nullptr;
 }
 
 bool MeshRender::LoadMesh(const char* filename){
@@ -36,22 +50,8 @@ bool MeshRender::LoadMesh(const char* filename){
 	return true;
 }
 
-void MeshRender::Destroy(){
-	for(Mesh* m : subMesh){
-		delete m;
-		m = nullptr;
-	}
-
-	subMesh.clear();
-	subMesh.shrink_to_fit();
-}
-
-void MeshRender::Input(Transform* transform){}
-
-void MeshRender::Update(Transform* transform,float deltaTime_){}
-
-void MeshRender::Render(Transform* transform, Shader* shader){
-	Matrix4 modelMatrix = transform->GetTransformation();
+void MeshRender::Render(Shader* shader){
+	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 	shader->getProgram();
 	/// Get the locations of the of various uniforms
 	GLint projectionMatrixID = glGetUniformLocation(shader->getProgram(), "projectionMatrix");

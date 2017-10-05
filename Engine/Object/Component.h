@@ -10,8 +10,10 @@ namespace Vault{
 		Component(){};
 		virtual ~Component(){};
 
-		virtual bool Initialize() = 0;
+		virtual bool Initialize(class GameObject* go_) = 0;
 		virtual void Destroy() = 0;
+	protected:
+		class GameObject* gameObject;
 	};
 }
 

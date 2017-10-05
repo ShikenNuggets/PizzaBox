@@ -12,12 +12,10 @@ namespace Vault{
 		MeshRender(std::string path_);
 		~MeshRender();
 
-		bool Initialize();
+		bool Initialize(GameObject* go_);
 		void Destroy();
 		bool LoadMesh(const char* filename);
-		void Input(Transform* transform);
-		void Update(Transform* transform, float deltaTime_);
-		void Render(Transform* transform, Shader* shader);
+		void Render(Shader* shader);
 	private:
 		std::vector<Mesh*> subMesh;
 		Matrix4 viewMatrix;

@@ -52,6 +52,49 @@ namespace Vault{
 
 			return nullptr;
 		}
+
+		template <class T> T* GetComponentInChildren(){
+			T* comp = nullptr;
+
+			for(GameObject* go : childrens){
+				comp = go->GetComponent<T>();
+
+				if(comp != nullptr){
+					return comp;
+				}
+			}
+
+			return nullptr;
+		}
+
+		template <class T> std::vector<T*> GetComponentsInChildren(){
+			T* comp;
+			std::vector<T*> compList = std::vector<T*>();
+
+			for(GameObject* go : childrens){
+				comp = go->GetComponent<T>();
+
+				if(comp != nullptr){
+					compList.push_back(comp);
+				}
+			}
+
+			return compList;
+		}
+
+		template <class T> std::vector<T*> GetComponentsInFamily(){
+			std::vector<T*> compList = GetComponentsInChildren<T>();
+
+			T* comp;
+			comp = GetComponent<T>();
+			
+			if(comp != nullptr){
+				compList.push_back(comp);
+			}
+
+			return compList;
+		}
+
 	private:
 		Transform* transform;
 		std::vector<GameObject*> childrens;
