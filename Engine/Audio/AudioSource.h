@@ -19,7 +19,7 @@ namespace Vault{
 		AudioSource(std::string file_, SoundType soundType_);
 		~AudioSource();
 
-		bool Initialize();
+		bool Initialize(GameObject* go_);
 		void Destroy();
 
 		void PlayOnce();

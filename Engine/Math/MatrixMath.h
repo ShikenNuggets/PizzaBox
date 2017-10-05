@@ -8,7 +8,7 @@ namespace Vault{
 	class MatrixMath{
 	public:
 		static Matrix4 Translate(const Vector3& v_);
-		static Matrix4 Rotate(const Matrix4& m_, const float angle_, const Vector3& v_);
+		static Matrix4 Rotate(const float angle_, const Vector3& v_);
 		static Matrix4 Scale(const Vector3& v_);
 
 		static Matrix4 LookAt(float eyeX, float eyeY, float eyeZ, float atX, float atY, float atZ, float upX, float upY, float upZ);

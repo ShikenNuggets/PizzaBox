@@ -7,20 +7,19 @@
 #include "../Object/Component.h"
 
 namespace Vault{
-	class MeshRender : public Component{
+	class MeshRender : public Component {
 	public:
-		MeshRender(/*Material material_*/);
+		MeshRender(std::string path_);
 		~MeshRender();
 
-		bool Initialize();
+		bool Initialize(GameObject* go_);
 		void Destroy();
 		bool LoadMesh(const char* filename);
-		void Input(Transform* transform);
-		void Update(Transform* transform);
-		void Render(Transform* transform, Shader* shader);
+		void Render(Shader* shader);
 	private:
 		std::vector<Mesh*> subMesh;
-		//Material material;
+		Matrix4 viewMatrix;
+		std::string filePath;
 	};
 }
 

@@ -20,9 +20,8 @@ void GameManager::Run(GameInterface* gameInterface_){
 	instance = new GameManager();
 
 	if(instance->Initialize(gameInterface_) == false){
-		#ifdef _DEBUG
 		std::cout << "Error! GameManager could not be initialized" << std::endl;
-		#endif
+		return;
 	}else{
 		instance->RunGameLoop();	
 	}
@@ -64,6 +63,12 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
+	//Initialize the Physics Engine
+	if(PhysicEngine::Initialize() == false){
+		std::cout << "Error: PhysicEngine could not be initialized!" << std::endl;
+		return false;
+	}
+	
 	//Initialize the SceneManager
 	if(SceneManager::Initialize() == false){
 		std::cout << "Error: SceneManager could not be initialized!" << std::endl;
@@ -100,6 +105,7 @@ void GameManager::Destroy(){
 
 	AudioManager::Destroy();
 	SceneManager::Destroy();
+	PhysicEngine::Destroy();
 	InputManager::Destroy();
 	RenderEngine::Destroy();
 }
@@ -114,9 +120,6 @@ void GameManager::RunGameLoop(){
 		//This should be the first thing that happens
 		timer.UpdateFrameTicks();
 
-		//To use the time between the last frame and this frame
-		//timer.GetDeltaTime();
-
 		//Check all input for this frame
 		//If a quit event is triggered, PollInput will call GameManager::Stop()
 		//This should be the first thing that happens after updating the timer
@@ -125,7 +128,10 @@ void GameManager::RunGameLoop(){
 		//Other things that need to happen here (no particular order)
 		//Run 'Update' on any custom game logic
 		//Run 'LateUpdate' on any custom game logic (if we decide to have a LateUpdate)
+
 		//Update all physics objects in the current scene
+		PhysicEngine::Update(timer.GetDeltaTime());
+
 		//Test and resolve collision
 		//Update animation
 

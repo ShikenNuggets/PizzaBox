@@ -2,7 +2,6 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <ClCompile Include="Engine\Core\GameManager.cpp" />
-    <ClCompile Include="Engine\Graphics\Camera.cpp" />
     <ClCompile Include="Engine\Graphics\Mesh.cpp" />
     <ClCompile Include="Engine\Core\InputManager.cpp" />
     <ClCompile Include="Engine\Core\SceneManager.cpp" />
@@ -25,9 +24,12 @@
     <ClCompile Include="Engine\Graphics\Material.cpp" />
     <ClCompile Include="Engine\Graphics\Texture.cpp" />
     <ClCompile Include="Engine\Core\ResourceManager.cpp" />
-    <ClCompile Include="Engine\ObjLoader.cpp" />
     <ClCompile Include="Engine\Object\GameObject.cpp" />
     <ClCompile Include="Engine\Object\Transform.cpp" />
+    <ClCompile Include="Engine\ObjLoader.cpp" />
+    <ClCompile Include="Engine\Graphics\Camera.cpp" />
+    <ClCompile Include="Engine\Physic\Rigidbody.cpp" />
+    <ClCompile Include="Engine\Physic\PhysicEngine.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -60,9 +62,11 @@
     <ClInclude Include="Engine\Graphics\Material.h" />
     <ClInclude Include="Engine\Graphics\Texture.h" />
     <ClInclude Include="Engine\Core\ResourceManager.h" />
-    <ClInclude Include="Engine\ObjLoader.h" />
     <ClInclude Include="Engine\Object\Component.h" />
     <ClInclude Include="Engine\Object\GameObject.h" />
     <ClInclude Include="Engine\Object\Transform.h" />
+    <ClInclude Include="Engine\ObjLoader.h" />
+    <ClInclude Include="Engine\Physic\Rigidbody.h" />
+    <ClInclude Include="Engine\Physic\PhysicEngine.h" />
   </ItemGroup>
 </Project>

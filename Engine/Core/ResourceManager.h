@@ -2,7 +2,6 @@
 #define RESOURCE_MANAGER_H
 
 #include "../Graphics/Texture.h"
-#include <map>
 
 namespace Vault{
 	//TODO - This class
@@ -15,10 +14,6 @@ namespace Vault{
 	private:
 		ResourceManager();
 		~ResourceManager();
-
-		static ResourceManager* instance;
-
-		//std::map<std::string, Texture*> mTexture;
 	};
 }
 

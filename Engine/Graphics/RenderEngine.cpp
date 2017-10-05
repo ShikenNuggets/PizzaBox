@@ -53,15 +53,16 @@ void RenderEngine::Render(){
 	ClearScreen();
 
 	Scene* currentScene = SceneManager::CurrentScene();
+
+	std::vector<MeshRender*> mrList = std::vector<MeshRender*>();
+
 	for(GameObject* go : currentScene->gameObjectList){
-		if(go->GetComponent<MeshRender>() != nullptr){
-			go->GetComponent<MeshRender>()->Render(go->GetTransform(), shader);
+		mrList = go->GetComponentsInFamily<MeshRender>();
+
+		for(MeshRender* mr : mrList){
+			mr->Render(shader);
 		}
 	}
-
-	//for(unsigned int i = 0; i < currentScene->gameObjectList.size(); i++){
-	//	currentScene->gameObjectList[i]->Render(shader);
-	//}
 
 	//Render the rendered frame to the window
 	window->UpdateWindow();

@@ -6,7 +6,6 @@ Material::Material(Texture texture_, Vector3 color_) : texture(texture_), color(
 }
 
 Material::~Material(){}
-
 Texture Material::GetTexture() { 
 	return texture;
 }
@@ -15,7 +14,7 @@ void Material::SetTexture(Texture texture_) {
 	texture = texture_;
 }
 
-Vector3 Material::GetColor(){
+Vector3 Material::GetColor() { 
 	return color;
 }
 

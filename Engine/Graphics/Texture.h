@@ -7,7 +7,7 @@ namespace Vault{
 	class Texture{
 	public:
 		Texture(std::string filename);
-		Texture(int id);
+		Texture(unsigned int id);
 		~Texture();
 
 		void Bind();
@@ -17,4 +17,5 @@ namespace Vault{
 		int id;
 	};
 }
+
 #endif //!TEXTURE_H

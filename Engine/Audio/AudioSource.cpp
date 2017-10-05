@@ -6,13 +6,15 @@
 
 using namespace Vault;
 
-AudioSource::AudioSource(std::string file_, SoundType soundType_) : soundFile(file_), sound(nullptr), soundType(soundType_){
+AudioSource::AudioSource(std::string file_, SoundType soundType_) : Component(), soundFile(file_), sound(nullptr), soundType(soundType_){
 }
 
 AudioSource::~AudioSource(){
 }
 
-bool AudioSource::Initialize(){
+bool AudioSource::Initialize(GameObject* go_){
+	gameObject = go_;
+
 	FMOD_RESULT result;
 
 	//You can use the FMOD_NONBLOCKING flag to load the sound asynchronously
@@ -42,6 +44,8 @@ void AudioSource::Destroy(){
 
 		sound = nullptr;
 	}
+
+	gameObject = nullptr;
 }
 
 void AudioSource::PlayOnce(){
