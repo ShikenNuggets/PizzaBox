@@ -3,7 +3,7 @@
 
 #include "../Engine/Core/GameInterface.h"
 
-//I just made the namespace SpaceGame as an example, you can name it whatever is appropriate for your game
+//You can name it whatever is appropriate for your game
 namespace GamePackage{
 	class Game : public Vault::GameInterface{
 	public:
@@ -12,7 +12,6 @@ namespace GamePackage{
 
 		bool Initialize();
 		void Destroy();
-
 	};
 }
 

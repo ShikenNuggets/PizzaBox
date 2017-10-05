@@ -2,22 +2,17 @@
 #define GAME_INTERFACE_H
 
 #include <string>
-#include "../Object/GameObject.h"
-
 
 namespace Vault{
 	class GameInterface{
-	private:
-		
 	public:
-		GameInterface(std::string name_) : name(name_){};
+		GameInterface(const std::string name_) : name(name_){};
 		virtual ~GameInterface(){};
 
 		std::string name;
 
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
-
 	};
 }
 

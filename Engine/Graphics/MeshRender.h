@@ -2,13 +2,14 @@
 #define MESH_RENDER_H
 
 #include "Mesh.h"
+//#include "Material.h"
+#include "../Object/Transform.h"
 #include "../Object/Component.h"
-#include "Material.h"
 
 namespace Vault{
 	class MeshRender : public Component {
 	public:
-		MeshRender(const char* path);
+		MeshRender(std::string path_);
 		~MeshRender();
 
 		bool Initialize();
@@ -19,8 +20,8 @@ namespace Vault{
 		void Render(Transform* transform, Shader* shader);
 	private:
 		std::vector<Mesh*> subMesh;
-		Material material;
 		Matrix4 viewMatrix;
+		std::string filePath;
 	};
 }
 

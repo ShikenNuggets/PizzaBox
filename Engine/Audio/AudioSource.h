@@ -6,8 +6,10 @@
 
 #include <fmod.hpp>
 
+#include "../Object/Component.h"
+
 namespace Vault{
-	class AudioSource{
+	class AudioSource : public Component{
 	public:
 		enum SoundType{
 			AUDIOSOURCE_2D = 0,
@@ -24,6 +26,11 @@ namespace Vault{
 		void PlayContinuous();
 		void StopContinuous();
 	private:
+		//Note: We probably don't actually want to store these here
+		//We'll just get info from the GameObject's transform when we pass info back to the AudioManager
+		Vector3 position;
+		Vector3 velocity;
+
 		std::string soundFile;
 		FMOD::Sound* sound;
 		SoundType soundType;

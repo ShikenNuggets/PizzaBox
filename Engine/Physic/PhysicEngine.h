@@ -1,23 +1,17 @@
 #ifndef PHYSIC_ENGINE_H
 #define PHYSIC_ENGINE_H
 
-
 #include "../Core/SceneManager.h"
 
 namespace Vault {
 	class PhysicEngine{
 	public:
-		PhysicEngine();
-		~PhysicEngine();
-
-		bool Initialize();
-		void Destroy();
+		static bool Initialize();
+		static void Destroy();
 		
-		void Update(float deltaTime);
+		static void Update(float deltaTime_);
 
 		static Vector3 gravity;
-	private:
-
 	};
 }
 #endif //!PHYSIC_ENGINE_H

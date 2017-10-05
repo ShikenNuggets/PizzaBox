@@ -1,27 +1,28 @@
 #include "PhysicEngine.h"
 
+#include "Rigidbody.h"
+
 using namespace Vault;
 
-Vector3 PhysicEngine::gravity(0.0f,-9.8f,0.0f);
+Vector3 PhysicEngine::gravity(0.0f, -9.81f, 0.0f);
 
-PhysicEngine::PhysicEngine()
-{
-}
-
-bool PhysicEngine::Initialize() {
+bool PhysicEngine::Initialize(){
 	return true;
 }
-void PhysicEngine::Update(float deltaTime) {
 
+void PhysicEngine::Destroy(){
+}
+
+void PhysicEngine::Update(float deltaTime_) {
 	Scene* currentScene = SceneManager::CurrentScene();
+	Rigidbody* rb;
 
-	for (unsigned int i = 0; i < currentScene->gameObjectList.size(); i++) {
-		currentScene->gameObjectList[i]->Update(deltaTime);
+	//TODO - Get all components in children for this as well
+	for(GameObject* go : currentScene->gameObjectList){
+		rb = go->GetComponent<Rigidbody>();
+
+		if(rb != nullptr){
+			rb->Update(go->GetTransform(), deltaTime_);
+		}
 	}
-}
-void PhysicEngine::Destroy() {
-
-}
-PhysicEngine::~PhysicEngine()
-{
 }

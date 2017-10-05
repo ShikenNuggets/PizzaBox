@@ -1,22 +1,12 @@
 #ifndef TRANSFORM_H
 #define TRANSFORM_H
 
-#include "../Math/MatrixMath.h"
+#include "../Math/VaultMath.h"
 
-namespace Vault {
-	class Transform {
-	private:
-		Vector3 rotation;
-		Vector3 scale;
-		Vector3 position;
-		float angle;
-
-		Matrix4 postionMatrix;
-		Matrix4 rotationMatrix;
-		Matrix4 scaleMatrix;
-
+namespace Vault{
+	class Transform{
 	public:
-		Transform(Vector3 pos, Vector3 rot, Vector3 scale);
+		Transform(Vector3 pos_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 rot_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 scale_ = Vector3(1.0f, 1.0f, 1.0f));
 		~Transform();
 
 		Matrix4 GetTransformation();
@@ -36,8 +26,18 @@ namespace Vault {
 		Matrix4 InitRotationM();
 		Matrix4 InitIdentity();		
 
-		class GameObject* GetParent();
-		void SetParent(GameObject* temp_);
+		//TODO
+		//class GameObject* GetParent();
+		//void SetParent(GameObject* temp_);
+	private:
+		Vector3 rotation;
+		Vector3 scale;
+		Vector3 position;
+		float angle;
+
+		Matrix4 positionMatrix;
+		Matrix4 rotationMatrix;
+		Matrix4 scaleMatrix;
 	};
 }
 

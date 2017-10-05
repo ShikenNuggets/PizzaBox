@@ -3,32 +3,32 @@
 
 #include "../Object/GameObject.h"
 #include "Shader.h"
-#include "../Graphics/Camera.h"
+#include "../Core/Window.h"
 #include "../Core/SceneManager.h"
+#include "../Graphics/Camera.h"
 
 namespace Vault{ 
 	class RenderEngine{
 	public:
-		RenderEngine(float screenW, float screenH);
-		~RenderEngine();
-		bool Initialize();
-		void Destroy();
+		static bool Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_);
+		static void Destroy();
 
-		void Render();
+		static void Render();
 
 		static Camera* GetMainCamera();
 		static void SetMainCamera(Camera* mainCamera_);	
 	private:
+		static Window* window;
 		static Camera* mainCamera;	//not the best place for it but for now!!!!
+		static Shader* shader;
 
-		Shader* shader;
 		void static SetClearColor(Vector3 color);
 		void static ClearScreen();
 		void static SetTexture(bool enabled);
 		void static UnbindTexture();
 
-		float screenWidth;
-		float screenHight;
+		static float screenWidth;
+		static float screenHeight;
 	};
 }
 

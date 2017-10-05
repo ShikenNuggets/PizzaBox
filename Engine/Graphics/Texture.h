@@ -3,13 +3,9 @@
 
 #include <string>
 
-namespace Vault {
-	class Texture {
-	private:
-		unsigned int id;
-		//GLuint tex;
+namespace Vault{
+	class Texture{
 	public:
-		Texture();
 		Texture(std::string filename);
 		Texture(unsigned int id);
 		~Texture();
@@ -17,6 +13,9 @@ namespace Vault {
 		void Bind();
 		int GetID();
 		static int LoadTexture(std::string filename);
+	private:
+		int id;
 	};
 }
+
 #endif //!TEXTURE_H

@@ -1,8 +1,11 @@
 #include "AudioListener.h"
 
+#include "AudioManager.h"
+
 using namespace Vault;
 
-AudioListener::AudioListener() : position(), velocity(), forwardVector(), upVector(){
+AudioListener::AudioListener() : position(Vector3(0.0f, 0.0f, 0.0f)), velocity(Vector3(0.0f, 0.0f, 0.0f)), 
+								forwardVector(Vector3(0.0f, 0.0f, -1.0f)), upVector(Vector3(0.0f, 1.0f, 0.0f)){
 }
 
 AudioListener::~AudioListener(){
@@ -26,11 +29,13 @@ FMOD_VECTOR AudioListener::Velocity(){
 }
 
 FMOD_VECTOR AudioListener::Forward(){
+	forwardVector.Normalize();
 	FMOD_VECTOR forw = { forwardVector.x, forwardVector.y, forwardVector.z };
 	return forw;
 }
 
 FMOD_VECTOR AudioListener::Up(){
+	upVector.Normalize();
 	FMOD_VECTOR up = { upVector.x, upVector.y, upVector.z };
 	return up;
 }

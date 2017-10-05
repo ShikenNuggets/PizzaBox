@@ -7,11 +7,14 @@ namespace Vault{
 	class Scene{
 	public:
 		Scene() : gameObjectList(std::vector<GameObject*>()){}
+
 		virtual ~Scene(){
 			for(GameObject* go : gameObjectList){
-				go->Destroy();
-				delete go;
-				go = nullptr;
+				if(go != nullptr){
+					go->Destroy();
+					delete go;
+					go = nullptr;
+				}
 			}
 
 			gameObjectList.clear();

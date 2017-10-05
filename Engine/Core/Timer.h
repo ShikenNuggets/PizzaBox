@@ -9,19 +9,16 @@ namespace Vault{
 		Timer();
 		~Timer();
 
-		//C11 precautions
-		//Timer(const Timer&) = delete;
-		//Timer(Timer&&) = delete;
-		//Timer& operator=(const Timer&) = delete;
-		//Timer& operator=(Timer&&) = delete;
-
-		void Start();
+		void Start(const unsigned int fps_);
 		void UpdateFrameTicks();
 		float GetDeltaTime() const;
-		unsigned int GetSleepTime(const unsigned int fps) const;
+		void Delay();
 	private:
 		unsigned int prevTicks;
 		unsigned int currTicks;
+		unsigned int frameRate; //in frames per second
+
+		unsigned int GetSleepTime() const;
 	};
 }
 

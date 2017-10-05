@@ -2,6 +2,7 @@
 #define WINDOW_H
 
 #include <string>
+
 #include <SDL.h>
 #include <glew.h>
 

@@ -2,9 +2,9 @@
 
 using namespace Vault;
 
-//Since the variables are static, this will initialize them.
-std::vector<Vector3> ObjLoader::normals = std::vector<Vector3>();
+//Since these variables are static, they need to be initialized like this
 std::vector<Vector3> ObjLoader::vertices = std::vector<Vector3>();
+std::vector<Vector3> ObjLoader::normals = std::vector<Vector3>();
 std::vector<Vector2> ObjLoader::uvCoords = std::vector<Vector2>();
 
 //Boolean used to load an .OBJ file.
@@ -60,7 +60,7 @@ bool ObjLoader::LoadOBJ(const char * path){
 			int matches = fscanf_s(file, "%d/%d/%d %d/%d/%d %d/%d/%d\n", &vertexIndex[0], &uvIndex[0], &normalIndex[0], &vertexIndex[1], &uvIndex[1], &normalIndex[1], &vertexIndex[2], &uvIndex[2], &normalIndex[2]);
 			
 			if(matches != 9){
-				printf("Error: Can't read the file - this is a dumb reader");
+				printf("Error: Can't read the file - this is a dumb reader\n");
 				return false;
 			}
 			
@@ -95,5 +95,6 @@ bool ObjLoader::LoadOBJ(const char * path){
 		uvCoords.push_back(uv);
 		normals.push_back(normal);
 	}
+
 	return true;
 }
