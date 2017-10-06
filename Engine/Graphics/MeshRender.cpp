@@ -54,11 +54,11 @@ void MeshRender::Render(Shader* shader){
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 	shader->getProgram();
 	/// Get the locations of the of various uniforms
-	GLint projectionMatrixID = glGetUniformLocation(shader->getProgram(), "projectionMatrix");
-	GLint viewMatrixID = glGetUniformLocation(shader->getProgram(), "viewMatrix");
-	GLint modelMatrixID = glGetUniformLocation(shader->getProgram(), "modelMatrix");
-	GLint normalMatrixID = glGetUniformLocation(shader->getProgram(), "normalMatrix");
-	GLint lightPosID = glGetUniformLocation(shader->getProgram(), "lightPos");
+	GLuint projectionMatrixID = glGetUniformLocation(shader->getProgram(), "projectionMatrix");
+	GLuint viewMatrixID = glGetUniformLocation(shader->getProgram(), "viewMatrix");
+	GLuint modelMatrixID = glGetUniformLocation(shader->getProgram(), "modelMatrix");
+	GLuint normalMatrixID = glGetUniformLocation(shader->getProgram(), "normalMatrix");
+	GLuint lightPosID = glGetUniformLocation(shader->getProgram(), "lightPos");
 
 	glUseProgram(shader->getProgram());
 
@@ -67,8 +67,10 @@ void MeshRender::Render(Shader* shader){
 	Matrix3 normalMatrix = modelMatrix;
 	glUniformMatrix3fv(normalMatrixID, 1, GL_FALSE, normalMatrix);
 	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, viewMatrix * modelMatrix);
-	//Vector3 lightPos = Vector3(5.0f, 0.0f, 5.0f);
-	//glUniformMatrix3fv(lightPosID, 1, GL_FALSE, lightPos);
+
+	Vector3 lightPos = Vector3(0.0f, 0.0f, -50.0f);
+	glUniform3fv(lightPosID, 1, lightPos);
+
 	for (Mesh* mesh : subMesh) {
 		mesh->Render();
 	}
