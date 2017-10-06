@@ -15,8 +15,11 @@ float RenderEngine::screenWidth = 800;
 float RenderEngine::screenHeight = 600;
 
 bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_){
+	screenWidth = static_cast<float>(screenWidth_);
+	screenHeight = static_cast<float>(screenHeight_);
+
 	//Create and initialize a Window
-	window = new Window(GameManager::Name(), 800, 600);
+	window = new Window(GameManager::Name(), screenWidth, screenHeight);
 	if(window->Initialize() == false){
 		std::cout << "Error: Window could not be initialized!" << std::endl;
 		return false;
@@ -31,9 +34,7 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 	glEnable(GL_TEXTURE_2D);
 	glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
 	
-	screenWidth = static_cast<float>(screenWidth_);
-	screenHeight = static_cast<float>(screenHeight_);
-	mainCamera = new Camera(Vector3(10.0f, -10.0f, -15.0f), Vector2(screenWidth, screenHeight));
+	mainCamera = new Camera(Vector3(0.0f, 0.0f, 35.0f), Vector2(screenWidth, screenHeight));
 
 	shader = new Shader("Resources/Shaders/phongVert.glsl", "Resources/Shaders/phongFrag.glsl", 
 		3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
