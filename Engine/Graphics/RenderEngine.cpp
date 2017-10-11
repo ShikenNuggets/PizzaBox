@@ -9,8 +9,8 @@ using namespace Vault;
 
 //Initialize Static Variables Here
 Window* RenderEngine::window = nullptr;
-Camera* RenderEngine::mainCamera = nullptr;
 Shader* RenderEngine::shader = nullptr;
+Camera* RenderEngine::mainCamera = nullptr;
 float RenderEngine::screenWidth = 800;
 float RenderEngine::screenHeight = 600;
 
@@ -34,8 +34,6 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 	glEnable(GL_TEXTURE_2D);
 	glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
 	
-	mainCamera = new Camera(Vector3(0.0f, 0.0f, 35.0f), Vector2(screenWidth, screenHeight));
-
 	shader = new Shader("Resources/Shaders/phongVert.glsl", "Resources/Shaders/phongFrag.glsl", 
 		3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
 
@@ -54,16 +52,25 @@ void RenderEngine::Render(){
 	ClearScreen();
 
 	Scene* currentScene = SceneManager::CurrentScene();
+	std::vector<Camera*> tmpCams = std::vector<Camera*>();
 
-	std::vector<MeshRender*> mrList = std::vector<MeshRender*>();
-
-	for(GameObject* go : currentScene->gameObjectList){
-		mrList = go->GetComponentsInFamily<MeshRender>();
-
-		for(MeshRender* mr : mrList){
-			mr->Render(shader);
+	for (GameObject* go : currentScene->gameObjectList) {
+		tmpCams = go->GetComponentsInFamily<Camera>();
+		for (Camera* cam : tmpCams) {
+			mainCamera = cam;
+		}
+		if (mainCamera != nullptr) {
+			break;
 		}
 	}
+	std::vector<MeshRender*> mrList = std::vector<MeshRender*>();	
+	for(GameObject* go : currentScene->gameObjectList){
+		mrList = go->GetComponentsInFamily<MeshRender>();
+		for(MeshRender* mr : mrList){
+			mr->Render(shader, mainCamera);
+		}
+	}
+	
 
 	//Render the rendered frame to the window
 	window->UpdateWindow();
@@ -87,12 +94,4 @@ void RenderEngine::UnbindTexture(){
 
 void RenderEngine::SetClearColor(Vector3 color){
 	glClearColor(color.x, color.y, color.z, 1.0f);
-}
-
-Camera* RenderEngine::GetMainCamera(){
-	return mainCamera;
-}
-
-void RenderEngine::SetMainCamera(Camera* mainCamera_){
-	mainCamera = mainCamera_;
 }

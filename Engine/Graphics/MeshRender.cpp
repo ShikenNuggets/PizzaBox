@@ -6,7 +6,7 @@
 using namespace Vault;
 
 //TODO - viewMatrix(Matrix4::Identity())
-MeshRender::MeshRender(std::string path_) : Component(), subMesh(std::vector<Mesh*>()), filePath(path_), viewMatrix(){
+MeshRender::MeshRender(std::string path_) : Component(), subMesh(std::vector<Mesh*>()), filePath(path_){
 }
 
 MeshRender::~MeshRender(){}
@@ -17,11 +17,6 @@ bool MeshRender::Initialize(GameObject* go_){
 	if(LoadMesh(filePath.c_str()) == false){
 		return false;
 	}
-
-	viewMatrix = (viewMatrix[0] = 1.0f,   viewMatrix[4] = 0.0f,   viewMatrix[8] = 0.0f,   viewMatrix[12] = 0.0f,
-				  viewMatrix[1] = 0.0f,   viewMatrix[5] = 1.0f,   viewMatrix[9] = 0.0f,   viewMatrix[13] = 0.0f,
-				  viewMatrix[2] = 0.0f,   viewMatrix[6] = 0.0f,   viewMatrix[10] = 1.0f,   viewMatrix[14] = 0.0f,
-				  viewMatrix[3] = 0.0f,   viewMatrix[7] = 0.0f,   viewMatrix[11] = 0.0f,   viewMatrix[15] = 1.0f);
 	return true;
 }
 
@@ -50,9 +45,8 @@ bool MeshRender::LoadMesh(const char* filename){
 	return true;
 }
 
-void MeshRender::Render(Shader* shader){
+void MeshRender::Render(Shader* shader, Camera* camera){
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
-	shader->getProgram();
 	/// Get the locations of the of various uniforms
 	GLuint projectionMatrixID = glGetUniformLocation(shader->getProgram(), "projectionMatrix");
 	GLuint viewMatrixID = glGetUniformLocation(shader->getProgram(), "viewMatrix");
@@ -62,13 +56,13 @@ void MeshRender::Render(Shader* shader){
 
 	glUseProgram(shader->getProgram());
 
-	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, RenderEngine::GetMainCamera()->GetProjectionMatrix());
-	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, RenderEngine::GetMainCamera()->GetViewMatrix());
+	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, camera->GetProjectionMatrix());
+	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, camera->GetViewMatrix());
 	Matrix3 normalMatrix = modelMatrix;
 	glUniformMatrix3fv(normalMatrixID, 1, GL_FALSE, normalMatrix);
-	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, viewMatrix * modelMatrix);
+	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, camera->GetViewMatrix() * modelMatrix);
 
-	Vector3 lightPos = Vector3(0.0f, 0.0f, -50.0f);
+	Vector3 lightPos = Vector3(0.0f, 15.0f, -50.0f);
 	glUniform3fv(lightPosID, 1, lightPos);
 
 	for (Mesh* mesh : subMesh) {

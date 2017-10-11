@@ -36,6 +36,6 @@ void Rigidbody::Update(float deltaTime){
 	acceleration = forces / mass;
 	velocity += acceleration * (deltaTime * deltaTime);
 	gameObject->GetTransform()->SetPosition(gameObject->GetTransform()->GetPosition() + velocity);
-	gameObject->GetTransform()->SetRotation(angle, Vault::Vector3(0.0f, 1.0f, 0.0f));
+	//gameObject->GetTransform()->SetRotation(angle, Vault::Vector3(0.0f, 1.0f, 0.0f));
 	angle += 10;
 }

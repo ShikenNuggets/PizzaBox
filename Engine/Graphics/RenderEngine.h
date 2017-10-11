@@ -15,8 +15,7 @@ namespace Vault{
 
 		static void Render();
 
-		static Camera* GetMainCamera();
-		static void SetMainCamera(Camera* mainCamera_);	
+		
 	private:
 		static Window* window;
 		static Camera* mainCamera;	//not the best place for it but for now!!!!

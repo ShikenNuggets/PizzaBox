@@ -3,12 +3,14 @@
 
 #include <glew.h>
 #include "../Math/VaultMath.h"
-
+#include "../Object/GameObject.h"
 namespace Vault{
-	class Camera{
+	class Camera : public Component {
 	public:
-		Camera(const Vector3& position_, const Vector2& screenSize_);
+		Camera(const Vector2& screenSize_);
 		~Camera();
+		bool Initialize(GameObject* go_);
+		void Destroy();
 
 		//Setters
 		void SetPosition(const Vector3& position_);

@@ -15,7 +15,7 @@ void PhysicEngine::Destroy(){
 
 void PhysicEngine::Update(float deltaTime_) {
 	Scene* currentScene = SceneManager::CurrentScene();
-	std::vector<Rigidbody*> rbList;
+	std::vector<Rigidbody*> rbList = std::vector<Rigidbody*>();
 
 	for(GameObject* go : currentScene->gameObjectList){
 		rbList = go->GetComponentsInFamily<Rigidbody>();
