@@ -37,18 +37,12 @@ namespace Vault{
 
 		Matrix4 InitRotationM();
 		Matrix4 InitIdentity();	
-
-		
 		//TODO
 		//class GameObject* GetParent();
 		//void SetParent(GameObject* temp_);
 	private:
-		Vector3 rotation;
-		Vector3 scale;
-		Vector3 position;
-		Vector3 forward;
-		Vector3 up;
-		Vector3 right;
+		Vector3 rotation, scale, position;
+		Vector3 forward, up, right;
 		float angle;
 
 	};
