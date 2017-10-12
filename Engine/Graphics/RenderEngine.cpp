@@ -59,6 +59,7 @@ void RenderEngine::Render(){
 		for (Camera* cam : tmpCams) {
 			if (cam->GetEnable()) {
 				mainCamera = cam;
+				
 			}
 		}
 		if (mainCamera != nullptr) {

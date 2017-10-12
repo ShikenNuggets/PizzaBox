@@ -18,8 +18,9 @@ namespace Vault{
 		bool GetEnable() {
 			return enable;
 		}
-	protected:
+	private:
 		bool enable = true;
+	protected:
 		class GameObject* gameObject;
 	};
 }
