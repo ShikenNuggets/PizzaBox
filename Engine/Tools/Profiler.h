@@ -3,19 +3,22 @@
 
 #include <vector>
 
-namespace Vault {
-	class Profiler {
+namespace Vault{
+	class Profiler{
 	public:
-		Profiler();
+		Profiler(std::string name_);
 		~Profiler();
+
+		bool IsProfiling();
+
 		void StartProfiling();
 		unsigned int EndProfiling();
-		bool IsProfiling();
 	private:
+		std::string name;
 		unsigned int startTime;
 		std::vector<unsigned int> times;
 		bool isProfiling;
-
 	};
 }
+
 #endif //!PROFILER_H

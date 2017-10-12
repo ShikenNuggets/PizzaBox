@@ -1,20 +1,53 @@
 #include "Profiler.h"
+
+#include <SDL.h>
+
+#include "Debug.h"
+
 using namespace Vault;
 
-
-Profiler::Profiler() {
-
+Profiler::Profiler(std::string name_) : name(name_), startTime(0), times(std::vector<unsigned int>()), isProfiling(false){
 }
 
-void Profiler::StartProfiling() {
+Profiler::~Profiler(){
+	unsigned int totalTime = 0;
 
-}
-unsigned int Profiler::EndProfiling() {
+	for(unsigned int ui : times){
+		totalTime += ui;
+	}
 
+	unsigned int averageTime = totalTime / times.size();
+
+	Debug::Log("Average Time for " + name + ": " + std::to_string(averageTime));
+	Debug::Log("Number of times " + name + " was ran: " + std::to_string(times.size()));
 }
-bool Profiler::IsProfiling() {
+
+
+void Profiler::StartProfiling(){
+	if(isProfiling){
+		return;
+	}
+
+	startTime = SDL_GetTicks();
+	isProfiling = true;
+}
+
+unsigned int Profiler::EndProfiling(){
+	if(!isProfiling){
+		return 0;
+	}
+
+	unsigned int currentTime = SDL_GetTicks();
+	unsigned int timeTaken = currentTime - startTime;
+
+	times.push_back(timeTaken);
+
+	startTime = 0;
+	isProfiling = false;
+
+	return timeTaken;
+}
+
+bool Profiler::IsProfiling(){
 	return isProfiling;
-}
-Profiler::~Profiler() {
-
 }
