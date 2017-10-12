@@ -44,9 +44,12 @@ float Debug::EndProfiling(string) {
 void Debug::WriteLogFile(const char* message)
 {
 	#ifdef _DEBUG
-		FILE* pFile = fopen("logFile.txt", "a");
-		fprintf(pFile, "%s\n", message);
-		fclose(pFile);
+		ofstream logFile;
+		logFile.open("log.txt", std::ofstream::app);
+		logFile << message;
+		logFile.close();
 	#endif
+
+
 
 }

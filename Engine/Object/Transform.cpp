@@ -16,7 +16,8 @@ Matrix4 Transform::GetTransformation(){
 								position.x, position.y, position.z, 1.0f);
 	Matrix4 rotationMatrix;
 	//Rotation Matrix														
-	if(rotation.x < 1e-7f && rotation.y < 1e-7f && rotation.z < 1e-7f && rotation.x > -(1e-7f) && rotation.y > -(1e-7f) && rotation.z > -(1e-7f)){
+	if(rotation.x < VaultMath::nearZero() && rotation.y < VaultMath::nearZero() && rotation.z < VaultMath::nearZero() && rotation.x > -(VaultMath::nearZero()) &&
+		rotation.y > -(VaultMath::nearZero()) && rotation.z > -(VaultMath::nearZero())){
 		rotationMatrix = InitIdentity();
 	}else{
 		rotationMatrix = InitRotationM();

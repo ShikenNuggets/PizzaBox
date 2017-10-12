@@ -10,7 +10,7 @@ void Profiler::StartProfiling() {
 
 }
 unsigned int Profiler::EndProfiling() {
-
+	return 0;
 }
 bool Profiler::IsProfiling() {
 	return isProfiling;

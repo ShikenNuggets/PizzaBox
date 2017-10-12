@@ -57,7 +57,9 @@ void RenderEngine::Render(){
 	for (GameObject* go : currentScene->gameObjectList) {
 		tmpCams = go->GetComponentsInFamily<Camera>();
 		for (Camera* cam : tmpCams) {
-			mainCamera = cam;
+			if (cam->GetEnable()) {
+				mainCamera = cam;
+			}
 		}
 		if (mainCamera != nullptr) {
 			break;
@@ -67,15 +69,17 @@ void RenderEngine::Render(){
 	for(GameObject* go : currentScene->gameObjectList){
 		mrList = go->GetComponentsInFamily<MeshRender>();
 		for(MeshRender* mr : mrList){
-			mr->Render(shader, mainCamera);
+			if (mr->GetEnable()) {
+				mr->Render(shader, mainCamera);
+			}
 		}
 	}
-	
-
 	//Render the rendered frame to the window
 	window->UpdateWindow();
 }
-
+Vector2 RenderEngine::GetSS() {
+	return Vector2(screenWidth, screenHeight);
+}
 void RenderEngine::ClearScreen(){
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }

@@ -33,7 +33,7 @@ namespace Vault{
 			Vector3 result;
 			magnitude = float(sqrt((a.x * a.x) + (a.y * a.y) + (a.z * a.z)));
 			#ifdef _DEBUG  /// If in debug mode let's worry about divide by zero or nearly zero!!! 
-				if (magnitude < 0.0001) {
+				if (magnitude < nearZero()) {
 					std::string errorMsg("Divide by nearly zero! ");
 					throw errorMsg;
 				}
@@ -46,6 +46,9 @@ namespace Vault{
 
 		inline static const long double PI(){
 			return 3.141592653589793238;
+		};
+		inline static const float nearZero() {
+			return 1e-7f;
 		};
 	};
 }

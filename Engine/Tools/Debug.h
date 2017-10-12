@@ -6,23 +6,20 @@
 #include <iostream>
 #include "Profiler.h"
 
-using namespace std;
-
 namespace Vault {
 	class Debug {
 	public:
 		static bool Initialize();
 		static void Destroy();
-		static void Log(string log);
-		static void LogWarning(string warning);
-		static void LogError(string error);
-		static void DisplayFatalErrorMessage(string title, string Message);
-		static void StartProfiling(string);
-		static float EndProfiling(string);
+		static void Log(std::string log);
+		static void LogWarning(std::string warning);
+		static void LogError(std::string error);
+		static void DisplayFatalErrorMessage(std::string title, std::string Message);
+		static void StartProfiling(std::string);
+		static float EndProfiling(std::string);
 		
-
 	private:
-		static map<string, Profiler*> profilers;
+		//static map<std::string, Profiler*> profilers;
 
 		static void WriteLogFile(const char* message);
 

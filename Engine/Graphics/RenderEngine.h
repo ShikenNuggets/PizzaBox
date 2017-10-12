@@ -14,7 +14,7 @@ namespace Vault{
 		static void Destroy();
 
 		static void Render();
-
+		static Vector2 GetSS();
 		
 	private:
 		static Window* window;
