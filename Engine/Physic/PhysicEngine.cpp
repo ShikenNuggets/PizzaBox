@@ -19,9 +19,10 @@ void PhysicEngine::Update(float deltaTime_) {
 
 	for(GameObject* go : currentScene->gameObjectList){
 		rbList = go->GetComponentsInFamily<Rigidbody>();
-
 		for(Rigidbody* rb : rbList){
-			rb->Update(deltaTime_);
+			if (rb->GetEnable()) {
+				rb->Update(deltaTime_);
+			}
 		}
 	}
 }

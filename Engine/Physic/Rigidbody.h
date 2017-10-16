@@ -7,7 +7,7 @@
 namespace Vault {
 	class Rigidbody : public Component{
 	public:
-		Rigidbody(float mass_);
+		explicit Rigidbody(float mass_);
 		~Rigidbody();
 
 		bool Initialize(GameObject* go_);
@@ -15,12 +15,17 @@ namespace Vault {
 
 		void Update(float deltaTime);
 	private:
-		Vector3 forces;
+		Vector3 force;
 		Vector3 acceleration;
 		Vector3 velocity;
-
 		float mass;
-		float angle;
+
+		//Delete unwanted constructors and assignment operators.
+		Rigidbody(const Rigidbody&) = delete;
+		Rigidbody(Rigidbody&&) = delete;
+		Rigidbody& operator=(const Rigidbody&) = delete;
+		Rigidbody& operator=(Rigidbody&&) = delete;
+
 	};
 }
 #endif //!RIGIDBODY_H

@@ -85,15 +85,16 @@ void AudioManager::Update(){
 	//Find AudioListeners in the scene
 	for(GameObject* go : currentScene->gameObjectList){
 		alList = go->GetComponentsInFamily<AudioListener>();
-
 		for(AudioListener* aL : alList){
-			audioListeners.push_back(aL);
+			if (aL->GetEnable()) {
+				audioListeners.push_back(aL);
+			}
 		}
 	}
 
 	//Audio Listener(s) need to be updated every frame
 	//TODO - Swap out int with proper iterator
-	for(int i = 0; i < audioListeners.size(); i++){
+	for(unsigned int i = 0; i < audioListeners.size(); i++){
 		FMOD_VECTOR pos = audioListeners[i]->Position();
 		FMOD_VECTOR vel = audioListeners[i]->Velocity();
 		FMOD_VECTOR forw = audioListeners[i]->Forward();

@@ -12,7 +12,7 @@ DefaultScene::~DefaultScene(){}
 
 bool DefaultScene::Initialize(){
 	gameObjectList.push_back(new Vault::GameObject());
-	gameObjectList[0]->AddComponent(new Vault::Camera(Vault::Vector2(800, 600)));
+	gameObjectList[0]->AddComponent(new Vault::Camera());
 	gameObjectList[0]->GetTransform()->SetPosition(Vault::Vector3(0.0f, 0.0f, 20.0f));
 
 	gameObjectList.push_back(new Vault::GameObject());

@@ -7,13 +7,12 @@
 namespace Vault{
 	class Camera : public Component {
 	public:
-		Camera(const Vector2& screenSize_);
+		Camera();
 		~Camera();
 		bool Initialize(GameObject* go_);
 		void Destroy();
 
 		//Setters
-		void SetPosition(const Vector3& position_);
 		void SetRotation(const GLfloat yaw_, const GLfloat pitch_);
 		//Getters
 		Matrix4 GetViewMatrix() const;
@@ -26,22 +25,11 @@ namespace Vault{
 	private:
 		const static Vector3 worldUpVector;
 
-		Matrix4 projectionMatrix;
-		
-		Matrix4 perspective;
-		Matrix4 orthographic;
+		Matrix4 projectionMatrix, perspective, orthographic;
 		//Frustum
 		GLfloat fieldOfView;
-		GLfloat yaw;
-		GLfloat pitch;
-		GLfloat nearPlane;
-		GLfloat farPlane;
-		//Camera vectors
-		Vector3 forwardVector;
-		Vector3 upVector;
-		Vector3 rightVector;
-
-		Vector2 screenSize;
+		GLfloat yaw, pitch;
+		GLfloat nearPlane, farPlane;
 
 		void UpdateCameraVectors();
 	};

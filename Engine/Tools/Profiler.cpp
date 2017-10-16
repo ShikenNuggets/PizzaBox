@@ -22,7 +22,6 @@ Profiler::~Profiler(){
 	Debug::Log("Number of times " + name + " was ran: " + std::to_string(times.size()));
 }
 
-
 void Profiler::StartProfiling(){
 	if(isProfiling){
 		return;
