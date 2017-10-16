@@ -16,9 +16,9 @@ Profiler::~Profiler(){
 		totalTime += ui;
 	}
 
-	unsigned int averageTime = totalTime / times.size();
+	float averageTime = static_cast<float>(totalTime) / static_cast<float>(times.size());
 
-	Debug::Log("Average Time for " + name + ": " + std::to_string(averageTime));
+	Debug::Log("Average Time for " + name + ": " + std::to_string(averageTime) + " ms");
 	Debug::Log("Number of times " + name + " was ran: " + std::to_string(times.size()));
 }
 
