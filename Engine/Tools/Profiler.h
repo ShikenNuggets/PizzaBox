@@ -12,11 +12,11 @@ namespace Vault{
 		bool IsProfiling();
 
 		void StartProfiling();
-		unsigned int EndProfiling();
+		float EndProfiling();
 	private:
 		std::string name;
-		unsigned int startTime;
-		std::vector<unsigned int> times;
+		long long startTime;
+		std::vector<float> times; //In nanoseconds
 		bool isProfiling;
 	};
 }
