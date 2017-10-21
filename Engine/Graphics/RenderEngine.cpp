@@ -25,7 +25,7 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 		return false;
 	}
 
-	glFrontFace(GL_CW);
+	glFrontFace(GL_CCW);
 	glCullFace(GL_BACK);
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_DEPTH_TEST);

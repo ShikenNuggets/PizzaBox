@@ -7,34 +7,35 @@ using namespace Vault;
 
 Vector3 const Camera::worldUpVector = Vector3(0.0f, 1.0f, 0.0f);
 
-Camera::Camera()
-	:perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
-	yaw(-90.0f), pitch(0.0f), nearPlane(0.1f), farPlane(100.0f), projectionMatrix(Matrix4()) {
-
-	perspective = MatrixMath::Perspective(fieldOfView, (RenderEngine::GetSS().x / RenderEngine::GetSS().y), nearPlane, farPlane);
-	orthographic = MatrixMath::Orthographic(0.0f, RenderEngine::GetSS().x, 0.0f, RenderEngine::GetSS().y, -100.0f, 100.0f);
+Camera::Camera() : perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
+	yaw(-90.0f), pitch(0.0f), nearPlane(0.1f), farPlane(100.0f), projectionMatrix(Matrix4()){
 
 	float aspect = RenderEngine::GetSS().x / RenderEngine::GetSS().y;
-	//projectionMatrix = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f, -10.0f, 10.0f);
-	//projectionMatrix = MatrixMath::Perspective(60.0f, aspect, 0.1f, 100.0f);
-	projectionMatrix = perspective;
+	perspective = MatrixMath::Perspective(fieldOfView, aspect, nearPlane, farPlane);
+	orthographic = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f, -100.0f, 100.0f);
 	
+	projectionMatrix = perspective;
 }
+
 bool Camera::Initialize(GameObject* go) {
 	gameObject = go;
 	position = gameObject->GetTransform()->GetPosition();
 	UpdateCameraVectors();
 	return true;
 }
+
 void Camera::Destroy() {
 	gameObject = nullptr;
 }
+
 Camera::~Camera(){}
-void Camera::SetRotation(GLfloat yaw_, GLfloat pitch_) {
+
+void Camera::SetRotation(GLfloat yaw_, GLfloat pitch_){
 	yaw = yaw_;
 	pitch = pitch_;
 	UpdateCameraVectors();
 }
+
 Matrix4& Camera::GetProjectionMatrix(){
 	return projectionMatrix;
 }

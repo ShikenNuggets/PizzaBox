@@ -68,19 +68,19 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 
 	//Initialize the Physics Engine
 	if(PhysicEngine::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "PhysicEngine could not be initialized!");
-		return false;
-	}
-	
-	//Initialize the SceneManager
-	if(SceneManager::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not be initialized!");
+		Debug::DisplayFatalErrorMessage("Initialization Error", "PhysicsEngine could not be initialized!");
 		return false;
 	}
 
 	//Initialize the AudioManager
 	if(AudioManager::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "AudioManager could not be initialized!");
+		return false;
+	}
+
+	//Initialize the SceneManager
+	if(SceneManager::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not be initialized!");
 		return false;
 	}
 
@@ -106,8 +106,8 @@ void GameManager::Destroy(){
 		gameInterface = nullptr;
 	}
 
+	SceneManager::Destroy(); ////This needs to be unloaded before any other engine subsystems
 	AudioManager::Destroy();
-	SceneManager::Destroy();
 	PhysicEngine::Destroy();
 	InputManager::Destroy();
 	RenderEngine::Destroy();

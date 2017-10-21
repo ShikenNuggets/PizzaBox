@@ -7,6 +7,7 @@
 #include <fmod.hpp>
 #include <fmod_studio.hpp>
 
+#include "AudioSource.h"
 #include "AudioListener.h"
 
 namespace Vault{
@@ -22,7 +23,6 @@ namespace Vault{
 	private:
 		static FMOD::Studio::System* studioSystem;
 		static FMOD::System* system;
-		static std::vector<AudioListener*> audioListeners;
 	};
 }
 
