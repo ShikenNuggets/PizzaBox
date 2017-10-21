@@ -10,11 +10,11 @@ namespace Vault{
 	class VaultMath{
 	public:
 		static inline float ConvertToRadians(float angle_){
-			return angle_ * (PI() / 180.0f);
+			return angle_ * static_cast<float>((PI() / 180.0L));
 		}
 
 		static inline float ConvertToDegrees(float angle_){
-			return angle_ * (180.0f / PI());
+			return angle_ * static_cast<float>((180.0L / PI()));
 		}
 
 		inline static float dot(const Vector3 &a, const Vector3 &b) {
@@ -33,7 +33,7 @@ namespace Vault{
 			Vector3 result;
 			magnitude = float(sqrt((a.x * a.x) + (a.y * a.y) + (a.z * a.z)));
 			#ifdef _DEBUG  /// If in debug mode let's worry about divide by zero or nearly zero!!! 
-				if (magnitude < 0.0001) {
+				if (magnitude < nearZero()) {
 					std::string errorMsg("Divide by nearly zero! ");
 					throw errorMsg;
 				}
@@ -44,8 +44,11 @@ namespace Vault{
 			return result;
 		}
 
-		inline static const float PI(){
-			return 3.1415926535f;
+		inline static const long double PI(){
+			return 3.141592653589793238;
+		};
+		inline static const float nearZero() {
+			return 1e-7f;
 		};
 	};
 }

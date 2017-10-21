@@ -208,6 +208,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\Tools\Debug.cpp" />
     <ClCompile Include="Engine\Audio\AudioListener.cpp" />
     <ClCompile Include="Engine\Audio\AudioManager.cpp" />
     <ClCompile Include="Engine\Audio\AudioSource.cpp" />
@@ -237,8 +238,10 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Engine\Core\ResourceManager.cpp" />
     <ClCompile Include="Engine\Physic\Rigidbody.cpp" />
     <ClCompile Include="Engine\Physic\PhysicEngine.cpp" />
+    <ClCompile Include="Engine\Tools\Profiler.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Tools\Debug.h" />
     <ClInclude Include="Engine\Audio\AudioListener.h" />
     <ClInclude Include="Engine\Audio\AudioManager.h" />
     <ClInclude Include="Engine\Audio\AudioSource.h" />
@@ -275,6 +278,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClInclude Include="Engine\Core\ResourceManager.h" />
     <ClInclude Include="Engine\Physic\Rigidbody.h" />
     <ClInclude Include="Engine\Physic\PhysicEngine.h" />
+    <ClInclude Include="Engine\Tools\Profiler.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

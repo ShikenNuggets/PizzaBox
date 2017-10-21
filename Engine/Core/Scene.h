@@ -24,8 +24,9 @@ namespace Vault{
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
 
-		Matrix4 viewMatrix;
 		std::vector<GameObject*> gameObjectList;
+		//gameObjectList.push_back(new Vault::GameObject());
+		//gameObjectList[0]->AddComponent(new Vault::Camera());
 	};
 }
 

@@ -1,13 +1,14 @@
 #ifndef GAME_MANAGER_H
 #define GAME_MANAGER_H
 
+#include "../Tools/Debug.h"
 #include "../Graphics/RenderEngine.h"
 #include "Timer.h"
 #include "InputManager.h"
 #include "SceneManager.h"
 #include "../Audio/AudioManager.h"
-#include "GameInterface.h"
 #include "../Physic/PhysicEngine.h"
+#include "GameInterface.h"
 
 //We can rename this namespace to whatever
 //I just figured an actual name would be better than something generic like "Engine"

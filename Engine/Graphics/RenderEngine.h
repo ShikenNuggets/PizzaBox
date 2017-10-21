@@ -14,9 +14,8 @@ namespace Vault{
 		static void Destroy();
 
 		static void Render();
-
-		static Camera* GetMainCamera();
-		static void SetMainCamera(Camera* mainCamera_);	
+		static Vector2 GetSS();
+		
 	private:
 		static Window* window;
 		static Camera* mainCamera;	//not the best place for it but for now!!!!

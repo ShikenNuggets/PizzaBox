@@ -15,13 +15,14 @@ void PhysicEngine::Destroy(){
 
 void PhysicEngine::Update(float deltaTime_) {
 	Scene* currentScene = SceneManager::CurrentScene();
-	std::vector<Rigidbody*> rbList;
+	std::vector<Rigidbody*> rbList = std::vector<Rigidbody*>();
 
 	for(GameObject* go : currentScene->gameObjectList){
 		rbList = go->GetComponentsInFamily<Rigidbody>();
-
 		for(Rigidbody* rb : rbList){
-			rb->Update(deltaTime_);
+			if (rb->GetEnable()) {
+				rb->Update(deltaTime_);
+			}
 		}
 	}
 }

@@ -23,21 +23,28 @@ namespace Vault{
 		void SetScale(Vector3 scale_);
 		void SetScale(float x, float y, float z);
 
-		Matrix4 InitRotationM();
-		Matrix4 InitIdentity();		
+		Vector3 GetForward();
+		void SetForward(Vector3 position_);
+		void SetForward(float x, float y, float z);
 
+		Vector3 GetUp();
+		void SetUp(Vector3 position_);
+		void SetUp(float x, float y, float z);
+
+		Vector3 GetRight();
+		void SetRight(Vector3 position_);
+		void SetRight(float x, float y, float z);
+
+		Matrix4 InitRotationM();
+		Matrix4 InitIdentity();	
 		//TODO
 		//class GameObject* GetParent();
 		//void SetParent(GameObject* temp_);
 	private:
-		Vector3 rotation;
-		Vector3 scale;
-		Vector3 position;
+		Vector3 rotation, scale, position;
+		Vector3 forward, up, right;
 		float angle;
 
-		Matrix4 positionMatrix;
-		Matrix4 rotationMatrix;
-		Matrix4 scaleMatrix;
 	};
 }
 

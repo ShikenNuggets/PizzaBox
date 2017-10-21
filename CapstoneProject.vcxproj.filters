@@ -30,6 +30,8 @@
     <ClCompile Include="Engine\Graphics\Camera.cpp" />
     <ClCompile Include="Engine\Physic\Rigidbody.cpp" />
     <ClCompile Include="Engine\Physic\PhysicEngine.cpp" />
+    <ClCompile Include="Engine\Tools\Debug.cpp" />
+    <ClCompile Include="Engine\Tools\Profiler.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -68,5 +70,7 @@
     <ClInclude Include="Engine\ObjLoader.h" />
     <ClInclude Include="Engine\Physic\Rigidbody.h" />
     <ClInclude Include="Engine\Physic\PhysicEngine.h" />
+    <ClInclude Include="Engine\Tools\Debug.h" />
+    <ClInclude Include="Engine\Tools\Profiler.h" />
   </ItemGroup>
 </Project>

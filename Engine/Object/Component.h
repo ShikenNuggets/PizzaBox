@@ -12,6 +12,14 @@ namespace Vault{
 
 		virtual bool Initialize(class GameObject* go_) = 0;
 		virtual void Destroy() = 0;
+		void SetEnable(bool enable_) {
+			enable = enable_;
+		}
+		bool GetEnable() {
+			return enable;
+		}
+	private:
+		bool enable = true;
 	protected:
 		class GameObject* gameObject;
 	};

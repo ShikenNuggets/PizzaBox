@@ -6,7 +6,7 @@
 using namespace Vault;
 
 //TODO - viewMatrix(Matrix4::Identity())
-MeshRender::MeshRender(std::string path_) : Component(), subMesh(std::vector<Mesh*>()), filePath(path_), viewMatrix(){
+MeshRender::MeshRender(std::string path_) : Component(), subMesh(std::vector<Mesh*>()), filePath(path_){
 }
 
 MeshRender::~MeshRender(){}
@@ -18,10 +18,6 @@ bool MeshRender::Initialize(GameObject* go_){
 		return false;
 	}
 
-	viewMatrix = (viewMatrix[0] = 1.0f,   viewMatrix[4] = 0.0f,   viewMatrix[8] = 0.0f,   viewMatrix[12] = 0.0f,
-				  viewMatrix[1] = 0.0f,   viewMatrix[5] = 1.0f,   viewMatrix[9] = 0.0f,   viewMatrix[13] = 0.0f,
-				  viewMatrix[2] = 0.0f,   viewMatrix[6] = 0.0f,   viewMatrix[10] = 1.0f,   viewMatrix[14] = 0.0f,
-				  viewMatrix[3] = 0.0f,   viewMatrix[7] = 0.0f,   viewMatrix[11] = 0.0f,   viewMatrix[15] = 1.0f);
 	return true;
 }
 
@@ -50,26 +46,27 @@ bool MeshRender::LoadMesh(const char* filename){
 	return true;
 }
 
-void MeshRender::Render(Shader* shader){
+void MeshRender::Render(Shader* shader, Camera* camera){
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
-	shader->getProgram();
 	/// Get the locations of the of various uniforms
-	GLint projectionMatrixID = glGetUniformLocation(shader->getProgram(), "projectionMatrix");
-	GLint viewMatrixID = glGetUniformLocation(shader->getProgram(), "viewMatrix");
-	GLint modelMatrixID = glGetUniformLocation(shader->getProgram(), "modelMatrix");
-	GLint normalMatrixID = glGetUniformLocation(shader->getProgram(), "normalMatrix");
-	GLint lightPosID = glGetUniformLocation(shader->getProgram(), "lightPos");
+	GLuint projectionMatrixID = glGetUniformLocation(shader->getProgram(), "projectionMatrix");
+	GLuint viewMatrixID = glGetUniformLocation(shader->getProgram(), "viewMatrix");
+	GLuint modelMatrixID = glGetUniformLocation(shader->getProgram(), "modelMatrix");
+	GLuint normalMatrixID = glGetUniformLocation(shader->getProgram(), "normalMatrix");
+	GLuint lightPosID = glGetUniformLocation(shader->getProgram(), "lightPos");
 
 	glUseProgram(shader->getProgram());
 
-	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, RenderEngine::GetMainCamera()->GetProjectionMatrix());
-	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, RenderEngine::GetMainCamera()->GetViewMatrix());
+	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, camera->GetProjectionMatrix());
+	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, camera->GetViewMatrix());
 	Matrix3 normalMatrix = modelMatrix;
 	glUniformMatrix3fv(normalMatrixID, 1, GL_FALSE, normalMatrix);
-	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, viewMatrix * modelMatrix);
-	//Vector3 lightPos = Vector3(5.0f, 0.0f, 5.0f);
-	//glUniformMatrix3fv(lightPosID, 1, GL_FALSE, lightPos);
-	for (Mesh* mesh : subMesh) {
+	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, camera->GetViewMatrix() * modelMatrix);
+
+	Vector3 lightPos = Vector3(0.0f, 15.0f, 20.0f);
+	glUniform3fv(lightPosID, 1, lightPos);
+
+	for(Mesh* mesh : subMesh){
 		mesh->Render();
 	}
 }

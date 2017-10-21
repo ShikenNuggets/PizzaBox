@@ -2,28 +2,29 @@
 
 using namespace Vault;
 
-Transform::Transform(Vector3 pos, Vector3 rot, Vector3 scale) : position(pos), rotation(rot), scale(scale), angle(0.0f){
-}
+Transform::Transform(Vector3 pos, Vector3 rot, Vector3 scale) : position(pos), rotation(rot), scale(scale), angle(0.0f),forward(Vector3(0.0f, 0.0f, -1.0f)), up(Vector3(0.0f, 1.0f, 0.0f)), right(Vector3())
+{}
 
 Transform::~Transform(){}
 
 //TODO - Needs to finish rotation matrix before this method works
 Matrix4 Transform::GetTransformation(){
 	//Translation Matrix
-	positionMatrix = Matrix4(	1.0f, 0.0f, 0.0f, 0.0f,
+	Matrix4 positionMatrix = Matrix4(	1.0f, 0.0f, 0.0f, 0.0f,
 								0.0f, 1.0f, 0.0f, 0.0f,
 								0.0f, 0.0f, 1.0f, 0.0f,
 								position.x, position.y, position.z, 1.0f);
-
+	Matrix4 rotationMatrix;
 	//Rotation Matrix														
-	if(rotation == Vector3(0.0f, 0.0f, 0.0f)){
+	if(rotation.x < VaultMath::nearZero() && rotation.y < VaultMath::nearZero() && rotation.z < VaultMath::nearZero() && rotation.x > -(VaultMath::nearZero()) &&
+		rotation.y > -(VaultMath::nearZero()) && rotation.z > -(VaultMath::nearZero())){
 		rotationMatrix = InitIdentity();
 	}else{
 		rotationMatrix = InitRotationM();
 	}
 
 	//Scale Matrix
-	scaleMatrix = Matrix4(	scale.x, 0.0f, 0.0f, 0.0f,
+	Matrix4 scaleMatrix = Matrix4(	scale.x, 0.0f, 0.0f, 0.0f,
 							0.0f, scale.y, 0.0f, 0.0f,
 							0.0f, 0.0f, scale.z, 0.0f,
 							0.0f, 0.0f, 0.0f, 1.0f);
@@ -68,7 +69,29 @@ void Transform::SetScale(Vector3 scale_){
 void Transform::SetScale(float x, float y, float z){
 	scale = Vector3(x, y, z);
 }
+Vector3 Transform::GetForward() { return forward; }
+void Transform::SetForward(Vector3 forward_) {
+	forward = forward_;
+}
+void Transform::SetForward(float x, float y, float z) {
+	forward = Vector3(x, y, z);
+}
 
+Vector3 Transform::GetUp() { return up; }
+void Transform::SetUp(Vector3 up_) {
+	up = up_;
+}
+void Transform::SetUp(float x, float y, float z) {
+	up = Vector3(x, y, z);
+}
+
+Vector3 Transform::GetRight() { return right; }
+void Transform::SetRight(Vector3 right_) {
+	right = right_;
+}
+void Transform::SetRight(float x, float y, float z) {
+	right = Vector3(x, y, z);
+}
 Matrix4 Transform::InitRotationM(){
 	return MatrixMath::Rotate(angle, rotation);
 }

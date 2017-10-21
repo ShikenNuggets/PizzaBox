@@ -20,10 +20,9 @@ void GameManager::Run(GameInterface* gameInterface_){
 	instance = new GameManager();
 
 	if(instance->Initialize(gameInterface_) == false){
-		std::cout << "Error! GameManager could not be initialized" << std::endl;
-		return;
+		std::cout << std::endl << "Error! GameManager could not be initialized!" << std::endl;
 	}else{
-		instance->RunGameLoop();	
+		instance->RunGameLoop();
 	}
 
 	instance->Destroy();
@@ -44,46 +43,50 @@ std::string GameManager::Name(){
 bool GameManager::Initialize(GameInterface* gameInterface_){
 	//If no game is passed in, there's no point in initializing the engine
 	if(gameInterface_ == nullptr){
-		std::cout << "Error: No GameInterface found!" << std::endl;
+		Debug::DisplayFatalErrorMessage("Initialization Error", "No GameInterface found!");
 		return false;
 	}else{
 		gameInterface = gameInterface_;
 		name = gameInterface->name;
 	}
 
+	if(Debug::Initialize() == false){
+		std::cout << "Error: Debugger could not be initialized!" << std::endl;
+	}
+
 	//Initialize the RenderEngine (pass in width and height for the Window)
 	if(RenderEngine::Initialize(800, 600) == false){
-		std::cout << "Error: RenderEngine could not be initialized!" << std::endl;
+		Debug::DisplayFatalErrorMessage("Initialization Error", "RenderEngine could not be initialized!");
 		return false;
 	}
 
 	//Initialize the InputManager
 	if(InputManager::Initialize() == false){
-		std::cout << "Error: InputManager could not be initialized!" << std::endl;
+		Debug::DisplayFatalErrorMessage("Initialization Error", "InputManager could not be initialized!");
 		return false;
 	}
 
 	//Initialize the Physics Engine
 	if(PhysicEngine::Initialize() == false){
-		std::cout << "Error: PhysicEngine could not be initialized!" << std::endl;
-		return false;
-	}
-	
-	//Initialize the SceneManager
-	if(SceneManager::Initialize() == false){
-		std::cout << "Error: SceneManager could not be initialized!" << std::endl;
+		Debug::DisplayFatalErrorMessage("Initialization Error", "PhysicsEngine could not be initialized!");
 		return false;
 	}
 
 	//Initialize the AudioManager
 	if(AudioManager::Initialize() == false){
-		std::cout << "Error: AudioManager could not be initialized!" << std::endl;
+		Debug::DisplayFatalErrorMessage("Initialization Error", "AudioManager could not be initialized!");
+		return false;
+	}
+
+	//Initialize the SceneManager
+	if(SceneManager::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not be initialized!");
 		return false;
 	}
 
 	//Initialize the GameInterface
 	if(gameInterface->Initialize() == false){
-		std::cout << "Error: GameInterface could not be initialized!" << std::endl;
+		Debug::DisplayFatalErrorMessage("Initialization Error", "GameInterface could not be initialized!");
 		return false;
 	}
 
@@ -103,11 +106,12 @@ void GameManager::Destroy(){
 		gameInterface = nullptr;
 	}
 
+	SceneManager::Destroy(); ////This needs to be unloaded before any other engine subsystems
 	AudioManager::Destroy();
-	SceneManager::Destroy();
 	PhysicEngine::Destroy();
 	InputManager::Destroy();
 	RenderEngine::Destroy();
+	Debug::Destroy();
 }
 
 void GameManager::RunGameLoop(){
@@ -119,6 +123,8 @@ void GameManager::RunGameLoop(){
 		//Update the timer for this frame
 		//This should be the first thing that happens
 		timer.UpdateFrameTicks();
+
+		Debug::StartProfiling("Main Game Loop");
 
 		//Check all input for this frame
 		//If a quit event is triggered, PollInput will call GameManager::Stop()
@@ -142,6 +148,8 @@ void GameManager::RunGameLoop(){
 		//Render the rendered frame to the window
 		//This should be the last thing that happens before delaying the timer
 		RenderEngine::Render();
+
+		Debug::EndProfiling("Main Game Loop");
 
 		//Wait the appropriate amount of time before starting the next frame
 		//This should be the last thing that happens in the game loop

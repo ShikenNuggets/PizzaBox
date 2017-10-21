@@ -20,10 +20,6 @@ namespace Vault{
 		FMOD_VECTOR Forward();
 		FMOD_VECTOR Up();
 	private:
-		//TODO - We don't actually want to store these here
-		//We should get them transform once that's implemented
-		Vector3 forwardVector;
-		Vector3 upVector;
 	};
 }
 

@@ -6,7 +6,6 @@ using namespace Vault;
 
 FMOD::Studio::System* AudioManager::studioSystem = nullptr;
 FMOD::System* AudioManager::system = nullptr;
-std::vector<AudioListener*> AudioManager::audioListeners = std::vector<AudioListener*>();
 
 bool AudioManager::Initialize(){
 	FMOD_RESULT result;
@@ -64,30 +63,31 @@ void AudioManager::Destroy(){
 		studioSystem = nullptr;
 		system = nullptr;
 	}
-
-	for(AudioListener* aL : audioListeners){
-		//We don't make the AudioListeners here, so don't delete them here
-		aL = nullptr;
-	}
-
-	audioListeners.clear();
-	audioListeners.shrink_to_fit();
 }
 
 void AudioManager::Update(){
 	Scene* currentScene = SceneManager::CurrentScene();
 
-	audioListeners.clear();
-	audioListeners.shrink_to_fit();
-
 	std::vector<AudioListener*> alList = std::vector<AudioListener*>(); //Temporary AudioListener holder
+	std::vector<AudioListener*> audioListeners = std::vector<AudioListener*>();
 
-	//Find AudioListeners in the scene
+	std::vector<AudioSource*> asList = std::vector<AudioSource*>(); //Temporary AudioSource holder
+	std::vector<AudioSource*> audioSources = std::vector<AudioSource*>();
+
+	//Find AudioListeners and AudioSources in the scene
 	for(GameObject* go : currentScene->gameObjectList){
 		alList = go->GetComponentsInFamily<AudioListener>();
-
 		for(AudioListener* aL : alList){
-			audioListeners.push_back(aL);
+			if(aL->GetEnable()){
+				audioListeners.push_back(aL);
+			}
+		}
+
+		asList = go->GetComponentsInFamily<AudioSource>();
+		for(AudioSource* as : asList){
+			if(as->GetEnable()){
+				audioSources.push_back(as);
+			}
 		}
 	}
 
@@ -101,7 +101,14 @@ void AudioManager::Update(){
 		system->set3DListenerAttributes(i, &pos, &vel, &forw, &up);
 	}
 
+	//Audio Sources that are looping also need to be updated every frame
+	for(AudioSource* audioSource : audioSources){
+		audioSource->Update();
+	}
+
+	//Update FMOD itself
 	studioSystem->update();
+	system->update(); //Not sure if this is needed
 }
 
 FMOD::Studio::System* AudioManager::StudioSystem(){

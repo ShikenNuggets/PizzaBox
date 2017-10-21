@@ -6,11 +6,8 @@
 
 using namespace Vault;
 
-AudioListener::AudioListener() : Component(), forwardVector(Vector3(0.0f, 0.0f, -1.0f)), upVector(Vector3(0.0f, 1.0f, 0.0f)){
-}
-
-AudioListener::~AudioListener(){
-}
+AudioListener::AudioListener(){}
+AudioListener::~AudioListener(){}
 
 bool AudioListener::Initialize(GameObject* go_){
 	gameObject = go_;
@@ -39,13 +36,13 @@ FMOD_VECTOR AudioListener::Velocity(){
 }
 
 FMOD_VECTOR AudioListener::Forward(){
-	forwardVector.Normalize();
+	Vector3 forwardVector = VaultMath::normalize(gameObject->GetTransform()->GetForward());
 	FMOD_VECTOR forw = { forwardVector.x, forwardVector.y, forwardVector.z };
 	return forw;
 }
 
 FMOD_VECTOR AudioListener::Up(){
-	upVector.Normalize();
+	Vector3 upVector = VaultMath::normalize(gameObject->GetTransform()->GetUp());
 	FMOD_VECTOR up = { upVector.x, upVector.y, upVector.z };
 	return up;
 }

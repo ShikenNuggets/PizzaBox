@@ -15,10 +15,9 @@ namespace Vault{
 		bool Initialize(GameObject* go_);
 		void Destroy();
 		bool LoadMesh(const char* filename);
-		void Render(Shader* shader);
+		void Render(Shader* shader, Camera* camera);
 	private:
 		std::vector<Mesh*> subMesh;
-		Matrix4 viewMatrix;
 		std::string filePath;
 	};
 }

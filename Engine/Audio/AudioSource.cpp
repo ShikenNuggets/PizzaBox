@@ -3,6 +3,8 @@
 #include <iostream>
 
 #include "AudioManager.h"
+#include "../Object/GameObject.h"
+#include "../Tools/Debug.h"
 
 using namespace Vault;
 
@@ -19,14 +21,15 @@ bool AudioSource::Initialize(GameObject* go_){
 
 	//You can use the FMOD_NONBLOCKING flag to load the sound asynchronously
 	//We'll probably want this eventually, but for now synchronous is fine
-	if(soundType == AUDIOSOURCE_2D){
+	if(soundType == SoundType::AUDIOSOURCE_2D){
 		result = AudioManager::System()->createSound(soundFile.c_str(), FMOD_2D, 0, &sound);
-	}else if(soundType == AUDIOSOURCE_3D){
+	}else if(soundType == SoundType::AUDIOSOURCE_3D){
 		result = AudioManager::System()->createSound(soundFile.c_str(), FMOD_3D, 0, &sound);
 	}
 
 	if(result != FMOD_OK){
-		std::cout << "Error! Sound could not be loaded! FMOD Error: " << result << std::endl;
+		Debug::LogError("Sound could not be created! FMOD Error Code: " + std::to_string(result));
+		std::cout << "FMOD Error: " << result << std::endl;
 		return false;
 	}
 
@@ -48,6 +51,20 @@ void AudioSource::Destroy(){
 	gameObject = nullptr;
 }
 
+void AudioSource::Update(){
+	FMOD_RESULT result;
+	const FMOD_VECTOR _pos = { gameObject->GetTransform()->GetPosition().x, gameObject->GetTransform()->GetPosition().y, gameObject->GetTransform()->GetPosition().z }; //Position in 3D space
+	const FMOD_VECTOR _vel = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
+
+	for(FMOD::Channel* channel : loopingChannels){
+		result = channel->set3DAttributes(&_pos, &_vel);
+
+		if(result != FMOD_OK){
+			Debug::LogError("Error! Channel attributes could not be set! FMOD Error: " + std::to_string(result));
+		}
+	}
+}
+
 void AudioSource::PlayOnce(){
 	FMOD_RESULT result;
 	FMOD::Channel* channel; //FMOD keeps track of channels on its own, so we don't need to worry about cleaning this up
@@ -57,8 +74,8 @@ void AudioSource::PlayOnce(){
 		std::cout << "Error! Sound could not be played! FMOD Error: " << result << std::endl;
 	}
 
-	const FMOD_VECTOR _pos = { position.x, position.y, position.z }; //Position in 3D space
-	const FMOD_VECTOR _vel = { velocity.x, velocity.y, velocity.z }; //Velocity in m/s
+	const FMOD_VECTOR _pos = { gameObject->GetTransform()->GetPosition().x, gameObject->GetTransform()->GetPosition().y, gameObject->GetTransform()->GetPosition().z }; //Position in 3D space
+	const FMOD_VECTOR _vel = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
 
 	result = channel->set3DAttributes(&_pos, &_vel);
 	if(result != FMOD_OK){
@@ -83,10 +100,10 @@ void AudioSource::PlayContinuous(){
 		std::cout << "Error! Sound could not be played! FMOD Error: " << result << std::endl;
 	}
 
-	const FMOD_VECTOR _position = { position.x, position.y, position.z }; //Position in 3D space
-	const FMOD_VECTOR _velocity = { velocity.x, velocity.y, velocity.z }; //Velocity in m/s
+	const FMOD_VECTOR _pos = { gameObject->GetTransform()->GetPosition().x, gameObject->GetTransform()->GetPosition().y, gameObject->GetTransform()->GetPosition().z }; //Position in 3D space
+	const FMOD_VECTOR _vel = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
 
-	result = channel->set3DAttributes(&_position, &_velocity);
+	result = channel->set3DAttributes(&_pos, &_vel);
 	if(result != FMOD_OK){
 		std::cout << "Error! Channel attributes could not be set! FMOD Error: " << result << std::endl;
 	}
@@ -98,6 +115,8 @@ void AudioSource::PlayContinuous(){
 	if(result != FMOD_OK){
 		std::cout << "Error! Channel could not be unpaused! FMOD Error: " << result << std::endl;
 	}
+
+	loopingChannels.push_back(channel);
 }
 
 void AudioSource::StopContinuous(){
