@@ -17,6 +17,7 @@ bool MeshRender::Initialize(GameObject* go_){
 	if(LoadMesh(filePath.c_str()) == false){
 		return false;
 	}
+
 	return true;
 }
 
@@ -62,10 +63,10 @@ void MeshRender::Render(Shader* shader, Camera* camera){
 	glUniformMatrix3fv(normalMatrixID, 1, GL_FALSE, normalMatrix);
 	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, camera->GetViewMatrix() * modelMatrix);
 
-	Vector3 lightPos = Vector3(0.0f, 15.0f, -50.0f);
+	Vector3 lightPos = Vector3(0.0f, 15.0f, 20.0f);
 	glUniform3fv(lightPosID, 1, lightPos);
 
-	for (Mesh* mesh : subMesh) {
+	for(Mesh* mesh : subMesh){
 		mesh->Render();
 	}
 }
