@@ -24,12 +24,7 @@ void GameObject::AddComponent(Component* component_) {
 }
 
 bool GameObject::Initialize(){
-	//for(Component* component : components){
-	//	if(component->Initialize() == false){
-	//		std::cout << "Error: Component could not be initialized!" << std::endl;
-	//		return false;
-	//	}
-	//}
+
 	return true;
 }
 
@@ -48,9 +43,6 @@ void GameObject::Destroy(){
 	transform = nullptr;
 }
 
-void GameObject::Input() {}
-void GameObject::Render(Shader* shader) {}
-void GameObject::Update(float deltaTime_){}
 
 Transform* GameObject::GetTransform() {
 	return transform;

@@ -21,10 +21,10 @@ namespace Vault{
 		static Camera* mainCamera;	//not the best place for it but for now!!!!
 		static Shader* shader;
 
-		void static SetClearColor(Vector3 color);
-		void static ClearScreen();
-		void static SetTexture(bool enabled);
-		void static UnbindTexture();
+		static void SetClearColor(Vector3 color);
+		static void ClearScreen();
+		static void SetTexture(bool enabled);
+		static void UnbindTexture();
 
 		static float screenWidth;
 		static float screenHeight;

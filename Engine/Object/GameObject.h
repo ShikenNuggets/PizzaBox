@@ -29,13 +29,7 @@ namespace Vault{
 					components.erase(components.begin() + i);
 				}
 			}
-
-			return nullptr;
 		}
-
-		void Input();
-		void Update(float deltaTime_);
-		void Render(Shader* shader);
 
 		Transform* GetTransform();
 
@@ -49,7 +43,6 @@ namespace Vault{
 					return comp;
 				}
 			}
-
 			return nullptr;
 		}
 

@@ -1,11 +1,10 @@
 #include "MeshRender.h"
-#include "../ObjLoader.h"
+#include "../Resource/ObjLoader.h"
 #include "RenderEngine.h"
 #include "../Math/Matrix3.h"
 
 using namespace Vault;
 
-//TODO - viewMatrix(Matrix4::Identity())
 MeshRender::MeshRender(std::string path_) : Component(), subMesh(std::vector<Mesh*>()), filePath(path_){
 }
 

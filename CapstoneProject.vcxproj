@@ -231,16 +231,17 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Engine\Core\Window.cpp" />
     <ClCompile Include="Game\Game.cpp" />
     <ClCompile Include="Engine\Graphics\Shader.cpp" />
-    <ClCompile Include="Engine\ObjLoader.cpp" />
+    <ClCompile Include="Engine\Resource\ObjLoader.cpp" />
     <ClCompile Include="Engine\Graphics\MeshRender.cpp" />
     <ClCompile Include="Engine\Graphics\Material.cpp" />
     <ClCompile Include="Engine\Graphics\Texture.cpp" />
-    <ClCompile Include="Engine\Core\ResourceManager.cpp" />
+    <ClCompile Include="Engine\Resource\ResourceManager.cpp" />
     <ClCompile Include="Engine\Physic\Rigidbody.cpp" />
     <ClCompile Include="Engine\Physic\PhysicEngine.cpp" />
     <ClCompile Include="Engine\Tools\Profiler.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Resource\Resource.h" />
     <ClInclude Include="Engine\Tools\Debug.h" />
     <ClInclude Include="Engine\Audio\AudioListener.h" />
     <ClInclude Include="Engine\Audio\AudioManager.h" />
@@ -271,11 +272,11 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClInclude Include="Game\DefaultScene.h" />
     <ClInclude Include="Game\Game.h" />
     <ClInclude Include="Engine\Graphics\Shader.h" />
-    <ClInclude Include="Engine\ObjLoader.h" />
+    <ClInclude Include="Engine\Resource\ObjLoader.h" />
     <ClInclude Include="Engine\Graphics\MeshRender.h" />
     <ClInclude Include="Engine\Graphics\Material.h" />
     <ClInclude Include="Engine\Graphics\Texture.h" />
-    <ClInclude Include="Engine\Core\ResourceManager.h" />
+    <ClInclude Include="Engine\Resource\ResourceManager.h" />
     <ClInclude Include="Engine\Physic\Rigidbody.h" />
     <ClInclude Include="Engine\Physic\PhysicEngine.h" />
     <ClInclude Include="Engine\Tools\Profiler.h" />

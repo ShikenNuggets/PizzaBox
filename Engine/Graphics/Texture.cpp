@@ -2,8 +2,6 @@
 
 #include <glew.h>
 
-#include "../Core/ResourceManager.h"
-
 using namespace Vault;
 
 Texture::Texture(std::string filename){
