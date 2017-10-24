@@ -3,6 +3,8 @@
 #ifndef VAULT_MATH_VECTOR_3_H
 #define VAULT_MATH_VECTOR_3_H
 
+#include <fmod.h>
+
 #include "Vector2.h"
 
 namespace Vault{
@@ -33,13 +35,17 @@ namespace Vault{
 		void operator *=(const float s_);
 		void operator /=(const float s_);
 
-		void Normalize();
 		Vector3 Normalized() const;
+		void Normalize();
 		static Vector3 Normalized(const Vector3& v_);
 
-		//Type conversion operators - courtesy of Scott
+		//Type conversion operators, courtesy of Scott
 		operator const float* () const;
 		operator float* ();
+
+		//Functions for converting to FMOD Vectors
+		FMOD_VECTOR ConvertToFMOD() const;
+		static FMOD_VECTOR ConvertToFMOD(Vector3& v_);
 	};
 }
 

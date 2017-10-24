@@ -1,5 +1,5 @@
-#ifndef DEFAULTSCENE_H
-#define DEFAULTSCENE_H
+#ifndef DEFAULT_SCENE_H
+#define DEFAULT_SCENE_H
 
 #include "../Engine/Core/Scene.h"
 
@@ -14,4 +14,4 @@ namespace GamePackage {
 	};
 }
 
-#endif //!DEFAULTSCENE_H
+#endif //!DEFAULT_SCENE_H

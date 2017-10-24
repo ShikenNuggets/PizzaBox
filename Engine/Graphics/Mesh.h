@@ -1,15 +1,16 @@
 #ifndef MESH_H
 #define MESH_H
 
-#include "Vertex.h"
-#include "glew.h"
 #include <vector>
-#include "Camera.h"
+
+#include <glew.h>
+
+#include "../Math/Vector3.h"
 
 namespace Vault{
 	class Mesh{
 	public:
-		Mesh(std::vector<Vector3> vertList_, std::vector<Vector3> norm_, std::vector<Vector2> uvcoords_);
+		Mesh(std::vector<Vector3>& vertList_, std::vector<Vector3>& norm_, std::vector<Vector2>& uvcoords_);
 		~Mesh();
 
 		std::vector<Vector3> vertexList;

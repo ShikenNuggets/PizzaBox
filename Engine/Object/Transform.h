@@ -12,39 +12,42 @@ namespace Vault{
 		Matrix4 GetTransformation();
 
 		Vector3 GetPosition();
-		void SetPosition(Vector3 position_);
-		void SetPosition(float x, float y, float z);
-
 		Vector3 GetRotation();
-		void SetRotation(float angle_, Vector3 rotation_);
-		void SetRotation(float angle_, float x, float y, float z);
-
 		Vector3 GetScale();
-		void SetScale(Vector3 scale_);
-		void SetScale(float x, float y, float z);
 
 		Vector3 GetForward();
-		void SetForward(Vector3 position_);
-		void SetForward(float x, float y, float z);
-
 		Vector3 GetUp();
-		void SetUp(Vector3 position_);
-		void SetUp(float x, float y, float z);
-
 		Vector3 GetRight();
-		void SetRight(Vector3 position_);
-		void SetRight(float x, float y, float z);
 
-		Matrix4 InitRotationM();
-		Matrix4 InitIdentity();	
+		void SetPosition(const Vector3& position_);
+		void SetPosition(const float x, const float y, const float z);
+		void SetRotation(const float angle_, const Vector3& rotation_);
+		void SetRotation(const float angle_, const float x, const float y, const float z);
+		void SetScale(const Vector3& scale_);
+		void SetScale(const float x, const float y, const float z);
+
+		void SetForward(const Vector3& position_);
+		void SetForward(const float x, const float y, const float z);
+		void SetUp(const Vector3& position_);
+		void SetUp(const float x, const float y, const float z);
+		void SetRight(const Vector3& position_);
+		void SetRight(const float x, const float y, const float z);
+
 		//TODO
 		//class GameObject* GetParent();
 		//void SetParent(GameObject* temp_);
 	private:
-		Vector3 rotation, scale, position;
-		Vector3 forward, up, right;
+		Vector3 position;
+		Vector3 rotation;
+		Vector3 scale;
+
+		Vector3 forward;
+		Vector3 up;
+		Vector3 right;
+
 		float angle;
 
+		Matrix4 InitIdentity() const;
 	};
 }
 

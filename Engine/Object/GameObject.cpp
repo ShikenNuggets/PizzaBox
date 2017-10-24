@@ -1,35 +1,58 @@
 #include "GameObject.h"
 
-#include "../Graphics/Shader.h"
+#include "../Core/GameManager.h"
+#include "../Tools/Debug.h"
 
 using namespace Vault;
 
-GameObject::GameObject() : transform(new Transform(Vector3(), Vector3(), Vector3(1.0f, 1.0f, 1.0f))), 
-components(std::vector<Component*>()), childrens(std::vector<GameObject*>()){}
+GameObject::GameObject() : transform(new Transform(Vector3(), Vector3(), Vector3(1.0f, 1.0f, 1.0f))), components(std::vector<Component*>()), children(std::vector<GameObject*>()), hasInitialized(false){
+}
 
 GameObject::~GameObject(){
 }
 
-void GameObject::AddChild(GameObject* child_) {
-	childrens.push_back(child_);
+void GameObject::AddChild(GameObject* child_){
+	children.push_back(child_);
+
+	if(hasInitialized && child_->Initialize() == false){
+		Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
+		GameManager::Stop();
+	}
 }
 
-GameObject* GameObject::GetChild(int index) {
-	return childrens[index];
+GameObject* GameObject::GetChild(int index){
+	return children[index];
 }
 
-void GameObject::AddComponent(Component* component_) {
+void GameObject::AddComponent(Component* component_){
 	components.push_back(component_);
-	component_->Initialize(this);
+
+	if(hasInitialized && component_->Initialize(this) == false){
+		Debug::DisplayFatalErrorMessage("Component Error", "Component failed to initialize!");
+		GameManager::Stop();
+	}
 }
 
 bool GameObject::Initialize(){
-	//for(Component* component : components){
-	//	if(component->Initialize() == false){
-	//		std::cout << "Error: Component could not be initialized!" << std::endl;
-	//		return false;
-	//	}
-	//}
+	if(hasInitialized){
+		return true;
+	}
+
+	for(Component* component : components){
+		if(component->Initialize(this) == false){
+			Debug::LogError("Component could not be initialized!");
+			return false;
+		}
+	}
+
+	for(GameObject* go : children){
+		if(go->Initialize() == false){
+			Debug::LogError("Child object could not be initialized!");
+			return false;
+		}
+	}
+
+	hasInitialized = true;
 	return true;
 }
 
@@ -39,19 +62,19 @@ void GameObject::Destroy(){
 		delete component;
 		component = nullptr;
 	}
-	for (GameObject* Child : childrens) {
-		Child->Destroy();
-		delete Child;
-		Child = nullptr;
+
+	for(GameObject* child : children){
+		child->Destroy();
+		delete child;
+		child = nullptr;
 	}
-	delete transform;
-	transform = nullptr;
+
+	if(transform != nullptr){
+		delete transform;
+		transform = nullptr;
+	}
 }
 
-void GameObject::Input() {}
-void GameObject::Render(Shader* shader) {}
-void GameObject::Update(float deltaTime_){}
-
-Transform* GameObject::GetTransform() {
+Transform* GameObject::GetTransform(){
 	return transform;
 }

@@ -11,7 +11,9 @@ namespace Vault{
 		static std::vector<Vector2> uvCoords;
 		static std::vector<Vector3> normals;
 		
-		static bool LoadOBJ(const char* path);
+		static bool LoadOBJ(std::string path_);
+	private:
+		static std::string previousLoadedFile;
 	};
 }
 

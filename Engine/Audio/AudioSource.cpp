@@ -15,9 +15,14 @@ AudioSource::~AudioSource(){
 }
 
 bool AudioSource::Initialize(GameObject* go_){
+	if(go_ == nullptr){
+		Debug::LogError("Invalid GameObject* passed to AudioSource Component!");
+		return false;
+	}
+
 	gameObject = go_;
 
-	FMOD_RESULT result;
+	FMOD_RESULT result = FMOD_OK;
 
 	//You can use the FMOD_NONBLOCKING flag to load the sound asynchronously
 	//We'll probably want this eventually, but for now synchronous is fine
@@ -25,6 +30,10 @@ bool AudioSource::Initialize(GameObject* go_){
 		result = AudioManager::System()->createSound(soundFile.c_str(), FMOD_2D, 0, &sound);
 	}else if(soundType == SoundType::AUDIOSOURCE_3D){
 		result = AudioManager::System()->createSound(soundFile.c_str(), FMOD_3D, 0, &sound);
+	}else{
+		//This shouldn't even be possible but lets check for it anyway
+		Debug::LogError("Invalid SoundType was passed in!");
+		return false;
 	}
 
 	if(result != FMOD_OK){
@@ -37,12 +46,16 @@ bool AudioSource::Initialize(GameObject* go_){
 }
 
 void AudioSource::Destroy(){
-	FMOD_RESULT result;
+	StopContinuous();
+
+	FMOD_RESULT result = FMOD_OK;
 
 	if(sound != nullptr){
 		result = sound->release();
+
 		if(result != FMOD_OK){
-			std::cout << "Error! Sound was not properly released! FMOD Error: " << result << std::endl;
+			Debug::LogError("Sound was not properly released! FMOD Error Code: " + std::to_string(result));
+			std::cout << "FMOD Error: " << result << std::endl;
 		}
 
 		sound = nullptr;
@@ -52,34 +65,46 @@ void AudioSource::Destroy(){
 }
 
 void AudioSource::Update(){
-	FMOD_RESULT result;
-	const FMOD_VECTOR _pos = { gameObject->GetTransform()->GetPosition().x, gameObject->GetTransform()->GetPosition().y, gameObject->GetTransform()->GetPosition().z }; //Position in 3D space
+	if(soundType == SoundType::AUDIOSOURCE_2D){
+		return;
+	}
+
+	FMOD_RESULT result = FMOD_OK;
+
+	const FMOD_VECTOR _pos = gameObject->GetTransform()->GetPosition().ConvertToFMOD(); //Position in 3D space
+	//TODO - Need a way to get the current velocity from the Rigidbody
 	const FMOD_VECTOR _vel = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
 
 	for(FMOD::Channel* channel : loopingChannels){
 		result = channel->set3DAttributes(&_pos, &_vel);
 
 		if(result != FMOD_OK){
-			Debug::LogError("Error! Channel attributes could not be set! FMOD Error: " + std::to_string(result));
+			Debug::LogError("Channel attributes could not be set! FMOD Error Code: " + std::to_string(result));
+			std::cout << "FMOD Error: " << result << std::endl;
 		}
 	}
 }
 
 void AudioSource::PlayOnce(){
-	FMOD_RESULT result;
-	FMOD::Channel* channel; //FMOD keeps track of channels on its own, so we don't need to worry about cleaning this up
+	FMOD_RESULT result = FMOD_OK;
+	FMOD::Channel* channel = nullptr; //FMOD keeps track of channels on its own, so we don't need to worry about cleaning this up
 
 	result = AudioManager::System()->playSound(sound, 0, true, &channel);
 	if(result != FMOD_OK){
-		std::cout << "Error! Sound could not be played! FMOD Error: " << result << std::endl;
+		Debug::LogError("Sound could not be played! FMOD Error Code: " + std::to_string(result));
+		std::cout << "FMOD Error: " << result << std::endl;
 	}
 
-	const FMOD_VECTOR _pos = { gameObject->GetTransform()->GetPosition().x, gameObject->GetTransform()->GetPosition().y, gameObject->GetTransform()->GetPosition().z }; //Position in 3D space
-	const FMOD_VECTOR _vel = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
+	if(soundType == SoundType::AUDIOSOURCE_3D){
+		const FMOD_VECTOR _pos = gameObject->GetTransform()->GetPosition().ConvertToFMOD(); //Position in 3D space
+		//TODO - Need a way to get the current velocity from the Rigidbody
+		const FMOD_VECTOR _vel = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
 
-	result = channel->set3DAttributes(&_pos, &_vel);
-	if(result != FMOD_OK){
-		std::cout << "Error! Channel attributes could not be set! FMOD Error: " << result << std::endl;
+		result = channel->set3DAttributes(&_pos, &_vel);
+		if(result != FMOD_OK){
+			Debug::LogError("Channel attributes could not be set! FMOD Error Code: " + std::to_string(result));
+			std::cout << "FMOD Error: " << result << std::endl;
+		}
 	}
 
 	channel->setMode(FMOD_LOOP_OFF);
@@ -87,25 +112,31 @@ void AudioSource::PlayOnce(){
 	//Unpause the sound to play it
 	result = channel->setPaused(false);
 	if(result != FMOD_OK){
-		std::cout << "Error! Channel could not be unpaused! FMOD Error: " << result << std::endl;
+		Debug::LogError("Channel could not be unpaused! FMOD Error Code: " + std::to_string(result));
+		std::cout << "FMOD Error: " << result << std::endl;
 	}
 }
 
 void AudioSource::PlayContinuous(){
-	FMOD_RESULT result;
-	FMOD::Channel* channel; //FMOD keeps track of channels on its own, so we don't need to worry about cleaning this up
+	FMOD_RESULT result = FMOD_OK;
+	FMOD::Channel* channel = nullptr; //FMOD keeps track of channels on its own, so we don't need to worry about cleaning this up
 
 	result = AudioManager::System()->playSound(sound, 0, true, &channel);
 	if(result != FMOD_OK){
-		std::cout << "Error! Sound could not be played! FMOD Error: " << result << std::endl;
+		Debug::LogError("Sound could not be played! FMOD Error Code: " + std::to_string(result));
+		std::cout << "FMOD Error: " << result << std::endl;
 	}
 
-	const FMOD_VECTOR _pos = { gameObject->GetTransform()->GetPosition().x, gameObject->GetTransform()->GetPosition().y, gameObject->GetTransform()->GetPosition().z }; //Position in 3D space
-	const FMOD_VECTOR _vel = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
+	if(soundType == SoundType::AUDIOSOURCE_3D){
+		const FMOD_VECTOR _pos = gameObject->GetTransform()->GetPosition().ConvertToFMOD(); //Position in 3D space
+		//TODO - Need a way to get the current velocity from the Rigidbody
+		const FMOD_VECTOR _vel = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
 
-	result = channel->set3DAttributes(&_pos, &_vel);
-	if(result != FMOD_OK){
-		std::cout << "Error! Channel attributes could not be set! FMOD Error: " << result << std::endl;
+		result = channel->set3DAttributes(&_pos, &_vel);
+		if(result != FMOD_OK){
+			Debug::LogError("Channel attributes could not be set! FMOD Error Code: " + std::to_string(result));
+			std::cout << "FMOD Error: " << result << std::endl;
+		}
 	}
 
 	channel->setMode(FMOD_LOOP_NORMAL);
@@ -113,7 +144,8 @@ void AudioSource::PlayContinuous(){
 	//Unpause the sound to play it
 	result = channel->setPaused(false);
 	if(result != FMOD_OK){
-		std::cout << "Error! Channel could not be unpaused! FMOD Error: " << result << std::endl;
+		Debug::LogError("Channel could not be unpaused! FMOD Error Code: " + std::to_string(result));
+		std::cout << "FMOD Error: " << result << std::endl;
 	}
 
 	loopingChannels.push_back(channel);

@@ -9,6 +9,13 @@ namespace Vault{
 		static bool Initialize();
 		static void Destroy();
 		static void PollInput();
+	private:
+		InputManager() = delete;
+		InputManager(const InputManager&) = delete;
+		InputManager(InputManager&&) = delete;
+		InputManager& operator=(const InputManager&) = delete;
+		InputManager& operator=(InputManager&&) = delete;
+		~InputManager() = delete;
 	};
 }
 

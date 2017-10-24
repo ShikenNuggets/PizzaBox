@@ -1,7 +1,6 @@
 #ifndef DEBUG_H
 #define DEBUG_H
 
-#include <iostream>
 #include <string>
 #include <map>
 
@@ -19,7 +18,7 @@ namespace Vault{
 		static void DisplayFatalErrorMessage(std::string title, std::string message_);
 
 		static void StartProfiling(std::string profilerName_);
-		static float EndProfiling(std::string profilerName_);
+		static double EndProfiling(std::string profilerName_);
 	private:
 		//Delete unwanted compiler generated constructors, destructor and assignment operators
 		Debug() = delete;

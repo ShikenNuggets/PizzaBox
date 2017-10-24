@@ -1,6 +1,7 @@
 #include "PhysicEngine.h"
 
 #include "Rigidbody.h"
+#include "../Core/SceneManager.h"
 
 using namespace Vault;
 
@@ -13,14 +14,15 @@ bool PhysicEngine::Initialize(){
 void PhysicEngine::Destroy(){
 }
 
-void PhysicEngine::Update(float deltaTime_) {
+void PhysicEngine::Update(float deltaTime_){
 	Scene* currentScene = SceneManager::CurrentScene();
 	std::vector<Rigidbody*> rbList = std::vector<Rigidbody*>();
 
 	for(GameObject* go : currentScene->gameObjectList){
 		rbList = go->GetComponentsInFamily<Rigidbody>();
+
 		for(Rigidbody* rb : rbList){
-			if (rb->GetEnable()) {
+			if(rb->GetEnable()){
 				rb->Update(deltaTime_);
 			}
 		}

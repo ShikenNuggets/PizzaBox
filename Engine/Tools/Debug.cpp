@@ -1,5 +1,6 @@
 #include "Debug.h"
 
+#include <iostream>
 #include <fstream>
 
 #include <SDL.h>
@@ -12,7 +13,13 @@ bool Debug::Initialize(){
 #ifdef _DEBUG
 	std::ofstream logFile;
 	logFile.open("log.txt");
-	logFile << "Vault Engine - Log" << std::endl << std::endl;
+
+	if(logFile.is_open()){
+		logFile << "Vault Engine - Log" << std::endl << std::endl;
+	}else{
+		std::cout << "Warning: Log file could not be opened. Logs may not be outputted to it correctly." << std::endl;
+	}
+
 	logFile.close();
 #endif //_DEBUG
 
@@ -34,7 +41,7 @@ void Debug::Log(std::string log){
 	WriteLogFile(log);
 }
 
-void Debug::LogWarning(std::string warning) {
+void Debug::LogWarning(std::string warning){
 	std::cout << "Warning: " << warning << std::endl;
 	WriteLogFile("Warning: " + warning);
 }
@@ -59,7 +66,11 @@ void Debug::WriteLogFile(std::string message){
 #ifdef _DEBUG
 	std::ofstream logFile;
 	logFile.open("log.txt", std::ofstream::app);
-	logFile << message << std::endl;
+
+	if(logFile.is_open()){
+		logFile << message << std::endl;
+	}
+
 	logFile.close();
 #endif
 }
@@ -75,7 +86,7 @@ void Debug::StartProfiling(std::string profilerName){
 	}
 }
 
-float Debug::EndProfiling(std::string profilerName){
+double Debug::EndProfiling(std::string profilerName){
 	if(profilers.find(profilerName) == profilers.end()){
 		//Key was not found, ID10T Error
 		LogWarning("You have to start a profiler before stopping it, moron.");
@@ -88,6 +99,6 @@ float Debug::EndProfiling(std::string profilerName){
 		return 0.0f;
 	}
 
-	unsigned int timeInMilliseconds = profilers.at(profilerName)->EndProfiling();
-	return static_cast<float>(timeInMilliseconds) / 1000.0f;
+	double timeInMilliseconds = profilers.at(profilerName)->EndProfiling();
+	return timeInMilliseconds / 1000.0;
 }

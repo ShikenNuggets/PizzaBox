@@ -12,7 +12,11 @@ Game::~Game(){}
 
 bool Game::Initialize(){
 	Vault::SceneManager::AddScene(new DefaultScene());
-	Vault::SceneManager::LoadScene(0);
+
+	if(Vault::SceneManager::LoadScene(0) == false){
+		return false;
+	}
+
 	return true;
 }
 

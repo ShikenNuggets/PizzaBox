@@ -1,15 +1,22 @@
 #include "AudioListener.h"
 
-#include "AudioManager.h"
 #include "../Object/GameObject.h"
 #include "../Physic/Rigidbody.h"
+#include "../Math/Vector3.h"
 
 using namespace Vault;
 
-AudioListener::AudioListener(){}
+AudioListener::AudioListener() : Component(){
+}
+
 AudioListener::~AudioListener(){}
 
 bool AudioListener::Initialize(GameObject* go_){
+	if(go_ == nullptr){
+		Debug::LogError("Invalid GameObject* passed to AudioListener Component!");
+		return false;
+	}
+
 	gameObject = go_;
 	return true;
 }
@@ -19,30 +26,22 @@ void AudioListener::Destroy(){
 }
 
 FMOD_VECTOR AudioListener::Position(){
-	Vector3 position = gameObject->GetTransform()->GetPosition();
-	FMOD_VECTOR pos = { position.x, position.y, position.z };
-	return pos;
+	return gameObject->GetTransform()->GetPosition().ConvertToFMOD();
 }
 
 FMOD_VECTOR AudioListener::Velocity(){
-	Vector3 velocity = Vector3(0.0f, 0.0f, 0.0f);
 	//TODO - Need a way to get the current velocity from the Rigidbody
-	//if(gameObject->GetComponent<Rigidbody>()){
-		//velocity = gameObject->GetComponent<Rigidbody>().velocity;
-	//}
+	if(gameObject->GetComponent<Rigidbody>()){
+		//return gameObject->GetComponent<Rigidbody>().velocity.ConvertToFMOD();
+	}
 
-	FMOD_VECTOR vel = { velocity.x, velocity.y, velocity.z };
-	return vel;
+	return Vector3(0.0f, 0.0f, 0.0f).ConvertToFMOD();
 }
 
 FMOD_VECTOR AudioListener::Forward(){
-	Vector3 forwardVector = VaultMath::normalize(gameObject->GetTransform()->GetForward());
-	FMOD_VECTOR forw = { forwardVector.x, forwardVector.y, forwardVector.z };
-	return forw;
+	return VaultMath::Normalize(gameObject->GetTransform()->GetForward()).ConvertToFMOD();
 }
 
 FMOD_VECTOR AudioListener::Up(){
-	Vector3 upVector = VaultMath::normalize(gameObject->GetTransform()->GetUp());
-	FMOD_VECTOR up = { upVector.x, upVector.y, upVector.z };
-	return up;
+	return VaultMath::Normalize(gameObject->GetTransform()->GetUp()).ConvertToFMOD();
 }

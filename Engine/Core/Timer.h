@@ -16,10 +16,10 @@ namespace Vault{
 	private:
 		unsigned int prevTicks;
 		unsigned int currTicks;
-		unsigned int frameRate; //in frames per second
+		unsigned int frameRate; //In frames per second
 
 		unsigned int GetSleepTime() const;
 	};
 }
 
-#endif
+#endif //!TIMER_H

@@ -1,20 +1,21 @@
 #ifndef MESH_RENDER_H
 #define MESH_RENDER_H
 
-#include "Mesh.h"
-//#include "Material.h"
-#include "../Object/Transform.h"
 #include "../Object/Component.h"
+#include "Shader.h"
+#include "Mesh.h"
+#include "Camera.h"
 
 namespace Vault{
-	class MeshRender : public Component {
+	class MeshRender : public Component{
 	public:
-		MeshRender(std::string path_);
+		explicit MeshRender(std::string path_);
 		~MeshRender();
 
 		bool Initialize(GameObject* go_);
 		void Destroy();
-		bool LoadMesh(const char* filename);
+
+		bool LoadMesh(std::string filePath_);
 		void Render(Shader* shader, Camera* camera);
 	private:
 		std::vector<Mesh*> subMesh;

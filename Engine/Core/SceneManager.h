@@ -12,9 +12,16 @@ namespace Vault{
 		static void Destroy();
 
 		static void AddScene(Scene* newScene_);
-		static void LoadScene(const int sceneIndex_);
+		static bool LoadScene(const int sceneIndex_);
 		static Scene* CurrentScene();
 	private:
+		SceneManager() = delete;
+		SceneManager(const SceneManager&) = delete;
+		SceneManager(SceneManager&&) = delete;
+		SceneManager& operator=(const SceneManager&) = delete;
+		SceneManager& operator=(SceneManager&&) = delete;
+		~SceneManager() = delete;
+
 		static std::vector<Scene*> sceneList;
 		static int currentSceneIndex;
 	};

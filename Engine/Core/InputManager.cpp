@@ -22,6 +22,7 @@ void InputManager::PollInput(){
 	while(SDL_PollEvent(&event)){
 		if(event.type == SDL_QUIT){
 			GameManager::Stop(); //If a Quit event is triggered, end the game
+			return; //No point in checking any other input in this case
 		}else if(event.type == SDL_KEYDOWN){
 			//This is just some old stuff I want to implement eventually
 			//AddKeyDown(event.key.keysym.sym);

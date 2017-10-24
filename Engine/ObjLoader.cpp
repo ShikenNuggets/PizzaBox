@@ -1,5 +1,7 @@
 #include "ObjLoader.h"
 
+#include "Tools/Debug.h"
+
 using namespace Vault;
 
 //Since these variables are static, they need to be initialized like this
@@ -7,13 +9,23 @@ std::vector<Vector3> ObjLoader::vertices = std::vector<Vector3>();
 std::vector<Vector3> ObjLoader::normals = std::vector<Vector3>();
 std::vector<Vector2> ObjLoader::uvCoords = std::vector<Vector2>();
 
-//Boolean used to load an .OBJ file.
-bool ObjLoader::LoadOBJ(const char * path){
-	printf("Loading OBJ file %s...\n", path);
+std::string ObjLoader::previousLoadedFile = "";
+
+//Boolean used to load an .OBJ file
+bool ObjLoader::LoadOBJ(std::string path_){
+	Debug::Log("Loading OBJ file " + path_ + "...");
+
+	//This is just a potentially useful optimization I thought of
+	//If the last thing we loaded was this file, then there's no need to load it again
+	if(path_ == previousLoadedFile){
+		return true;
+	}
+
 	std::vector<unsigned int> vertexIndices, uvIndices, normalIndices;
 	std::vector<Vector3>temp_vertices;
 	std::vector<Vector2> temp_uvs;
 	std::vector<Vector3> temp_normals;
+
 	//Clears old data
 	normals.clear();
 	normals.shrink_to_fit();
@@ -21,13 +33,14 @@ bool ObjLoader::LoadOBJ(const char * path){
 	vertices.shrink_to_fit();
 	uvCoords.clear();
 	uvCoords.shrink_to_fit();
-	//Used to find the path for the object.
+
+	//Used to find the path for the object
 	FILE * file;
-	fopen_s(&file, path, "r");
+	fopen_s(&file, path_.c_str(), "r");
 	//If the path doesn't exist then it will return false.
 	if(file == nullptr){
-		printf("Can't open your file\n");
-		getchar();
+		Debug::LogError("File could not be opened!");
+		//getchar();
 		return false;
 	}
 	
@@ -55,12 +68,12 @@ bool ObjLoader::LoadOBJ(const char * path){
 			fscanf_s(file, "%f %f %f\n", &normal.x, &normal.y, &normal.z);
 			temp_normals.push_back(normal);
 		}else if (strcmp(lineHeader, "f") == 0){
-			std::string vertex1, vertex2, vertex3;
+			//std::string vertex1, vertex2, vertex3;
 			unsigned int vertexIndex[3], uvIndex[3], normalIndex[3];
 			int matches = fscanf_s(file, "%d/%d/%d %d/%d/%d %d/%d/%d\n", &vertexIndex[0], &uvIndex[0], &normalIndex[0], &vertexIndex[1], &uvIndex[1], &normalIndex[1], &vertexIndex[2], &uvIndex[2], &normalIndex[2]);
 			
 			if(matches != 9){
-				printf("Error: Can't read the file - this is a dumb reader\n");
+				Debug::LogError("Can't read the file - this is a dumb reader");
 				return false;
 			}
 			
@@ -96,5 +109,6 @@ bool ObjLoader::LoadOBJ(const char * path){
 		normals.push_back(normal);
 	}
 
+	previousLoadedFile = path_;
 	return true;
 }

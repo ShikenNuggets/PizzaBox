@@ -2,6 +2,9 @@
 
 #include <iostream>
 
+#include "../Core/GameManager.h"
+#include "../Tools/Debug.h"
+
 using namespace Vault;
 
 std::vector<Scene*> SceneManager::sceneList = std::vector<Scene*>();
@@ -28,10 +31,14 @@ void SceneManager::Destroy(){
 }
 
 void SceneManager::AddScene(Scene* newScene_){
-	sceneList.push_back(newScene_);
+	if(newScene_ != nullptr){
+		sceneList.push_back(newScene_);	
+	}else{
+		Debug::LogWarning("Attempted to add a nullptr to the scene list!");
+	}
 }
 
-void SceneManager::LoadScene(int sceneIndex_){
+bool SceneManager::LoadScene(int sceneIndex_){
 	unsigned int unsignedIndex_ = 0;
 	if(sceneIndex_ >= 0){
 		unsignedIndex_ = sceneIndex_;
@@ -42,8 +49,8 @@ void SceneManager::LoadScene(int sceneIndex_){
 	//which is unintuitive and not what we want
 	if(unsignedIndex_ > sceneList.size()){
 		//If the scene index is invalid, don't do anything
-		std::cout << "Error: Invalid Scene Index" << std::endl;
-		return;
+		Debug::LogError("Invalid Scene Index!");
+		return false;
 	}
 
 	//Unload the current scene
@@ -56,8 +63,14 @@ void SceneManager::LoadScene(int sceneIndex_){
 		currentSceneIndex = -1;
 	}else{
 		currentSceneIndex = sceneIndex_;
-		sceneList[currentSceneIndex]->Initialize();
+		if(sceneList[currentSceneIndex]->Initialize() == false){
+			Debug::LogError("Scene could not be initialized!");
+			GameManager::Stop();
+			return false;
+		}
 	}
+
+	return true;
 }
 
 Scene* SceneManager::CurrentScene(){
