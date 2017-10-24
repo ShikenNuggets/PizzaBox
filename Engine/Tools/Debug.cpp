@@ -1,6 +1,5 @@
 #include "Debug.h"
 
-#include <iostream>
 #include <fstream>
 
 #include <SDL.h>
@@ -34,21 +33,6 @@ void Debug::Destroy(){
 	}
 
 	profilers.clear();
-}
-
-void Debug::Log(std::string log){
-	std::cout << log << std::endl;
-	WriteLogFile(log);
-}
-
-void Debug::LogWarning(std::string warning){
-	std::cout << "Warning: " << warning << std::endl;
-	WriteLogFile("Warning: " + warning);
-}
-
-void Debug::LogError(std::string error) {
-	std::cout << "Error: " << error << std::endl;
-	WriteLogFile("Error: " + error);
 }
 
 void Debug::DisplayFatalErrorMessage(std::string title, std::string message){

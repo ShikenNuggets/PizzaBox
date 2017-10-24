@@ -1,6 +1,7 @@
 #ifndef DEBUG_H
 #define DEBUG_H
 
+#include <iostream>
 #include <string>
 #include <map>
 
@@ -12,9 +13,27 @@ namespace Vault{
 		static bool Initialize();
 		static void Destroy();
 
-		static void Log(std::string log);
-		static void LogWarning(std::string warning);
-		static void LogError(std::string error);
+		static inline void Log(std::string log){
+			#ifdef _DEBUG
+			std::cout << log << std::endl;
+			WriteLogFile(log);
+			#endif //_DEBUG
+		}
+
+		static inline void LogWarning(std::string warning){
+			#ifdef _DEBUG
+			std::cout << "Warning: " << warning << std::endl;
+			WriteLogFile("Warning: " + warning);
+			#endif //_DEBUG
+		}
+
+		static inline void LogError(std::string error){
+			#ifdef _DEBUG
+			std::cout << "Error: " << error << std::endl;
+			WriteLogFile("Error: " + error);
+			#endif //_DEBUG
+		}
+
 		static void DisplayFatalErrorMessage(std::string title, std::string message_);
 
 		static void StartProfiling(std::string profilerName_);
