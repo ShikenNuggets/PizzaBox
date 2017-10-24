@@ -37,8 +37,12 @@ namespace Vault{
 			}
 			source = dynamic_cast<T*>(look->second.source);
 			// if it works return it
-			if (comp != nullptr) {
-				return comp;
+			if (source != nullptr) {
+				if (look->second.count == 0) {
+					look->second.source->Load();
+				}
+				look->second.count++;
+				return source;
 			}
 			return nullptr;
 		}
