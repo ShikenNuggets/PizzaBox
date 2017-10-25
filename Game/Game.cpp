@@ -13,9 +13,10 @@ Game::~Game(){}
 bool Game::Initialize(){
 	Vault::SceneManager::AddScene(new DefaultScene());
 
-	if(Vault::SceneManager::LoadScene(0) == false){
-		return false;
-	}
+	//We do this in the GameManager now
+	//if(Vault::SceneManager::LoadInitialScene() == false){
+	//	return false;
+	//}
 
 	return true;
 }

@@ -32,8 +32,10 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 	glEnable(GL_TEXTURE_2D);
 
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+
+	//Set the clear color to gray if we're in the Debug configuration
 	#ifdef _DEBUG
-	glClearColor(0.2f, 0.2f, 0.2f, 1.0f); //Set the clear color to gray if we're in the Debug configuration
+	glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
 	#endif //_DEBUG
 
 	//Create the shader
@@ -76,6 +78,11 @@ void RenderEngine::Render(){
 		if(mainCamera != nullptr){
 			break;
 		}
+	}
+
+	//If we didn't find any camera's then don't try rendering anything
+	if(mainCamera == nullptr){
+		return;
 	}
 
 	//Loop through all MeshRender's in the scene and render them

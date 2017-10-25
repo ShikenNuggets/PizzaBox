@@ -8,30 +8,7 @@ using namespace Vault;
 GameObject::GameObject() : transform(new Transform(Vector3(), Vector3(), Vector3(1.0f, 1.0f, 1.0f))), components(std::vector<Component*>()), children(std::vector<GameObject*>()), hasInitialized(false){
 }
 
-GameObject::~GameObject(){
-}
-
-void GameObject::AddChild(GameObject* child_){
-	children.push_back(child_);
-
-	if(hasInitialized && child_->Initialize() == false){
-		Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
-		GameManager::Stop();
-	}
-}
-
-GameObject* GameObject::GetChild(int index){
-	return children[index];
-}
-
-void GameObject::AddComponent(Component* component_){
-	components.push_back(component_);
-
-	if(hasInitialized && component_->Initialize(this) == false){
-		Debug::DisplayFatalErrorMessage("Component Error", "Component failed to initialize!");
-		GameManager::Stop();
-	}
-}
+GameObject::~GameObject(){}
 
 bool GameObject::Initialize(){
 	if(hasInitialized){
@@ -58,21 +35,58 @@ bool GameObject::Initialize(){
 
 void GameObject::Destroy(){
 	for(Component* component : components){
-		component->Destroy();
-		delete component;
-		component = nullptr;
+		if(component != nullptr){
+			component->Destroy();
+			delete component;
+			component = nullptr;
+		}
 	}
 
 	for(GameObject* child : children){
-		child->Destroy();
-		delete child;
-		child = nullptr;
+		if(child != nullptr){
+			child->Destroy();
+			delete child;
+			child = nullptr;
+		}
 	}
 
 	if(transform != nullptr){
 		delete transform;
 		transform = nullptr;
 	}
+
+	components.clear();
+	components.shrink_to_fit();
+	children.clear();
+	children.shrink_to_fit();
+}
+
+void GameObject::AddChild(GameObject* child_){
+	_ASSERT(child_ != nullptr);
+
+	children.push_back(child_);
+
+	if(hasInitialized && child_->Initialize() == false){
+		Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
+		GameManager::Stop();
+	}
+}
+
+void GameObject::AddComponent(Component* component_){
+	_ASSERT(component_ != nullptr);
+
+	components.push_back(component_);
+
+	if(hasInitialized && component_->Initialize(this) == false){
+		Debug::DisplayFatalErrorMessage("Component Error", "Component failed to initialize!");
+		GameManager::Stop();
+	}
+}
+
+GameObject* GameObject::GetChild(const unsigned int index){
+	_ASSERT(index < children.size());
+
+	return children[index];
 }
 
 Transform* GameObject::GetTransform(){

@@ -12,8 +12,11 @@ namespace Vault{
 		static void Destroy();
 
 		static void AddScene(Scene* newScene_);
-		static bool LoadScene(const int sceneIndex_);
+		static bool LoadInitialScene();
+		static bool LoadScene(const unsigned int sceneIndex_);
 		static Scene* CurrentScene();
+
+		static bool TestLoadingAllScenes();
 	private:
 		SceneManager() = delete;
 		SceneManager(const SceneManager&) = delete;

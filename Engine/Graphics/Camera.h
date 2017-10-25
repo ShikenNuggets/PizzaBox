@@ -11,6 +11,7 @@ namespace Vault{
 	public:
 		Camera();
 		~Camera();
+
 		bool Initialize(GameObject* go_);
 		void Destroy();
 

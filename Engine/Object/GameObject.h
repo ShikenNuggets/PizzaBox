@@ -2,6 +2,7 @@
 #define GAME_OBJECT_H
 
 #include <vector>
+
 #include "Transform.h"
 #include "Component.h"
 #include "../Tools/Debug.h"
@@ -14,11 +15,12 @@ namespace Vault{
 
 		bool Initialize();
 		void Destroy();
+
 		void AddChild(GameObject* child_);
 		void AddComponent(Component* component_);
 
 		Transform* GetTransform();
-		GameObject* GetChild(int index);
+		GameObject* GetChild(const unsigned int index);
 
 		template <class T> T* GetComponent(){
 			T* comp = nullptr;

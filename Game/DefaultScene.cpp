@@ -62,7 +62,7 @@ bool DefaultScene::Initialize(){
 		gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::Rigidbody(20));
 		//Uncomment this for audio (beware of ear rape!!!)
 		//gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::AudioSource("Resources/SFX/Hit.wav"));
-		//Remove this comment to test the RemoveComponent function
+		//Uncomment this to test the RemoveComponent function
 		//gameObjectList[gameObjectList.size() - 1]->RemoveComponent<Vault::MeshRender>();
 	}
 

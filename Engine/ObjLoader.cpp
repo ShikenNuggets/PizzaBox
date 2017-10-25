@@ -16,7 +16,7 @@ bool ObjLoader::LoadOBJ(std::string path_){
 	Debug::Log("Loading OBJ file " + path_ + "...");
 
 	//This is just a potentially useful optimization I thought of
-	//If the last thing we loaded was this file, then there's no need to load it again
+	//If the last thing we loaded was this file, then there's no need to load it again since the data is still stored here
 	if(path_ == previousLoadedFile){
 		return true;
 	}

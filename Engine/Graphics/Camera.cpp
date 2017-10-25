@@ -19,10 +19,7 @@ Camera::Camera() : Component(), perspective(Matrix4()), orthographic(Matrix4()),
 Camera::~Camera(){}
 
 bool Camera::Initialize(GameObject* go_){
-	if(go_ == nullptr){
-		Debug::LogError("Invalid GameObject* passed to Camera Component!");
-		return false;
-	}
+	_ASSERT(go_ != nullptr);
 
 	gameObject = go_;
 	UpdateCameraVectors();

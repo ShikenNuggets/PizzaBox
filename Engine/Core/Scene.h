@@ -9,9 +9,8 @@ namespace Vault{
 		Scene() : gameObjectList(std::vector<GameObject*>()){}
 
 		virtual ~Scene(){
-			//This isn't necessary but in Debug mode we'll do it anyway just to be safe and avoid memory leaks
+			//This shouldn't be necessary but in Debug mode we'll do it anyway just to be safe and avoid memory leaks
 			#ifdef _DEBUG
-
 			for(GameObject* go : gameObjectList){
 				if(go != nullptr){
 					go->Destroy();
@@ -29,6 +28,7 @@ namespace Vault{
 		virtual void Destroy() = 0;
 
 		std::vector<GameObject*> gameObjectList;
+
 		//gameObjectList.push_back(new Vault::GameObject());
 		//gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::Camera());
 	};

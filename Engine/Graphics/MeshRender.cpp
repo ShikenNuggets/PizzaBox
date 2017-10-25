@@ -7,15 +7,13 @@
 using namespace Vault;
 
 MeshRender::MeshRender(std::string path_) : Component(), subMesh(std::vector<Mesh*>()), filePath(path_){
+	_ASSERT(path_ != "");
 }
 
 MeshRender::~MeshRender(){}
 
 bool MeshRender::Initialize(GameObject* go_){
-	if(go_ == nullptr){
-		Debug::LogError("Invalid GameObject* passed to MeshRender Component!");
-		return false;
-	}
+	_ASSERT(go_ != nullptr);
 
 	gameObject = go_;
 
@@ -52,12 +50,8 @@ bool MeshRender::LoadMesh(std::string filePath_){
 }
 
 void MeshRender::Render(Shader* shader, Camera* camera){
-	#ifdef _DEBUG
-	if(shader == nullptr || camera == nullptr){
-		Debug::LogError("Invalid Shader* or Camera*!");
-		return;
-	}
-	#endif //_DEBUG
+	_ASSERT(shader != nullptr);
+	_ASSERT(camera != nullptr);
 
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 

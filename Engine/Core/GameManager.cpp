@@ -17,6 +17,9 @@ GameManager::~GameManager(){
 }
 
 void GameManager::Run(GameInterface* gameInterface_){
+	//Make sure the GameInterface is a valid pointer
+	_ASSERT(gameInterface_ != nullptr);
+
 	instance = new GameManager();
 
 	if(instance->Initialize(gameInterface_) == false){
@@ -41,14 +44,8 @@ std::string GameManager::Name(){
 //If any initializations fail, stop and return false
 //If everything works, return true
 bool GameManager::Initialize(GameInterface* gameInterface_){
-	//If no game is passed in, there's no point in initializing the engine
-	if(gameInterface_ == nullptr){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "No GameInterface found!");
-		return false;
-	}else{
-		gameInterface = gameInterface_;
-		name = gameInterface->name;
-	}
+	gameInterface = gameInterface_;
+	name = gameInterface->name;
 
 	//Initialize the Debug system
 	if(Debug::Initialize() == false){
@@ -91,6 +88,21 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
+	//In Debug mode, test loading all scenes
+	//If you have this, you get to test all the scene initializations right away (at the expense of initialization speed)
+	//You can (and maybe should) comment this out to speed things up, but it can be useful
+	//#ifdef _DEBUG
+	//if(SceneManager::TestLoadingAllScenes() == false){
+	//	Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not load a certain scene!");
+	//	return false;
+	//}
+	//#endif //_DEBUG
+
+	if(SceneManager::LoadInitialScene() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not load the initial scene!");
+		return false;
+	}
+
 	//Setting isRunning here makes sure the game loop will run
 	//If it isn't set to true here (ie, if initialization fails), the game loop won't run if/when Run is called
 	isRunning = true;
@@ -107,7 +119,7 @@ void GameManager::Destroy(){
 		gameInterface = nullptr;
 	}
 
-	SceneManager::Destroy(); ////This needs to be unloaded before any other engine subsystems
+	SceneManager::Destroy(); //This needs to be unloaded before any other engine subsystems
 	AudioManager::Destroy();
 	PhysicEngine::Destroy();
 	InputManager::Destroy();
@@ -127,7 +139,10 @@ void GameManager::RunGameLoop(){
 	//Main Game Loop
 	//If initialization was successful, isRunning will be true and the game loop will run
 	while(isRunning){
+		//Begin profiling the main game loop (only in Debug mode!)
+		#ifdef _DEBUG
 		Debug::StartProfiling("Main Game Loop");
+		#endif //_DEBUG
 
 		//Update the timer for this frame
 		//This should be the first thing that happens
@@ -148,7 +163,11 @@ void GameManager::RunGameLoop(){
 		//This should be the last thing that happens before delaying the timer
 		RenderEngine::Render();
 
+		//Stop measuring the length of the game loop before the Timer delay
+		//Again, only in Debug mode!!!
+		#ifdef _DEBUG
 		Debug::EndProfiling("Main Game Loop");
+		#endif //_DEBUG
 
 		//Wait the appropriate amount of time before starting the next frame
 		//This should be the last thing that happens in the game loop

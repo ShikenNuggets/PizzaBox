@@ -1,13 +1,14 @@
 #include "Window.h"
 
-#include <iostream>
-
 #include "../Tools/Debug.h"
 
 using namespace Vault;
 
 //Initialize all variables
 Window::Window(const std::string& name_, const unsigned int width_, const unsigned int height_) : name(name_), width(width_), height(height_), window(nullptr), glContext(){
+	//Why the hell are you making a zero width/ zero height window?
+	_ASSERT(width_ != 0);
+	_ASSERT(height_ != 0);
 }
 
 //We use Destroy to clean up memory so we don't need to do anything here

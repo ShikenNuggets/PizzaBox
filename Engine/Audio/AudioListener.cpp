@@ -12,10 +12,8 @@ AudioListener::AudioListener() : Component(){
 AudioListener::~AudioListener(){}
 
 bool AudioListener::Initialize(GameObject* go_){
-	if(go_ == nullptr){
-		Debug::LogError("Invalid GameObject* passed to AudioListener Component!");
-		return false;
-	}
+	//Check if the GameObject is a valid pointer
+	_ASSERT(go_ != nullptr);
 
 	gameObject = go_;
 	return true;
@@ -26,6 +24,9 @@ void AudioListener::Destroy(){
 }
 
 FMOD_VECTOR AudioListener::Position(){
+	//Make sure this GameObject actually has a transform
+	_ASSERT(gameObject->GetTransform() != nullptr);
+
 	return gameObject->GetTransform()->GetPosition().ConvertToFMOD();
 }
 
@@ -39,9 +40,15 @@ FMOD_VECTOR AudioListener::Velocity(){
 }
 
 FMOD_VECTOR AudioListener::Forward(){
+	//Make sure this GameObject actually has a transform
+	_ASSERT(gameObject->GetTransform() != nullptr);
+
 	return VaultMath::Normalize(gameObject->GetTransform()->GetForward()).ConvertToFMOD();
 }
 
 FMOD_VECTOR AudioListener::Up(){
+	//Make sure this GameObject actually has a transform
+	_ASSERT(gameObject->GetTransform() != nullptr);
+
 	return VaultMath::Normalize(gameObject->GetTransform()->GetUp()).ConvertToFMOD();
 }

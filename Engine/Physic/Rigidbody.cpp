@@ -10,10 +10,7 @@ Rigidbody::Rigidbody(float mass_) : Component(), mass(mass_){
 Rigidbody::~Rigidbody(){}
 
 bool Rigidbody::Initialize(GameObject* go_){
-	if(go_ == nullptr){
-		Debug::LogError("Invalid GameObject* passed to Rigidbody Component!");
-		return false;
-	}
+	_ASSERT(go_ != nullptr);
 
 	gameObject = go_;
 	return true;
