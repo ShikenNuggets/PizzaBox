@@ -3,11 +3,12 @@
 
 #include <string>
 
-namespace Vault {
-	class Resource {
+namespace Vault{
+	class Resource{
 	public:
-		Resource(){};
-		~Resource();
+		Resource(){}
+		virtual ~Resource(){}
+
 		virtual void Load() = 0;
 		virtual void Unload() = 0;
 	protected:
