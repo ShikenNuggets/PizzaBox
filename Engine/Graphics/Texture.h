@@ -1,20 +1,19 @@
 #ifndef TEXTURE_H
 #define TEXTURE_H
 
+#include "../Resource/Resource.h"
 #include <string>
+//#include <SDL_Image.h>
 
 namespace Vault{
-	class Texture{
+	class Texture : public Resource {
 	public:
-		Texture(std::string filename);
-		Texture(unsigned int id);
+		Texture(std::string filePath);
 		~Texture();
 
-		void Bind();
-		int GetID();
-		static int LoadTexture(std::string filename);
+		void Load();
+		void Unload();
 	private:
-		int id;
 	};
 }
 

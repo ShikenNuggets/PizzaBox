@@ -14,6 +14,7 @@ bool DefaultScene::Initialize(){
 	gameObjectList.push_back(new Vault::GameObject());
 	gameObjectList[0]->AddComponent(new Vault::Camera());
 	gameObjectList[0]->GetTransform()->SetPosition(Vault::Vector3(0.0f, 0.0f, 20.0f));
+	gameObjectList[0]->GetComponent<Vault::Camera>()->SetRenderMode(Vault::Camera::RenderMode::Orthographic);
 
 	gameObjectList.push_back(new Vault::GameObject());
 	gameObjectList[1]->AddComponent(new Vault::MeshRender("Resources/Models/chair.obj"));

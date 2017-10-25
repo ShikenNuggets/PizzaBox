@@ -19,7 +19,6 @@ Camera::Camera() : perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(
 
 bool Camera::Initialize(GameObject* go) {
 	gameObject = go;
-	position = gameObject->GetTransform()->GetPosition();
 	UpdateCameraVectors();
 	return true;
 }
@@ -33,6 +32,16 @@ Camera::~Camera(){}
 void Camera::SetRotation(GLfloat yaw_, GLfloat pitch_){
 	yaw = yaw_;
 	pitch = pitch_;
+	UpdateCameraVectors();
+}
+void Camera::SetRenderMode(RenderMode switchMode) {
+	renderMode = switchMode;
+	if (renderMode == RenderMode::Orthographic && projectionMatrix != orthographic) {
+		projectionMatrix = orthographic;
+	}
+	else if (renderMode == RenderMode::Perspective && projectionMatrix != perspective) {
+		projectionMatrix = perspective;
+	}
 	UpdateCameraVectors();
 }
 

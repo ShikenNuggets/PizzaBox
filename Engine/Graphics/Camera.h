@@ -7,6 +7,11 @@
 namespace Vault{
 	class Camera : public Component {
 	public:
+		enum RenderMode
+		{
+			Orthographic,
+			Perspective
+		};
 		Camera();
 		~Camera();
 		bool Initialize(GameObject* go_);
@@ -14,22 +19,21 @@ namespace Vault{
 
 		//Setters
 		void SetRotation(const GLfloat yaw_, const GLfloat pitch_);
+		void SetRenderMode(RenderMode switchMode);
 		//Getters
 		Matrix4 GetViewMatrix() const;
 		Matrix4 GetPerspective() const;
 		Matrix4 GetOrthographic() const;
-
 		Matrix4& GetProjectionMatrix();
-
-		Vector3 position;
 	private:
 		const static Vector3 worldUpVector;
 
 		Matrix4 projectionMatrix, perspective, orthographic;
 		//Frustum
-		GLfloat fieldOfView;
+		GLfloat fieldOfView, nearPlane, farPlane;
 		GLfloat yaw, pitch;
-		GLfloat nearPlane, farPlane;
+
+		RenderMode renderMode;
 
 		void UpdateCameraVectors();
 	};
