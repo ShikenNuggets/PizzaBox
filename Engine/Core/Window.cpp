@@ -38,6 +38,7 @@ bool Window::Initialize(){
 	GLenum err = glewInit();
 	if(err != GLEW_OK){
 		Debug::LogError("GLEW could not be initialized! GLEW Error Code: " + std::to_string(err));
+		//Have to do this because GLEW is dumb and can't just give you error strings as a string
 		std::cout << "GLEW Error: " << glewGetErrorString(err) << std::endl;
 		return false;
 	}
@@ -47,7 +48,7 @@ bool Window::Initialize(){
 
 void Window::Destroy(){
 	//The SDL/GL context depends on the window
-	//So we should destroy the context before the window
+	//So we destroy the context before the window
 	SDL_GL_DeleteContext(glContext);
 
 	//Destroy the Window

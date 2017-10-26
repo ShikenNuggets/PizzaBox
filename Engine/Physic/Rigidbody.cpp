@@ -5,6 +5,10 @@
 using namespace Vault;
 
 Rigidbody::Rigidbody(float mass_) : Component(), mass(mass_){
+	//Make sure that mass is positive
+	//If we decide that a mass of 0 is not allowed, change this to:
+	//ASSERT(mass > 0.0f);
+	_ASSERT(mass >= 0.0f);
 }
 
 Rigidbody::~Rigidbody(){}
@@ -21,6 +25,9 @@ void Rigidbody::Destroy(){
 }
 
 void Rigidbody::Update(float deltaTime){
+	//Make sure deltaTime is greater than 0
+	_ASSERT(deltaTime >= 0.0f);
+
 	force = PhysicEngine::gravity * mass;
 
 	if(gameObject->GetTransform()->GetPosition().y <= -8.0f){
@@ -34,6 +41,6 @@ void Rigidbody::Update(float deltaTime){
 	acceleration = force / mass;
 
 	Vector3 translation = velocity * deltaTime + ((acceleration * deltaTime * deltaTime) / 2);
-	velocity += acceleration * (deltaTime);
+	velocity += acceleration * deltaTime;
 	gameObject->GetTransform()->SetPosition(gameObject->GetTransform()->GetPosition() + translation);
 }

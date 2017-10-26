@@ -8,7 +8,7 @@ Timer::Timer() : prevTicks(0), currTicks(0), frameRate(0){
 Timer::~Timer(){
 }
 
-void Timer::Start(unsigned int fps_){
+void Timer::Start(const unsigned int fps_){
 	frameRate = fps_;
 	prevTicks = SDL_GetTicks();
 	currTicks = SDL_GetTicks();

@@ -19,6 +19,7 @@ Camera::Camera() : Component(), perspective(Matrix4()), orthographic(Matrix4()),
 Camera::~Camera(){}
 
 bool Camera::Initialize(GameObject* go_){
+	//Make sure the GameObject is a valid pointer
 	_ASSERT(go_ != nullptr);
 
 	gameObject = go_;

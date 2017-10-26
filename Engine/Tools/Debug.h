@@ -49,7 +49,7 @@ namespace Vault{
 
 		static std::map<std::string, Profiler*> profilers;
 
-		static void WriteLogFile(std::string message);
+		static void WriteLogFile(std::string& message);
 	};
 }
 

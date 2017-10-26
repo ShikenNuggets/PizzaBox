@@ -13,16 +13,19 @@ std::string ObjLoader::previousLoadedFile = "";
 
 //Boolean used to load an .OBJ file
 bool ObjLoader::LoadOBJ(std::string path_){
+	//Make sure we got an actual file path
+	_ASSERT(path_ != "");
+
 	Debug::Log("Loading OBJ file " + path_ + "...");
 
-	//This is just a potentially useful optimization I thought of
+	//This is a potentially useful optimization I thought of
 	//If the last thing we loaded was this file, then there's no need to load it again since the data is still stored here
 	if(path_ == previousLoadedFile){
 		return true;
 	}
 
 	std::vector<unsigned int> vertexIndices, uvIndices, normalIndices;
-	std::vector<Vector3>temp_vertices;
+	std::vector<Vector3> temp_vertices;
 	std::vector<Vector2> temp_uvs;
 	std::vector<Vector3> temp_normals;
 

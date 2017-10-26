@@ -13,14 +13,14 @@ Shader* RenderEngine::shader = nullptr;
 Vector2 RenderEngine::screenSize = Vector2(800.0f, 600.0f);
 
 bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_){
-	screenSize = Vector2(static_cast<float>(screenWidth_), static_cast<float>(screenHeight_));
-
 	//Create and initialize a Window
 	window = new Window(GameManager::Name(), screenWidth_, screenHeight_);
 	if(window->Initialize() == false){
 		Debug::LogError("Window could not be initialized!");
 		return false;
 	}
+
+	screenSize = Vector2(static_cast<float>(screenWidth_), static_cast<float>(screenHeight_));
 	
 	//Set OpenGL stuff
 	glFrontFace(GL_CCW);
@@ -60,41 +60,18 @@ void RenderEngine::Destroy(){
 void RenderEngine::Render(){
 	ClearScreen();
 
-	Scene* currentScene = SceneManager::CurrentScene();
-	std::vector<Camera*> tmpCams = std::vector<Camera*>();
-	Camera* mainCamera = nullptr;
-
-	//Search every object in the scene for a Camera component
-	for(GameObject* go : currentScene->gameObjectList){
-		tmpCams = go->GetComponentsInFamily<Camera>();
-
-		for(Camera* cam : tmpCams){
-			if(cam->GetEnable()){
-				mainCamera = cam;	
-			}
-		}
-
-		//Stop looking as soon as we find one
-		if(mainCamera != nullptr){
-			break;
-		}
-	}
-
-	//If we didn't find any camera's then don't try rendering anything
+	//Try to find a camera in the scene
+	Camera* mainCamera = SceneManager::CurrentScene()->GetComponentInScene<Camera>();
+	//If we didn't find one then don't bother rendering anything
 	if(mainCamera == nullptr){
 		return;
 	}
 
-	//Loop through all MeshRender's in the scene and render them
-	std::vector<MeshRender*> mrList = std::vector<MeshRender*>();
-
-	for(GameObject* go : currentScene->gameObjectList){
-		mrList = go->GetComponentsInFamily<MeshRender>();
-
-		for(MeshRender* mr : mrList){
-			if(mr->GetEnable()){
-				mr->Render(shader, mainCamera);
-			}
+	//Loop through all MeshRender's in the scene and render them (if they're enabled)
+	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
+	for(MeshRender* mr : mrList){
+		if(mr->GetEnable()){
+			mr->Render(shader, mainCamera);
 		}
 	}
 

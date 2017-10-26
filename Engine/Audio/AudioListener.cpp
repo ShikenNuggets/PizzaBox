@@ -24,7 +24,7 @@ void AudioListener::Destroy(){
 }
 
 FMOD_VECTOR AudioListener::Position(){
-	//Make sure this GameObject actually has a transform
+	//Make sure this GameObject has a transform
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
 	return gameObject->GetTransform()->GetPosition().ConvertToFMOD();
@@ -32,22 +32,22 @@ FMOD_VECTOR AudioListener::Position(){
 
 FMOD_VECTOR AudioListener::Velocity(){
 	//TODO - Need a way to get the current velocity from the Rigidbody
-	if(gameObject->GetComponent<Rigidbody>()){
-		//return gameObject->GetComponent<Rigidbody>().velocity.ConvertToFMOD();
-	}
+	//if(gameObject->GetComponent<Rigidbody>()){
+	//	return gameObject->GetComponent<Rigidbody>().velocity.ConvertToFMOD();
+	//}
 
 	return Vector3(0.0f, 0.0f, 0.0f).ConvertToFMOD();
 }
 
 FMOD_VECTOR AudioListener::Forward(){
-	//Make sure this GameObject actually has a transform
+	//Make sure this GameObject has a transform
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
 	return VaultMath::Normalize(gameObject->GetTransform()->GetForward()).ConvertToFMOD();
 }
 
 FMOD_VECTOR AudioListener::Up(){
-	//Make sure this GameObject actually has a transform
+	//Make sure this GameObject has a transform
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
 	return VaultMath::Normalize(gameObject->GetTransform()->GetUp()).ConvertToFMOD();

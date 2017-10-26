@@ -19,15 +19,18 @@ GameManager::~GameManager(){
 void GameManager::Run(GameInterface* gameInterface_){
 	//Make sure the GameInterface is a valid pointer
 	_ASSERT(gameInterface_ != nullptr);
+	//Make sure the GameManager doesn't already exist
+	_ASSERT(instance == nullptr);
 
 	instance = new GameManager();
-
+	//If initialization is successful, run the game loop
 	if(instance->Initialize(gameInterface_) == false){
 		std::cout << std::endl << "Error: GameManager could not be initialized!" << std::endl;
 	}else{
 		instance->RunGameLoop();
 	}
 
+	//Cleanup the GameManager
 	instance->Destroy();
 	delete instance;
 	instance = nullptr;
@@ -44,12 +47,18 @@ std::string GameManager::Name(){
 //If any initializations fail, stop and return false
 //If everything works, return true
 bool GameManager::Initialize(GameInterface* gameInterface_){
+	//Make sure the GameInterface is a valid pointer
+	//We already did this exact assertion in the Run function so this should never trigger
+	//But you can never be too careful
+	_ASSERT(gameInterface_ != nullptr);
+
 	gameInterface = gameInterface_;
 	name = gameInterface->name;
 
 	//Initialize the Debug system
 	if(Debug::Initialize() == false){
 		std::cout << "Error: Debug System could not be initialized!" << std::endl;
+		return false;
 	}
 
 	//Initialize the RenderEngine (pass in width and height for the Window)
@@ -90,13 +99,13 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 
 	//In Debug mode, test loading all scenes
 	//If you have this, you get to test all the scene initializations right away (at the expense of initialization speed)
-	//You can (and maybe should) comment this out to speed things up, but it can be useful
-	//#ifdef _DEBUG
+	//You should comment this out to speed things up for normal testing, but it can be useful for tracking down scene initialization errors
+	#ifdef _DEBUG
 	//if(SceneManager::TestLoadingAllScenes() == false){
 	//	Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not load a certain scene!");
 	//	return false;
 	//}
-	//#endif //_DEBUG
+	#endif //_DEBUG
 
 	if(SceneManager::LoadInitialScene() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not load the initial scene!");
@@ -128,11 +137,9 @@ void GameManager::Destroy(){
 }
 
 void GameManager::RunGameLoop(){
-	if(!isRunning){
-		//If isRunning is not true then initialization either never happened or failed
-		std::cout << "isRunning is false but RunGameLoop was called. Aborting..." << std::endl;
-		return;
-	}
+	//If isRunning is not true then initialization either never happened or failed
+	//And if it failed then this should never have been called in the first place
+	_ASSERT(isRunning == true);
 
 	Timer timer = Timer();
 	timer.Start(60); //Start a 60FPS timer

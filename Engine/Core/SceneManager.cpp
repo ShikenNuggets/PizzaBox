@@ -47,6 +47,8 @@ bool SceneManager::LoadInitialScene(){
 		Debug::LogError("Scene could not be initialized!");
 		return false;
 	}
+
+	return true;
 }
 
 bool SceneManager::LoadScene(const unsigned int sceneIndex_){
@@ -87,7 +89,7 @@ bool SceneManager::TestLoadingAllScenes(){
 	//You should only use this BEFORE actually loading any scenes
 	_ASSERT(currentSceneIndex == -1);
 
-	for(auto i = 0; i < sceneList.size(); i++){
+	for(unsigned int i = 0; i < sceneList.size(); i++){
 		if(sceneList[i]->Initialize() == false){
 			Debug::LogError("Scene at index " + std::to_string(i) + " failed to initialize!");
 			return false;
@@ -96,4 +98,6 @@ bool SceneManager::TestLoadingAllScenes(){
 		Debug::Log("Scene " + std::to_string(i) + " initialized successfully");
 		sceneList[i]->Destroy();
 	}
+
+	return true;
 }

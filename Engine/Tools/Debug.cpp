@@ -27,7 +27,10 @@ bool Debug::Initialize(){
 
 void Debug::Destroy(){
 	for(std::pair<std::string, Profiler*> p : profilers){
-		p.second->EndProfiling();
+		if(p.second->IsProfiling()){
+			p.second->EndProfiling();
+		}
+
 		delete p.second;
 		p.second = nullptr;
 	}
@@ -46,7 +49,7 @@ void Debug::DisplayFatalErrorMessage(std::string title, std::string message){
 	WriteLogFile(title + ": " + message);
 }
 
-void Debug::WriteLogFile(std::string message){
+void Debug::WriteLogFile(std::string& message){
 #ifdef _DEBUG
 	std::ofstream logFile;
 	logFile.open("log.txt", std::ofstream::app);
@@ -71,17 +74,10 @@ void Debug::StartProfiling(std::string profilerName){
 }
 
 double Debug::EndProfiling(std::string profilerName){
-	if(profilers.find(profilerName) == profilers.end()){
-		//Key was not found, ID10T Error
-		LogWarning("You have to start a profiler before stopping it, moron.");
-		return 0.0f;
-	}
-
-	if(!profilers.at(profilerName)->IsProfiling()){
-		//Another ID10T error
-		LogWarning("You have to start a profiler before stopping it, moron.");
-		return 0.0f;
-	}
+	//Make sure this key exists
+	_ASSERT(profilers.find(profilerName) != profilers.end());
+	//Make sure the profiler is currently running
+	_ASSERT(profilers.at(profilerName)->IsProfiling());
 
 	double timeInMilliseconds = profilers.at(profilerName)->EndProfiling();
 	return timeInMilliseconds / 1000.0;

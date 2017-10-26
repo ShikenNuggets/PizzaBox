@@ -11,12 +11,16 @@ Game::Game(std::string name_) : GameInterface(name_){
 Game::~Game(){}
 
 bool Game::Initialize(){
+	//Things that will happen here
+		//Load configuration files
+		//Add resources to the ResourceManager
+		//Add buttons/axes/whatever to the InputManager
+		//Add scenes to the SceneManager
+
 	Vault::SceneManager::AddScene(new DefaultScene());
 
 	//We do this in the GameManager now
-	//if(Vault::SceneManager::LoadInitialScene() == false){
-	//	return false;
-	//}
+	//Vault::SceneManager::LoadInitialScene() == false);
 
 	return true;
 }

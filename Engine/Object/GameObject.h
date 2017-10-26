@@ -11,6 +11,7 @@ namespace Vault{
 	class GameObject{
 	public:
 		GameObject();
+		GameObject(const GameObject& go_);
 		~GameObject();
 
 		bool Initialize();
@@ -51,7 +52,7 @@ namespace Vault{
 				}
 
 				//If not, check the children of this child for the component
-				comp = go-GetComponentInChildren<T>();
+				comp = go->GetComponentInChildren<T>();
 				if(comp != nullptr){
 					return comp;
 				}

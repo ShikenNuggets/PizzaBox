@@ -71,43 +71,33 @@ void AudioManager::Destroy(){
 }
 
 void AudioManager::Update(){
-	std::vector<AudioListener*> alList = std::vector<AudioListener*>(); //Temporary holder list
-	std::vector<AudioListener*> audioListeners = std::vector<AudioListener*>();
-
-	std::vector<AudioSource*> asList = std::vector<AudioSource*>(); //Temporary holder list
-	std::vector<AudioSource*> audioSources = std::vector<AudioSource*>();
-
-	//Find AudioListeners and AudioSources in the scene
-	for(GameObject* go : SceneManager::CurrentScene()->gameObjectList){
-		alList = go->GetComponentsInFamily<AudioListener>();
-		for(AudioListener* aL : alList){
-			if(aL->GetEnable()){
-				audioListeners.push_back(aL);
-			}
-		}
-
-		asList = go->GetComponentsInFamily<AudioSource>();
-		for(AudioSource* as : asList){
-			if(as->GetEnable()){
-				audioSources.push_back(as);
-			}
-		}
-	}
+	std::vector<AudioListener*> audioListeners = SceneManager::CurrentScene()->GetComponentsInScene<AudioListener>();
+	std::vector<AudioSource*> audioSources = SceneManager::CurrentScene()->GetComponentsInScene<AudioSource>();
 
 	//Audio Listener(s) need to be updated every frame
 	int i = 0;
-	for(AudioListener* a : audioListeners){
-		FMOD_VECTOR pos = a->Position();
-		FMOD_VECTOR vel = a->Velocity();
-		FMOD_VECTOR forw = a->Forward();
-		FMOD_VECTOR up = a->Up();
+	for(AudioListener* aL : audioListeners){
+		//Don't do anything to this one if it's not enabled
+		if(!aL->GetEnable()){
+			continue;
+		}
+
+		FMOD_VECTOR pos = aL->Position();
+		FMOD_VECTOR vel = aL->Velocity();
+		FMOD_VECTOR forw = aL->Forward();
+		FMOD_VECTOR up = aL->Up();
 		system->set3DListenerAttributes(i, &pos, &vel, &forw, &up);
 		i++;
 	}
 
 	//Audio Sources that are looping also need to be updated every frame
-	for(AudioSource* audioSource : audioSources){
-		audioSource->Update();
+	for(AudioSource* aS : audioSources){
+		//Don't do anything to this one if it's not enabled
+		if(!aS->GetEnable()){
+			continue;
+		}
+
+		aS->Update();
 	}
 
 	//Update FMOD itself

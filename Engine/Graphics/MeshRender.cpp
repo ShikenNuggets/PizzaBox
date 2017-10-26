@@ -7,12 +7,14 @@
 using namespace Vault;
 
 MeshRender::MeshRender(std::string path_) : Component(), subMesh(std::vector<Mesh*>()), filePath(path_){
+	//Make sure an actual filepath is passed in and not an empty string
 	_ASSERT(path_ != "");
 }
 
 MeshRender::~MeshRender(){}
 
 bool MeshRender::Initialize(GameObject* go_){
+	//Makes sure the GameObject is a valid pointer
 	_ASSERT(go_ != nullptr);
 
 	gameObject = go_;
@@ -37,6 +39,10 @@ void MeshRender::Destroy(){
 }
 
 bool MeshRender::LoadMesh(std::string filePath_){
+	//Make sure an actual filepath is passed in and not an empty string
+	//We already do this check in the constructor so it should never trigger, but you can never be too careful
+	_ASSERT(filePath_ != "");
+
 	if(ObjLoader::LoadOBJ(filePath_.c_str()) == false){
 		Debug::LogError(filePath_ + " could not be loaded!");
 		return false;
@@ -50,6 +56,7 @@ bool MeshRender::LoadMesh(std::string filePath_){
 }
 
 void MeshRender::Render(Shader* shader, Camera* camera){
+	//Make sure we're getting a valid Shader and Camera pointer
 	_ASSERT(shader != nullptr);
 	_ASSERT(camera != nullptr);
 

@@ -14,7 +14,7 @@ Profiler::~Profiler(){
 	double totalTime = 0;
 
 	//Remove the highest and the lowest times before calculating the average
-	//This is kinda slow so I would only recommend doing it if you REALLY need it
+	//This algorithm is pretty slow so I would only recommend doing it if you REALLY need it
 	//if(times.size() < 100){
 	//	times.erase(std::min_element(times.begin(), times.end()));
 	//	times.erase(std::max_element(times.begin(), times.end()));
@@ -39,9 +39,8 @@ Profiler::~Profiler(){
 }
 
 void Profiler::StartProfiling(){
-	if(isProfiling){
-		return;
-	}
+	//Make sure we're not profiling
+	_ASSERT(!isProfiling);
 
 	startTime = std::chrono::high_resolution_clock::now().time_since_epoch().count();
 
@@ -49,9 +48,8 @@ void Profiler::StartProfiling(){
 }
 
 double Profiler::EndProfiling(){
-	if(!isProfiling){
-		return 0.0f;
-	}
+	//Make sure we ARE profiling
+	_ASSERT(isProfiling);
 
 	long long currentTime = std::chrono::high_resolution_clock::now().time_since_epoch().count();
 	double timeTaken = static_cast<double>(currentTime - startTime) / 1000000.0f; //Converts the change in time to milliseconds

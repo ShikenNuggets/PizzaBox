@@ -51,8 +51,8 @@ bool DefaultScene::Initialize(){
 	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetScale(25.0f, 0.01f, 300.0f);
 	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("Resources/Models/cube.obj"));
 
-	//Change the 5 to whatever to have more objects
-	for(int i = 0; i < 500; i++){
+	//Change the 50 to whatever to have more objects
+	for(int i = 0; i < 50; i++){
 		Vault::Vector3 position = Vault::Vector3(12.0f - (i / 5.0f), 0.0f + (i / 2.0f), 15.0f - static_cast<float>(i * 5));
 
 		gameObjectList.push_back(new Vault::GameObject());
