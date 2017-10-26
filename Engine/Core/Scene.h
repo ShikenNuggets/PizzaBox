@@ -27,6 +27,39 @@ namespace Vault{
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
 
+		template <class T> T* GetComponentInScene(){
+			T* component;
+
+			for(GameObject* go : gameObjectList){
+				component = go->GetComponent<T>();
+				if(component != nullptr){
+					return component;
+				}
+
+				component = go->GetComponentInChildren<T>();
+				if(component != nullptr){
+					return component;
+				}
+			}
+
+			return nullptr;
+		}
+
+		template <class T> std::vector<T*> GetComponentsInScene(){
+			std::vector<T*> tmp = std::vector<T*>();
+			std::vector<T*> componentsInScene = std::vector<T*>();
+
+			for(GameObject* go : gameObjectList){
+				tmp = go->GetComponentsInFamily<T>();
+
+				for(T* t : tmp){
+					componentsInScene.push_back(t);
+				}
+			}
+
+			return componentsInScene;
+		}
+
 		std::vector<GameObject*> gameObjectList;
 
 		//gameObjectList.push_back(new Vault::GameObject());
