@@ -53,19 +53,21 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	if(Debug::Initialize() == false){
 		std::cout << "Error: Debugger could not be initialized!" << std::endl;
 	}
-
+	//Initialize the ResourceManager //Should be before so that Resource are available to the Render Engine!
+	if (ResourceManager::Initialize() == false) {
+		Debug::DisplayFatalErrorMessage("Initialization Error", "ResourceManager could not be initialized!");
+		return false;
+	}
 	//Initialize the RenderEngine (pass in width and height for the Window)
 	if(RenderEngine::Initialize(800, 600) == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "RenderEngine could not be initialized!");
 		return false;
 	}
-
 	//Initialize the InputManager
 	if(InputManager::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "InputManager could not be initialized!");
 		return false;
 	}
-
 	//Initialize the Physics Engine
 	if(PhysicEngine::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "PhysicsEngine could not be initialized!");
@@ -107,6 +109,7 @@ void GameManager::Destroy(){
 	}
 
 	SceneManager::Destroy(); ////This needs to be unloaded before any other engine subsystems
+	ResourceManager::Destroy();
 	AudioManager::Destroy();
 	PhysicEngine::Destroy();
 	InputManager::Destroy();

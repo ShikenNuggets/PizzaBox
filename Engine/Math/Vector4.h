@@ -42,6 +42,8 @@ namespace Vault{
 		Vector4 Normalized() const;
 		static Vector4 Normalized(const Vector4& v_);
 
+		std::string ToString();
+
 		//Type conversion operators - courtesy of Scott
 		inline operator const float* () const;
 		inline operator float* ();

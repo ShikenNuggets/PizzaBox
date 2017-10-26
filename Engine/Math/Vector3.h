@@ -37,6 +37,8 @@ namespace Vault{
 		Vector3 Normalized() const;
 		static Vector3 Normalized(const Vector3& v_);
 
+		std::string ToString();
+
 		//Type conversion operators - courtesy of Scott
 		operator const float* () const;
 		operator float* ();

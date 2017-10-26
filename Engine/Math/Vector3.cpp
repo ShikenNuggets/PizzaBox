@@ -136,6 +136,13 @@ Vector3 Vector3::Normalized(const Vector3& v_){
 	return result;
 }
 
+std::string Vector3::ToString() {
+	std::string results = std::to_string(x);
+	results + ", " + std::to_string(y);
+	results + ", " + std::to_string(z);
+	return results;
+}
+
 Vector3::operator const float* () const{
 	return static_cast<const float*>(&x);
 }

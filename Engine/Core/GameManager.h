@@ -6,6 +6,7 @@
 #include "Timer.h"
 #include "InputManager.h"
 #include "SceneManager.h"
+#include "../Resource/ResourceManager.h"
 #include "../Audio/AudioManager.h"
 #include "../Physic/PhysicEngine.h"
 #include "GameInterface.h"

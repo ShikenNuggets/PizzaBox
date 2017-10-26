@@ -20,8 +20,13 @@ namespace Vault{
 				m[i] = static_cast<float>(fillValue);
 			}
 		}
-
 		~Matrix2(){}
+
+		static Matrix2 Identity() {
+			return Matrix2(
+				1.0f, 0.0f, 
+				0.0f, 1.0f);
+		}
 	private:
 		float m[4];
 	};

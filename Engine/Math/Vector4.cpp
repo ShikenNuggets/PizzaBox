@@ -2,7 +2,6 @@
 //Source code for Vector4
 #include "Vector4.h"
 
-#include <iostream>
 
 //We're in the Vault namespace
 using namespace Vault;
@@ -157,6 +156,13 @@ Vector4 Vector4::Normalized(const Vector4& v_){
 	}
 
 	return Vector4(v_.x / magnitude, v_.y / magnitude, v_.z / magnitude);
+}
+std::string Vector4::ToString() {
+	std::string results = std::to_string(x);
+	results + ", " + std::to_string(y);
+	results + ", " + std::to_string(z);
+	results + ", " + std::to_string(w);
+	return results;
 }
 
 Vector4::operator const float* () const{

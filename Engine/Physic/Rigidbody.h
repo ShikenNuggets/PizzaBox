@@ -14,6 +14,7 @@ namespace Vault {
 		void Destroy();
 
 		void Update(float deltaTime);
+		Vector3 GetVelocity();
 	private:
 		Vector3 force;
 		Vector3 acceleration;

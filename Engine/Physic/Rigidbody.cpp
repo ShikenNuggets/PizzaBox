@@ -30,3 +30,6 @@ void Rigidbody::Update(float deltaTime){
 	velocity += acceleration * (deltaTime * deltaTime);
 	gameObject->GetTransform()->SetPosition(gameObject->GetTransform()->GetPosition() + velocity);
 }
+Vector3 Rigidbody::GetVelocity() {
+	return velocity;
+}

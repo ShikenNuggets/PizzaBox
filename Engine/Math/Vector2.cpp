@@ -108,6 +108,12 @@ Vector2 Vector2::Normalized(const Vector2& v_){
 	return Vector2(v_.x / magnitude, v_.y / magnitude);
 }
 
+std::string Vector2::ToString() {
+	std::string results = std::to_string(x);
+	results + ", " + std::to_string(y);
+	return results;
+}
+
 Vector2::operator const float* () const{
 	return static_cast<const float*>(&x);
 }

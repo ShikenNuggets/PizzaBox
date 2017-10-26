@@ -35,8 +35,6 @@ namespace Vault{
 		void SetRight(Vector3 position_);
 		void SetRight(float x, float y, float z);
 
-		Matrix4 InitRotationM();
-		Matrix4 InitIdentity();	
 		//TODO
 		//class GameObject* GetParent();
 		//void SetParent(GameObject* temp_);

@@ -22,13 +22,15 @@ namespace Vault{
 		const float Matrix4::operator [](const int i_) const; //This allows us to get the element
 		float& Matrix4::operator [](const int i_); //This allows us to set the element
 
+		static Matrix4 InitIdentity() {
+			return Matrix4(
+				1.0f, 0.0f, 0.0f, 0.0f,
+				0.0f, 1.0f, 0.0f, 0.0f,
+				0.0f, 0.0f, 1.0f, 0.0f,
+				0.0f, 0.0f, 0.0f, 1.0f);
+		}
+
 		inline const Matrix4 operator*(const Matrix4& n) const {
-			/*Matrix4 result;
-			for (int i = 0; i < 4; ++i) {
-			for (int j = 0; j < 4; ++j) {
-			result[i*4+j] = (m[0*4+j] * n[i*4 +0]) + (m[1*4+j] * n[i*4+1]) + (m[2*4+j] * n[i*4+2]) + (m[3*4+j] * n[i*4+3]);
-			}
-			}*/
 			/// This approach is about 8 nanoseconds faster, not because I unrolled the loops but because of the constructor, ask me. 
 			return Matrix4(
 				(m[0 * 4 + 0] * n[0 * 4 + 0]) + (m[1 * 4 + 0] * n[0 * 4 + 1]) + (m[2 * 4 + 0] * n[0 * 4 + 2]) + (m[3 * 4 + 0] * n[0 * 4 + 3]),
