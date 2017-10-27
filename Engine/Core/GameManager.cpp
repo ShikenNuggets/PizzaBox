@@ -98,7 +98,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	}
 
 	//In Debug mode, test loading all scenes
-	//If you have this, you get to test all the scene initializations right away (at the expense of initialization speed)
+	//If you have this, you get to test all the scene initializations right away (at the expense of startup speed)
 	//You should comment this out to speed things up for normal testing, but it can be useful for tracking down scene initialization errors
 	#ifdef _DEBUG
 	//if(SceneManager::TestLoadingAllScenes() == false){
@@ -107,6 +107,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	//}
 	#endif //_DEBUG
 
+	//Load the initial scene AFTER initializing the GameInterface
 	if(SceneManager::LoadInitialScene() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not load the initial scene!");
 		return false;
@@ -128,7 +129,7 @@ void GameManager::Destroy(){
 		gameInterface = nullptr;
 	}
 
-	SceneManager::Destroy(); //This needs to be unloaded before any other engine subsystems
+	SceneManager::Destroy(); //SceneManager needs to be unloaded before any other engine subsystems
 	AudioManager::Destroy();
 	PhysicEngine::Destroy();
 	InputManager::Destroy();
@@ -138,7 +139,7 @@ void GameManager::Destroy(){
 
 void GameManager::RunGameLoop(){
 	//If isRunning is not true then initialization either never happened or failed
-	//And if it failed then this should never have been called in the first place
+	//If it failed then this should never have been called in the first place
 	_ASSERT(isRunning == true);
 
 	Timer timer = Timer();
