@@ -103,6 +103,9 @@ namespace Vault{
 			for(unsigned int i = 0; i < components.size(); i++){
 				comp = dynamic_cast<T*>(components[i]);
 				if(comp != nullptr){
+					components[i]->Destroy();
+					delete components[i];
+					components[i] = nullptr;
 					components.erase(components.begin() + i);
 				}
 			}
