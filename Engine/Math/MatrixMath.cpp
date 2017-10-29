@@ -19,10 +19,10 @@ Matrix4 MatrixMath::LookAt(	float eyeX, float eyeY, float eyeZ,
 
 	Matrix4 result;
 
-	Vector3 forward = VaultMath::normalize(at - eye);
-	up = VaultMath::normalize(up);
-	Vector3 side = VaultMath::normalize(VaultMath::cross(forward, up));
-	up = VaultMath::cross(side, forward);
+	Vector3 forward = VaultMath::Normalize(at - eye);
+	up = VaultMath::Normalize(up);
+	Vector3 side = VaultMath::Normalize(VaultMath::Cross(forward, up));
+	up = VaultMath::Cross(side, forward);
 
 	result[0] = side.x;
 	result[1] = side.y;
@@ -39,9 +39,9 @@ Matrix4 MatrixMath::LookAt(	float eyeX, float eyeY, float eyeZ,
 	result[10] = -forward.z;
 	result[11] = 0.0;
 
-	result[12] = -VaultMath::dot(side, eye);
-	result[13] = -VaultMath::dot(up, eye);
-	result[14] = VaultMath::dot(forward, eye);
+	result[12] = -VaultMath::Dot(side, eye);
+	result[13] = -VaultMath::Dot(up, eye);
+	result[14] = VaultMath::Dot(forward, eye);
 	result[15] = 1.0;
 
 	return result;
@@ -55,7 +55,7 @@ Matrix4 MatrixMath::Rotate(const float angle_, const Vector3& v_) {
 	float cosang, sinang, cosm, TempAngle;
 	Vector3 rotAxis(v_.x, v_.y, v_.z);
 
-	rotAxis = VaultMath::normalize(rotAxis);
+	rotAxis = VaultMath::Normalize(rotAxis);
 	TempAngle = VaultMath::ConvertToRadians(angle_);
 	cosang = cos(TempAngle);
 	sinang = sin(TempAngle);
@@ -120,7 +120,7 @@ Matrix4 MatrixMath::Orthographic(const float left_, const float right_, const fl
 //Courtesy of Scott
 Matrix4 MatrixMath::Perspective(const float fov_, const float aspect_, const float nearPlane_, const float farPlane_){
 	float cot = 1.0f / tan(VaultMath::ConvertToRadians(fov_* 0.5f));
-	/// Don't forget, this looks row centric but it really is a column matrix - right-hand rule rules
+	//Don't forget, this looks row centric but it really is a column matrix - right-hand rule rules
 	Matrix4 result(cot/aspect_, 0.0f,   0.0f,                             0.0f,
 		0.0f,		  cot,	  0.0f, 	                        0.0f,
 		0.0f,       0.0f,   (nearPlane_ + farPlane_)/(nearPlane_ - farPlane_),       -1.0,

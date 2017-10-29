@@ -1,9 +1,9 @@
 #ifndef PHYSIC_ENGINE_H
 #define PHYSIC_ENGINE_H
 
-#include "../Core/SceneManager.h"
+#include "../Math/Vector3.h"
 
-namespace Vault {
+namespace Vault{
 	class PhysicEngine{
 	public:
 		static bool Initialize();
@@ -19,7 +19,6 @@ namespace Vault {
 		PhysicEngine& operator=(const PhysicEngine&) = delete;
 		PhysicEngine& operator=(PhysicEngine&&) = delete;
 		~PhysicEngine() = delete;
-
 	};
 }
 #endif //!PHYSIC_ENGINE_H

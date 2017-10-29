@@ -1,27 +1,25 @@
 #ifndef COMPONENT_H
 #define COMPONENT_H
 
-#include "Transform.h"
-#include "../Graphics/Shader.h"
-
 namespace Vault{
 	class Component{
 	public:
-		Component(){};
+		Component() : gameObject(nullptr), enabled(true){};
 		virtual ~Component(){};
 
 		virtual bool Initialize(class GameObject* go_) = 0;
 		virtual void Destroy() = 0;
-		void SetEnable(bool enable_) {
-			enable = enable_;
+
+		bool GetEnable(){
+			return enabled;
 		}
-		bool GetEnable() {
-			return enable;
+
+		void SetEnable(bool enable_){
+			enabled = enable_;
 		}
-	private:
-		bool enable = true;
 	protected:
 		class GameObject* gameObject;
+		bool enabled;
 	};
 }
 

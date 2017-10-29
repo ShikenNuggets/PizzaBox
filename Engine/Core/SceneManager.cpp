@@ -1,6 +1,7 @@
 #include "SceneManager.h"
 
-#include <iostream>
+#include "../Core/GameManager.h"
+#include "../Tools/Debug.h"
 
 using namespace Vault;
 
@@ -9,6 +10,7 @@ int SceneManager::currentSceneIndex = -1;
 
 bool SceneManager::Initialize(){
 	//These probably aren't necessary but it's best to play it safe
+	currentSceneIndex = -1;
 	sceneList.clear();
 	sceneList.shrink_to_fit();
 	return true;
@@ -28,42 +30,74 @@ void SceneManager::Destroy(){
 }
 
 void SceneManager::AddScene(Scene* newScene_){
+	//Make sure the Scene is a valid pointer
+	_ASSERT(newScene_ != nullptr);
+
 	sceneList.push_back(newScene_);
 }
 
-void SceneManager::LoadScene(int sceneIndex_){
-	unsigned int unsignedIndex_ = 0;
-	if(sceneIndex_ >= 0){
-		unsignedIndex_ = sceneIndex_;
+bool SceneManager::LoadInitialScene(){
+	//Make sure NO scene is currently loaded
+	_ASSERT(currentSceneIndex == -1);
+	//Make sure there's at least one scene in the scene list
+	_ASSERT(sceneList.size() > 0);
+
+	currentSceneIndex = 0;
+	if(sceneList[currentSceneIndex]->Initialize() == false){
+		Debug::LogError("Scene could not be initialized!");
+		return false;
 	}
 
-	//Use the unsigned index here to prevent a bug
-	//If the index was signed and negative, this statement would evaluate as true,
-	//which is unintuitive and not what we want
-	if(unsignedIndex_ > sceneList.size()){
-		//If the scene index is invalid, don't do anything
-		std::cout << "Error: Invalid Scene Index" << std::endl;
-		return;
-	}
+	return true;
+}
+
+bool SceneManager::LoadScene(const unsigned int sceneIndex_){
+	//Make sure that a scene is loaded
+	//If you're hitting this assertion, you should be using LoadInitialScene
+	_ASSERT(currentSceneIndex >= 0);
+	//Makes sure that the sceneIndex is valid
+	_ASSERT(sceneIndex_ < sceneList.size());
+	//Redundant, but check that there's at least one scene in the scene list
+	_ASSERT(sceneList.size() > 0);
 
 	//Unload the current scene
-	if(currentSceneIndex != -1){
-		sceneList[currentSceneIndex]->Destroy();
+	sceneList[currentSceneIndex]->Destroy();
+
+	//Set the current scene index and load the current scene
+	currentSceneIndex = sceneIndex_;
+	if(sceneList[currentSceneIndex]->Initialize() == false){
+		Debug::LogError("Scene could not be initialized!");
+		GameManager::Stop();
+		return false;
 	}
 
-	if(sceneIndex_ < 0){
-		//Don't load a new scene if a negative number was entered
-		currentSceneIndex = -1;
-	}else{
-		currentSceneIndex = sceneIndex_;
-		sceneList[currentSceneIndex]->Initialize();
-	}
+	return true;
 }
 
 Scene* SceneManager::CurrentScene(){
-	if(currentSceneIndex < 0){
-		return nullptr; //No scene is currently loaded
-	}else{
-		return sceneList[currentSceneIndex];
+	//Make sure there's at least one scene in the Scene list
+	_ASSERT(sceneList.size() > 0);
+	//Make sure that a scene is loaded
+	//If you're hitting this assertion, make sure you're using LoadInitialScene somewhere
+	_ASSERT(currentSceneIndex >= 0);
+
+	return sceneList[currentSceneIndex];
+}
+
+bool SceneManager::TestLoadingAllScenes(){
+	//Make sure NO scene is currently loaded
+	//You should only use this BEFORE actually loading any scenes
+	_ASSERT(currentSceneIndex == -1);
+
+	for(unsigned int i = 0; i < sceneList.size(); i++){
+		if(sceneList[i]->Initialize() == false){
+			Debug::LogError("Scene at index " + std::to_string(i) + " failed to initialize!");
+			return false;
+		}
+
+		Debug::Log("Scene " + std::to_string(i) + " initialized successfully");
+		sceneList[i]->Destroy();
 	}
+
+	return true;
 }

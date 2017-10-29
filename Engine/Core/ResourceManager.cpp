@@ -14,10 +14,3 @@ void ResourceManager::Destroy(){
 //TODO
 void ResourceManager::LoadTexture(){
 }
-
-//Initialize any member variables to default values
-ResourceManager::ResourceManager(){
-}
-
-ResourceManager::~ResourceManager(){
-}

@@ -12,7 +12,13 @@ bool Debug::Initialize(){
 #ifdef _DEBUG
 	std::ofstream logFile;
 	logFile.open("log.txt");
-	logFile << "Vault Engine - Log" << std::endl << std::endl;
+
+	if(logFile.is_open()){
+		logFile << "Vault Engine - Log" << std::endl << std::endl;
+	}else{
+		std::cout << "Warning: Log file could not be opened. Logs may not be outputted to it correctly." << std::endl;
+	}
+
 	logFile.close();
 #endif //_DEBUG
 
@@ -21,27 +27,15 @@ bool Debug::Initialize(){
 
 void Debug::Destroy(){
 	for(std::pair<std::string, Profiler*> p : profilers){
-		p.second->EndProfiling();
+		if(p.second->IsProfiling()){
+			p.second->EndProfiling();
+		}
+
 		delete p.second;
 		p.second = nullptr;
 	}
 
 	profilers.clear();
-}
-
-void Debug::Log(std::string log){
-	std::cout << log << std::endl;
-	WriteLogFile(log);
-}
-
-void Debug::LogWarning(std::string warning) {
-	std::cout << "Warning: " << warning << std::endl;
-	WriteLogFile("Warning: " + warning);
-}
-
-void Debug::LogError(std::string error) {
-	std::cout << "Error: " << error << std::endl;
-	WriteLogFile("Error: " + error);
 }
 
 void Debug::DisplayFatalErrorMessage(std::string title, std::string message){
@@ -55,11 +49,15 @@ void Debug::DisplayFatalErrorMessage(std::string title, std::string message){
 	WriteLogFile(title + ": " + message);
 }
 
-void Debug::WriteLogFile(std::string message){
+void Debug::WriteLogFile(std::string& message){
 #ifdef _DEBUG
 	std::ofstream logFile;
 	logFile.open("log.txt", std::ofstream::app);
-	logFile << message << std::endl;
+
+	if(logFile.is_open()){
+		logFile << message << std::endl;
+	}
+
 	logFile.close();
 #endif
 }
@@ -75,19 +73,12 @@ void Debug::StartProfiling(std::string profilerName){
 	}
 }
 
-float Debug::EndProfiling(std::string profilerName){
-	if(profilers.find(profilerName) == profilers.end()){
-		//Key was not found, ID10T Error
-		LogWarning("You have to start a profiler before stopping it, moron.");
-		return 0.0f;
-	}
+double Debug::EndProfiling(std::string profilerName){
+	//Make sure this key exists
+	_ASSERT(profilers.find(profilerName) != profilers.end());
+	//Make sure the profiler is currently running
+	_ASSERT(profilers.at(profilerName)->IsProfiling());
 
-	if(!profilers.at(profilerName)->IsProfiling()){
-		//Another ID10T error
-		LogWarning("You have to start a profiler before stopping it, moron.");
-		return 0.0f;
-	}
-
-	unsigned int timeInMilliseconds = profilers.at(profilerName)->EndProfiling();
-	return static_cast<float>(timeInMilliseconds) / 1000.0f;
+	double timeInMilliseconds = profilers.at(profilerName)->EndProfiling();
+	return timeInMilliseconds / 1000.0;
 }

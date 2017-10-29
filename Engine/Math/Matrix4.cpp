@@ -1,6 +1,6 @@
 #include "Matrix4.h"
 
-#include <iostream>
+#include "../Tools/Debug.h"
 
 using namespace Vault;
 
@@ -22,14 +22,14 @@ Matrix4::Matrix4(const int fillValue_){
 
 Matrix4::~Matrix4(){}
 
-Matrix4 Matrix4::operator +(Matrix4 m_){
+Matrix4 Matrix4::operator +(Matrix4& m_){
 	Matrix4 result = Matrix4(0);
 	result += *this;
 	result += m_;
 	return result;
 }
 
-void Matrix4::operator +=(Matrix4 m_){
+void Matrix4::operator +=(Matrix4& m_){
 	for(int i = 0; i < 16; i++){
 		m[i] += m_[i];
 	}
@@ -37,7 +37,7 @@ void Matrix4::operator +=(Matrix4 m_){
 
 const float Matrix4::operator [](const int i_) const{
 	if(i_ < 0 || i_ >= 16){
-		std::cout << "Error, attempted access outside of array boundaries!" << std::endl;
+		Debug::LogError("Attempted access outside of array boundaries!");
 		throw 1;
 	}
 
@@ -46,7 +46,7 @@ const float Matrix4::operator [](const int i_) const{
 
 float& Matrix4::operator [](const int i_){
 	if(i_ < 0 || i_ >= 16){
-		std::cout << "Error, attempted access outside of array boundaries!" << std::endl;
+		Debug::LogError("Attempted access outside of array boundaries!");
 		throw 1;
 	}
 
