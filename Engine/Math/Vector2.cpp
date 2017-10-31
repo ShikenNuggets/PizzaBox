@@ -1,14 +1,10 @@
 //Vector2.cpp
 //Source code for Vector2 class
 #include "Vector2.h"
-
+#include "VaultMath.h"
 #include <iostream>
 
 using namespace Vault;
-
-//Static and const member variables need to be defined outside of the class declaration
-const float Vector2::nearZero = 1e-7f;
-
 //Constructor
 //Initialize the vector components
 //Modified: 2017-07-01 || Tested: Never
@@ -40,7 +36,7 @@ Vector2 Vector2::operator *(const float s_) const{
 //Divide a Vector2 by a scalar and return the result
 //Modified: 2017-07-01 || Tested: Never
 Vector2 Vector2::operator /(const float s_) const{
-	if(s_ <= nearZero && s_ >= -nearZero){
+	if(s_ <= VaultMath::nearZero() && s_ >= -VaultMath::nearZero()){
 		std::cout << "Warning: Attempted division by zero or near-zero! Returning original Vector2" << std::endl;
 		return *this;
 	}
@@ -77,7 +73,7 @@ void Vector2::operator /=(const float s_){
 void Vector2::Normalize(){
 	const float magnitude = sqrt((x * x) + (y * y));
 
-	if(magnitude < nearZero && magnitude > nearZero){
+	if(magnitude < VaultMath::nearZero() && magnitude > VaultMath::nearZero()){
 		std::cout << "Error: Division by near zero attempted!" << std::endl;
 		return;
 	}
@@ -89,7 +85,7 @@ void Vector2::Normalize(){
 Vector2 Vector2::Normalized() const{
 	const float magnitude = sqrt((x * x) + (y * y));
 
-	if(magnitude < nearZero && magnitude > nearZero){
+	if(magnitude < VaultMath::nearZero() && magnitude > VaultMath::nearZero()){
 		std::cout << "Error: Division by near zero attempted!" << std::endl;
 		return *this;
 	}
@@ -100,7 +96,7 @@ Vector2 Vector2::Normalized() const{
 Vector2 Vector2::Normalized(const Vector2& v_){
 	const float magnitude = sqrt((v_.x * v_.x) + (v_.y * v_.y));
 
-	if(magnitude < nearZero && magnitude > nearZero){
+	if(magnitude < VaultMath::nearZero() && magnitude > VaultMath::nearZero()){
 		std::cout << "Error: Division by near zero attempted!" << std::endl;
 		return v_;
 	}

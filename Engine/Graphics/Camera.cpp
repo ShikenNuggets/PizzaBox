@@ -14,7 +14,7 @@ Camera::Camera() : perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(
 	perspective = MatrixMath::Perspective(fieldOfView, aspect, nearPlane, farPlane);
 	orthographic = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f, -100.0f, 100.0f);
 	
-	projectionMatrix = perspective;
+	projectionMatrix = orthographic;
 }
 
 bool Camera::Initialize(GameObject* go) {

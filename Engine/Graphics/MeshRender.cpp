@@ -1,50 +1,27 @@
 #include "MeshRender.h"
-#include "../Resource/ObjLoader.h"
 #include "RenderEngine.h"
 #include "../Math/Matrix3.h"
-
+#include "../Tools/Debug.h"
+#include "Model.h"
+#include "../Resource/ResourceManager.h"
 using namespace Vault;
 
-MeshRender::MeshRender(std::string path_) : Component(), subMesh(std::vector<Mesh*>()), filePath(path_){
+MeshRender::MeshRender(std::string modelName_) : Component(), modelName(modelName_){
+	if (ResourceManager::LoadResource<Model>(modelName) == nullptr) {
+		Debug::LogError(modelName + " == nullptr");
+	}
 }
 
 MeshRender::~MeshRender(){}
 
 bool MeshRender::Initialize(GameObject* go_){
 	gameObject = go_;
-
-	if(LoadMesh(filePath.c_str()) == false){
-		return false;
-	}
-
 	return true;
 }
 
 void MeshRender::Destroy(){
-	for(Mesh* m : subMesh){
-		delete m;
-		m = nullptr;
-	}
-
-	subMesh.clear();
-	subMesh.shrink_to_fit();
-
 	gameObject = nullptr;
 }
-
-bool MeshRender::LoadMesh(const char* filename){
-	if(ObjLoader::LoadOBJ(filename) == false){
-		printf("Loading object failed\n");
-		return false;
-	}else{
-		printf("Loading object was successful\n");
-	}
-
-	/// Get the data out of the ObjLoader and into our own mesh
-	subMesh.push_back(new Mesh(ObjLoader::vertices, ObjLoader::normals, ObjLoader::uvCoords));
-	return true;
-}
-
 void MeshRender::Render(Shader* shader, Camera* camera){
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 	/// Get the locations of the of various uniforms
@@ -65,7 +42,7 @@ void MeshRender::Render(Shader* shader, Camera* camera){
 	Vector3 lightPos = Vector3(0.0f, 15.0f, 20.0f);
 	glUniform3fv(lightPosID, 1, lightPos);
 
-	for(Mesh* mesh : subMesh){
+	for(Mesh* mesh : ResourceManager::LoadResource<Model>(modelName)->subMesh){
 		mesh->Render();
 	}
 }

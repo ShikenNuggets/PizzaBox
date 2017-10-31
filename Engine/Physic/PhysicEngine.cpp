@@ -26,6 +26,6 @@ void PhysicEngine::Update(float deltaTime_) {
 		}
 	}
 }
-Vector3 PhysicEngine::SetGravity(Vector3 vec) {
+void PhysicEngine::SetGravity(Vector3 vec) {
 	gravity = vec;
 }

@@ -17,23 +17,24 @@ void ResourceManager::Destroy(){
 
 void ResourceManager::AddResource(std::string resourceName, Resource* egg) {
 	//look through map for the key
-	auto unload = resources.find(resourceName);
+	auto newRes = resources.find(resourceName);
 
 	//check if its not in the map
-	if (unload == resources.end()) {
+	if (newRes == resources.end()) {
 		Profile temp = Profile(egg, false);
 		resources.insert(std::make_pair(resourceName, temp));
 	}
 	else {
-		Debug::LogWarning(resourceName + " already exist");
+		printf("What");
+		//Debug::LogWarning(resourceName + " already exist");
 	}
 }
 void ResourceManager::AddPermanentResource(std::string resourceName,Resource* egg) {
 	//look through map for the key
-	auto unload = resources.find(resourceName);
+	auto newRes = resources.find(resourceName);
 
 	//check if its not in the map
-	if (unload == resources.end()) {
+	if (newRes == resources.end()) {
 		Profile temp = Profile(egg, true);
 		resources.insert(std::make_pair(resourceName, temp));
 	} else {
@@ -46,7 +47,7 @@ void ResourceManager::UnloadResource(std::string resourceName) {
 
 	//check if its not in the map
 	if (unload == resources.end()) {
-		Debug::LogWarning( resourceName + " not in memory");
+		Debug::LogWarning(resourceName + " not in memory");
 		return;
 	}
 	//if found

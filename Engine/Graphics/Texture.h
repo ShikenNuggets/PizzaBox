@@ -3,7 +3,7 @@
 
 #include "../Resource/Resource.h"
 #include <string>
-//#include <SDL_Image.h>
+
 
 namespace Vault{
 	class Texture : public Resource {
@@ -14,6 +14,7 @@ namespace Vault{
 		void Load();
 		void Unload();
 	private:
+		unsigned int textureID[2];
 	};
 }
 

@@ -7,9 +7,6 @@
 
 namespace Vault{
 	struct Vector4{
-		//Used with division operators to test for division by zero
-		static const float nearZero;
-
 		//Vector Components
 		float x;
 		float y;
