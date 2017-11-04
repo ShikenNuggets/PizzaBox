@@ -26,11 +26,14 @@ bool ObjLoader::LoadOBJ(std::string path_){
 
 	Debug::Log("Loading OBJ file " + path_ + "...");
 
-	//This is a potentially useful optimization I thought of
-	//If the last thing we loaded was this file, then there's no need to load it again since the data is still stored here
+	//If the last thing we loaded was this file, then we don't need to load it again since the data is still stored here
 	if(path_ == previousLoadedFile){
 		return true;
 	}
+
+	//Unset the previously loaded file
+	//This is so that if loading fails and we try loading the same file again we don't give out junk
+	previousLoadedFile = "";
 
 	//Clear out the old data
 	vertices.clear();
@@ -65,7 +68,9 @@ bool ObjLoader::LoadOBJ(std::string path_){
 		}else if(line.substr(0, 3) == "vt "){
 			temp_uvs.push_back(ReadUV(line)); //This line is a texture coordinate
 		}else if(line.substr(0, 2) == "f "){
-			ReadIndices(line); //This line has index information
+			if(ReadIndices(line) == false){ //This line has index information
+				return false;
+			}
 		}else if(line.substr(0, 1) == "#"){
 			continue; //This line is a comment
 		}
@@ -79,19 +84,13 @@ bool ObjLoader::LoadOBJ(std::string path_){
 		unsigned int vertexIndex = vertexIndices[i];
 		unsigned int uvIndex = uvIndices[i];
 		unsigned int normalIndex = normalIndices[i];
-
-		//Get the attributes thanks to the index
-		Vector3 vertex = temp_vertices[vertexIndex - 1];
-		Vector2 uv = temp_uvs[uvIndex - 1];
-		Vector3 normal = temp_normals[normalIndex - 1];
-
-		//Put the attributes in buffers
-		vertices.push_back(vertex);
-		uvCoords.push_back(uv);
-		normals.push_back(normal);
+		//Get the attributes and put them in the lists
+		vertices.push_back(temp_vertices[vertexIndex - 1]);
+		uvCoords.push_back(temp_uvs[uvIndex - 1]);
+		normals.push_back(temp_normals[normalIndex - 1]);
 	}
 
-	//We won't be adding anything else to these, so we can shrink them to save a bit of memory
+	//We won't be adding anything else to these for now, so we can shrink them to save a bit of memory
 	vertices.shrink_to_fit();
 	normals.shrink_to_fit();
 	uvCoords.shrink_to_fit();
@@ -99,14 +98,17 @@ bool ObjLoader::LoadOBJ(std::string path_){
 	normalIndices.shrink_to_fit();
 	uvIndices.shrink_to_fit();
 
+	//File loading was successful
 	previousLoadedFile = path_;
 	return true;
 }
 
 Vector3 ObjLoader::ReadVertex(std::string vertexLine_){
 	Vector3 vert = Vector3();
+	//Ignore the first two characters of the string
 	std::stringstream ss = std::stringstream(vertexLine_.substr(2));
 
+	//Get the vertex values from the string stream
 	ss >> vert.x;
 	ss >> vert.y;
 	ss >> vert.z;
@@ -116,8 +118,10 @@ Vector3 ObjLoader::ReadVertex(std::string vertexLine_){
 
 Vector3 ObjLoader::ReadNormal(std::string normalLine_){
 	Vector3 norm = Vector3();
+	//Ignore the first three characters of the string
 	std::stringstream ss = std::stringstream(normalLine_.substr(3));
 
+	//Get the normal values from the string stream
 	ss >> norm.x;
 	ss >> norm.y;
 	ss >> norm.z;
@@ -127,8 +131,10 @@ Vector3 ObjLoader::ReadNormal(std::string normalLine_){
 
 Vector2 ObjLoader::ReadUV(std::string uvLine_){
 	Vector2 uv = Vector2();
+	//Ignore the first two characters of the string
 	std::stringstream ss = std::stringstream(uvLine_.substr(3));
 
+	//Get the UV coordinates from the string stream
 	ss >> uv.x;
 	ss >> uv.y;
 
@@ -138,19 +144,23 @@ Vector2 ObjLoader::ReadUV(std::string uvLine_){
 bool ObjLoader::ReadIndices(std::string indexLine_){
 	//Replace slashes in the line with spaces
 	std::replace(indexLine_.begin(), indexLine_.end(), '/', ' ');
-
+	//Ignore the first two characters of the string
 	std::stringstream ss = std::stringstream(indexLine_.substr(2));
 	
-	const int garbage = -35879; //Some absurd initial value so we know if a value's been set properly
-
+	//Some absurd initial value so we know if a value's been set to something or not
+	const int garbage = -35879;
+	//Values for storing index information - initialized to garbage
 	int val1 = garbage;	int val2 = garbage;	int val3 = garbage;
 	int val4 = garbage;	int val5 = garbage;	int val6 = garbage;
 	int val7 = garbage;	int val8 = garbage;	int val9 = garbage;
 
+	//Get index information from the string stream
 	ss >> val1;	ss >> val2;	ss >> val3;
 	ss >> val4;	ss >> val5;	ss >> val6;
 	ss >> val7;	ss >> val8;	ss >> val9;
 
+	//If any of the values are still garbage, there were less than 9 values in the line
+	//We can't read the file if this is the case
 	if(	val1 == garbage || val2 == garbage || val3 == garbage ||
 		val4 == garbage || val5 == garbage || val6 == garbage ||
 		val7 == garbage || val8 == garbage || val9 == garbage){
@@ -158,6 +168,7 @@ bool ObjLoader::ReadIndices(std::string indexLine_){
 		return false;
 	}
 
+	//Put all of the index information into our lists
 	vertexIndices.push_back(static_cast<unsigned int>(val1));
 	vertexIndices.push_back(static_cast<unsigned int>(val4));
 	vertexIndices.push_back(static_cast<unsigned int>(val7));
