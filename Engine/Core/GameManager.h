@@ -32,7 +32,6 @@ namespace Vault{
 
 		GameInterface* gameInterface;
 		bool isRunning;
-		std::string name;
 
 		bool Initialize(GameInterface* gameInterface_);
 		void Destroy();

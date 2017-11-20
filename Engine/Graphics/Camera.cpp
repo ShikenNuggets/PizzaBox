@@ -7,13 +7,13 @@ using namespace Vault;
 Vector3 const Camera::worldUpVector = Vector3(0.0f, 1.0f, 0.0f);
 
 Camera::Camera() : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
-	yaw(-90.0f), pitch(0.0f), nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(Matrix4()){
+	yaw(-90.0f), pitch(0.0f), nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(Matrix4()), renderMode(RenderMode::Perspective){
 
 	float aspect = RenderEngine::ScreenSize().x / RenderEngine::ScreenSize().y;
 	perspective = MatrixMath::Perspective(fieldOfView, aspect, nearPlane, farPlane);
 	orthographic = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f, -100.0f, 100.0f);
 	
-	projectionMatrix = orthographic;
+	projectionMatrix = perspective;
 }
 
 Camera::~Camera(){}
@@ -57,13 +57,13 @@ void Camera::SetRotation(GLfloat yaw_, GLfloat pitch_){
 
 void Camera::SetRenderMode(RenderMode switchMode) {
 	renderMode = switchMode;
-	if (renderMode == RenderMode::Orthographic && projectionMatrix != orthographic) {
+	if(renderMode == RenderMode::Orthographic){
 		projectionMatrix = orthographic;
-	}
-	else if (renderMode == RenderMode::Perspective && projectionMatrix != perspective) {
+	}else if(renderMode == RenderMode::Perspective){
 		projectionMatrix = perspective;
 	}
-	UpdateCameraVectors();
+
+	//UpdateCameraVectors();
 }
 
 void Camera::UpdateCameraVectors(){

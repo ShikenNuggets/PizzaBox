@@ -4,7 +4,7 @@
 #include <sstream>
 #include <algorithm>
 
-#include "Tools/Debug.h"
+#include "../Tools/Debug.h"
 
 using namespace Vault;
 
@@ -146,7 +146,7 @@ bool ObjLoader::ReadIndices(std::string indexLine_){
 	std::replace(indexLine_.begin(), indexLine_.end(), '/', ' ');
 	//Ignore the first two characters of the string
 	std::stringstream ss = std::stringstream(indexLine_.substr(2));
-	
+
 	//Some absurd initial value so we know if a value's been set to something or not
 	const int garbage = -35879;
 	//Values for storing index information - initialized to garbage

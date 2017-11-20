@@ -21,14 +21,17 @@ namespace Vault{
 				m[i] = static_cast<float>(fillValue);
 			}
 		}
+
 		~Matrix3(){}
-		static Matrix3 Identity() {
+
+		static Matrix3 Identity(){
 			return Matrix3(
 				1.0f, 0.0f, 0.0f,
 				0.0f, 1.0f, 0.0f,
 				0.0f, 0.0f, 1.0f);
 		}
-		inline Matrix3& operator = (const Matrix4 &m_) {
+
+		inline Matrix3& operator = (const Matrix4 &m_){
 			this->m[0] = m_[0]; this->m[1] = m_[1]; this->m[2] = m_[2];
 			this->m[3] = m_[4]; this->m[4] = m_[5]; this->m[5] = m_[6];
 			this->m[6] = m_[8]; this->m[7] = m_[9]; this->m[8] = m_[10];

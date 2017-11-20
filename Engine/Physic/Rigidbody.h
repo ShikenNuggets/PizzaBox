@@ -4,7 +4,7 @@
 #include "../Object/Component.h"
 #include "../Object/GameObject.h"
 
-namespace Vault {
+namespace Vault{
 	class Rigidbody : public Component{
 	public:
 		explicit Rigidbody(float mass_ = 1.0f);

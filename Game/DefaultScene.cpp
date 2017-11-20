@@ -4,8 +4,7 @@
 #include "../Engine/Graphics/MeshRender.h"
 #include "../Engine/Physic/Rigidbody.h"
 #include "../Engine/Audio/AudioListener.h"
-#include "../Engine/Resource/ResourceManager.h"
-#include "../Engine/Graphics/Model.h"
+
 using namespace GamePackage;
 
 DefaultScene::DefaultScene() : Scene(){
@@ -14,22 +13,39 @@ DefaultScene::DefaultScene() : Scene(){
 DefaultScene::~DefaultScene(){}
 
 bool DefaultScene::Initialize(){
-	//Init Resource
-	Vault::ResourceManager::AddResource("skull", new Vault::Model("Resources/Models/skull.obj"));
-	//Init Game Objects
+	//Create all GameObjects for this scene
 	gameObjectList.push_back(new Vault::GameObject());
-	gameObjectList[0]->GetTransform()->SetPosition(Vault::Vector3(0.0f, 0.0f, 20.0f));
-	gameObjectList[0]->GetComponent<Vault::Camera>()->SetRenderMode(Vault::Camera::RenderMode::Perspective);
+	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, 0.0f, 20.0f);
+	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::Camera());
+	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::AudioListener());
+	gameObjectList[gameObjectList.size() - 1]->GetComponent<Vault::Camera>()->SetRenderMode(Vault::Camera::RenderMode::Perspective);
 
 	gameObjectList.push_back(new Vault::GameObject());
-	gameObjectList[1]->AddComponent(new Vault::MeshRender("skull"));
-	gameObjectList[1]->GetTransform()->SetPosition(Vault::Vector3(0.0f, 0.0f, 0.0f));
+	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, 0.0f, 0.0f);
+	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("SkullModel"));
 
 	gameObjectList.push_back(new Vault::GameObject());
-	gameObjectList[2]->AddComponent(new Vault::MeshRender("skull"));
-	gameObjectList[2]->AddComponent(new Vault::Rigidbody(10));
-	gameObjectList[2]->GetTransform()->SetPosition(Vault::Vector3(0.0f, 10.0f, 0.0f));
+	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, 10.0f, 0.0f);
+	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("SkullModel"));
+	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::Rigidbody(10));
+
+	gameObjectList.push_back(new Vault::GameObject());
+	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, -10.0f, 0.0f);
+	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetScale(32.0f, 0.01f, 1024.0f);
+	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("CubeModel"));
 	
+	for(int i = 0; i < 128; i++){
+		gameObjectList.push_back(new Vault::GameObject());
+		gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(20.0f, i * 0.5f, -i * 5.0f);
+		gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("SkullModel"));
+		gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::Rigidbody(10));
+	}
+
+	//Initialize all GameObjects
+	for(unsigned int i = 0; i < gameObjectList.size(); i++){
+		gameObjectList[i]->Initialize();
+	}
+
 	return true;
 }
 

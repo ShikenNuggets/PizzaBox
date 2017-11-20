@@ -1,7 +1,5 @@
 #include "InputManager.h"
 
-#include <iostream>
-
 #include "GameManager.h"
 
 using namespace Vault;

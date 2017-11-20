@@ -3,17 +3,17 @@
 
 #include <glew.h>
 
-#include "../Math/VaultMath.h"
+#include "../Math/Matrix4.h"
 #include "../Object/GameObject.h"
 
 namespace Vault{
 	class Camera : public Component{
 	public:
-		enum RenderMode
-		{
+		enum RenderMode{
 			Orthographic,
 			Perspective
 		};
+
 		Camera();
 		~Camera();
 
@@ -21,11 +21,10 @@ namespace Vault{
 		void Destroy();
 
 		//Getters
-		Matrix4 GetProjectionMatrix();
+		Matrix4& GetProjectionMatrix();
 		Matrix4 GetViewMatrix() const;
 		Matrix4 GetPerspective() const;
 		Matrix4 GetOrthographic() const;
-		Matrix4& GetProjectionMatrix();
 		//Setters
 		void SetRotation(const GLfloat yaw_, const GLfloat pitch_);
 		void SetRenderMode(RenderMode switchMode);

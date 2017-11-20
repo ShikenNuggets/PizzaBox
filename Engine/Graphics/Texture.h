@@ -1,17 +1,17 @@
 #ifndef TEXTURE_H
 #define TEXTURE_H
 
-#include "../Resource/Resource.h"
 #include <string>
 
+#include "../Resource/Resource.h"
 
 namespace Vault{
-	class Texture : public Resource {
+	class Texture : public Resource{
 	public:
-		Texture(std::string filePath);
+		Texture(std::string filePath_);
 		~Texture();
 
-		void Load();
+		bool Load();
 		void Unload();
 	private:
 		unsigned int textureID[2];

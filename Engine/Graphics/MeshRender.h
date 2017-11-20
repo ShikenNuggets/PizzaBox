@@ -2,7 +2,9 @@
 #define MESH_RENDER_H
 
 #include "../Object/Component.h"
-#include "Mesh.h"
+#include "Shader.h"
+#include "Camera.h"
+#include "Model.h"
 
 namespace Vault{
 	class MeshRender : public Component{
@@ -16,6 +18,7 @@ namespace Vault{
 		void Render(Shader* shader, Camera* camera);
 	private:
 		std::string modelName;
+		Model* model;
 	};
 }
 

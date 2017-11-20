@@ -47,8 +47,12 @@ namespace Vault{
 
 			if(profile->loadCount == 0){
 				//Load the resource if it hasn't already been loaded
-				profile->resourcePtr->Load();
+				if(profile->resourcePtr->Load() == false){
+					Debug::Log("Resource couldn't be loaded!");
+					return nullptr;
+				}
 			}
+
 			profile->loadCount++;
 			return source;
 		}

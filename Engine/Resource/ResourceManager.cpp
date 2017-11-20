@@ -53,7 +53,7 @@ void ResourceManager::UnloadResource(std::string resourceName_){
 	auto search = resources.find(resourceName_);
 
 	//This assertion will trigger if the resource name is invalid
-	_ASSERT(search == resources.end());
+	_ASSERT(search != resources.end());
 
 	//This is just so we don't have to reference the iterator to get the ResourceProfile
 	ResourceProfile* profile = search->second;

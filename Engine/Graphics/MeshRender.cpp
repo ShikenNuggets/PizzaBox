@@ -3,14 +3,11 @@
 #include "RenderEngine.h"
 #include "../Math/Matrix3.h"
 #include "../Tools/Debug.h"
-#include "Model.h"
 #include "../Resource/ResourceManager.h"
 
 using namespace Vault;
 
 MeshRender::MeshRender(std::string modelName_) : Component(), modelName(modelName_){
-	//Make sure an actual filepath is passed in and not an empty string
-	_ASSERT(path_ != "");
 }
 
 MeshRender::~MeshRender(){}
@@ -21,8 +18,9 @@ bool MeshRender::Initialize(GameObject* go_){
 
 	gameObject = go_;
 
-	if (ResourceManager::LoadResource<Model>(modelName) == nullptr) {
-		Debug::LogError(modelName + " == nullptr");
+	model = ResourceManager::LoadResource<Model>(modelName);
+	if(model == nullptr){
+		Debug::LogError("Model was not loaded correctly");
 		return false;
 	}
 
@@ -30,12 +28,18 @@ bool MeshRender::Initialize(GameObject* go_){
 }
 
 void MeshRender::Destroy(){
+	ResourceManager::UnloadResource(modelName);
+	model = nullptr;
+
 	gameObject = nullptr;
 }
+
 void MeshRender::Render(Shader* shader, Camera* camera){
 	//Make sure we're getting a valid Shader and Camera pointer
 	_ASSERT(shader != nullptr);
 	_ASSERT(camera != nullptr);
+	//Make sure we have a model to render
+	_ASSERT(model != nullptr);
 
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 
@@ -57,7 +61,7 @@ void MeshRender::Render(Shader* shader, Camera* camera){
 	Vector3 lightPos = Vector3(0.0f, 15.0f, 20.0f);
 	glUniform3fv(lightPosID, 1, lightPos);
 
-	for(Mesh* mesh : ResourceManager::LoadResource<Model>(modelName)->subMesh){
+	for(Mesh* mesh : model->subMesh){
 		mesh->Render();
 	}
 }

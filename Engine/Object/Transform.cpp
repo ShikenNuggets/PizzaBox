@@ -12,7 +12,7 @@ Matrix4 Transform::GetTransformation(){
 	Matrix4 positionMatrix = MatrixMath::Translate(position);
 	
 	//Rotation Matrix
-	Matrix4 rotationMatrix = Matrix4::InitIdentity();
+	Matrix4 rotationMatrix = Matrix4::Identity();
 
 	const float magnitude = sqrt(rotation.x * rotation.x) + (rotation.y * rotation.y) + (rotation.z * rotation.z);
 	if(magnitude >= VaultMath::NearZero() || magnitude <= -VaultMath::NearZero()){

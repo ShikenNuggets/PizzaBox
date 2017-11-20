@@ -1,7 +1,10 @@
 #include "Texture.h"
+
 #include <SDL_Image.h>
 #include <glew.h>
+
 #include "../Tools/Debug.h"
+
 using namespace Vault;
 
 Texture::Texture(std::string filePath) : Resource(){
@@ -9,8 +12,8 @@ Texture::Texture(std::string filePath) : Resource(){
 }
 
 Texture::~Texture(){}
-void Texture::Load() {
-	
+
+bool Texture::Load(){
 	//get shader for textures
 	//shader = new Shader("textureVert.glsl", "textureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
 	glGenTextures(2, textureID);
@@ -19,7 +22,7 @@ void Texture::Load() {
 	SDL_Surface *textureSurface = IMG_Load(fileName.c_str());
 	if (textureSurface == nullptr) {
 		Debug::LogWarning("No texture found");
-		return;
+		return false;
 	}
 	/// Are we using alpha? Not in jpeg but let's be careful
 	int mode = (textureSurface->format->BytesPerPixel == 4) ? GL_RGBA : GL_RGB;
@@ -34,8 +37,10 @@ void Texture::Load() {
 	/// Release the memory
 	SDL_FreeSurface(textureSurface); /// let go of the memory
 	
+	return true;
 }
-void Texture::Unload() {
 
+//TODO
+void Texture::Unload(){
 }
 

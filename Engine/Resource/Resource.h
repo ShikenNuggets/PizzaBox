@@ -9,7 +9,7 @@ namespace Vault{
 		Resource(){}
 		virtual ~Resource(){}
 
-		virtual void Load() = 0;
+		virtual bool Load() = 0;
 		virtual void Unload() = 0;
 	protected:
 		std::string fileName;

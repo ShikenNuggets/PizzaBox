@@ -53,7 +53,7 @@ Vector4 Vector4::operator *(const float s_) const{
 
 //Divide this by a scalar and return the result
 Vector4 Vector4::operator /(const float s_) const{
-	if(s_ <= VaultMath::nearZero() || s_ >= -VaultMath::nearZero()){
+	if(s_ <= VaultMath::NearZero() || s_ >= -VaultMath::NearZero()){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector");
 		return Vector4(0.0f, 0.0f, 0.0f, 0.0f);
 	}
@@ -106,7 +106,7 @@ void Vector4::operator /=(const float s_){
 Vector4 Vector4::Normalized() const{
 	const float magnitude = sqrt((x * x) + (y * y) + (z * z) + (w * w));
 
-	if(magnitude <= VaultMath::nearZero() && magnitude >= -VaultMath::nearZero()){
+	if(magnitude <= VaultMath::NearZero() && magnitude >= -VaultMath::NearZero()){
 		Debug::LogWarning("Division by near zero attempted!");
 		return Vector4(0.0f, 0.0f, 0.0f, 0.0f);
 	}

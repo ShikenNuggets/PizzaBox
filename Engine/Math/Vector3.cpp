@@ -44,7 +44,7 @@ Vector3 Vector3::operator *(const float s_) const{
 //Divide this Vector by a scalar and return the result
 //Modified: 2017-07-03 || Tested: Never
 Vector3 Vector3::operator /(const float s_) const{
-	if(s_ <= VaultMath::nearZero() && s_ >= -VaultMath::nearZero()){
+	if(s_ <= VaultMath::NearZero() && s_ >= -VaultMath::NearZero()){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector");
 		return Vector3(0.0f, 0.0f, 0.0f);
 	}
@@ -87,7 +87,7 @@ void Vector3::operator /=(const float s_){
 Vector3 Vector3::Normalized() const{
 	const float magnitude = sqrt((x * x) + (y * y) + (z * z));
 
-	if(magnitude <= VaultMath::nearZero() && magnitude >= -VaultMath::nearZero()){
+	if(magnitude <= VaultMath::NearZero() && magnitude >= -VaultMath::NearZero()){
 		Debug::LogWarning("Division by near zero attempted!");
 		return Vector3(0.0f, 0.0f, 0.0f);
 	}
