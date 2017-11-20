@@ -2,13 +2,11 @@
 //Source code for Vector4
 #include "Vector4.h"
 
+#include "VaultMath.h"
 #include "../Tools/Debug.h"
 
 //We're in the Vault namespace
 using namespace Vault;
-
-//Static and const member variables need to be defined outside the class
-const float Vector4::nearZero = 1e-7f;
 
 //Constructor
 //Initialize all Vector components
@@ -55,7 +53,7 @@ Vector4 Vector4::operator *(const float s_) const{
 
 //Divide this by a scalar and return the result
 Vector4 Vector4::operator /(const float s_) const{
-	if(s_ <= nearZero && s_ >= -nearZero){
+	if(s_ <= VaultMath::NearZero() || s_ >= -VaultMath::NearZero()){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector");
 		return Vector4(0.0f, 0.0f, 0.0f, 0.0f);
 	}
@@ -108,7 +106,7 @@ void Vector4::operator /=(const float s_){
 Vector4 Vector4::Normalized() const{
 	const float magnitude = sqrt((x * x) + (y * y) + (z * z) + (w * w));
 
-	if(magnitude <= nearZero && magnitude >= -nearZero){
+	if(magnitude <= VaultMath::NearZero() && magnitude >= -VaultMath::NearZero()){
 		Debug::LogWarning("Division by near zero attempted!");
 		return Vector4(0.0f, 0.0f, 0.0f, 0.0f);
 	}
@@ -120,8 +118,17 @@ void Vector4::Normalize(){
 	*this = Normalized();
 }
 
+
 Vector4 Vector4::Normalized(const Vector4& v_){
 	return v_.Normalized();
+}
+
+std::string Vector4::ToString() {
+	std::string results = std::to_string(x);
+	results + ", " + std::to_string(y);
+	results + ", " + std::to_string(z);
+	results + ", " + std::to_string(w);
+	return results;
 }
 
 Vector4::operator const float* () const{

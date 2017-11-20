@@ -46,8 +46,6 @@ namespace Vault{
 		Vector3 right;
 
 		float angle;
-
-		Matrix4 InitIdentity() const;
 	};
 }
 

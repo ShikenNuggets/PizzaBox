@@ -1,7 +1,5 @@
 #include "GameManager.h"
 
-#include <iostream>
-
 using namespace Vault;
 
 //Static instance
@@ -9,7 +7,7 @@ GameManager* GameManager::instance = nullptr;
 
 //Initialize all member variables to default values here
 //We don't necessarily need to do this for every variable, but it's generally a good idea to do it like this anyway
-GameManager::GameManager() : name("VaultEngine"), gameInterface(nullptr), isRunning(false){
+GameManager::GameManager() : gameInterface(nullptr), isRunning(false){
 }
 
 //We use Destroy to clean up the memory for this, so we don't need to put anything in here
@@ -17,10 +15,10 @@ GameManager::~GameManager(){
 }
 
 void GameManager::Run(GameInterface* gameInterface_){
-	//Make sure the GameInterface is a valid pointer
-	_ASSERT(gameInterface_ != nullptr);
 	//Make sure the GameManager doesn't already exist
 	_ASSERT(instance == nullptr);
+	//Make sure the GameInterface is a valid pointer
+	_ASSERT(gameInterface_ != nullptr);
 
 	instance = new GameManager();
 	//If initialization is successful, run the game loop
@@ -41,7 +39,11 @@ void GameManager::Stop(){
 }
 
 std::string GameManager::Name(){
-	return instance->name;
+	//Make sure the GameManager exists
+	_ASSERT(instance != nullptr);
+	//Make sure the GameInterface exists
+	_ASSERT(instance->gameInterface != nullptr);
+	return instance->gameInterface->name;
 }
 
 //If any initializations fail, stop and return false
@@ -53,11 +55,16 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	_ASSERT(gameInterface_ != nullptr);
 
 	gameInterface = gameInterface_;
-	name = gameInterface->name;
 
 	//Initialize the Debug system
 	if(Debug::Initialize() == false){
 		std::cout << "Error: Debug System could not be initialized!" << std::endl;
+		return false;
+	}
+
+	//Initialize the ResourceManager
+	if(ResourceManager::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "ResourceManager could not be initialized!");
 		return false;
 	}
 
@@ -86,6 +93,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	}
 
 	//Initialize the SceneManager
+	//Since this needs to be the first engine subsystem we unload, it should be the last one we load
 	if(SceneManager::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not be initialized!");
 		return false;
@@ -107,7 +115,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	//}
 	#endif //_DEBUG
 
-	//Load the initial scene AFTER initializing the GameInterface
+	//Load the initial scene after initializing the GameInterface
 	if(SceneManager::LoadInitialScene() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not load the initial scene!");
 		return false;
@@ -134,6 +142,7 @@ void GameManager::Destroy(){
 	PhysicEngine::Destroy();
 	InputManager::Destroy();
 	RenderEngine::Destroy();
+	ResourceManager::Destroy();
 	Debug::Destroy();
 }
 

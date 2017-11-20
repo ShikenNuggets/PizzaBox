@@ -1,0 +1,20 @@
+#ifndef MODEL_HM
+#define MODEL_H
+
+#include "../Resource/Resource.h"
+#include "Mesh.h"
+
+namespace Vault{
+	class Model : public Resource{
+	public:
+		Model(std::string filePath_);
+		~Model();
+
+		std::vector<Mesh*> subMesh;
+
+		bool Load();
+		void Unload();
+	};
+}
+
+#endif //!MODEL_H

@@ -4,7 +4,7 @@
 #include "../Object/Component.h"
 #include "../Object/GameObject.h"
 
-namespace Vault {
+namespace Vault{
 	class Rigidbody : public Component{
 	public:
 		explicit Rigidbody(float mass_ = 1.0f);
@@ -14,6 +14,7 @@ namespace Vault {
 		void Destroy();
 
 		void Update(float deltaTime);
+		Vector3 GetVelocity();
 	private:
 		Vector3 force;
 		Vector3 acceleration;

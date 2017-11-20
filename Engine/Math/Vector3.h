@@ -9,9 +9,6 @@
 
 namespace Vault{
 	struct Vector3{
-		//Used with division operators to test for division by zero
-		static const float nearZero;
-
 		//Vector components
 		float x;
 		float y;
@@ -38,6 +35,8 @@ namespace Vault{
 		Vector3 Normalized() const;
 		void Normalize();
 		static Vector3 Normalized(const Vector3& v_);
+
+		std::string ToString();
 
 		//Type conversion operators, courtesy of Scott
 		operator const float* () const;

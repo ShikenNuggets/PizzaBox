@@ -2,13 +2,10 @@
 //Source code for Vector2 class
 #include "Vector2.h"
 
+#include "VaultMath.h"
 #include "../Tools/Debug.h"
 
 using namespace Vault;
-
-//Static and const member variables need to be defined outside of the class declaration
-const float Vector2::nearZero = 1e-7f;
-
 //Constructor
 //Initialize the vector components
 Vector2::Vector2(const float x_, const float y_) : x(x_), y(y_){}
@@ -34,7 +31,7 @@ Vector2 Vector2::operator *(const float s_) const{
 
 //Divide a Vector2 by a scalar and return the result
 Vector2 Vector2::operator /(const float s_) const{
-	if(s_ <= nearZero && s_ >= -nearZero){
+	if(s_ <= VaultMath::NearZero() && s_ >= -VaultMath::NearZero()){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector");
 		return Vector2(0.0f, 0.0f);
 	}
@@ -67,7 +64,7 @@ void Vector2::operator /=(const float s_){
 Vector2 Vector2::Normalized() const{
 	const float magnitude = sqrt((x * x) + (y * y));
 
-	if(magnitude <= nearZero && magnitude >= -nearZero){
+	if(magnitude <= VaultMath::NearZero() && magnitude >= -VaultMath::NearZero()){
 		Debug::LogWarning("Division by near zero attempted!");
 		return Vector2(0.0f, 0.0f);
 	}
@@ -81,6 +78,12 @@ void Vector2::Normalize(){
 
 Vector2 Vector2::Normalized(const Vector2& v_){
 	return v_.Normalized();
+}
+
+std::string Vector2::ToString() {
+	std::string result = std::to_string(x);
+	result + ", " + std::to_string(y);
+	return result;
 }
 
 Vector2::operator const float* () const{

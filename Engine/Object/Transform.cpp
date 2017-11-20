@@ -12,10 +12,10 @@ Matrix4 Transform::GetTransformation(){
 	Matrix4 positionMatrix = MatrixMath::Translate(position);
 	
 	//Rotation Matrix
-	Matrix4 rotationMatrix = InitIdentity();
+	Matrix4 rotationMatrix = Matrix4::Identity();
 
 	const float magnitude = sqrt(rotation.x * rotation.x) + (rotation.y * rotation.y) + (rotation.z * rotation.z);
-	if(magnitude > VaultMath::NearZero() || magnitude < -VaultMath::NearZero()){
+	if(magnitude >= VaultMath::NearZero() || magnitude <= -VaultMath::NearZero()){
 		rotationMatrix = MatrixMath::Rotate(angle, rotation);
 	}
 
@@ -97,13 +97,4 @@ void Transform::SetRight(const Vector3& right_){
 
 void Transform::SetRight(const float x, const float y, const float z){
 	right = Vector3(x, y, z);
-}
-
-//TODO - There should be a function on the Matrix itself which returns an identity matrix
-Matrix4 Transform::InitIdentity() const{
-	return Matrix4(
-		1.0f, 0.0f, 0.0f, 0.0f,
-		0.0f, 1.0f, 0.0f, 0.0f,
-		0.0f, 0.0f, 1.0f, 0.0f,
-		0.0f, 0.0f, 0.0f, 1.0f);
 }

@@ -13,6 +13,7 @@ namespace Vault{
 				const float y1_ = 0.0f, const float y2_ = 1.0f, const float y3_ = 0.0f, const float y4_ = 0.0f,
 				const float z1_ = 0.0f, const float z2_ = 0.0f, const float z3_ = 1.0f, const float z4_ = 0.0f,
 				const float w1_ = 0.0f, const float w2_ = 0.0f, const float w3_ = 0.0f, const float w4_ = 1.0f);
+
 		explicit Matrix4(const int fillValue_);
 		~Matrix4();
 
@@ -22,14 +23,16 @@ namespace Vault{
 		const float Matrix4::operator [](const int i_) const; //This allows us to get the element
 		float& Matrix4::operator [](const int i_); //This allows us to set the element
 
-		inline const Matrix4 operator*(const Matrix4& n) const {
-			/*Matrix4 result;
-			for (int i = 0; i < 4; ++i) {
-			for (int j = 0; j < 4; ++j) {
-			result[i*4+j] = (m[0*4+j] * n[i*4 +0]) + (m[1*4+j] * n[i*4+1]) + (m[2*4+j] * n[i*4+2]) + (m[3*4+j] * n[i*4+3]);
-			}
-			}*/
-			/// This approach is about 8 nanoseconds faster, not because I unrolled the loops but because of the constructor, ask me. 
+		static Matrix4 Identity(){
+			return Matrix4(
+				1.0f, 0.0f, 0.0f, 0.0f,
+				0.0f, 1.0f, 0.0f, 0.0f,
+				0.0f, 0.0f, 1.0f, 0.0f,
+				0.0f, 0.0f, 0.0f, 1.0f);
+		}
+
+		inline const Matrix4 operator*(const Matrix4& n) const{
+			//This approach is about 8 nanoseconds faster because of the constructor, ask Scott 
 			return Matrix4(
 				(m[0 * 4 + 0] * n[0 * 4 + 0]) + (m[1 * 4 + 0] * n[0 * 4 + 1]) + (m[2 * 4 + 0] * n[0 * 4 + 2]) + (m[3 * 4 + 0] * n[0 * 4 + 3]),
 				(m[0 * 4 + 1] * n[0 * 4 + 0]) + (m[1 * 4 + 1] * n[0 * 4 + 1]) + (m[2 * 4 + 1] * n[0 * 4 + 2]) + (m[3 * 4 + 1] * n[0 * 4 + 3]),
@@ -54,7 +57,7 @@ namespace Vault{
 			return static_cast<float*>(&m[0]);
 		}
 
-		inline operator const float* () const {
+		inline operator const float* () const{
 			return static_cast<const float*>(&m[0]);
 		}
 

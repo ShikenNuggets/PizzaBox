@@ -7,9 +7,6 @@
 
 namespace Vault{
 	struct Vector4{
-		//Used with division operators to test for division by zero
-		static const float nearZero;
-
 		//Vector Components
 		float x;
 		float y;
@@ -41,6 +38,8 @@ namespace Vault{
 		Vector4 Normalized() const;
 		void Normalize();
 		static Vector4 Normalized(const Vector4& v_);
+
+		std::string ToString();
 
 		//Type conversion operators, courtesy of Scott
 		inline operator const float* () const;

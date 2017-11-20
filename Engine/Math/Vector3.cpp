@@ -1,17 +1,13 @@
 //Vector3.cpp
 //Source code for Vector3 class
 #include "Vector3.h"
-
+#include "VaultMath.h"
 #include <iostream>
 
 #include "../Tools/Debug.h"
 
 //We're in the Vault namespace so it's safe to include this
 using namespace Vault;
-
-//Static and const member variables need to be defined outside of the class
-const float Vector3::nearZero = 1e-7f;
-
 //Constructor
 //Initialize all Vector components
 Vector3::Vector3(const float x_, const float y_, const float z_) : x(x_), y(y_), z(z_){}
@@ -48,7 +44,7 @@ Vector3 Vector3::operator *(const float s_) const{
 //Divide this Vector by a scalar and return the result
 //Modified: 2017-07-03 || Tested: Never
 Vector3 Vector3::operator /(const float s_) const{
-	if(s_ <= nearZero && s_ >= -nearZero){
+	if(s_ <= VaultMath::NearZero() && s_ >= -VaultMath::NearZero()){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector");
 		return Vector3(0.0f, 0.0f, 0.0f);
 	}
@@ -91,7 +87,7 @@ void Vector3::operator /=(const float s_){
 Vector3 Vector3::Normalized() const{
 	const float magnitude = sqrt((x * x) + (y * y) + (z * z));
 
-	if(magnitude <= nearZero && magnitude >= -nearZero){
+	if(magnitude <= VaultMath::NearZero() && magnitude >= -VaultMath::NearZero()){
 		Debug::LogWarning("Division by near zero attempted!");
 		return Vector3(0.0f, 0.0f, 0.0f);
 	}
@@ -105,6 +101,13 @@ void Vector3::Normalize(){
 
 Vector3 Vector3::Normalized(const Vector3& v_){
 	return v_.Normalized();
+}
+
+std::string Vector3::ToString() {
+	std::string results = std::to_string(x);
+	results + ", " + std::to_string(y);
+	results + ", " + std::to_string(z);
+	return results;
 }
 
 Vector3::operator const float* () const{

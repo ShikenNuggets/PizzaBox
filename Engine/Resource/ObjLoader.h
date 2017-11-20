@@ -3,7 +3,7 @@
 
 #include <vector>
 
-#include "Math/Vector3.h"
+#include "../Math/Vector3.h"
 
 namespace Vault{
 	class ObjLoader{
@@ -11,7 +11,7 @@ namespace Vault{
 		static std::vector<Vector3> vertices;
 		static std::vector<Vector3> normals;
 		static std::vector<Vector2> uvCoords;
-		
+
 		static bool LoadOBJ(std::string path_);
 	private:
 		static std::vector<unsigned int> vertexIndices;

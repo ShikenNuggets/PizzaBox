@@ -70,34 +70,34 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(SolutionDir)\SDK\SDL2_image-2.0.1\include;$(IncludePath)</IncludePath>
     <OutDir>$(SolutionDir)Build\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);$(NETFXKitsDir)Lib\um\x86</LibraryPath>
+    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;$(SolutionDir)\SDK\SDL2_image-2.0.1\lib\x86;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);$(NETFXKitsDir)Lib\um\x86</LibraryPath>
     <PreBuildEventUseInBuild>false</PreBuildEventUseInBuild>
     <PreLinkEventUseInBuild>false</PreLinkEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(SolutionDir)\SDK\SDL2_image-2.0.1\include;$(IncludePath)</IncludePath>
     <OutDir>$(SolutionDir)Build\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x64;$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);$(NETFXKitsDir)Lib\um\x64</LibraryPath>
+    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x64;$(SolutionDir)\SDK\SDL2_image-2.0.1\lib\x64;$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);$(NETFXKitsDir)Lib\um\x64</LibraryPath>
     <PreBuildEventUseInBuild>false</PreBuildEventUseInBuild>
     <PreLinkEventUseInBuild>false</PreLinkEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(SolutionDir)Build\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);$(NETFXKitsDir)Lib\um\x86</LibraryPath>
+    <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(SolutionDir)\SDK\SDL2_image-2.0.1\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;$(SolutionDir)\SDK\SDL2_image-2.0.1\lib\x86;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);$(NETFXKitsDir)Lib\um\x86</LibraryPath>
     <PreBuildEventUseInBuild>false</PreBuildEventUseInBuild>
     <PreLinkEventUseInBuild>false</PreLinkEventUseInBuild>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)Build\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x64;$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);$(NETFXKitsDir)Lib\um\x64</LibraryPath>
+    <IncludePath>$(SolutionDir)\SDK\glew-2.0.0\include\GL;$(SolutionDir)\SDK\SDL2-2.0.5\include;$(SolutionDir)\SDK\FMOD\lowlevel\inc;$(SolutionDir)\SDK\FMOD\studio\inc;$(SolutionDir)\SDK\SDL2_image-2.0.1\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x64;$(SolutionDir)\SDK\SDL2_image-2.0.1\lib\x64;$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);$(NETFXKitsDir)Lib\um\x64</LibraryPath>
     <PreBuildEventUseInBuild>false</PreBuildEventUseInBuild>
     <PreLinkEventUseInBuild>false</PreLinkEventUseInBuild>
   </PropertyGroup>
@@ -110,8 +110,8 @@
       </AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;glew32.lib;glew32s.lib;opengl32.lib;fmodL_vc.lib;fmodstudioL_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;fmodL_vc.lib;fmodstudioL_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;$(SolutionDir)\SDL\SDL2_image-2.0.1\lib\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <SubSystem>Console</SubSystem>
     </Link>
     <Manifest>
@@ -119,6 +119,12 @@
     </Manifest>
     <PostBuildEvent>
       <Command>copy $(SolutionDir)SDK\SDL2-2.0.5\lib\x86\SDL2.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\SDL2_image.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libjpeg-9.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libpng16-16.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libtiff-5.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libwebp-4.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\zlib1.dll $(TargetDir)
 copy $(SolutionDir)SDK\glew-2.0.0\lib\Release\$(Platform)\glew32.dll $(TargetDir)
 copy $(SolutionDir)SDK\FMOD\lowlevel\lib\fmodL.dll $(TargetDir)
 copy $(SolutionDir)SDK\FMOD\studio\lib\fmodStudioL.dll $(TargetDir)
@@ -134,8 +140,8 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       </AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;glew32.lib;glew32s.lib;opengl32.lib;fmodL64_vc.lib;fmodstudioL64_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;fmodL64_vc.lib;fmodstudioL64_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x64;$(SolutionDir)\SDL\SDL2_image-2.0.1\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <SubSystem>Console</SubSystem>
     </Link>
     <Manifest>
@@ -143,6 +149,12 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     </Manifest>
     <PostBuildEvent>
       <Command>copy $(SolutionDir)SDK\SDL2-2.0.5\lib\x64\SDL2.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\SDL2_image.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libjpeg-9.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libpng16-16.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libtiff-5.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libwebp-4.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\zlib1.dll $(TargetDir)
 copy $(SolutionDir)SDK\glew-2.0.0\lib\Release\$(Platform)\glew32.dll $(TargetDir)
 copy $(SolutionDir)SDK\FMOD\lowlevel\lib\fmodL64.dll $(TargetDir)
 copy $(SolutionDir)SDK\FMOD\studio\lib\fmodStudioL64.dll $(TargetDir)
@@ -164,14 +176,20 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <SubSystem>Windows</SubSystem>
-      <AdditionalLibraryDirectories>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;glew32.lib;glew32s.lib;opengl32.lib;fmod_vc.lib;fmodstudio_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;$(SolutionDir)\SDL\SDL2_image-2.0.1\lib\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;fmod_vc.lib;fmodstudio_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
       <Command>copy $(SolutionDir)SDK\SDL2-2.0.5\lib\x86\SDL2.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\SDL2_image.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libjpeg-9.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libpng16-16.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libtiff-5.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libwebp-4.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\zlib1.dll $(TargetDir)
 copy $(SolutionDir)SDK\glew-2.0.0\lib\Release\$(Platform)\glew32.dll $(TargetDir)
 copy $(SolutionDir)SDK\FMOD\lowlevel\lib\fmod.dll $(TargetDir)
 copy $(SolutionDir)SDK\FMOD\studio\lib\fmodStudio.dll $(TargetDir)
@@ -193,14 +211,20 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <SubSystem>Windows</SubSystem>
-      <AdditionalLibraryDirectories>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;glew32.lib;glew32s.lib;opengl32.lib;fmod64_vc.lib;fmodstudio64_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x64;$(SolutionDir)\SDL\SDL2_image-2.0.1\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;fmod64_vc.lib;fmodstudio64_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
       <Command>copy $(SolutionDir)SDK\SDL2-2.0.5\lib\x64\SDL2.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\SDL2_image.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libjpeg-9.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libpng16-16.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libtiff-5.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libwebp-4.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\zlib1.dll $(TargetDir)
 copy $(SolutionDir)SDK\glew-2.0.0\lib\Release\$(Platform)\glew32.dll $(TargetDir)
 copy $(SolutionDir)SDK\FMOD\lowlevel\lib\fmod64.dll $(TargetDir)
 copy $(SolutionDir)SDK\FMOD\studio\lib\fmodStudio64.dll $(TargetDir)
@@ -231,16 +255,18 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Engine\Core\Window.cpp" />
     <ClCompile Include="Game\Game.cpp" />
     <ClCompile Include="Engine\Graphics\Shader.cpp" />
-    <ClCompile Include="Engine\ObjLoader.cpp" />
+    <ClCompile Include="Engine\Resource\ObjLoader.cpp" />
     <ClCompile Include="Engine\Graphics\MeshRender.cpp" />
     <ClCompile Include="Engine\Graphics\Material.cpp" />
     <ClCompile Include="Engine\Graphics\Texture.cpp" />
-    <ClCompile Include="Engine\Core\ResourceManager.cpp" />
+    <ClCompile Include="Engine\Resource\ResourceManager.cpp" />
     <ClCompile Include="Engine\Physic\Rigidbody.cpp" />
     <ClCompile Include="Engine\Physic\PhysicEngine.cpp" />
     <ClCompile Include="Engine\Tools\Profiler.cpp" />
+    <ClCompile Include="Engine\Graphics\Model.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Resource\Resource.h" />
     <ClInclude Include="Engine\Tools\Debug.h" />
     <ClInclude Include="Engine\Audio\AudioListener.h" />
     <ClInclude Include="Engine\Audio\AudioManager.h" />
@@ -271,14 +297,15 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClInclude Include="Game\DefaultScene.h" />
     <ClInclude Include="Game\Game.h" />
     <ClInclude Include="Engine\Graphics\Shader.h" />
-    <ClInclude Include="Engine\ObjLoader.h" />
+    <ClInclude Include="Engine\Resource\ObjLoader.h" />
     <ClInclude Include="Engine\Graphics\MeshRender.h" />
     <ClInclude Include="Engine\Graphics\Material.h" />
     <ClInclude Include="Engine\Graphics\Texture.h" />
-    <ClInclude Include="Engine\Core\ResourceManager.h" />
+    <ClInclude Include="Engine\Resource\ResourceManager.h" />
     <ClInclude Include="Engine\Physic\Rigidbody.h" />
     <ClInclude Include="Engine\Physic\PhysicEngine.h" />
     <ClInclude Include="Engine\Tools\Profiler.h" />
+    <ClInclude Include="Engine\Graphics\Model.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

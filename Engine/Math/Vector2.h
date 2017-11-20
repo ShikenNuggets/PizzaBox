@@ -3,11 +3,11 @@
 #ifndef VECTOR_2_H
 #define VECTOR_2_H
 
+#include <iostream>
+#include <string>
+
 namespace Vault{
 	struct Vector2{
-		//Used with division operators to test for division by zero
-		static const float nearZero;
-
 		//Vector components
 		float x;
 		float y;
@@ -29,6 +29,8 @@ namespace Vault{
 		Vector2 Normalized() const;
 		void Normalize();
 		static Vector2 Normalized(const Vector2& v_);
+
+		std::string ToString();
 
 		//Type conversion operators, courtesy of Scott
 		inline operator const float* () const;

@@ -12,6 +12,7 @@ namespace Vault{
 		static void Update(float deltaTime_);
 
 		static Vector3 gravity;
+		static void SetGravity(Vector3 vec);
 	private:
 		PhysicEngine() = delete;
 		PhysicEngine(const PhysicEngine&) = delete;

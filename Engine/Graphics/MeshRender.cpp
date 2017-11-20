@@ -1,14 +1,13 @@
 #include "MeshRender.h"
 
-#include "../ObjLoader.h"
+#include "RenderEngine.h"
 #include "../Math/Matrix3.h"
 #include "../Tools/Debug.h"
+#include "../Resource/ResourceManager.h"
 
 using namespace Vault;
 
-MeshRender::MeshRender(std::string path_) : Component(), subMesh(std::vector<Mesh*>()), filePath(path_){
-	//Make sure an actual filepath is passed in and not an empty string
-	_ASSERT(path_ != "");
+MeshRender::MeshRender(std::string modelName_) : Component(), modelName(modelName_){
 }
 
 MeshRender::~MeshRender(){}
@@ -19,7 +18,9 @@ bool MeshRender::Initialize(GameObject* go_){
 
 	gameObject = go_;
 
-	if(LoadMesh(filePath) == false){
+	model = ResourceManager::LoadResource<Model>(modelName);
+	if(model == nullptr){
+		Debug::LogError("Model was not loaded correctly");
 		return false;
 	}
 
@@ -27,38 +28,18 @@ bool MeshRender::Initialize(GameObject* go_){
 }
 
 void MeshRender::Destroy(){
-	for(Mesh* m : subMesh){
-		delete m;
-		m = nullptr;
-	}
-
-	subMesh.clear();
-	subMesh.shrink_to_fit();
+	ResourceManager::UnloadResource(modelName);
+	model = nullptr;
 
 	gameObject = nullptr;
-}
-
-bool MeshRender::LoadMesh(std::string filePath_){
-	//Make sure an actual filepath is passed in and not an empty string
-	//We already do this check in the constructor so it should never trigger, but you can never be too careful
-	_ASSERT(filePath_ != "");
-
-	if(ObjLoader::LoadOBJ(filePath_.c_str()) == false){
-		Debug::LogError(filePath_ + " could not be loaded!");
-		return false;
-	}else{
-		Debug::Log("Successfully loaded: " + filePath_);
-	}
-
-	//Get the data out of the ObjLoader and into our own mesh
-	subMesh.push_back(new Mesh(ObjLoader::vertices, ObjLoader::normals, ObjLoader::uvCoords));
-	return true;
 }
 
 void MeshRender::Render(Shader* shader, Camera* camera){
 	//Make sure we're getting a valid Shader and Camera pointer
 	_ASSERT(shader != nullptr);
 	_ASSERT(camera != nullptr);
+	//Make sure we have a model to render
+	_ASSERT(model != nullptr);
 
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 
@@ -80,7 +61,7 @@ void MeshRender::Render(Shader* shader, Camera* camera){
 	Vector3 lightPos = Vector3(0.0f, 15.0f, 20.0f);
 	glUniform3fv(lightPosID, 1, lightPos);
 
-	for(Mesh* mesh : subMesh){
+	for(Mesh* mesh : model->subMesh){
 		mesh->Render();
 	}
 }

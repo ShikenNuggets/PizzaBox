@@ -3,23 +3,22 @@
 
 #include "../Object/Component.h"
 #include "Shader.h"
-#include "Mesh.h"
 #include "Camera.h"
+#include "Model.h"
 
 namespace Vault{
 	class MeshRender : public Component{
 	public:
-		explicit MeshRender(std::string path_);
+		explicit MeshRender(std::string modelName_);
 		~MeshRender();
 
 		bool Initialize(GameObject* go_);
 		void Destroy();
 
-		bool LoadMesh(std::string filePath_);
 		void Render(Shader* shader, Camera* camera);
 	private:
-		std::vector<Mesh*> subMesh;
-		std::string filePath;
+		std::string modelName;
+		Model* model;
 	};
 }
 

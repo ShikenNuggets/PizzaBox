@@ -14,8 +14,8 @@ uniform mat3 normalMatrix;
 uniform vec3 lightPos;
 
 void main(){
-	vertNormal = normalMatrix * vNormal.xyz;
-	//vertNormal = normalize(normalMatrix * vNormal.xyz); /// Rotate the normal to the correct orientation 
+	//vertNormal = normalMatrix * vNormal.xyz;
+	vertNormal = normalize(normalMatrix * vNormal.xyz); /// Rotate the normal to the correct orientation 
 	mat4 modelViewMatrix = viewMatrix * modelMatrix;
 	vec4 eyePos = modelViewMatrix * vVertex; /// Create the eye vector 
 	lightDir = normalize(lightPos - eyePos.xyz); /// Create the light direction 

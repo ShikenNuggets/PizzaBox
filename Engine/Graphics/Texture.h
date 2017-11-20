@@ -3,18 +3,18 @@
 
 #include <string>
 
+#include "../Resource/Resource.h"
+
 namespace Vault{
-	class Texture{
+	class Texture : public Resource{
 	public:
-		Texture(std::string filename);
-		Texture(unsigned int id);
+		Texture(std::string filePath_);
 		~Texture();
 
-		void Bind();
-		int GetID();
-		static int LoadTexture(std::string filename);
+		bool Load();
+		void Unload();
 	private:
-		int id;
+		unsigned int textureID[2];
 	};
 }
 
