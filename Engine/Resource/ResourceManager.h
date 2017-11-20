@@ -2,19 +2,22 @@
 #define RESOURCE_MANAGER_H
 
 #include <map>
+
 #include "Resource.h"
 
 namespace Vault{
-	struct Profile {
-		Resource* source;
-		unsigned int count;
-		bool isPerm;
+	struct ResourceProfile{
+		Resource* resourcePtr;
+		unsigned int loadCount;
+		bool isPermanent;
 
-		Profile(Resource* re, bool perm) : source(re), count(0), isPerm(perm) { }
-		~Profile(){ 
-			if (source != nullptr) {
-				//delete source;
-				source = nullptr;
+		ResourceProfile(Resource* resource_, bool permanent_) : resourcePtr(resource_), loadCount(0), isPermanent(permanent_){}
+
+		~ResourceProfile(){ 
+			if(resourcePtr != nullptr){
+				resourcePtr->Unload();
+				delete resourcePtr;
+				resourcePtr = nullptr;
 			}
 		}
 	};
@@ -24,33 +27,38 @@ namespace Vault{
 		static bool Initialize();
 		static void Destroy();
 
-		static void AddResource(std::string resourceName, Resource* egg);
-		static void AddPermanentResource(std::string resourceName, Resource* egg);
-		static void UnloadResource(std::string resourceName);
+		static void AddResource(std::string resourceName_, Resource* resource_);
+		static void AddPermanentResource(std::string resourceName_, Resource* resource_);
 
-		template <class T> static T* LoadResource(std::string resourceName) {
-			T* source = nullptr;
-			auto look = resources.find(resourceName);
-			//check if its not in the map
-			if (look == resources.end()) {
-				//Debug::LogWarning(resourceName + " not in memory");
-				return nullptr;
+		template <class T> static T* LoadResource(std::string resourceName_){
+			//Check if the resource is in the map
+			auto search = resources.find(resourceName_);
+
+			//This assertion will trigger if this resource name is invalid
+			_ASSERT(search != resources.end());
+
+			//This is just so we don't have to reference the iterator to get the ResourceProfile
+			ResourceProfile* profile = search->second;
+
+			//Convert the resource to a T*
+			T* source = dynamic_cast<T*>(profile->resourcePtr);
+			//If the conversion fails then the resource name doesn't match the resource type, and this assertion will trigger
+			_ASSERT(source != nullptr);
+
+			if(profile->loadCount == 0){
+				//Load the resource if it hasn't already been loaded
+				profile->resourcePtr->Load();
 			}
-			source = dynamic_cast<T*>(look->second.source);
-			// if it works return it
-			if (source != nullptr) {
-				if (look->second.count == 0) {
-					look->second.source->Load();
-				}
-				look->second.count++;
-				return source;
-			}
-			return nullptr;
+			profile->loadCount++;
+			return source;
 		}
 		
-	private:
-		static std::map<std::string, Profile> resources;
+		static void UnloadResource(std::string resourceName_);
 
+	private:
+		static std::map<std::string, ResourceProfile*> resources;
+
+		//Delete unwanted compiler generated constructors, assignment operators and destructors
 		ResourceManager() = delete;
 		ResourceManager(const ResourceManager&) = delete;
 		ResourceManager(ResourceManager&&) = delete;

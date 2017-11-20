@@ -1,61 +1,69 @@
 #include "ResourceManager.h"
-#include "../Tools/Debug.h"
+
 #include <iostream>
 
 using namespace Vault;
 
 //Initialize Static Variables Here
-std::map<std::string, Profile> ResourceManager::resources = std::map<std::string, Profile>();
+std::map<std::string, ResourceProfile*> ResourceManager::resources = std::map<std::string, ResourceProfile*>();
 
 bool ResourceManager::Initialize(){
 	return true;
 }
 
-void ResourceManager::Destroy(){ 
+void ResourceManager::Destroy(){
+	for(auto i = resources.begin(); i != resources.end(); i++){
+		delete i->second;
+		i->second = nullptr;
+	}
+
 	resources.clear();
 }
 
-void ResourceManager::AddResource(std::string resourceName, Resource* egg) {
-	//look through map for the key
-	auto newRes = resources.find(resourceName);
+void ResourceManager::AddResource(std::string resourceName_, Resource* resource_){
+	//Try to find a resource with this name in the map
+	auto search = resources.find(resourceName_);
 
-	//check if its not in the map
-	if (newRes == resources.end()) {
-		Profile temp = Profile(egg, false);
-		resources.insert(std::make_pair(resourceName, temp));
-	}
-	else {
-		printf("What");
-		//Debug::LogWarning(resourceName + " already exist");
+	//This assertion will trigger if a resource with this name is already in the map
+	_ASSERT(search == resources.end());
+
+	if(search == resources.end()){
+		//If there isn't a resource with this name in the map then create one
+		ResourceProfile* r = new ResourceProfile(resource_, false);
+		resources.insert(std::make_pair(resourceName_, r));
 	}
 }
-void ResourceManager::AddPermanentResource(std::string resourceName,Resource* egg) {
-	//look through map for the key
-	auto newRes = resources.find(resourceName);
 
-	//check if its not in the map
-	if (newRes == resources.end()) {
-		Profile temp = Profile(egg, true);
-		resources.insert(std::make_pair(resourceName, temp));
-	} else {
-		Debug::LogWarning(resourceName + " already exist");
+void ResourceManager::AddPermanentResource(std::string resourceName_,Resource* resource_){
+	//Try to find a resource with this name in the map
+	auto search = resources.find(resourceName_);
+
+	//This assertion will trigger if a resource with this name is already in the map
+	_ASSERT(search == resources.end());
+
+	if(search == resources.end()){
+		//If there isn't a resource with this name in the map then create one
+		ResourceProfile* r = new ResourceProfile(resource_, true);
+		resources.insert(std::make_pair(resourceName_, r));
 	}
 }
-void ResourceManager::UnloadResource(std::string resourceName) {
-	//look through map for the key
-	auto unload = resources.find(resourceName);
 
-	//check if its not in the map
-	if (unload == resources.end()) {
-		Debug::LogWarning(resourceName + " not in memory");
-		return;
+void ResourceManager::UnloadResource(std::string resourceName_){
+	//look through map for the key
+	auto search = resources.find(resourceName_);
+
+	//This assertion will trigger if the resource name is invalid
+	_ASSERT(search == resources.end());
+
+	//This is just so we don't have to reference the iterator to get the ResourceProfile
+	ResourceProfile* profile = search->second;
+	
+	if(profile->loadCount > 0){
+		profile->loadCount--;
 	}
-	//if found
-	if (unload->second.count != 0 ) {
-		resources.at(resourceName).count--;
-	}
-	//if count is 0 and its not a permanent unload resource
-	if (unload->second.count == 0 && unload->second.isPerm == false) {
-		resources.at(resourceName).source->Unload();
+
+	if(profile->loadCount == 0 && profile->isPermanent == false){
+		//If this resource isn't being used anywhere and isn't a permanent resource then we unload it
+		profile->resourcePtr->Unload();
 	}
 }
