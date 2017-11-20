@@ -1,5 +1,9 @@
 #include "ObjLoader.h"
 
+#include <fstream>
+#include <sstream>
+#include <algorithm>
+
 #include "Tools/Debug.h"
 
 using namespace Vault;
@@ -9,109 +13,173 @@ std::vector<Vector3> ObjLoader::vertices = std::vector<Vector3>();
 std::vector<Vector3> ObjLoader::normals = std::vector<Vector3>();
 std::vector<Vector2> ObjLoader::uvCoords = std::vector<Vector2>();
 
-std::string ObjLoader::previousLoadedFile = "";
+std::vector<unsigned int> ObjLoader::vertexIndices = std::vector<unsigned int>();
+std::vector<unsigned int> ObjLoader::normalIndices = std::vector<unsigned int>();
+std::vector<unsigned int> ObjLoader::uvIndices = std::vector<unsigned int>();
 
-//Boolean used to load an .OBJ file
+std::string ObjLoader::previousLoadedFile = std::string("");
+
+//Returns true if loading was successful
 bool ObjLoader::LoadOBJ(std::string path_){
 	//Make sure we got an actual file path
 	_ASSERT(path_ != "");
 
 	Debug::Log("Loading OBJ file " + path_ + "...");
 
-	//This is a potentially useful optimization I thought of
-	//If the last thing we loaded was this file, then there's no need to load it again since the data is still stored here
+	//If the last thing we loaded was this file, then we don't need to load it again since the data is still stored here
 	if(path_ == previousLoadedFile){
 		return true;
 	}
 
-	std::vector<unsigned int> vertexIndices, uvIndices, normalIndices;
-	std::vector<Vector3> temp_vertices;
-	std::vector<Vector2> temp_uvs;
-	std::vector<Vector3> temp_normals;
+	//Unset the previously loaded file
+	//This is so that if loading fails and we try loading the same file again we don't give out junk
+	previousLoadedFile = "";
 
-	//Clears old data
-	normals.clear();
-	normals.shrink_to_fit();
+	//Clear out the old data
 	vertices.clear();
-	vertices.shrink_to_fit();
+	normals.clear();
 	uvCoords.clear();
-	uvCoords.shrink_to_fit();
+	vertexIndices.clear();
+	normalIndices.clear();
+	uvIndices.clear();
 
-	//Used to find the path for the object
-	FILE * file;
-	fopen_s(&file, path_.c_str(), "r");
-	//If the path doesn't exist then it will return false.
-	if(file == nullptr){
-		Debug::LogError("File could not be opened!");
-		//getchar();
+	/*********************************ACTUALLY LOAD THE DAMN FILE********************************************/
+
+	std::fstream objFile;
+	objFile.open(path_, std::ios::in); //Open the file (ios::in means read-only, we don't want to write to it at all)
+	if(!objFile.is_open()){
+		//Return false if the file can't be opened
+		Debug::LogError(path_ + " could not be opened!");
 		return false;
 	}
-	
-	//If the object is found.
-	while(true){
-		char lineHeader[128];
-		//Reads the first word of the line.
-		int res = fscanf_s(file, "%s", lineHeader, sizeof(lineHeader));
-		
-		if(res == EOF){
-			break; //End Of File
-		}
-		
-		if(strcmp(lineHeader, "v") == 0){
-			Vector3 vertex;
-			fscanf_s(file, "%f %f %f\n", &vertex.x, &vertex.y, &vertex.z);
-			temp_vertices.push_back(vertex);
-		}else if (strcmp(lineHeader, "vt") == 0){
-			Vector2 uv;
-			fscanf_s(file, "%f %f\n", &uv.x, &uv.y);
-			uv.y = -uv.y; /// Grr 
-			temp_uvs.push_back(uv);
-		}else if (strcmp(lineHeader, "vn") == 0){
-			Vector3 normal;
-			fscanf_s(file, "%f %f %f\n", &normal.x, &normal.y, &normal.z);
-			temp_normals.push_back(normal);
-		}else if (strcmp(lineHeader, "f") == 0){
-			//std::string vertex1, vertex2, vertex3;
-			unsigned int vertexIndex[3], uvIndex[3], normalIndex[3];
-			int matches = fscanf_s(file, "%d/%d/%d %d/%d/%d %d/%d/%d\n", &vertexIndex[0], &uvIndex[0], &normalIndex[0], &vertexIndex[1], &uvIndex[1], &normalIndex[1], &vertexIndex[2], &uvIndex[2], &normalIndex[2]);
-			
-			if(matches != 9){
-				Debug::LogError("Can't read the file - this is a dumb reader");
+
+	//Create temp variables to store our model data
+	std::vector<Vector3> temp_vertices;
+	std::vector<Vector3> temp_normals;
+	std::vector<Vector2> temp_uvs;
+
+	//Loop through every line in the file
+	std::string line;
+	while(std::getline(objFile, line)){
+		if(line.substr(0, 2) == "v "){
+			temp_vertices.push_back(ReadVertex(line)); //This line is a vertex
+		}else if(line.substr(0, 3) == "vn "){
+			temp_normals.push_back(ReadNormal(line)); //This line is a normal
+		}else if(line.substr(0, 3) == "vt "){
+			temp_uvs.push_back(ReadUV(line)); //This line is a texture coordinate
+		}else if(line.substr(0, 2) == "f "){
+			if(ReadIndices(line) == false){ //This line has index information
 				return false;
 			}
-			
-			vertexIndices.push_back(vertexIndex[0]);
-			vertexIndices.push_back(vertexIndex[1]);
-			vertexIndices.push_back(vertexIndex[2]);
-			uvIndices.push_back(uvIndex[0]);
-			uvIndices.push_back(uvIndex[1]);
-			uvIndices.push_back(uvIndex[2]);
-			normalIndices.push_back(normalIndex[0]);
-			normalIndices.push_back(normalIndex[1]);
-			normalIndices.push_back(normalIndex[2]);
-		}else{
-			//The data is probably a comment, eat up the rest of the line
-			char stupidBuffer[1000];
-			fgets(stupidBuffer, 1000, file);
+		}else if(line.substr(0, 1) == "#"){
+			continue; //This line is a comment
 		}
 	}
-	
+
+	/*********************************AFTER ACTUALLY LOADING THE DAMN FILE***********************************/
+
 	//For each vertex of each triangle
 	for(unsigned int i = 0; i < vertexIndices.size(); i++){
-		//Gets the indices of its attributes
+		//Get the indices of its attributes
 		unsigned int vertexIndex = vertexIndices[i];
 		unsigned int uvIndex = uvIndices[i];
 		unsigned int normalIndex = normalIndices[i];
-		//Gets the attributes thanks to the index
-		Vector3 vertex = temp_vertices[vertexIndex - 1];
-		Vector2 uv = temp_uvs[uvIndex - 1];
-		Vector3 normal = temp_normals[normalIndex - 1];
-		//Put the attributes in buffers
-		vertices.push_back(vertex);
-		uvCoords.push_back(uv);
-		normals.push_back(normal);
+		//Get the attributes and put them in the lists
+		vertices.push_back(temp_vertices[vertexIndex - 1]);
+		uvCoords.push_back(temp_uvs[uvIndex - 1]);
+		normals.push_back(temp_normals[normalIndex - 1]);
 	}
 
+	//We won't be adding anything else to these for now, so we can shrink them to save a bit of memory
+	vertices.shrink_to_fit();
+	normals.shrink_to_fit();
+	uvCoords.shrink_to_fit();
+	vertexIndices.shrink_to_fit();
+	normalIndices.shrink_to_fit();
+	uvIndices.shrink_to_fit();
+
+	//File loading was successful
 	previousLoadedFile = path_;
+	return true;
+}
+
+Vector3 ObjLoader::ReadVertex(std::string vertexLine_){
+	Vector3 vert = Vector3();
+	//Ignore the first two characters of the string
+	std::stringstream ss = std::stringstream(vertexLine_.substr(2));
+
+	//Get the vertex values from the string stream
+	ss >> vert.x;
+	ss >> vert.y;
+	ss >> vert.z;
+
+	return vert;
+}
+
+Vector3 ObjLoader::ReadNormal(std::string normalLine_){
+	Vector3 norm = Vector3();
+	//Ignore the first three characters of the string
+	std::stringstream ss = std::stringstream(normalLine_.substr(3));
+
+	//Get the normal values from the string stream
+	ss >> norm.x;
+	ss >> norm.y;
+	ss >> norm.z;
+
+	return norm;
+}
+
+Vector2 ObjLoader::ReadUV(std::string uvLine_){
+	Vector2 uv = Vector2();
+	//Ignore the first two characters of the string
+	std::stringstream ss = std::stringstream(uvLine_.substr(3));
+
+	//Get the UV coordinates from the string stream
+	ss >> uv.x;
+	ss >> uv.y;
+
+	return uv;
+}
+
+bool ObjLoader::ReadIndices(std::string indexLine_){
+	//Replace slashes in the line with spaces
+	std::replace(indexLine_.begin(), indexLine_.end(), '/', ' ');
+	//Ignore the first two characters of the string
+	std::stringstream ss = std::stringstream(indexLine_.substr(2));
+	
+	//Some absurd initial value so we know if a value's been set to something or not
+	const int garbage = -35879;
+	//Values for storing index information - initialized to garbage
+	int val1 = garbage;	int val2 = garbage;	int val3 = garbage;
+	int val4 = garbage;	int val5 = garbage;	int val6 = garbage;
+	int val7 = garbage;	int val8 = garbage;	int val9 = garbage;
+
+	//Get index information from the string stream
+	ss >> val1;	ss >> val2;	ss >> val3;
+	ss >> val4;	ss >> val5;	ss >> val6;
+	ss >> val7;	ss >> val8;	ss >> val9;
+
+	//If any of the values are still garbage, there were less than 9 values in the line
+	//We can't read the file if this is the case
+	if(	val1 == garbage || val2 == garbage || val3 == garbage ||
+		val4 == garbage || val5 == garbage || val6 == garbage ||
+		val7 == garbage || val8 == garbage || val9 == garbage){
+		Debug::LogError("File cannot be read! Invalid index information, 9 values expected");
+		return false;
+	}
+
+	//Put all of the index information into our lists
+	vertexIndices.push_back(static_cast<unsigned int>(val1));
+	vertexIndices.push_back(static_cast<unsigned int>(val4));
+	vertexIndices.push_back(static_cast<unsigned int>(val7));
+
+	uvIndices.push_back(static_cast<unsigned int>(val2));
+	uvIndices.push_back(static_cast<unsigned int>(val5));
+	uvIndices.push_back(static_cast<unsigned int>(val8));
+
+	normalIndices.push_back(static_cast<unsigned int>(val3));
+	normalIndices.push_back(static_cast<unsigned int>(val6));
+	normalIndices.push_back(static_cast<unsigned int>(val9));
+
 	return true;
 }
