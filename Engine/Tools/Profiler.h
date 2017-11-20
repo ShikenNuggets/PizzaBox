@@ -6,17 +6,17 @@
 namespace Vault{
 	class Profiler{
 	public:
-		Profiler(std::string name_);
+		explicit Profiler(std::string name_);
 		~Profiler();
 
 		bool IsProfiling();
 
 		void StartProfiling();
-		float EndProfiling();
+		double EndProfiling();
 	private:
 		std::string name;
 		long long startTime;
-		std::vector<float> times; //In nanoseconds
+		std::vector<double> times; //In milliseconds
 		bool isProfiling;
 	};
 }

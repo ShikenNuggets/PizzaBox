@@ -2,22 +2,23 @@
 
 using namespace Vault;
 
-Transform::Transform(Vector3 pos, Vector3 rot, Vector3 scale) : position(pos), rotation(rot), scale(scale), angle(0.0f),forward(Vector3(0.0f, 0.0f, -1.0f)), up(Vector3(0.0f, 1.0f, 0.0f)), right(Vector3())
-{}
+Transform::Transform(Vector3 pos, Vector3 rot, Vector3 scale) : position(pos), rotation(rot), scale(scale), angle(0.0f), forward(Vector3(0.0f, 0.0f, -1.0f)), up(Vector3(0.0f, 1.0f, 0.0f)), right(Vector3()){
+}
 
 Transform::~Transform(){}
 
-//TODO - Needs to finish rotation matrix before this method works
 Matrix4 Transform::GetTransformation(){
 	//Translation Matrix
 	Matrix4 positionMatrix = MatrixMath::Translate(position);
-	//Rotation Matrix	
-	Matrix4 rotationMatrix;						
-	if(rotation.x < VaultMath::nearZero() && rotation.y < VaultMath::nearZero() && rotation.z < VaultMath::nearZero() && rotation.x > -(VaultMath::nearZero()) && rotation.y > -(VaultMath::nearZero()) && rotation.z > -(VaultMath::nearZero())){
-		rotationMatrix = Matrix4::InitIdentity();
-	}else{
+	
+	//Rotation Matrix
+	Matrix4 rotationMatrix = Matrix4::InitIdentity();
+
+	const float magnitude = sqrt(rotation.x * rotation.x) + (rotation.y * rotation.y) + (rotation.z * rotation.z);
+	if(magnitude >= VaultMath::NearZero() || magnitude <= -VaultMath::NearZero()){
 		rotationMatrix = MatrixMath::Rotate(angle, rotation);
 	}
+
 	//Scale Matrix
 	Matrix4 scaleMatrix = MatrixMath::Scale(scale);
 
@@ -28,65 +29,72 @@ Vector3 Transform::GetPosition(){
 	return position;
 }
 
-void Transform::SetPosition(Vector3 postion_){
-	position = postion_;
-}
-
-void Transform::SetPosition(float x, float y, float z){
-	position = Vector3(x,y,z);
-}
-
 Vector3 Transform::GetRotation(){
 	return rotation;
-}
-
-void Transform::SetRotation(float angle_, Vector3 rotation_){
-	rotation = rotation_;
-	angle = angle_;
-}
-
-void Transform::SetRotation(float angle_, float x, float y, float z){
-	rotation = Vector3(x, y, z);
-	angle = angle_;
 }
 
 Vector3 Transform::GetScale(){
 	return scale;
 }
 
-void Transform::SetScale(Vector3 scale_){
+Vector3 Transform::GetForward(){
+	return forward;
+}
+
+Vector3 Transform::GetUp(){ 
+	return up; 
+}
+
+Vector3 Transform::GetRight(){ 
+	return right;
+}
+
+void Transform::SetPosition(const Vector3& postion_){
+	position = postion_;
+}
+
+void Transform::SetPosition(const float x, const float y, const float z){
+	position = Vector3(x, y, z);
+}
+
+void Transform::SetRotation(const float angle_, const Vector3& rotation_){
+	rotation = rotation_;
+	angle = angle_;
+}
+
+void Transform::SetRotation(const float angle_, const float x, const float y, const float z){
+	rotation = Vector3(x, y, z);
+	angle = angle_;
+}
+
+void Transform::SetScale(const Vector3& scale_){
 	scale = scale_;
 }
 
-void Transform::SetScale(float x, float y, float z){
+void Transform::SetScale(const float x, const float y, const float z){
 	scale = Vector3(x, y, z);
 }
-Vector3 Transform::GetForward() { 
-	return forward; 
-}
-void Transform::SetForward(Vector3 forward_) {
+
+void Transform::SetForward(const Vector3& forward_){
 	forward = forward_;
 }
-void Transform::SetForward(float x, float y, float z) {
+
+void Transform::SetForward(const float x, const float y, const float z){
 	forward = Vector3(x, y, z);
 }
 
-Vector3 Transform::GetUp() { 
-	return up; 
-}
-void Transform::SetUp(Vector3 up_) {
+void Transform::SetUp(const Vector3& up_){
 	up = up_;
 }
-void Transform::SetUp(float x, float y, float z) {
+
+void Transform::SetUp(const float x, const float y, const float z){
 	up = Vector3(x, y, z);
 }
 
-Vector3 Transform::GetRight() { 
-	return right; 
-}
-void Transform::SetRight(Vector3 right_) {
+void Transform::SetRight(const Vector3& right_){
 	right = right_;
 }
-void Transform::SetRight(float x, float y, float z) {
+
+void Transform::SetRight(const float x, const float y, const float z){
 	right = Vector3(x, y, z);
 }

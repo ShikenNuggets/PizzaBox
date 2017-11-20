@@ -15,7 +15,7 @@ namespace Vault{
 			m[3] = y2;
 		}
 
-		Matrix2(const int fillValue){
+		explicit Matrix2(const int fillValue){
 			for(int i = 0; i < 4; i++){
 				m[i] = static_cast<float>(fillValue);
 			}

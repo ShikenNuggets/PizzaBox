@@ -16,7 +16,7 @@ namespace Vault{
 			m[2] = x3_; m[5] = y3_; m[8] = z3_;
 		}
 
-		Matrix3(const int fillValue){
+		explicit Matrix3(const int fillValue){
 			for(int i = 0; i < 9; i++){
 				m[i] = static_cast<float>(fillValue);
 			}
@@ -35,8 +35,8 @@ namespace Vault{
 			return *this;
 		}
 
-		/// Extracts the inner 3x3 from a 4x4 matrix
-		inline Matrix3(const Matrix4 &m_) {
+		//Extracts the inner 3x3 from a 4x4 matrix
+		Matrix3(const Matrix4 &m_){
 			this->m[0] = m_[0]; this->m[1] = m_[1]; this->m[2] = m_[2];
 			this->m[3] = m_[4]; this->m[4] = m_[5]; this->m[5] = m_[6];
 			this->m[6] = m_[8]; this->m[7] = m_[9]; this->m[8] = m_[10];

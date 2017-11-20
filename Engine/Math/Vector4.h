@@ -35,13 +35,13 @@ namespace Vault{
 		void operator *=(const float s_);
 		void operator /=(const float s_);
 
-		void Normalize();
 		Vector4 Normalized() const;
+		void Normalize();
 		static Vector4 Normalized(const Vector4& v_);
 
 		std::string ToString();
 
-		//Type conversion operators - courtesy of Scott
+		//Type conversion operators, courtesy of Scott
 		inline operator const float* () const;
 		inline operator float* ();
 	};

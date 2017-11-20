@@ -22,10 +22,15 @@ namespace Vault{
 	private:
 		GameManager();
 		~GameManager();
+
+		GameManager(const GameManager&) = delete;
+		GameManager(GameManager&&) = delete;
+		GameManager& operator=(const GameManager&) = delete;
+		GameManager& operator=(GameManager&&) = delete;
+
 		static GameManager* instance;
 
 		GameInterface* gameInterface;
-
 		bool isRunning;
 		std::string name;
 

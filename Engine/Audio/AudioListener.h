@@ -4,7 +4,6 @@
 #include <fmod.hpp>
 
 #include "../Object/Component.h"
-#include "../Math/Vector3.h"
 
 namespace Vault{
 	class AudioListener : public Component{
@@ -19,7 +18,6 @@ namespace Vault{
 		FMOD_VECTOR Velocity();
 		FMOD_VECTOR Forward();
 		FMOD_VECTOR Up();
-	private:
 	};
 }
 

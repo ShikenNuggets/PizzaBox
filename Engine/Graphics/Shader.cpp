@@ -1,54 +1,61 @@
 #include "Shader.h"
 
+#include <iostream>
 #include <fstream>
-#include <string.h>
+#include <string>
 #include <stdarg.h>
 
 #include <glew.h>
 
+#include "../Tools/Debug.h"
+
 using namespace Vault;
 
-/// Vertex and Fragment Shader filenames,
-/// Next, the number of attributes (in pairs)
-/// The pair consists of (int)attribute index, (char*) attribute name
+//Vertex and Fragment Shader filenames, then the number of attributes (in pairs)
+//The pair consists of an index and a name
 Shader::Shader(const char *vsFilename, const char *fsFilename, int numAttributes, ...){
 	char* name;
 	int index;
-	readCompileAttach(vsFilename, fsFilename);
+	ReadCompileAttach(vsFilename, fsFilename);
 
 	va_list args;
 	va_start(args, numAttributes);
 
-	for (int i = 0; i < numAttributes; ++i) {
+	for(int i = 0; i < numAttributes; ++i){
 		index = va_arg(args, int);
 		name = va_arg(args, char*);
-		printf("Binding attribute %s at %d\n", name, index);
+		Debug::Log("Binding attribute " + std::string(name) + " at " + std::to_string(index));
 		glBindAttribLocation(shader, index, name);
 	}
+
 	va_end(args);
 
-	link();
-
-	exploreUniforms();
+	Link();
+	ExploreUniforms();
 }
 
 
-void Shader::readCompileAttach(const char *vsFilename, const char *fsFilename) {
+void Shader::ReadCompileAttach(const char *vsFilename, const char *fsFilename){
 	GLint status;
 	shader = 0;
 	vertShader = 0;
 	fragShader = 0;
-	try {
-		const char* vsText = readTextFile(vsFilename);
-		const char* fsText = readTextFile(fsFilename);
-		if (vsText == NULL || fsText == NULL) return;
 
-		/// GL_VERTEX_SHADER and GL_FRAGMENT_SHADER are defined in glew.h
+	try{
+		const char* vsText = ReadTextFile(vsFilename);
+		const char* fsText = ReadTextFile(fsFilename);
+
+		if(vsText == NULL || fsText == NULL){
+			return;
+		}
+
+		//GL_VERTEX_SHADER and GL_FRAGMENT_SHADER are defined in glew.h
 		vertShader = glCreateShader(GL_VERTEX_SHADER);
 		fragShader = glCreateShader(GL_FRAGMENT_SHADER);
-		/// Check for errors
-		if (vertShader == 0 || fragShader == 0) {
-			std::string errorMsg("Can't create a new shader");
+
+		//Check for errors
+		if(vertShader == 0 || fragShader == 0){
+			std::string errorMsg("Can't create a new shader!");
 			throw errorMsg;
 		}
 
@@ -56,9 +63,9 @@ void Shader::readCompileAttach(const char *vsFilename, const char *fsFilename) {
 		glShaderSource(fragShader, 1, &fsText, 0);
 
 		glCompileShader(vertShader);
-		/// Check for errors
+		//Check for errors
 		glGetShaderiv(vertShader, GL_COMPILE_STATUS, &status);
-		if (status == 0) {
+		if(status == 0){
 			GLsizei errorLogSize = 0;
 			GLsizei titleLength;
 			std::string errorLog = "VERT:\n";
@@ -70,9 +77,9 @@ void Shader::readCompileAttach(const char *vsFilename, const char *fsFilename) {
 		}
 
 		glCompileShader(fragShader);
-		/// Check for errors
+		//Check for errors
 		glGetShaderiv(fragShader, GL_COMPILE_STATUS, &status);
-		if (status == 0) {
+		if(status == 0){
 			GLsizei errorLogSize = 0;
 			GLsizei titleLength;
 			std::string errorLog = "FRAG:\n";
@@ -86,19 +93,24 @@ void Shader::readCompileAttach(const char *vsFilename, const char *fsFilename) {
 		shader = glCreateProgram();
 		glAttachShader(shader, fragShader);
 		glAttachShader(shader, vertShader);
-		if (vsText) delete[] vsText;
-		if (fsText) delete[] fsText;
 
-	}
-	catch (std::string error) {
-		printf("%s\n", &error[0]);
+		if(vsText){
+			delete[] vsText;
+		}
+
+		if(fsText){
+			delete[] fsText;
+		}
+
+	}catch (std::string error){
+		Debug::LogError(error);
 	}
 
 }
 
-void Shader::link() {
+void Shader::Link(){
 	GLint status;
-	try {
+	try{
 		glLinkProgram(shader);
 		/// Check for errors
 		glGetProgramiv(shader, GL_LINK_STATUS, &status);
@@ -111,14 +123,13 @@ void Shader::link() {
 			throw errorLog;
 		}
 
-	}
-	catch (std::string error) {
-		printf("ERROR:%s\n", &error[0]);
+	}catch(std::string error){
+		Debug::LogError(error);
 	}
 
 }
 
-Shader::~Shader() {
+Shader::~Shader(){
 	glDetachShader(shader, fragShader);
 	glDetachShader(shader, vertShader);
 	glDeleteShader(fragShader);
@@ -126,7 +137,7 @@ Shader::~Shader() {
 	glDeleteProgram(shader);
 }
 
-unsigned int Shader::getProgram() {
+unsigned int Shader::Program(){
 	return shader;
 }
 
@@ -134,10 +145,10 @@ void Shader::Use(){
 	glUseProgram(shader);
 }
 
-/// Read from a specified file and return a char array from the heap 
-/// The memory must be deleted within this class. It may not be the best way 
-/// to do this but it is all private and I did delete it! SSF
-char* Shader::readTextFile(const char *filename) {
+//Read from a specified file and return a char array from the heap 
+//The memory must be deleted within this class. It may not be the best way 
+//to do this but it is all private and I did delete it! SSF
+char* Shader::ReadTextFile(const char *filename) {
 	char* buffer = NULL;
 	std::ifstream file(filename, std::ios::binary);
 	if (file.is_open()) {								/// Open the file
@@ -154,15 +165,15 @@ char* Shader::readTextFile(const char *filename) {
 		file.read(buffer, bufferSize);
 		buffer[bufferSize] = '\0';						/// Add the NULL
 		file.close();
+	}else{
+		std::string errorMsg("Can't open shader file!");
+		Debug::LogError(filename + std::string(": ") + errorMsg);
 	}
-	else {
-		std::string errorMsg("Can't open shader file: ");
-		printf("ERROR:%s:%s\n", filename, &errorMsg[0]);
-	}
+
 	return buffer;
 }
 
-void Shader::exploreUniforms() {
+void Shader::ExploreUniforms() {
 	int count;
 	GLsizei actualLen;
 	GLint size;
@@ -172,7 +183,8 @@ void Shader::exploreUniforms() {
 	unsigned int loc;
 
 	glGetProgramiv(shader, GL_ACTIVE_UNIFORMS, &count);
-	printf("There are %d active Uniforms\n", count);
+	Debug::Log("There are " + std::to_string(count) + " active uniforms");
+	//printf("There are %d active Uniforms\n", count);
 
 	/// get the length of the longest named uniform 
 	glGetProgramiv(shader, GL_ACTIVE_UNIFORM_MAX_LENGTH, &maxUniLength);
@@ -187,7 +199,9 @@ void Shader::exploreUniforms() {
 		/// Get the (unsigned int) loc for this uniform
 		loc = glGetUniformLocation(shader, name);
 
-		printf("\"%s\" loc:%d\n", name, loc);
+		Debug::Log("\"" + std::string(name) + "\" loc:" + std::to_string(loc));
+		//printf("\"%s\" loc:%d\n", name, loc);
 	}
+
 	free(name);
 }

@@ -14,10 +14,17 @@ namespace Vault{
 		static Matrix4 LookAt(float eyeX, float eyeY, float eyeZ, float atX, float atY, float atZ, float upX, float upY, float upZ);
 		static Matrix4 LookAt(const Vector3& eye, const Vector3& at, const Vector3& up);
 
-		static Matrix4 Orthographic(float left_, float right_, float bottom_, float top_);
-		static Matrix4 Orthographic(float left_, float right_, float bottom_, float top_, float near_, float far_);
+		static Matrix4 Orthographic(const float left_, const float right_, const float bottom_, const float top_);
+		static Matrix4 Orthographic(const float left_, const float right_, const float bottom_, const float top_, const float near_, const float far_);
 
-		static Matrix4 Perspective(float fov_, float aspect_, float nearPlane_, float farPlane_);
+		static Matrix4 Perspective(const float fov_, const float aspect_, const float nearPlane_, const float farPlane_);
+	private:
+		MatrixMath() = delete;
+		MatrixMath(const MatrixMath&) = delete;
+		MatrixMath(MatrixMath&&) = delete;
+		MatrixMath& operator=(const MatrixMath&) = delete;
+		MatrixMath& operator=(MatrixMath&&) = delete;
+		~MatrixMath() = delete;
 	};
 }
 

@@ -2,12 +2,12 @@
 #define RIGIDBODY_H
 
 #include "../Object/Component.h"
-#include "PhysicEngine.h"
+#include "../Object/GameObject.h"
 
 namespace Vault {
 	class Rigidbody : public Component{
 	public:
-		explicit Rigidbody(float mass_);
+		explicit Rigidbody(float mass_ = 1.0f);
 		~Rigidbody();
 
 		bool Initialize(GameObject* go_);
@@ -21,7 +21,7 @@ namespace Vault {
 		Vector3 velocity;
 		float mass;
 
-		//Delete unwanted constructors and assignment operators.
+		//Delete unwanted constructors and assignment operators
 		Rigidbody(const Rigidbody&) = delete;
 		Rigidbody(Rigidbody&&) = delete;
 		Rigidbody& operator=(const Rigidbody&) = delete;

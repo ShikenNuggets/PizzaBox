@@ -1,6 +1,11 @@
 #include "AudioManager.h"
 
+#include <fmod_errors.h>
+
+#include "AudioListener.h"
+#include "AudioSource.h"
 #include "../Core/SceneManager.h"
+#include "../Tools/Debug.h"
 
 using namespace Vault;
 
@@ -8,40 +13,42 @@ FMOD::Studio::System* AudioManager::studioSystem = nullptr;
 FMOD::System* AudioManager::system = nullptr;
 
 bool AudioManager::Initialize(){
-	FMOD_RESULT result;
-
-	//Create the FMOD Studio System and check if the operation was successful
-	result = FMOD::Studio::System::create(&studioSystem);
+	//Create the FMOD Studio System
+	FMOD_RESULT result = FMOD::Studio::System::create(&studioSystem);
 	if(result != FMOD_OK){
-		std::cout << "Error: FMOD Studio System could not be created! FMOD ERROR: " << result << std::endl;
+		Debug::LogError("FMOD Studio System could not be created! FMOD Error: " + std::string(FMOD_ErrorString(result)));
 		return false;
 	}
 
+	//Get the Low Level System from the Studio System
 	result = studioSystem->getLowLevelSystem(&system);
 	if(result != FMOD_OK){
-		std::cout << "Error: Could not get the Low Level System! FMOD ERROR: " << result << std::endl;
+		Debug::LogError("Could not get the Low Level System! FMOD Error: " + std::string(FMOD_ErrorString(result)));
 		return false;
 	}
 
+	//Get the version of FMOD from the library
 	unsigned int version;
 	result = system->getVersion(&version);
 	if(result != FMOD_OK){
-		std::cout << "Error: FMOD Studio System version could not be found! FMOD ERROR: " << result << std::endl;
+		Debug::LogError("FMOD Studio System version could not be found! FMOD Error: " + std::string(FMOD_ErrorString(result)));
 		return false;
 	}
 
-	if(version < FMOD_VERSION){
-		std::cout << "Error: FMOD lib version(" << version << ") dooes not match header version(" << FMOD_VERSION << ")!" << std::endl;
+	//Check the header version number against the library version number
+	//If they don't match, then the library is incompatible with the headers
+	if(version != FMOD_VERSION){
+		Debug::LogError("FMOD library version (" + std::to_string(version) + ") does not match header version (" + std::to_string(FMOD_VERSION) + ")!");
 		return false;
 	}
 
 	//You can use this to customize advanced settings
 	//system->setAdvancedSettings(FMOD_STUDIO_ADVANCEDSETTINGS);
 
-	//Initialize the FMOD studio system and check if the operation was successful
+	//Initialize the FMOD studio system (which also initialized the low level system)
 	result = studioSystem->initialize(1024, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, 0);
 	if(result != FMOD_OK){
-		std::cout << "Error: FMOD Studio System could not be initialized! FMOD ERROR: " << result << std::endl;
+		Debug::LogError("FMOD Studio System could not be initialized! FMOD Error: " + std::string(FMOD_ErrorString(result)));
 		return false;
 	}
 
@@ -52,12 +59,10 @@ bool AudioManager::Initialize(){
 }
 
 void AudioManager::Destroy(){
-	FMOD_RESULT result;
-
 	if(studioSystem != nullptr){
-		result = studioSystem->release();
+		FMOD_RESULT result = studioSystem->release();
 		if(result != FMOD_OK){
-			std::cout << "Error: FMOD Studio System was not released! FMOD ERROR: " << result << std::endl;
+			Debug::LogError("FMOD Studio System was not released! FMOD Error Code: " + std::string(FMOD_ErrorString(result)));
 		}
 
 		studioSystem = nullptr;
@@ -66,44 +71,33 @@ void AudioManager::Destroy(){
 }
 
 void AudioManager::Update(){
-	Scene* currentScene = SceneManager::CurrentScene();
-
-	std::vector<AudioListener*> alList = std::vector<AudioListener*>(); //Temporary AudioListener holder
-	std::vector<AudioListener*> audioListeners = std::vector<AudioListener*>();
-
-	std::vector<AudioSource*> asList = std::vector<AudioSource*>(); //Temporary AudioSource holder
-	std::vector<AudioSource*> audioSources = std::vector<AudioSource*>();
-
-	//Find AudioListeners and AudioSources in the scene
-	for(GameObject* go : currentScene->gameObjectList){
-		alList = go->GetComponentsInFamily<AudioListener>();
-		for(AudioListener* aL : alList){
-			if(aL->GetEnable()){
-				audioListeners.push_back(aL);
-			}
-		}
-
-		asList = go->GetComponentsInFamily<AudioSource>();
-		for(AudioSource* as : asList){
-			if(as->GetEnable()){
-				audioSources.push_back(as);
-			}
-		}
-	}
+	std::vector<AudioListener*> audioListeners = SceneManager::CurrentScene()->GetComponentsInScene<AudioListener>();
+	std::vector<AudioSource*> audioSources = SceneManager::CurrentScene()->GetComponentsInScene<AudioSource>();
 
 	//Audio Listener(s) need to be updated every frame
-	//TODO - Swap out int with proper iterator
-	for(int i = 0; i < audioListeners.size(); i++){
-		FMOD_VECTOR pos = audioListeners[i]->Position();
-		FMOD_VECTOR vel = audioListeners[i]->Velocity();
-		FMOD_VECTOR forw = audioListeners[i]->Forward();
-		FMOD_VECTOR up = audioListeners[i]->Up();
+	int i = 0;
+	for(AudioListener* aL : audioListeners){
+		//Don't do anything to this one if it's not enabled
+		if(!aL->GetEnable()){
+			continue;
+		}
+
+		FMOD_VECTOR pos = aL->Position();
+		FMOD_VECTOR vel = aL->Velocity();
+		FMOD_VECTOR forw = aL->Forward();
+		FMOD_VECTOR up = aL->Up();
 		system->set3DListenerAttributes(i, &pos, &vel, &forw, &up);
+		i++;
 	}
 
 	//Audio Sources that are looping also need to be updated every frame
-	for(AudioSource* audioSource : audioSources){
-		audioSource->Update();
+	for(AudioSource* aS : audioSources){
+		//Don't do anything to this one if it's not enabled
+		if(!aS->GetEnable()){
+			continue;
+		}
+
+		aS->Update();
 	}
 
 	//Update FMOD itself

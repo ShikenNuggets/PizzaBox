@@ -1,10 +1,9 @@
-#ifndef VAULT_MATH_VAULT_MATH_H
-#define VAULT_MATH_VAULT_MATH_H
+#ifndef VAULT_MATH_H
+#define VAULT_MATH_H
 
 #include "VectorMath.h"
 #include "MatrixMath.h"
-
-#include <iostream>
+#include "../Tools/Debug.h"
 
 namespace Vault{
 	class VaultMath{
@@ -17,24 +16,27 @@ namespace Vault{
 			return angle_ * static_cast<float>((180.0L / PI()));
 		}
 
-		inline static float dot(const Vector3 &a, const Vector3 &b) {
+		inline static float Dot(const Vector3 &a, const Vector3 &b) {
 			return(a.x * b.x + a.y * b.y + a.z * b.z);
 		}
-		/// Calulate the cross product
-		inline static const Vector3 cross(const Vector3 &a, const Vector3 &b) {
+
+		//Calulate the Cross product
+		inline static const Vector3 Cross(const Vector3 &a, const Vector3 &b) {
 			return Vector3(a.y * b.z - a.z * b.y,
 				a.z * b.x - a.x * b.z,
 				a.x * b.y - a.y * b.x);
 		}
 
-		/// Return a normalized Vec3
-		inline static Vector3 normalize(const Vector3 &a){
+		//Return a normalized Vec3
+		inline static Vector3 Normalize(const Vector3 &a){
 			float magnitude;
 			Vector3 result;
 			magnitude = float(sqrt((a.x * a.x) + (a.y * a.y) + (a.z * a.z)));
-			#ifdef _DEBUG  /// If in debug mode let's worry about divide by zero or nearly zero!!! 
-				if (magnitude < nearZero()) {
-					std::string errorMsg("Divide by nearly zero! ");
+			#ifdef _DEBUG  //If in debug mode let's worry about divide by zero or nearly zero!!! 
+				if (magnitude < NearZero()) {
+					std::string errorMsg("Divide by nearly zero!");
+					Debug::LogWarning(errorMsg);
+					//return Vector3(0.0f, 0.0f, 0.0f);
 					throw errorMsg;
 				}
 			#endif
@@ -47,10 +49,19 @@ namespace Vault{
 		inline static const long double PI(){
 			return 3.141592653589793238;
 		};
-		inline static const float nearZero() {
+
+		inline static const float NearZero() {
 			return 1e-7f;
 		};
+
+	private:
+		VaultMath() = delete;
+		VaultMath(const VaultMath&) = delete;
+		VaultMath(VaultMath&&) = delete;
+		VaultMath& operator=(const VaultMath&) = delete;
+		VaultMath& operator=(VaultMath&&) = delete;
+		~VaultMath() = delete;
 	};
 }
 
-#endif //!VAULT_VAULT_MATH_H
+#endif //!VAULT_MATH_H

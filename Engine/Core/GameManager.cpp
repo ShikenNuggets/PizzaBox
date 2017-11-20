@@ -4,11 +4,11 @@
 
 using namespace Vault;
 
-//Static Instance
+//Static instance
 GameManager* GameManager::instance = nullptr;
 
 //Initialize all member variables to default values here
-//We don't necessarily need to do this for every variable, but it's generally a good idea to do it anyway
+//We don't necessarily need to do this for every variable, but it's generally a good idea to do it like this anyway
 GameManager::GameManager() : name("VaultEngine"), gameInterface(nullptr), isRunning(false){
 }
 
@@ -17,14 +17,20 @@ GameManager::~GameManager(){
 }
 
 void GameManager::Run(GameInterface* gameInterface_){
-	instance = new GameManager();
+	//Make sure the GameInterface is a valid pointer
+	_ASSERT(gameInterface_ != nullptr);
+	//Make sure the GameManager doesn't already exist
+	_ASSERT(instance == nullptr);
 
+	instance = new GameManager();
+	//If initialization is successful, run the game loop
 	if(instance->Initialize(gameInterface_) == false){
-		std::cout << std::endl << "Error! GameManager could not be initialized!" << std::endl;
+		std::cout << std::endl << "Error: GameManager could not be initialized!" << std::endl;
 	}else{
 		instance->RunGameLoop();
 	}
 
+	//Cleanup the GameManager
 	instance->Destroy();
 	delete instance;
 	instance = nullptr;
@@ -41,17 +47,18 @@ std::string GameManager::Name(){
 //If any initializations fail, stop and return false
 //If everything works, return true
 bool GameManager::Initialize(GameInterface* gameInterface_){
-	//If no game is passed in, there's no point in initializing the engine
-	if(gameInterface_ == nullptr){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "No GameInterface found!");
-		return false;
-	}else{
-		gameInterface = gameInterface_;
-		name = gameInterface->name;
-	}
+	//Make sure the GameInterface is a valid pointer
+	//We already did this exact assertion in the Run function so this should never trigger
+	//But you can never be too careful
+	_ASSERT(gameInterface_ != nullptr);
 
+	gameInterface = gameInterface_;
+	name = gameInterface->name;
+
+	//Initialize the Debug system
 	if(Debug::Initialize() == false){
-		std::cout << "Error: Debugger could not be initialized!" << std::endl;
+		std::cout << "Error: Debug System could not be initialized!" << std::endl;
+		return false;
 	}
 	//Initialize the ResourceManager //Should be before so that Resource are available to the Render Engine!
 	if (ResourceManager::Initialize() == false) {
@@ -92,8 +99,24 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
+	//In Debug mode, test loading all scenes
+	//If you have this, you get to test all the scene initializations right away (at the expense of startup speed)
+	//You should comment this out to speed things up for normal testing, but it can be useful for tracking down scene initialization errors
+	#ifdef _DEBUG
+	//if(SceneManager::TestLoadingAllScenes() == false){
+	//	Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not load a certain scene!");
+	//	return false;
+	//}
+	#endif //_DEBUG
+
+	//Load the initial scene AFTER initializing the GameInterface
+	if(SceneManager::LoadInitialScene() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not load the initial scene!");
+		return false;
+	}
+
 	//Setting isRunning here makes sure the game loop will run
-	//If it isn't set to true here (ie, if initialization fails), the game loop won't run when Run is called
+	//If it isn't set to true here (ie, if initialization fails), the game loop won't run if/when Run is called
 	isRunning = true;
 	return true;
 }
@@ -108,7 +131,7 @@ void GameManager::Destroy(){
 		gameInterface = nullptr;
 	}
 
-	SceneManager::Destroy(); ////This needs to be unloaded before any other engine subsystems
+	SceneManager::Destroy(); //SceneManager needs to be unloaded before any other engine subsystems
 	ResourceManager::Destroy();
 	AudioManager::Destroy();
 	PhysicEngine::Destroy();
@@ -118,44 +141,52 @@ void GameManager::Destroy(){
 }
 
 void GameManager::RunGameLoop(){
+	//If isRunning is not true then initialization either never happened or failed
+	//If it failed then this should never have been called in the first place
+	_ASSERT(isRunning == true);
+
 	Timer timer = Timer();
-	timer.Start(60U); //Start a 60FPS timer
+	timer.Start(60); //Start a 60FPS timer
 	//Main Game Loop
 	//If initialization was successful, isRunning will be true and the game loop will run
 	while(isRunning){
+		//Begin profiling the main game loop (only in Debug mode!)
+		#ifdef _DEBUG
+		Debug::StartProfiling("Main Game Loop");
+		#endif //_DEBUG
+
 		//Update the timer for this frame
 		//This should be the first thing that happens
 		timer.UpdateFrameTicks();
-
-		Debug::StartProfiling("Main Game Loop");
 
 		//Check all input for this frame
 		//If a quit event is triggered, PollInput will call GameManager::Stop()
 		//This should be the first thing that happens after updating the timer
 		InputManager::PollInput();
 
-		//Other things that need to happen here (no particular order)
-		//Run 'Update' on any custom game logic
-		//Run 'LateUpdate' on any custom game logic (if we decide to have a LateUpdate)
-
 		//Update all physics objects in the current scene
 		PhysicEngine::Update(timer.GetDeltaTime());
-
-		//Test and resolve collision
-		//Update animation
 
 		//Update the Audio Engine
 		AudioManager::Update();
 
-		//Render all renderable objects in the current scene
-		//Render the rendered frame to the window
+		//Render all renderable objects in the current scene and draw the rendered frame to the window
 		//This should be the last thing that happens before delaying the timer
 		RenderEngine::Render();
 
+		//Stop measuring the length of the game loop before the Timer delay
+		//Again, only in Debug mode!!!
+		#ifdef _DEBUG
 		Debug::EndProfiling("Main Game Loop");
+		#endif //_DEBUG
 
 		//Wait the appropriate amount of time before starting the next frame
 		//This should be the last thing that happens in the game loop
 		timer.Delay();
+
+		//Other things that need to happen in the main game loop (no particular order)
+		//Run 'Update' on any custom game logic (scripts)
+		//Test and resolve collision
+		//Update animation
 	}
 }

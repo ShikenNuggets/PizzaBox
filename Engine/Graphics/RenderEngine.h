@@ -1,11 +1,9 @@
-#ifndef RENDERER_H
-#define RENDERER_H
+#ifndef RENDER_ENGINE_H
+#define RENDER_ENGINE_H
 
-#include "../Object/GameObject.h"
-#include "Shader.h"
 #include "../Core/Window.h"
-#include "../Core/SceneManager.h"
-#include "../Graphics/Camera.h"
+#include "Shader.h"
+#include "../Math/Vector4.h"
 
 namespace Vault{ 
 	class RenderEngine{
@@ -14,21 +12,26 @@ namespace Vault{
 		static void Destroy();
 
 		static void Render();
-		static Vector2 GetSS();
-		
+
+		static Vector2 ScreenSize();
 	private:
+		RenderEngine() = delete;
+		RenderEngine(const RenderEngine&) = delete;
+		RenderEngine(RenderEngine&&) = delete;
+		RenderEngine& operator=(const RenderEngine&) = delete;
+		RenderEngine& operator=(RenderEngine&&) = delete;
+		~RenderEngine() = delete;
+
 		static Window* window;
-		static Camera* mainCamera;	//not the best place for it but for now!!!!
 		static Shader* shader;
 
-		static void SetClearColor(Vector3 color);
-		static void ClearScreen();
-		static void SetTexture(bool enabled);
-		static void UnbindTexture();
+		static Vector2 screenSize;
 
-		static float screenWidth;
-		static float screenHeight;
+		static void ClearScreen();
+		static void SetClearColor(Vector4 color);
+		//static void SetTexture(bool enabled);
+		//static void UnbindTexture();
 	};
 }
 
-#endif //!RENDERER_H
+#endif //!RENDER_ENGINE_H

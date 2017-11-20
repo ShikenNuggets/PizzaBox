@@ -9,7 +9,7 @@
 namespace Vault{
 	class Window{
 	public:
-		Window(const std::string name_ = "Vault Engine", const unsigned int width_ = 800, const unsigned int height_ = 600);
+		Window(const std::string& name_ = "Vault Engine", const unsigned int width_ = 800, const unsigned int height_ = 600);
 		~Window();
 
 		bool Initialize();

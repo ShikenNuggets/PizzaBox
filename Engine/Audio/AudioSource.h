@@ -24,14 +24,18 @@ namespace Vault{
 
 		void Update();
 		void PlayOnce();
+		void StopOnce();
 		void PlayContinuous();
 		void StopContinuous();
 	private:
 		std::string soundFile;
-		FMOD::Sound* sound;
 		SoundType soundType;
-
+		FMOD::Sound* sound;
+		std::vector<FMOD::Channel*> playingChannels;
 		std::vector<FMOD::Channel*> loopingChannels;
+
+		FMOD::Channel* Play(FMOD_MODE mode);
+		void StopAll();
 	};
 }
 

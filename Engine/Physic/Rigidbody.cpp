@@ -1,12 +1,21 @@
 #include "Rigidbody.h"
 
+#include "PhysicEngine.h"
+
 using namespace Vault;
 
-Rigidbody::Rigidbody(float mass_) : Component(), mass(mass_){}
+Rigidbody::Rigidbody(float mass_) : Component(), mass(mass_){
+	//Make sure that mass is positive
+	//If we decide that a mass of 0 is not allowed, change this to:
+	//ASSERT(mass > 0.0f);
+	_ASSERT(mass >= 0.0f);
+}
 
 Rigidbody::~Rigidbody(){}
 
 bool Rigidbody::Initialize(GameObject* go_){
+	_ASSERT(go_ != nullptr);
+
 	gameObject = go_;
 	return true;
 }
@@ -16,20 +25,26 @@ void Rigidbody::Destroy(){
 }
 
 void Rigidbody::Update(float deltaTime){
+	//Make sure deltaTime is greater than 0
+	_ASSERT(deltaTime >= 0.0f);
+
 	force = PhysicEngine::gravity * mass;
 
-	if(gameObject->GetTransform()->GetPosition().y < -8.0f){
-		velocity = Vector3(0.0f, 0.3f, 0.0f);	
+	if(gameObject->GetTransform()->GetPosition().y <= -8.0f){
+		velocity = Vector3(0.0f, 18.0f, 0.0f);	
 	}
 
-	if(gameObject->GetTransform()->GetPosition().y > 10.0f){
-		velocity = Vector3(0.0f, -0.3f, 0.0f);
+	if(gameObject->GetTransform()->GetPosition().y >= 10.0f){
+		//velocity = Vector3(0.0f, -3.0f, 0.0f);
 	}
 
 	acceleration = force / mass;
-	velocity += acceleration * (deltaTime * deltaTime);
-	gameObject->GetTransform()->SetPosition(gameObject->GetTransform()->GetPosition() + velocity);
+	
+	Vector3 translation = velocity * deltaTime + ((acceleration * deltaTime * deltaTime) / 2);
+	velocity += acceleration * deltaTime;
+	gameObject->GetTransform()->SetPosition(gameObject->GetTransform()->GetPosition() + translation);
 }
+
 Vector3 Rigidbody::GetVelocity() {
 	return velocity;
 }

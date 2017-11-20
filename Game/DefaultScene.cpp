@@ -1,4 +1,6 @@
 #include "DefaultScene.h"
+
+#include "../Engine/Graphics/Camera.h"
 #include "../Engine/Graphics/MeshRender.h"
 #include "../Engine/Physic/Rigidbody.h"
 #include "../Engine/Audio/AudioListener.h"
@@ -16,7 +18,6 @@ bool DefaultScene::Initialize(){
 	Vault::ResourceManager::AddResource("skull", new Vault::Model("Resources/Models/skull.obj"));
 	//Init Game Objects
 	gameObjectList.push_back(new Vault::GameObject());
-	gameObjectList[0]->AddComponent(new Vault::Camera());
 	gameObjectList[0]->GetTransform()->SetPosition(Vault::Vector3(0.0f, 0.0f, 20.0f));
 	gameObjectList[0]->GetComponent<Vault::Camera>()->SetRenderMode(Vault::Camera::RenderMode::Perspective);
 
@@ -32,4 +33,13 @@ bool DefaultScene::Initialize(){
 	return true;
 }
 
-void DefaultScene::Destroy(){}
+void DefaultScene::Destroy(){
+	for(Vault::GameObject* go : gameObjectList){
+		go->Destroy();
+		delete go;
+		go = nullptr;
+	}
+
+	gameObjectList.clear();
+	gameObjectList.shrink_to_fit();
+}

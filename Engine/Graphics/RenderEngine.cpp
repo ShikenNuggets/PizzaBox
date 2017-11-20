@@ -1,30 +1,28 @@
 #include "RenderEngine.h"
 
-#include "../Core/Scene.h"
 #include "../Core/SceneManager.h"
-#include "../Core/GameManager.h"
 #include "../Graphics/MeshRender.h"
+#include "../Graphics/Camera.h"
+#include "../Core/GameManager.h"
 
 using namespace Vault;
 
-//Initialize Static Variables Here
+//Initialize static variables here
 Window* RenderEngine::window = nullptr;
 Shader* RenderEngine::shader = nullptr;
-Camera* RenderEngine::mainCamera = nullptr;
-float RenderEngine::screenWidth = 800;
-float RenderEngine::screenHeight = 600;
+Vector2 RenderEngine::screenSize = Vector2(800.0f, 600.0f);
 
 bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_){
-	screenWidth = static_cast<float>(screenWidth_);
-	screenHeight = static_cast<float>(screenHeight_);
-
 	//Create and initialize a Window
-	window = new Window(GameManager::Name(), screenWidth, screenHeight);
+	window = new Window(GameManager::Name(), screenWidth_, screenHeight_);
 	if(window->Initialize() == false){
-		std::cout << "Error: Window could not be initialized!" << std::endl;
+		Debug::LogError("Window could not be initialized!");
 		return false;
 	}
 
+	screenSize = Vector2(static_cast<float>(screenWidth_), static_cast<float>(screenHeight_));
+	
+	//Set OpenGL stuff
 	glFrontFace(GL_CCW);
 	glCullFace(GL_BACK);
 	glEnable(GL_CULL_FACE);
@@ -32,15 +30,26 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 
 	glEnable(GL_DEPTH_CLAMP);
 	glEnable(GL_TEXTURE_2D);
+
+	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+
+	//Set the clear color to gray if we're in the Debug configuration
+	#ifdef _DEBUG
 	glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
-	
-	shader = new Shader("Resources/Shaders/phongVert.glsl", "Resources/Shaders/phongFrag.glsl", 
-		3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
+	#endif //_DEBUG
+
+	//Create the shader
+	shader = new Shader("Resources/Shaders/phongVert.glsl", "Resources/Shaders/phongFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
 
 	return true;
 }
 
 void RenderEngine::Destroy(){
+	if(shader != nullptr){
+		delete shader;
+		shader = nullptr;
+	}
+
 	if(window != nullptr){
 		window->Destroy();
 		delete window;
@@ -51,40 +60,38 @@ void RenderEngine::Destroy(){
 void RenderEngine::Render(){
 	ClearScreen();
 
-	Scene* currentScene = SceneManager::CurrentScene();
-	std::vector<Camera*> tmpCams = std::vector<Camera*>();
+	//Try to find a camera in the scene
+	Camera* mainCamera = SceneManager::CurrentScene()->GetComponentInScene<Camera>();
+	//If we didn't find one then don't bother rendering anything
+	if(mainCamera == nullptr){
+		return;
+	}
 
-	for (GameObject* go : currentScene->gameObjectList) {
-		tmpCams = go->GetComponentsInFamily<Camera>();
-		for (Camera* cam : tmpCams) {
-			if (cam->GetEnable()) {
-				mainCamera = cam;
-				
-			}
-		}
-		if (mainCamera != nullptr) {
-			break;
+	//Loop through all MeshRender's in the scene and render them (if they're enabled)
+	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
+	for(MeshRender* mr : mrList){
+		if(mr->GetEnable()){
+			mr->Render(shader, mainCamera);
 		}
 	}
-	std::vector<MeshRender*> mrList = std::vector<MeshRender*>();	
-	for(GameObject* go : currentScene->gameObjectList){
-		mrList = go->GetComponentsInFamily<MeshRender>();
-		for(MeshRender* mr : mrList){
-			if (mr->GetEnable()) {
-				mr->Render(shader, mainCamera);
-			}
-		}
-	}
-	//Render the rendered frame to the window
+
+	//Update the window to show the new rendered frame
 	window->UpdateWindow();
 }
-Vector2 RenderEngine::GetSS() {
-	return Vector2(screenWidth, screenHeight);
+
+Vector2 RenderEngine::ScreenSize(){
+	return screenSize;
 }
+
 void RenderEngine::ClearScreen(){
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
+void RenderEngine::SetClearColor(Vector4 color){
+	glClearColor(color.x, color.y, color.z, color.w);
+}
+
+/*
 void RenderEngine::SetTexture(bool enabled){
 	if(enabled){
 		glEnable(GL_TEXTURE_2D);
@@ -96,7 +103,4 @@ void RenderEngine::SetTexture(bool enabled){
 void RenderEngine::UnbindTexture(){
 	glBindTexture(GL_TEXTURE_2D, 0);
 }
-
-void RenderEngine::SetClearColor(Vector3 color){
-	glClearColor(color.x, color.y, color.z, 1.0f);
-}
+*/

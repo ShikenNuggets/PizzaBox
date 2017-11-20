@@ -1,14 +1,7 @@
 #ifndef AUDIO_MANAGER_H
 #define AUDIO_MANAGER_H
 
-#include <iostream>
-#include <vector>
-
-#include <fmod.hpp>
 #include <fmod_studio.hpp>
-
-#include "AudioSource.h"
-#include "AudioListener.h"
 
 namespace Vault{
 	class AudioManager{
@@ -23,6 +16,13 @@ namespace Vault{
 	private:
 		static FMOD::Studio::System* studioSystem;
 		static FMOD::System* system;
+
+		AudioManager() = delete;
+		AudioManager(const AudioManager&) = delete;
+		AudioManager(AudioManager&&) = delete;
+		AudioManager& operator=(const AudioManager&) = delete;
+		AudioManager& operator=(AudioManager&&) = delete;
+		~AudioManager() = delete;
 	};
 }
 

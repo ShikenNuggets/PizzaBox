@@ -1,49 +1,58 @@
 #include "Profiler.h"
 
 #include <chrono>
-#include <cmath>
-
-#include <SDL.h>
+#include <algorithm>
 
 #include "Debug.h"
 
 using namespace Vault;
 
-Profiler::Profiler(std::string name_) : name(name_), startTime(0), times(std::vector<float>()), isProfiling(false){
+Profiler::Profiler(std::string name_) : name(name_), startTime(0), times(std::vector<double>()), isProfiling(false){
 }
 
 Profiler::~Profiler(){
-	float totalTime = 0;
+	double totalTime = 0;
 
-	for(float t : times){
+	//Remove the highest and the lowest times before calculating the average
+	//This algorithm is pretty slow so I would only recommend doing it if you REALLY need it
+	//if(times.size() < 100){
+	//	times.erase(std::min_element(times.begin(), times.end()));
+	//	times.erase(std::max_element(times.begin(), times.end()));
+	//}else{
+	//	int fivePercent = times.size() / 20;
+
+		//Erase the highest and lowest 5 percent
+	//	for(int i = 0; i < fivePercent; i++){
+	//		times.erase(std::min_element(times.begin(), times.end()));
+	//		times.erase(std::max_element(times.begin(), times.end()));
+	//	}
+	//}
+
+	for(double t : times){
 		totalTime += t;
 	}
 
-	float averageTime = totalTime / static_cast<float>(times.size());
+	double averageTime = totalTime / static_cast<double>(times.size());
 
 	Debug::Log("Average Time for " + name + ": " + std::to_string(averageTime) + " ms");
 	Debug::Log("Number of times " + name + " was ran: " + std::to_string(times.size()));
 }
 
 void Profiler::StartProfiling(){
-	if(isProfiling){
-		return;
-	}
+	//Make sure we're not profiling
+	_ASSERT(!isProfiling);
 
 	startTime = std::chrono::high_resolution_clock::now().time_since_epoch().count();
 
 	isProfiling = true;
 }
 
-float Profiler::EndProfiling(){
-	if(!isProfiling){
-		return 0.0f;
-	}
+double Profiler::EndProfiling(){
+	//Make sure we ARE profiling
+	_ASSERT(isProfiling);
 
 	long long currentTime = std::chrono::high_resolution_clock::now().time_since_epoch().count();
-	float timeTaken = static_cast<float>(currentTime - startTime) / 1000000.0f; //Converts the change in time to milliseconds
-
-	//Debug::Log(std::to_string(timeTaken));
+	double timeTaken = static_cast<double>(currentTime - startTime) / 1000000.0f; //Converts the change in time to milliseconds
 
 	times.push_back(timeTaken);
 
