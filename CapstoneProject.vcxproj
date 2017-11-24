@@ -232,6 +232,8 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\Script\Script.cpp" />
+    <ClCompile Include="Engine\Script\ScriptManager.cpp" />
     <ClCompile Include="Engine\Tools\Debug.cpp" />
     <ClCompile Include="Engine\Audio\AudioListener.cpp" />
     <ClCompile Include="Engine\Audio\AudioManager.cpp" />
@@ -267,6 +269,8 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Resource\Resource.h" />
+    <ClInclude Include="Engine\Script\Script.h" />
+    <ClInclude Include="Engine\Script\ScriptManager.h" />
     <ClInclude Include="Engine\Tools\Debug.h" />
     <ClInclude Include="Engine\Audio\AudioListener.h" />
     <ClInclude Include="Engine\Audio\AudioManager.h" />
