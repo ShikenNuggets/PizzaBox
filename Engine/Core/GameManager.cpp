@@ -92,6 +92,12 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
+	//Initialize the ScriptManager
+	if(ScriptManager::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "ScriptManager could not be initialized!");
+		return false;
+	}
+
 	//Initialize the SceneManager
 	//Since this needs to be the first engine subsystem we unload, it should be the last one we load
 	if(SceneManager::Initialize() == false){
@@ -138,6 +144,7 @@ void GameManager::Destroy(){
 	}
 
 	SceneManager::Destroy(); //SceneManager needs to be unloaded before any other engine subsystems
+	ScriptManager::Destroy();
 	AudioManager::Destroy();
 	PhysicEngine::Destroy();
 	InputManager::Destroy();
@@ -169,6 +176,9 @@ void GameManager::RunGameLoop(){
 		//If a quit event is triggered, PollInput will call GameManager::Stop()
 		//This should be the first thing that happens after updating the timer
 		InputManager::PollInput();
+
+		//Update Custom Game Logic
+		ScriptManager::Update(timer.GetDeltaTime());
 
 		//Update all physics objects in the current scene
 		PhysicEngine::Update(timer.GetDeltaTime());

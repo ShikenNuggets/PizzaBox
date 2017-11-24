@@ -4,14 +4,15 @@
 #include "../Object/Component.h"
 
 namespace Vault{
-	class Script : Component{
+	class Script : public Component{
+	public:
 		Script();
 		~Script();
 
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		virtual void Update() = 0;
+		virtual void Update(float deltaTime_) = 0;
 	};
 }
 
