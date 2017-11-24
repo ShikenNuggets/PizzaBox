@@ -35,6 +35,7 @@
     <ClCompile Include="Engine\Graphics\Model.cpp" />
     <ClCompile Include="Engine\Script\ScriptManager.cpp" />
     <ClCompile Include="Engine\Script\Script.cpp" />
+    <ClCompile Include="Game\Scripts\CharacterController.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -79,5 +80,6 @@
     <ClInclude Include="Engine\Graphics\Model.h" />
     <ClInclude Include="Engine\Script\ScriptManager.h" />
     <ClInclude Include="Engine\Script\Script.h" />
+    <ClInclude Include="Game\Scripts\CharacterController.h" />
   </ItemGroup>
 </Project>
