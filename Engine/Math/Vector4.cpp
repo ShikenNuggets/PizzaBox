@@ -125,9 +125,9 @@ Vector4 Vector4::Normalized(const Vector4& v_){
 
 std::string Vector4::ToString() {
 	std::string results = std::to_string(x);
-	results + ", " + std::to_string(y);
-	results + ", " + std::to_string(z);
-	results + ", " + std::to_string(w);
+	results += ", " + std::to_string(y);
+	results += ", " + std::to_string(z);
+	results += ", " + std::to_string(w);
 	return results;
 }
 

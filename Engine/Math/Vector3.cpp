@@ -105,8 +105,8 @@ Vector3 Vector3::Normalized(const Vector3& v_){
 
 std::string Vector3::ToString() {
 	std::string results = std::to_string(x);
-	results + ", " + std::to_string(y);
-	results + ", " + std::to_string(z);
+	results += ", " + std::to_string(y);
+	results += ", " + std::to_string(z);
 	return results;
 }
 
