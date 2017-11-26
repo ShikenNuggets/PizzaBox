@@ -36,4 +36,12 @@ void CharacterController::Update(float deltaTime_){
 		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
 		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(0.0f, 20.0f * deltaTime_, 0.0f));
 	}
+
+	if(Vault::InputManager::GetKeyHeld(SDLK_q)){
+		gameObject->GetTransform()->SetRotation(90.0f, Vault::Vector3(0.0f, 1.0f, 0.0f));
+	}
+
+	if(Vault::InputManager::GetKeyHeld(SDLK_e)){
+		gameObject->GetTransform()->SetRotation(-90.0f, Vault::Vector3(0.0f, 1.0f, 0.0f));
+	}
 }

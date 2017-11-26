@@ -103,6 +103,30 @@ Vector3 Vector3::Normalized(const Vector3& v_){
 	return v_.Normalized();
 }
 
+Vector3 Vector3::RotateOnX(float angle, Vector3 v_){
+	float vCos = cos(VaultMath::ConvertToRadians(angle));
+	float vSin = sin(VaultMath::ConvertToRadians(angle));
+	v_.y = (v_.y * vCos) - (v_.z * vSin);
+	v_.z = (v_.z * vCos) - (v_.y * vSin);
+	return v_;
+}
+
+Vector3 Vector3::RotateOnY(float angle, Vector3 v_){
+	float vCos = cos(VaultMath::ConvertToRadians(angle));
+	float vSin = sin(VaultMath::ConvertToRadians(angle));
+	v_.x = (v_.x * vCos) - (v_.z * vSin);
+	v_.z = (v_.z * vCos) - (v_.x * vSin);
+	return v_;
+}
+
+Vector3 Vector3::RotateOnZ(float angle, Vector3 v_){
+	float vCos = cos(VaultMath::ConvertToRadians(angle));
+	float vSin = sin(VaultMath::ConvertToRadians(angle));
+	v_.x = (v_.x * vCos) - (v_.y * vSin);
+	v_.y = (v_.y * vCos) - (v_.x * vSin);
+	return v_;
+}
+
 std::string Vector3::ToString() {
 	std::string results = std::to_string(x);
 	results += ", " + std::to_string(y);
