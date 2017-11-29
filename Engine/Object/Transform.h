@@ -18,6 +18,7 @@ namespace Vault{
 		Vector3 GetForward();
 		Vector3 GetUp();
 		Vector3 GetRight();
+		float GetAngle();
 
 		void SetPosition(const Vector3& position_);
 		void SetPosition(const float x, const float y, const float z);

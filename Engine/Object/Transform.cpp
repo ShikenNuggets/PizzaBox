@@ -1,4 +1,5 @@
 #include "Transform.h"
+#include "../Math/Matrix3.h"
 
 using namespace Vault;
 
@@ -17,24 +18,39 @@ Matrix4 Transform::GetTransformation(){
 	const float magnitude = sqrt(rotation.x * rotation.x) + (rotation.y * rotation.y) + (rotation.z * rotation.z);
 	if(magnitude >= VaultMath::NearZero() || magnitude <= -VaultMath::NearZero()){
 		rotationMatrix = MatrixMath::Rotate(angle, rotation);
-
-		////rotation affect to the Forward vector
-		//SetForward(cos(VaultMath::ConvertToRadians(angle * rotation.y)) * cos(VaultMath::ConvertToRadians(angle * rotation.x)),
-		//	sin(VaultMath::ConvertToRadians(angle * rotation.x)),
-		//	sin(VaultMath::ConvertToRadians(angle * rotation.y)) * cos(VaultMath::ConvertToRadians(angle * rotation.x)));
-		////rotation affect to the Right vector
-		//if (rotation.y > 0) {
-		//	SetRight(Vector3::RotateOnY(angle, right));
-		//}
-		//if (rotation.z  > 0) {
-		//	SetRight(Vector3::RotateOnZ(angle, right));
-
-		//}
-		//if (rotation.x  > 0) {
-		//	SetRight(Vector3::RotateOnX(angle, right));
-		//}
-		////rotation affect to the Up vector
-		//SetUp(VaultMath::Cross(right, forward).Normalized());
+		//rotation for directional vector
+		Matrix4 MY = Matrix4(
+			cos(VaultMath::ConvertToRadians(angle * rotation.y)), -sin(VaultMath::ConvertToRadians(angle * rotation.y)), 0, 0,
+			sin(VaultMath::ConvertToRadians(angle * rotation.y)), cos(VaultMath::ConvertToRadians(angle * rotation.y)), 0, 0,
+			0, 0, 1, 0,
+			0, 0, 0, 1
+		);
+		Matrix4 MP = Matrix4(
+			cos(VaultMath::ConvertToRadians(angle * rotation.x)), 0, sin(VaultMath::ConvertToRadians(angle * rotation.x)), 0,
+			0, 1, 0, 0,
+			-sin(VaultMath::ConvertToRadians(angle * rotation.x)), 0, cos(VaultMath::ConvertToRadians(angle * rotation.x)), 0,
+			0, 0, 0, 1
+		);
+		Matrix4 MR = Matrix4(
+			1, 0, 0, 0,
+			0, cos(VaultMath::ConvertToRadians(angle * rotation.z)), -sin(VaultMath::ConvertToRadians(angle * rotation.z)), 0,
+			0, sin(VaultMath::ConvertToRadians(angle * rotation.z)), cos(VaultMath::ConvertToRadians(angle * rotation.z)), 0,
+			0, 0, 0, 1
+		);
+		Matrix4 M = (MP * MR) * MY;
+		//rotation affect to the Forward vector
+		float xp = (M[0] * forward.x + M[4] * forward.y + M[8] * forward.z);
+		float yp = (M[1] * forward.x + M[5] * forward.y + M[9] * forward.z);
+		float zp = (M[2] * forward.x + M[6] * forward.y + M[10] * forward.z);
+		SetForward(xp, yp, zp);
+		//rotation affect to the Right vector
+		float xo = (M[0] * right.x + M[4] * right.y + M[8] * right.z);
+		float yo = (M[1] * right.x + M[5] * right.y + M[9] * right.z);
+		float zo = (M[2] * right.x + M[6] * right.y + M[10] * right.z);
+		SetRight(xo, yo, zo);
+		//rotation affect to the Up vector
+		SetUp(VaultMath::Normalize(VaultMath::Cross(forward, right)));
+		
 	}
 
 	//Scale Matrix
@@ -66,7 +82,9 @@ Vector3 Transform::GetUp(){
 Vector3 Transform::GetRight(){ 
 	return right;
 }
-
+float Transform::GetAngle() {
+	return angle;
+}
 void Transform::SetPosition(const Vector3& postion_){
 	position = postion_;
 }

@@ -36,7 +36,12 @@ Matrix4& Camera::GetProjectionMatrix(){
 
 Matrix4 Camera::GetViewMatrix() const{
 	gameObject->GetTransform()->GetTransformation();
-
+	std::cout << "Camera Vetor" << std::endl;
+	std::cout << "Position: " << gameObject->GetTransform()->GetPosition().ToString() << std::endl;
+	std::cout << "Forward: " << gameObject->GetTransform()->GetForward().ToString() << std::endl;
+	std::cout << "Right:   " << gameObject->GetTransform()->GetRight().ToString() << std::endl;
+	std::cout << "Up:      " << gameObject->GetTransform()->GetUp().ToString()<< "\n" << std::endl;
+	std::cout << "--------------------------------------------" << std::endl;
 	return MatrixMath::LookAt(gameObject->GetTransform()->GetPosition(), 
 							  gameObject->GetTransform()->GetPosition() + gameObject->GetTransform()->GetForward(), 
 							  gameObject->GetTransform()->GetUp());
@@ -57,6 +62,4 @@ void Camera::SetRenderMode(RenderMode switchMode) {
 	}else if(renderMode == RenderMode::Perspective){
 		projectionMatrix = perspective;
 	}
-
-	//UpdateCameraVectors();
 }

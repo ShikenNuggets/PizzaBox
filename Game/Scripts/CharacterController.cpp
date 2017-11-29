@@ -38,10 +38,13 @@ void CharacterController::Update(float deltaTime_){
 	}
 
 	if(Vault::InputManager::GetKeyHeld(SDLK_q)){
-		gameObject->GetTransform()->SetRotation(90.0f, Vault::Vector3(0.0f, 1.0f, 0.0f));
+		std::cout << "----------------------They killed me right here---------------------" << std::endl;
+		float currentAngle = gameObject->GetTransform()->GetAngle();
+		gameObject->GetTransform()->SetRotation(currentAngle + 90.0f, Vault::Vector3(0.0f, 1.0f, 0.0f));
 	}
 
 	if(Vault::InputManager::GetKeyHeld(SDLK_e)){
-		gameObject->GetTransform()->SetRotation(-90.0f, Vault::Vector3(0.0f, 1.0f, 0.0f));
+		float currentAngle = gameObject->GetTransform()->GetAngle();
+		gameObject->GetTransform()->SetRotation(currentAngle - 90.0f, Vault::Vector3(0.0f, 1.0f, 0.0f));
 	}
 }
