@@ -7,12 +7,18 @@ namespace Vault{
 	class Script : public Component{
 	public:
 		Script();
-		~Script();
+		virtual ~Script();
 
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
+		bool HasStarted();
+
+		virtual void OnStart();
 		virtual void Update(float deltaTime_) = 0;
+		virtual void OnDestroy() = 0;
+	private:
+		bool hasStarted;
 	};
 }
 

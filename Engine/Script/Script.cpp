@@ -4,7 +4,7 @@
 
 using namespace Vault;
 
-Script::Script() : Component(){
+Script::Script() : Component(), hasStarted(false){
 }
 
 Script::~Script(){
@@ -17,4 +17,13 @@ bool Script::Initialize(GameObject* go_){
 }
 
 void Script::Destroy(){
+	OnDestroy();
+}
+
+void Script::OnStart(){
+	hasStarted = true;
+}
+
+bool Script::HasStarted(){
+	return hasStarted;
 }

@@ -19,6 +19,10 @@ void ScriptManager::Update(float deltaTime_){
 
 	for(Script* script : scriptList){
 		if(script->GetEnable()){
+			if(!script->HasStarted()){
+				script->OnStart();
+			}
+
 			script->Update(deltaTime_);
 		}
 	}

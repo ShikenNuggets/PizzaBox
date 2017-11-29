@@ -3,8 +3,13 @@
 #include "../../Engine/Tools/Debug.h"
 #include "../../Engine/Object/GameObject.h"
 #include "../../Engine/Core/InputManager.h"
+#include "../../Engine/Tools/Debug.h"
 
 using namespace GamePackage;
+
+void CharacterController::OnStart(){
+	Script::OnStart();
+}
 
 void CharacterController::Update(float deltaTime_){
 	if(Vault::InputManager::GetKeyHeld(SDLK_w)){
@@ -44,4 +49,7 @@ void CharacterController::Update(float deltaTime_){
 	if(Vault::InputManager::GetKeyHeld(SDLK_e)){
 		gameObject->GetTransform()->SetRotation(-90.0f, Vault::Vector3(0.0f, 1.0f, 0.0f));
 	}
+}
+
+void CharacterController::OnDestroy(){
 }
