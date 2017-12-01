@@ -66,7 +66,6 @@ void RenderEngine::Render(){
 	if(mainCamera == nullptr){
 		return;
 	}
-
 	//Loop through all MeshRender's in the scene and render them (if they're enabled)
 	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
 	for(MeshRender* mr : mrList){

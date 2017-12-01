@@ -61,6 +61,7 @@ void MeshRender::Render(Shader* shader, Camera* camera){
 	Vector3 lightPos = Vector3(0.0f, 15.0f, 20.0f);
 	glUniform3fv(lightPosID, 1, lightPos);
 
+
 	for(Mesh* mesh : model->subMesh){
 		mesh->Render();
 	}

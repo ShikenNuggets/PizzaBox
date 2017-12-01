@@ -3,7 +3,8 @@
 
 using namespace Vault;
 
-Transform::Transform(Vector3 pos, Vector3 rot, Vector3 scale) : position(pos), rotation(rot), scale(scale), angle(0.0f), forward(Vector3(0.0f, 0.0f, -1.0f)), up(Vector3(0.0f, 1.0f, 0.0f)), right(Vector3(1.0f, 0.0f, 0.0f)){
+Transform::Transform(Vector3 pos, Vector3 rot, Vector3 scale) : position(pos), rotation(rot), scale(scale), angle(0.0f), 
+	forward(Vector3(0.0f, 0.0f, -1.0f)), up(Vector3(0.0f, 1.0f, 0.0f)), right(Vector3(1.0f, 0.0f, 0.0f)){
 }
 
 Transform::~Transform(){}
@@ -19,25 +20,28 @@ Matrix4 Transform::GetTransformation(){
 	if(magnitude >= VaultMath::NearZero() || magnitude <= -VaultMath::NearZero()){
 		rotationMatrix = MatrixMath::Rotate(angle, rotation);
 		//rotation for directional vector
+		// Yaw Matrix
 		Matrix4 MY = Matrix4(
 			cos(VaultMath::ConvertToRadians(angle * rotation.y)), -sin(VaultMath::ConvertToRadians(angle * rotation.y)), 0, 0,
 			sin(VaultMath::ConvertToRadians(angle * rotation.y)), cos(VaultMath::ConvertToRadians(angle * rotation.y)), 0, 0,
 			0, 0, 1, 0,
 			0, 0, 0, 1
 		);
+		// Pitch Matrix
 		Matrix4 MP = Matrix4(
 			cos(VaultMath::ConvertToRadians(angle * rotation.x)), 0, sin(VaultMath::ConvertToRadians(angle * rotation.x)), 0,
 			0, 1, 0, 0,
 			-sin(VaultMath::ConvertToRadians(angle * rotation.x)), 0, cos(VaultMath::ConvertToRadians(angle * rotation.x)), 0,
 			0, 0, 0, 1
 		);
+		// Roll Matrix 
 		Matrix4 MR = Matrix4(
 			1, 0, 0, 0,
 			0, cos(VaultMath::ConvertToRadians(angle * rotation.z)), -sin(VaultMath::ConvertToRadians(angle * rotation.z)), 0,
 			0, sin(VaultMath::ConvertToRadians(angle * rotation.z)), cos(VaultMath::ConvertToRadians(angle * rotation.z)), 0,
 			0, 0, 0, 1
 		);
-		Matrix4 M = (MP * MR) * MY;
+		Matrix4 M = MR *  MP * MY;
 		//rotation affect to the Forward vector
 		float xp = (M[0] * forward.x + M[4] * forward.y + M[8] * forward.z);
 		float yp = (M[1] * forward.x + M[5] * forward.y + M[9] * forward.z);
@@ -55,7 +59,7 @@ Matrix4 Transform::GetTransformation(){
 
 	//Scale Matrix
 	Matrix4 scaleMatrix = MatrixMath::Scale(scale);
-
+	
 	return (positionMatrix * (rotationMatrix * scaleMatrix));
 }
 
