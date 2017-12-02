@@ -6,6 +6,7 @@
 
 #include <fmod.hpp>
 
+#include "AudioResource.h"
 #include "../Object/Component.h"
 
 namespace Vault{
@@ -16,7 +17,7 @@ namespace Vault{
 			AUDIOSOURCE_3D
 		};
 
-		AudioSource(std::string file_, SoundType soundType_ = SoundType::AUDIOSOURCE_3D);
+		AudioSource(std::string file_, SoundType type_ = SoundType::AUDIOSOURCE_3D);
 		~AudioSource();
 
 		bool Initialize(GameObject* go_) override;
@@ -30,7 +31,7 @@ namespace Vault{
 	private:
 		std::string soundFile;
 		SoundType soundType;
-		FMOD::Sound* sound;
+		AudioResource* sound;
 		std::vector<FMOD::Channel*> playingChannels;
 		std::vector<FMOD::Channel*> loopingChannels;
 

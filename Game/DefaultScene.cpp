@@ -4,6 +4,7 @@
 #include "../Engine/Graphics/MeshRender.h"
 #include "../Engine/Physic/Rigidbody.h"
 #include "../Engine/Audio/AudioListener.h"
+#include "../Engine/Audio/AudioSource.h"
 #include "Scripts/CharacterController.h"
 
 using namespace GamePackage;
@@ -25,6 +26,7 @@ bool DefaultScene::Initialize(){
 	gameObjectList.push_back(new Vault::GameObject());
 	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, 0.0f, 0.0f);
 	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("SkullModel"));
+	//gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::AudioSource("HitSFX"));
 
 	gameObjectList.push_back(new Vault::GameObject());
 	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, 10.0f, 0.0f);
@@ -44,8 +46,8 @@ bool DefaultScene::Initialize(){
 	}
 
 	//Initialize all GameObjects
-	for(unsigned int i = 0; i < gameObjectList.size(); i++){
-		gameObjectList[i]->Initialize();
+	for(Vault::GameObject* go : gameObjectList){
+		go->Initialize();
 	}
 
 	return true;

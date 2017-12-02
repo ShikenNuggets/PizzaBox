@@ -7,8 +7,7 @@
 
 using namespace Vault;
 
-Texture::Texture(std::string filePath) : Resource(){
-	fileName = filePath;
+Texture::Texture(std::string filePath) : Resource(filePath){
 }
 
 Texture::~Texture(){}

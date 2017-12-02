@@ -5,8 +5,7 @@
 
 using namespace Vault;
 
-Model::Model(std::string filePath_) : Resource() {
-	fileName = filePath_;
+Model::Model(std::string filePath_) : Resource(filePath_){
 }
 
 Model::~Model(){
