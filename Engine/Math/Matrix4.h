@@ -1,6 +1,8 @@
 #ifndef VAULT_MATH_MATRIX_4_H
 #define VAULT_MATH_MATRIX_4_H
 
+#include "Vector4.h"
+
 namespace Vault{
 	//Column Major Order
 	//[00][04][08][12]
@@ -50,6 +52,22 @@ namespace Vault{
 				(m[0 * 4 + 1] * n[3 * 4 + 0]) + (m[1 * 4 + 1] * n[3 * 4 + 1]) + (m[2 * 4 + 1] * n[3 * 4 + 2]) + (m[3 * 4 + 1] * n[3 * 4 + 3]),
 				(m[0 * 4 + 2] * n[3 * 4 + 0]) + (m[1 * 4 + 2] * n[3 * 4 + 1]) + (m[2 * 4 + 2] * n[3 * 4 + 2]) + (m[3 * 4 + 2] * n[3 * 4 + 3]),
 				(m[0 * 4 + 3] * n[3 * 4 + 0]) + (m[1 * 4 + 3] * n[3 * 4 + 1]) + (m[2 * 4 + 3] * n[3 * 4 + 2]) + (m[3 * 4 + 3] * n[3 * 4 + 3]));
+		}
+
+		inline  Vector3 operator* (const Vector3& v) const {
+			 float x = v.x * m[0] + v.y * m[4] + v.z * m[8]  + 1.0f * m[12];
+			 float y = v.x * m[1] + v.y * m[5] + v.z * m[9]  + 1.0f * m[13];
+			 float z = v.x * m[2] + v.y * m[6] + v.z * m[10] + 1.0f * m[14];
+			 float w = v.x * m[3] + v.y * m[7] + v.z * m[11] + 1.0f * m[15];
+			 return Vector3(x, y, z);
+		}
+
+		inline Vector4 operator* (const Vector4& v) const{
+			float x  =  v.x * m[0] + v.y * m[4] + v.z * m[8]  + v.w * m[12];
+			float y  =  v.x * m[1] + v.y * m[5] + v.z * m[9]  + v.w * m[13];
+			float z  =  v.x * m[2] + v.y * m[6] + v.z * m[10] + v.w * m[14];
+			float w  =  v.x * m[3] + v.y * m[7] + v.z * m[11] + v.w * m[15];
+			return Vector4(x,y,z,w);
 		}
 
 		/// These allow me convert from type Matrix to const float * without issues

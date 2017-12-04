@@ -38,24 +38,24 @@ void CharacterController::Update(float deltaTime_){
 	}
 
 	if(Vault::InputManager::GetKeyHeld(SDLK_q)){
-		float currentAngle = gameObject->GetTransform()->GetAngle();
-		gameObject->GetTransform()->SetRotation(currentAngle + 90.0f * deltaTime_, Vault::Vector3(0.0f, 1.0f, 0.0f));
+		Vault::Vector3 currentRotation = gameObject->GetTransform()->GetRotation();
+		gameObject->GetTransform()->SetRotation(Vault::Vector3(0.0f, 90.0f, 0.0f));
 	}
 
 	if(Vault::InputManager::GetKeyHeld(SDLK_e)){
-		float currentAngle = gameObject->GetTransform()->GetAngle();
-		gameObject->GetTransform()->SetRotation(currentAngle - 90.0f * deltaTime_, Vault::Vector3(0.0f, 1.0f, 0.0f));
+		Vault::Vector3 currentRotation = gameObject->GetTransform()->GetRotation();
+		gameObject->GetTransform()->SetRotation(Vault::Vector3(90.0f, 0.0f, 0.0f));
 	}
 
-	if (Vault::InputManager::GetKeyUp(SDLK_q)) {
-		float currentAngle = gameObject->GetTransform()->GetAngle();
-		gameObject->GetTransform()->SetRotation(currentAngle, Vault::Vector3(0.0f, 1.0f, 0.0f));
+	if(Vault::InputManager::GetKeyHeld(SDLK_m)){
+		Vault::Vector3 currentRotation = gameObject->GetTransform()->GetRotation();
+		gameObject->GetTransform()->SetRotation(Vault::Vector3(0.0f, 0.0f, 90.0f));
 	}
 
-	if (Vault::InputManager::GetKeyUp(SDLK_e)) {
-		float currentAngle = gameObject->GetTransform()->GetAngle();
-		gameObject->GetTransform()->SetRotation(currentAngle, Vault::Vector3(0.0f, 1.0f, 0.0f));
+	if(Vault::InputManager::GetKeyHeld(SDLK_p)){
+		gameObject->GetTransform()->SetRotation(Vault::Vector3(0.0f, 0.0f, 0.0f));
 	}
+
 	if (Vault::InputManager::GetKeyUp(SDLK_f)) {
 		std::cout << "Camera Vetor" << std::endl;
 		std::cout << "Position: " << gameObject->GetTransform()->GetPosition().ToString() << std::endl;
@@ -64,11 +64,5 @@ void CharacterController::Update(float deltaTime_){
 		std::cout << "Up:      " << gameObject->GetTransform()->GetUp().ToString() << "\n" << std::endl;
 		std::cout << "--------------------------------------------" << std::endl;
 	}
-
-	//--------------------Test---------------------
-	Vault::Debug::DrawRayCast(gameObject->GetTransform()->GetRight());
-	Vault::Debug::DrawRayCast(gameObject->GetTransform()->GetForward());
-	Vault::Debug::DrawRayCast(gameObject->GetTransform()->GetUp());
-	//-----------------------------------------------
 }
 

@@ -16,6 +16,7 @@ bool Game::Initialize(){
 	//Add resources to the ResourceManager
 	Vault::ResourceManager::AddResource("SkullModel", new Vault::Model("Resources/Models/skull.obj"));
 	Vault::ResourceManager::AddResource("CubeModel", new Vault::Model("Resources/Models/cube.obj"));
+	Vault::ResourceManager::AddResource("SphereModel", new Vault::Model("Resources/Models/sphere.obj"));
 
 	//Add scenes to the SceneManager
 	Vault::SceneManager::AddScene(new DefaultScene());
