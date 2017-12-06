@@ -20,9 +20,7 @@ Matrix4 Transform::GetTransformation(){
 	Matrix4 positionMatrix = MatrixMath::Translate(position);
 
 	//Rotation Matrix
-	Matrix4 rotationMatrix =	MatrixMath::Rotate(rotation.z, Vector3(0.0f, 0.0f, 1.0f)) * 
-								MatrixMath::Rotate(rotation.x, Vector3(1.0f, 0.0f, 0.0f)) * 
-								MatrixMath::Rotate(rotation.y, Vector3(0.0f, 1.0f, 0.0f));
+	Matrix4 rotationMatrix = MatrixMath::EulerToMatrix(rotation);
 
 	//Scale Matrix
 	Matrix4 scaleMatrix = MatrixMath::Scale(scale);
@@ -104,9 +102,7 @@ void Transform::SetRight(const float x, const float y, const float z){
 }
 
 void Transform::CalculateDirectionVectors(){
-	Matrix4 rotationMatrix =	MatrixMath::Rotate(rotation.z, Vector3(0.0f, 0.0f, 1.0f)) * 
-								MatrixMath::Rotate(rotation.x, Vector3(1.0f, 0.0f, 0.0f)) * 
-								MatrixMath::Rotate(rotation.y, Vector3(0.0f, 1.0f, 0.0f));
+	Matrix4 rotationMatrix = MatrixMath::EulerToMatrix(rotation);
 
 	forward = rotationMatrix * worldForward;
 	up = rotationMatrix * worldUp;

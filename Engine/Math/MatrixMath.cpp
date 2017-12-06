@@ -140,3 +140,9 @@ Matrix4 MatrixMath::Perspective(const float fov_, const float aspect_, const flo
 	return perspective;
 	*/
 }
+
+Matrix4 MatrixMath::EulerToMatrix(const Vector3& v_){
+	return	MatrixMath::Rotate(v_.z, Vector3(0.0f, 0.0f, 1.0f)) * 
+			MatrixMath::Rotate(v_.x, Vector3(1.0f, 0.0f, 0.0f)) * 
+			MatrixMath::Rotate(v_.y, Vector3(0.0f, 1.0f, 0.0f));
+}
