@@ -14,15 +14,12 @@ namespace Vault{
 		void Destroy();
 
 		void Update(float deltaTime);
+		void Impulse(Vector3 impulse);
 		Vector3 GetVelocity();
 		//Freeze translation of 
-		bool FreezePosX(bool isFrozen);
-		bool FreezePosY(bool isFrozen);
-		bool FreezePosZ(bool isFrozen);
+		bool FreezePosAxis(Vector3 axis, bool isFrozen);
 		//Freeze Rotation of 
-		bool FreezeRotX(bool isFrozen);
-		bool FreezeRotY(bool isFrozen);
-		bool FreezeRotZ(bool isFrozen);
+		bool FreezeRotAxis(Vector3 axis, bool isFrozen);
 	private:
 		Vector3 force;
 		Vector3 acceleration;

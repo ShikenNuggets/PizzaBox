@@ -4,7 +4,7 @@
 #include "../../Engine/Script/Script.h"
 
 namespace GamePackage{
-	class CharacterController : public Vault::Script{
+	class CharacterController : public Vault::Script {
 		void Update(float deltaTime_) override;
 	};
 }

@@ -44,6 +44,9 @@ void Rigidbody::Update(float deltaTime){
 	velocity += acceleration * deltaTime;
 	gameObject->GetTransform()->SetPosition(gameObject->GetTransform()->GetPosition() + translation);
 }
+void Rigidbody::Impulse(Vector3 impulse) {
+	velocity += impulse;
+}
 
 Vector3 Rigidbody::GetVelocity() {
 	return velocity;
