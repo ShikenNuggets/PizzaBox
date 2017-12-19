@@ -146,3 +146,22 @@ Matrix4 MatrixMath::EulerToMatrix(const Vector3& v_){
 			MatrixMath::Rotate(v_.x, Vector3(1.0f, 0.0f, 0.0f)) * 
 			MatrixMath::Rotate(v_.y, Vector3(0.0f, 1.0f, 0.0f));
 }
+
+Vector3 MatrixMath::MatrixToEuler(const Matrix4& m_){
+	Matrix3 m = Matrix3(m_);
+
+	Vector3 e;
+	e.x = atan2(m[5], m[8]);
+
+	float cos1 = cos(e.x);
+	float cos2 = sqrt((m[0] * m[0]) + (m[1] * m[1]));
+	float sin1 = sin(e.x);
+
+	e.y = atan2(-m[2], cos2);
+	e.z = atan2(sin1 * m[6] - cos1 * m[3], cos1 * m[4] - sin1 * m[7]);
+
+	e.x = VaultMath::ConvertToDegrees(e.x);
+	e.y = VaultMath::ConvertToDegrees(e.y);
+	e.z = VaultMath::ConvertToDegrees(e.z);
+	return e;
+}

@@ -21,6 +21,7 @@ namespace Vault{
 		static Matrix4 Perspective(const float fov_, const float aspect_, const float nearPlane_, const float farPlane_);
 
 		static Matrix4 EulerToMatrix(const Vector3& v_);
+		static Vector3 MatrixToEuler(const Matrix4& m_);
 	private:
 		MatrixMath() = delete;
 		MatrixMath(const MatrixMath&) = delete;
