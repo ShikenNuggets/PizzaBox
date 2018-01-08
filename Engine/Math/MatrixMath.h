@@ -3,6 +3,7 @@
 
 #include "Matrix4.h"
 #include "Vector3.h"
+#include "Matrix3.h"
 
 namespace Vault{
 	class MatrixMath{
@@ -18,6 +19,9 @@ namespace Vault{
 		static Matrix4 Orthographic(const float left_, const float right_, const float bottom_, const float top_, const float near_, const float far_);
 
 		static Matrix4 Perspective(const float fov_, const float aspect_, const float nearPlane_, const float farPlane_);
+
+		static Matrix4 EulerToMatrix(const Vector3& v_);
+		static Vector3 MatrixToEuler(const Matrix4& m_);
 	private:
 		MatrixMath() = delete;
 		MatrixMath(const MatrixMath&) = delete;

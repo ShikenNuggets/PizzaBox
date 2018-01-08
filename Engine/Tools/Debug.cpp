@@ -1,7 +1,6 @@
 #include "Debug.h"
-
 #include <fstream>
-
+#include <glew.h>
 #include <SDL.h>
 
 using namespace Vault;
@@ -81,4 +80,14 @@ double Debug::EndProfiling(std::string profilerName){
 
 	double timeInMilliseconds = profilers.at(profilerName)->EndProfiling();
 	return timeInMilliseconds / 1000.0;
+}
+
+void Debug::DrawRayCast(Vector3 point1, int length , Vector3 color) {
+	glColor3f(color.x, color.y, color.z);
+	glLineWidth(4);
+	glBegin(GL_LINES);
+	glVertex3f(point1.x, point1.y, point1.z);
+	glVertex3f(point1.x * length, point1.y* length, point1.z * length);
+	glEnd();
+	glFlush();
 }

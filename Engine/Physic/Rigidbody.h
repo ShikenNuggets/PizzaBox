@@ -14,7 +14,12 @@ namespace Vault{
 		void Destroy() override;
 
 		void Update(float deltaTime);
+		void Impulse(Vector3 impulse);
 		Vector3 GetVelocity();
+		//Freeze translation of 
+		bool FreezePosAxis(Vector3 axis, bool isFrozen);
+		//Freeze Rotation of 
+		bool FreezeRotAxis(Vector3 axis, bool isFrozen);
 	private:
 		Vector3 force;
 		Vector3 acceleration;

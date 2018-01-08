@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 #include <map>
+#include "../Math/Vector3.h"
 
 #include "Profiler.h"
 
@@ -38,6 +39,8 @@ namespace Vault{
 
 		static void StartProfiling(std::string profilerName_);
 		static double EndProfiling(std::string profilerName_);
+
+		static void DrawRayCast(Vector3 point1, int length = 20, Vector3 color = Vector3(1.0f, 0.0f,0.0f));
 	private:
 		//Delete unwanted compiler generated constructors, destructor and assignment operators
 		Debug() = delete;
@@ -50,6 +53,8 @@ namespace Vault{
 		static std::map<std::string, Profiler*> profilers;
 
 		static void WriteLogFile(std::string& message);
+
+		
 	};
 }
 

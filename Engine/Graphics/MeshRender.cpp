@@ -42,7 +42,6 @@ void MeshRender::Render(Shader* shader, Camera* camera){
 	_ASSERT(model != nullptr);
 
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
-
 	//Get the locations of the uniforms
 	GLuint projectionMatrixID = glGetUniformLocation(shader->Program(), "projectionMatrix");
 	GLuint viewMatrixID = glGetUniformLocation(shader->Program(), "viewMatrix");

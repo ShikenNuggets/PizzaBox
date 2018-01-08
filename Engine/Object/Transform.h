@@ -9,6 +9,10 @@ namespace Vault{
 		Transform(Vector3 pos_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 rot_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 scale_ = Vector3(1.0f, 1.0f, 1.0f));
 		~Transform();
 
+		static const Vector3 worldForward;
+		static const Vector3 worldUp;
+		static const Vector3 worldRight;
+
 		Matrix4 GetTransformation();
 
 		Vector3 GetPosition();
@@ -21,8 +25,8 @@ namespace Vault{
 
 		void SetPosition(const Vector3& position_);
 		void SetPosition(const float x, const float y, const float z);
-		void SetRotation(const float angle_, const Vector3& rotation_);
-		void SetRotation(const float angle_, const float x, const float y, const float z);
+		void SetRotation(const Vector3& rotation_);
+		void SetRotation(const float x, const float y, const float z);
 		void SetScale(const Vector3& scale_);
 		void SetScale(const float x, const float y, const float z);
 
@@ -45,7 +49,7 @@ namespace Vault{
 		Vector3 up;
 		Vector3 right;
 
-		float angle;
+		void CalculateDirectionVectors();
 	};
 }
 
