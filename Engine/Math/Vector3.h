@@ -38,6 +38,10 @@ namespace Vault{
 
 		std::string ToString();
 
+		static Vector3 RotateOnX(float angle, Vector3 v_);
+		static Vector3 RotateOnY(float angle, Vector3 v_);
+		static Vector3 RotateOnZ(float angle, Vector3 v_);
+
 		//Type conversion operators, courtesy of Scott
 		operator const float* () const;
 		operator float* ();

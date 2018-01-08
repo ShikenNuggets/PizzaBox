@@ -9,6 +9,7 @@
 #include "../Resource/ResourceManager.h"
 #include "../Audio/AudioManager.h"
 #include "../Physic/PhysicEngine.h"
+#include "../Script/ScriptManager.h"
 #include "GameInterface.h"
 
 //We can rename this namespace to whatever

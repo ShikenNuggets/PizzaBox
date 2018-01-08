@@ -12,8 +12,8 @@ namespace Vault{
 
 		std::vector<Mesh*> subMesh;
 
-		bool Load();
-		void Unload();
+		bool Load() override;
+		void Unload() override;
 	};
 }
 

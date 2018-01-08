@@ -1,0 +1,14 @@
+#ifndef SCRIPT_MANAGER_H
+#define SCRIPT_MANAGER_H
+
+namespace Vault{
+	class ScriptManager{
+	public:
+		static bool Initialize();
+		static void Destroy();
+
+		static void Update(float deltaTime_);
+	};
+}
+
+#endif //!SCRIPT_MANAGER_H

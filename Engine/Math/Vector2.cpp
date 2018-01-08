@@ -82,7 +82,7 @@ Vector2 Vector2::Normalized(const Vector2& v_){
 
 std::string Vector2::ToString() {
 	std::string result = std::to_string(x);
-	result + ", " + std::to_string(y);
+	result += ", " + std::to_string(y);
 	return result;
 }
 

@@ -232,6 +232,9 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Engine\Audio\AudioResource.cpp" />
+    <ClCompile Include="Engine\Script\Script.cpp" />
+    <ClCompile Include="Engine\Script\ScriptManager.cpp" />
     <ClCompile Include="Engine\Tools\Debug.cpp" />
     <ClCompile Include="Engine\Audio\AudioListener.cpp" />
     <ClCompile Include="Engine\Audio\AudioManager.cpp" />
@@ -246,6 +249,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Engine\Core\Timer.cpp" />
     <ClCompile Include="Engine\Object\Transform.cpp" />
     <ClCompile Include="Game\DefaultScene.cpp" />
+    <ClCompile Include="Game\Scripts\CharacterController.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Engine\Math\Matrix4.cpp" />
     <ClCompile Include="Engine\Math\MatrixMath.cpp" />
@@ -266,7 +270,10 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Engine\Graphics\Model.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Engine\Audio\AudioResource.h" />
     <ClInclude Include="Engine\Resource\Resource.h" />
+    <ClInclude Include="Engine\Script\Script.h" />
+    <ClInclude Include="Engine\Script\ScriptManager.h" />
     <ClInclude Include="Engine\Tools\Debug.h" />
     <ClInclude Include="Engine\Audio\AudioListener.h" />
     <ClInclude Include="Engine\Audio\AudioManager.h" />
@@ -306,6 +313,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClInclude Include="Engine\Physic\PhysicEngine.h" />
     <ClInclude Include="Engine\Tools\Profiler.h" />
     <ClInclude Include="Engine\Graphics\Model.h" />
+    <ClInclude Include="Game\Scripts\CharacterController.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

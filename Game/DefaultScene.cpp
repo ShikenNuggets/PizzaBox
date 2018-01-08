@@ -4,6 +4,8 @@
 #include "../Engine/Graphics/MeshRender.h"
 #include "../Engine/Physic/Rigidbody.h"
 #include "../Engine/Audio/AudioListener.h"
+#include "../Engine/Audio/AudioSource.h"
+#include "Scripts/CharacterController.h"
 
 using namespace GamePackage;
 
@@ -19,10 +21,12 @@ bool DefaultScene::Initialize(){
 	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::Camera());
 	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::AudioListener());
 	gameObjectList[gameObjectList.size() - 1]->GetComponent<Vault::Camera>()->SetRenderMode(Vault::Camera::RenderMode::Perspective);
+	gameObjectList[gameObjectList.size() - 1]->AddComponent(new CharacterController());
 
 	gameObjectList.push_back(new Vault::GameObject());
 	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, 0.0f, 0.0f);
 	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("SkullModel"));
+	//gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::AudioSource("HitSFX"));
 
 	gameObjectList.push_back(new Vault::GameObject());
 	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, 10.0f, 0.0f);
@@ -31,7 +35,7 @@ bool DefaultScene::Initialize(){
 
 	gameObjectList.push_back(new Vault::GameObject());
 	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, -10.0f, 0.0f);
-	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetScale(32.0f, 0.01f, 1024.0f);
+	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetScale(32.0f, 0.01f, 32.0f);
 	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("CubeModel"));
 	
 	for(int i = 0; i < 128; i++){
@@ -42,8 +46,8 @@ bool DefaultScene::Initialize(){
 	}
 
 	//Initialize all GameObjects
-	for(unsigned int i = 0; i < gameObjectList.size(); i++){
-		gameObjectList[i]->Initialize();
+	for(Vault::GameObject* go : gameObjectList){
+		go->Initialize();
 	}
 
 	return true;

@@ -17,8 +17,8 @@ namespace Vault{
 		Camera();
 		~Camera();
 
-		bool Initialize(GameObject* go_);
-		void Destroy();
+		bool Initialize(GameObject* go_) override;
+		void Destroy() override;
 
 		//Getters
 		Matrix4& GetProjectionMatrix();
@@ -26,7 +26,6 @@ namespace Vault{
 		Matrix4 GetPerspective() const;
 		Matrix4 GetOrthographic() const;
 		//Setters
-		void SetRotation(const GLfloat yaw_, const GLfloat pitch_);
 		void SetRenderMode(RenderMode switchMode);
 	private:
 		const static Vector3 worldUpVector;
@@ -34,11 +33,8 @@ namespace Vault{
 		Matrix4 projectionMatrix, perspective, orthographic;
 		//Frustum
 		GLfloat fieldOfView, nearPlane, farPlane;
-		GLfloat yaw, pitch;
 
 		RenderMode renderMode;
-
-		void UpdateCameraVectors();
 	};
 }
 

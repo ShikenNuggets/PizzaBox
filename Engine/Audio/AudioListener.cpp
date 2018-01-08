@@ -43,12 +43,12 @@ FMOD_VECTOR AudioListener::Forward(){
 	//Make sure this GameObject has a transform
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
-	return VaultMath::Normalize(gameObject->GetTransform()->GetForward()).ConvertToFMOD();
+	return gameObject->GetTransform()->GetForward().ConvertToFMOD();
 }
 
 FMOD_VECTOR AudioListener::Up(){
 	//Make sure this GameObject has a transform
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
-	return VaultMath::Normalize(gameObject->GetTransform()->GetUp()).ConvertToFMOD();
+	return gameObject->GetTransform()->GetUp().ConvertToFMOD();
 }

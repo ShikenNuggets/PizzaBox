@@ -1,0 +1,55 @@
+#include "CharacterController.h"
+
+#include "../../Engine/Tools/Debug.h"
+#include "../../Engine/Object/GameObject.h"
+#include "../../Engine/Core/InputManager.h"
+#include "../../Engine/Tools/Debug.h"
+
+using namespace GamePackage;
+
+void CharacterController::OnStart(){
+	Script::OnStart();
+}
+
+void CharacterController::Update(float deltaTime_){
+	if(Vault::InputManager::GetKeyHeld(SDLK_w)){
+		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
+		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(0.0f, 0.0f, -20.0f * deltaTime_));
+	}
+
+	if(Vault::InputManager::GetKeyHeld(SDLK_s)){
+		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
+		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(0.0f, 0.0f, 20.0f * deltaTime_));
+	}
+
+	if(Vault::InputManager::GetKeyHeld(SDLK_a)){
+		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
+		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(-20.0f * deltaTime_, 0.0f, 0.0f));
+	}
+
+	if(Vault::InputManager::GetKeyHeld(SDLK_d)){
+		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
+		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(20.0f * deltaTime_, 0.0f, 0.0f));
+	}
+
+	if(Vault::InputManager::GetKeyHeld(SDLK_z)){
+		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
+		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(0.0f, -20.0f * deltaTime_, 0.0f));
+	}
+
+	if(Vault::InputManager::GetKeyHeld(SDLK_x)){
+		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
+		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(0.0f, 20.0f * deltaTime_, 0.0f));
+	}
+
+	if(Vault::InputManager::GetKeyHeld(SDLK_q)){
+		gameObject->GetTransform()->SetRotation(90.0f, Vault::Vector3(0.0f, 1.0f, 0.0f));
+	}
+
+	if(Vault::InputManager::GetKeyHeld(SDLK_e)){
+		gameObject->GetTransform()->SetRotation(-90.0f, Vault::Vector3(0.0f, 1.0f, 0.0f));
+	}
+}
+
+void CharacterController::OnDestroy(){
+}

@@ -5,8 +5,7 @@
 
 using namespace Vault;
 
-Model::Model(std::string filePath_) : Resource() {
-	fileName = filePath_;
+Model::Model(std::string filePath_) : Resource(filePath_){
 }
 
 Model::~Model(){
@@ -15,6 +14,7 @@ Model::~Model(){
 bool Model::Load(){
 	if(ObjLoader::LoadOBJ(fileName.c_str()) == false){
 		Debug::LogError(fileName + " could not be loaded!");
+		return false;
 	}
 
 	//Get the data out of the ObjLoader and into our own mesh

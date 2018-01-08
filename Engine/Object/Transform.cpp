@@ -2,7 +2,7 @@
 
 using namespace Vault;
 
-Transform::Transform(Vector3 pos, Vector3 rot, Vector3 scale) : position(pos), rotation(rot), scale(scale), angle(0.0f), forward(Vector3(0.0f, 0.0f, -1.0f)), up(Vector3(0.0f, 1.0f, 0.0f)), right(Vector3()){
+Transform::Transform(Vector3 pos, Vector3 rot, Vector3 scale) : position(pos), rotation(rot), scale(scale), angle(0.0f), forward(Vector3(0.0f, 0.0f, -1.0f)), up(Vector3(0.0f, 1.0f, 0.0f)), right(Vector3(1.0f, 0.0f, 0.0f)){
 }
 
 Transform::~Transform(){}
@@ -10,13 +10,31 @@ Transform::~Transform(){}
 Matrix4 Transform::GetTransformation(){
 	//Translation Matrix
 	Matrix4 positionMatrix = MatrixMath::Translate(position);
-	
+
 	//Rotation Matrix
 	Matrix4 rotationMatrix = Matrix4::Identity();
 
 	const float magnitude = sqrt(rotation.x * rotation.x) + (rotation.y * rotation.y) + (rotation.z * rotation.z);
 	if(magnitude >= VaultMath::NearZero() || magnitude <= -VaultMath::NearZero()){
 		rotationMatrix = MatrixMath::Rotate(angle, rotation);
+
+		////rotation affect to the Forward vector
+		//SetForward(cos(VaultMath::ConvertToRadians(angle * rotation.y)) * cos(VaultMath::ConvertToRadians(angle * rotation.x)),
+		//	sin(VaultMath::ConvertToRadians(angle * rotation.x)),
+		//	sin(VaultMath::ConvertToRadians(angle * rotation.y)) * cos(VaultMath::ConvertToRadians(angle * rotation.x)));
+		////rotation affect to the Right vector
+		//if (rotation.y > 0) {
+		//	SetRight(Vector3::RotateOnY(angle, right));
+		//}
+		//if (rotation.z  > 0) {
+		//	SetRight(Vector3::RotateOnZ(angle, right));
+
+		//}
+		//if (rotation.x  > 0) {
+		//	SetRight(Vector3::RotateOnX(angle, right));
+		//}
+		////rotation affect to the Up vector
+		//SetUp(VaultMath::Cross(right, forward).Normalized());
 	}
 
 	//Scale Matrix
@@ -63,8 +81,7 @@ void Transform::SetRotation(const float angle_, const Vector3& rotation_){
 }
 
 void Transform::SetRotation(const float angle_, const float x, const float y, const float z){
-	rotation = Vector3(x, y, z);
-	angle = angle_;
+	SetRotation(angle_, Vector3(x, y, z));
 }
 
 void Transform::SetScale(const Vector3& scale_){
