@@ -2,15 +2,16 @@
 
 #include <fmod_errors.h>
 
+#include "../Resource/ResourceManager.h"
 #include "AudioManager.h"
 #include "../Object/GameObject.h"
 #include "../Tools/Debug.h"
 
 using namespace Vault;
 
-AudioSource::AudioSource(std::string file_, SoundType soundType_) : Component(), soundFile(file_), sound(nullptr), soundType(soundType_){
+AudioSource::AudioSource(std::string file_, SoundType type_) : Component(), soundFile(file_), soundType(type_), sound(nullptr){
 	//Make sure an actual file path is being passed in and not just an empty string
-	_ASSERT(file_ != "");
+	_ASSERT(soundFile != "");
 }
 
 AudioSource::~AudioSource(){
@@ -22,18 +23,9 @@ bool AudioSource::Initialize(GameObject* go_){
 
 	gameObject = go_;
 
-	FMOD_MODE mode;
-	if(soundType == SoundType::AUDIOSOURCE_2D){
-		mode = FMOD_2D;
-	}else if(soundType == SoundType::AUDIOSOURCE_3D){
-		mode = FMOD_3D;
-	}
-
-	//You can use the FMOD_NONBLOCKING flag to load the sound asynchronously
-	//We'll probably want this eventually, but for now synchronous is fine
-	FMOD_RESULT result = AudioManager::System()->createSound(soundFile.c_str(), mode, 0, &sound);
-	if(result != FMOD_OK){
-		Debug::LogError("Sound could not be created! FMOD Error Code: " + std::string(FMOD_ErrorString(result)));
+	sound = ResourceManager::LoadResource<AudioResource>(soundFile);
+	if(sound == nullptr){
+		Debug::LogError("Could not load sound file!");
 		return false;
 	}
 
@@ -45,11 +37,7 @@ void AudioSource::Destroy(){
 	StopAll();
 
 	if(sound != nullptr){
-		FMOD_RESULT result = sound->release();
-		if(result != FMOD_OK){
-			Debug::LogError("Sound was not properly released! FMOD Error: " + std::string(FMOD_ErrorString(result)));
-		}
-
+		ResourceManager::UnloadResource(soundFile);
 		sound = nullptr;
 	}
 
@@ -114,11 +102,17 @@ void AudioSource::StopContinuous(){
 
 //Function to hold the shared functionality of PlayOnce and PlayContinuous
 FMOD::Channel* AudioSource::Play(FMOD_MODE mode){
+	FMOD_RESULT result;
 	FMOD::Channel* channel = nullptr;
 
 	//Start the sound paused so we can change it's attributes before the user hears anything
 	//If we don't do this the audio may 'pop' when we change the attributes
-	FMOD_RESULT result = AudioManager::System()->playSound(sound, 0, true, &channel);
+	if(soundType == SoundType::AUDIOSOURCE_2D){
+		result = AudioManager::System()->playSound(sound->Sound2D(), 0, true, &channel);
+	}else if(soundType == SoundType::AUDIOSOURCE_3D){
+		result = AudioManager::System()->playSound(sound->Sound3D(), 0, true, &channel);
+	}
+
 	if(result != FMOD_OK){
 		Debug::LogError("Sound could not be played! FMOD Error: " + std::string(FMOD_ErrorString(result)));
 		return nullptr;

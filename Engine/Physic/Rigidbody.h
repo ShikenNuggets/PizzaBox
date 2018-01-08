@@ -10,8 +10,8 @@ namespace Vault{
 		explicit Rigidbody(float mass_ = 1.0f);
 		~Rigidbody();
 
-		bool Initialize(GameObject* go_);
-		void Destroy();
+		bool Initialize(GameObject* go_) override;
+		void Destroy() override;
 
 		void Update(float deltaTime);
 		void Impulse(Vector3 impulse);

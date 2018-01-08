@@ -12,8 +12,8 @@ namespace Vault{
 		explicit MeshRender(std::string modelName_);
 		~MeshRender();
 
-		bool Initialize(GameObject* go_);
-		void Destroy();
+		bool Initialize(GameObject* go_) override;
+		void Destroy() override;
 
 		void Render(Shader* shader, Camera* camera);
 	private:

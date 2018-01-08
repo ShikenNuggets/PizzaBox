@@ -11,8 +11,8 @@ namespace Vault{
 		AudioListener();
 		~AudioListener();
 
-		bool Initialize(GameObject* go_);
-		void Destroy();
+		bool Initialize(GameObject* go_) override;
+		void Destroy() override;
 
 		FMOD_VECTOR Position();
 		FMOD_VECTOR Velocity();

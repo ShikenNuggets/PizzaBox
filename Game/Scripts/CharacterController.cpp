@@ -1,10 +1,14 @@
 #include "CharacterController.h"
-#include "../../Engine/Tools/Debug.h"
+
 #include "../../Engine/Tools/Debug.h"
 #include "../../Engine/Object/GameObject.h"
 #include "../../Engine/Core/InputManager.h"
 
 using namespace GamePackage;
+
+void CharacterController::OnStart(){
+	Script::OnStart();
+}
 
 void CharacterController::Update(float deltaTime_) {
 	if (Vault::InputManager::GetKeyHeld(SDLK_w)) {
@@ -92,3 +96,5 @@ void CharacterController::Update(float deltaTime_) {
 	}
 }
 
+void CharacterController::OnDestroy(){
+}

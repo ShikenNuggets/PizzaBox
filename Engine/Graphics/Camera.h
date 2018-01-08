@@ -17,8 +17,8 @@ namespace Vault{
 		Camera();
 		~Camera();
 
-		bool Initialize(GameObject* go_);
-		void Destroy();
+		bool Initialize(GameObject* go_) override;
+		void Destroy() override;
 
 		//Getters
 		Matrix4& GetProjectionMatrix();
