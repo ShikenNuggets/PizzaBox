@@ -1,23 +1,55 @@
 #include "Material.h"
 
+#include "../Resource/ResourceManager.h"
+#include "../Tools/Debug.h"
+
 using namespace Vault;
 
-Material::Material(Texture texture_, Vector3 color_) : texture(texture_), color(color_){
+Material::Material(const std::string textureName_, const Color& ambient_, const Color& diffuse_, const Color& specular_) : textureName(textureName_), ambientColor(ambient_), diffuseColor(diffuse_), specularColor(specular_){
 }
 
-Material::~Material(){}
-Texture Material::GetTexture() { 
+Material::~Material(){
+}
+
+bool Material::Initialize(){
+	texture = ResourceManager::LoadResource<Texture>(textureName);
+	if(texture != nullptr){
+		Debug::LogError(textureName + " could not be loaded!");
+		return false;
+	}
+
+	return true;
+}
+
+void Material::Destroy(){
+	ResourceManager::UnloadResource(textureName);
+	texture = nullptr;
+}
+
+Texture* Material::GetTexture(){ 
 	return texture;
 }
 
-void Material::SetTexture(Texture texture_) { 
-	texture = texture_;
+Color Material::GetAmbient(){ 
+	return ambientColor;
 }
 
-Vector3 Material::GetColor() { 
-	return color;
+Color Material::GetDiffuse(){
+	return diffuseColor;
 }
 
-void Material::SetColor(Vector3 color_){
-	color = color_;
+Color Material::GetSpecular(){
+	return specularColor;
+}
+
+void Material::SetAmbient(const Color& c){
+	ambientColor = c;
+}
+
+void Material::SetDiffuse(const Color& c){
+	diffuseColor = c;
+}
+
+void Material::SetSpecular(const Color& c){
+	specularColor = c;
 }

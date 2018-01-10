@@ -1,22 +1,33 @@
 #ifndef MATERIAL_H
 #define MATERIAL_H
 
-#include "../Math/Vector3.h"
+#include "Color.h"
 #include "Texture.h"
 
 namespace Vault{
 	class Material{
-	private:
-		Texture texture;
-		Vector3 color;
 	public:
-		Material(Texture texture_, Vector3 color_ = Vector3(0.0f, 0.0f, 0.0f));
+		Material(const std::string textureName_, const Color& ambient_, const Color& diffuse_, const Color& specular_);
 		~Material();
 
-		Texture GetTexture();
-		void SetTexture(Texture texture_);
-		Vector3 GetColor();
-		void SetColor(Vector3 color_);
+		bool Initialize();
+		void Destroy();
+
+		Texture* GetTexture();
+		Color GetAmbient();
+		Color GetDiffuse();
+		Color GetSpecular();
+
+		void SetAmbient(const Color& c);
+		void SetDiffuse(const Color& c);
+		void SetSpecular(const Color& c);
+
+	private:
+		std::string textureName;
+		Texture* texture;
+		Color ambientColor;
+		Color diffuseColor;
+		Color specularColor;
 	};
 
 }
