@@ -7,7 +7,10 @@
 
 using namespace Vault;
 
-MeshRender::MeshRender(std::string modelName_) : Component(), modelName(modelName_){
+MeshRender::MeshRender(std::string modelName_, std::string textureName_) : Component(), hasTexture(true), modelName(modelName_), textureName(textureName_){
+	if(textureName == ""){
+		hasTexture = false;
+	}
 }
 
 MeshRender::~MeshRender(){}
@@ -24,12 +27,25 @@ bool MeshRender::Initialize(GameObject* go_){
 		return false;
 	}
 
+	if(hasTexture){
+		texture = ResourceManager::LoadResource<Texture>(textureName);
+		if(texture == nullptr){
+			Debug::LogError("Texture was not loaded correctly");
+			return false;
+		}
+	}
+
 	return true;
 }
 
 void MeshRender::Destroy(){
 	ResourceManager::UnloadResource(modelName);
 	model = nullptr;
+
+	if(hasTexture){
+		ResourceManager::UnloadResource(textureName);
+		texture = nullptr;
+	}
 
 	gameObject = nullptr;
 }
@@ -55,7 +71,12 @@ void MeshRender::Render(Shader* shader, Camera* camera){
 	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, camera->GetViewMatrix());
 	Matrix3 normalMatrix = modelMatrix;
 	glUniformMatrix3fv(normalMatrixID, 1, GL_FALSE, normalMatrix);
+
 	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, camera->GetViewMatrix() * modelMatrix);
+
+	if(hasTexture){
+		glBindTexture(GL_TEXTURE_2D, texture->TextureID());
+	}
 
 	Vector3 lightPos = Vector3(0.0f, 15.0f, 20.0f);
 	glUniform3fv(lightPosID, 1, lightPos);

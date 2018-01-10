@@ -3,6 +3,8 @@
 
 #include <string>
 
+#include <glew.h>
+
 #include "../Resource/Resource.h"
 
 namespace Vault{
@@ -13,8 +15,12 @@ namespace Vault{
 
 		bool Load();
 		void Unload();
+
+		GLuint TextureID();
 	private:
-		unsigned int textureID[2];
+		//Due to some OpenGL weirdness, this needs to have 2 elements
+		//If it only has one element then we get some heap corruption
+		GLuint textureID[2];
 	};
 }
 

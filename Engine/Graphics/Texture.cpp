@@ -13,17 +13,15 @@ Texture::Texture(std::string filePath) : Resource(filePath){
 Texture::~Texture(){}
 
 bool Texture::Load(){
-	//get shader for textures
-	//shader = new Shader("textureVert.glsl", "textureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
 	glGenTextures(2, textureID);
 	glBindTexture(GL_TEXTURE_2D, textureID[0]);
-	///Load the image from the hard drive 
+
 	SDL_Surface *textureSurface = IMG_Load(fileName.c_str());
-	if (textureSurface == nullptr) {
-		Debug::LogWarning("No texture found");
+	if(textureSurface == nullptr){
+		Debug::LogError(SDL_GetError());
 		return false;
 	}
-	/// Are we using alpha? Not in jpeg but let's be careful
+	/// Are we using angularAcceleration? Not in jpeg but let's be careful
 	int mode = (textureSurface->format->BytesPerPixel == 4) ? GL_RGBA : GL_RGB;
 
 	/// Wrapping and filtering options
@@ -39,7 +37,9 @@ bool Texture::Load(){
 	return true;
 }
 
-//TODO
 void Texture::Unload(){
 }
 
+GLuint Texture::TextureID(){
+	return textureID[0];
+}
