@@ -7,27 +7,25 @@
 namespace Vault{
 	class Material{
 	public:
-		Material(const std::string textureName_, const Color& ambient_, const Color& diffuse_, const Color& specular_);
+		Material(const std::string texName, const float shiny);
+		Material(const std::string diffMapName, const std::string specMapName, const float shiny);
 		~Material();
 
 		bool Initialize();
 		void Destroy();
 
-		Texture* GetTexture();
-		Color GetAmbient();
-		Color GetDiffuse();
-		Color GetSpecular();
+		Texture* GetDiffuseMap();
+		Texture* GetSpecularMap();
+		float* GetShininess();
 
-		void SetAmbient(const Color& c);
-		void SetDiffuse(const Color& c);
-		void SetSpecular(const Color& c);
+		void SetShininess(const float s);
 
 	private:
-		std::string textureName;
-		Texture* texture;
-		Color ambientColor;
-		Color diffuseColor;
-		Color specularColor;
+		std::string diffuseMapName;
+		std::string specularMapName;
+		Texture* diffuseMap;
+		Texture* specularMap;
+		float shininess;
 	};
 
 }

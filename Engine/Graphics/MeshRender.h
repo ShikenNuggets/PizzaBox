@@ -5,12 +5,12 @@
 #include "Shader.h"
 #include "Camera.h"
 #include "Model.h"
-#include "Texture.h"
+#include "Material.h"
 
 namespace Vault{
 	class MeshRender : public Component{
 	public:
-		explicit MeshRender(std::string modelName_, std::string textureName_ = "");
+		explicit MeshRender(std::string modelName_, std::string textureName_ = "", std::string specularName_ = "");
 		~MeshRender();
 
 		bool Initialize(GameObject* go_) override;
@@ -22,8 +22,9 @@ namespace Vault{
 		bool hasTexture;
 		std::string modelName;
 		std::string textureName;
+		std::string specularName;
 		Model* model;
-		Texture* texture;
+		Material* material;
 	};
 }
 

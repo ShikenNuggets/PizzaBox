@@ -5,16 +5,26 @@
 
 using namespace Vault;
 
-Material::Material(const std::string textureName_, const Color& ambient_, const Color& diffuse_, const Color& specular_) : textureName(textureName_), ambientColor(ambient_), diffuseColor(diffuse_), specularColor(specular_){
+//Just use the diffuse map as the specular map if no specular map is set
+Material::Material(const std::string texName, const float shiny) : diffuseMapName(texName), specularMapName(texName), shininess(shiny){
+}
+
+Material::Material(const std::string diffMapName, const std::string specMapName, const float shiny) : diffuseMapName(diffMapName), specularMapName(specMapName), shininess(shiny){
 }
 
 Material::~Material(){
 }
 
 bool Material::Initialize(){
-	texture = ResourceManager::LoadResource<Texture>(textureName);
-	if(texture != nullptr){
-		Debug::LogError(textureName + " could not be loaded!");
+	diffuseMap = ResourceManager::LoadResource<Texture>(diffuseMapName);
+	if(diffuseMap == nullptr){
+		Debug::LogError(diffuseMapName + " could not be loaded!");
+		return false;
+	}
+
+	specularMap = ResourceManager::LoadResource<Texture>(specularMapName);
+	if(specularMap == nullptr){
+		Debug::LogError(specularMapName + " could not be loaded!");
 		return false;
 	}
 
@@ -22,34 +32,25 @@ bool Material::Initialize(){
 }
 
 void Material::Destroy(){
-	ResourceManager::UnloadResource(textureName);
-	texture = nullptr;
+	ResourceManager::UnloadResource(diffuseMapName);
+	diffuseMap = nullptr;
+
+	ResourceManager::UnloadResource(specularMapName);
+	specularMap = nullptr;
 }
 
-Texture* Material::GetTexture(){ 
-	return texture;
+Texture* Material::GetDiffuseMap(){ 
+	return diffuseMap;
 }
 
-Color Material::GetAmbient(){ 
-	return ambientColor;
+Texture* Material::GetSpecularMap(){
+	return specularMap;
 }
 
-Color Material::GetDiffuse(){
-	return diffuseColor;
+float* Material::GetShininess(){
+	return &shininess;
 }
 
-Color Material::GetSpecular(){
-	return specularColor;
-}
-
-void Material::SetAmbient(const Color& c){
-	ambientColor = c;
-}
-
-void Material::SetDiffuse(const Color& c){
-	diffuseColor = c;
-}
-
-void Material::SetSpecular(const Color& c){
-	specularColor = c;
+void Material::SetShininess(const float s){
+	shininess = s;
 }

@@ -1,30 +1,40 @@
-#version 330
+#version 330 core
+
+struct Material{
+	sampler2D diffuseMap;
+	sampler2D specularMap;
+	float shininess;
+};
+
+struct Light{
+	vec3 position;
+    vec4 ambient;
+    vec4 diffuse;
+    vec4 specular;
+};
 
 in vec2 texCoords;
 in vec3 vertNormal;
 in vec3 lightDir;
 
-uniform sampler2D myTexture0;
+uniform Material material;
+uniform Light light;
 
 out vec4 fragColor;
 
-void main() { 
-	//I could have passed these in as Uniforms but for simplicity, 
-	//I'll just define them here: specular, diffuse, ambient for the surface material 
-	const vec4 ks = vec4(0.5, 0.2, 0.2, 0.0);
-	const vec4 tint = vec4(0.2, 0.0, 0.0, 0.0);
-	
-	//The reflect() method this most GPU expensive step in this proceedure
-	//The Blinn-Phong method is faster.   	
-	vec3 reflection = normalize(reflect(-lightDir, vertNormal));
-	float diff = max(dot(vertNormal, lightDir), 0.0);
-	float spec = max(0.0, dot(vertNormal, reflection));
-	if(diff != 0.0){
-		spec = pow(spec,16.0);
-	}
-	vec4 kd = texture2D(myTexture0, texCoords);
-	vec4 ka = 0.1 * kd;
-	fragColor =  ka + ((diff + tint) * kd) + (spec * ks);
+void main(){
+	//Ambient Lighting
+    vec4 ambient = light.ambient * vec4(texture(material.diffuseMap, texCoords));
 
-	//fragColor = texture2D(myTexture0,texCoords);
+	//Diffuse Lighting
+	vec3 norm = normalize(vertNormal);
+    float diff = max(dot(vertNormal, lightDir), 0.0);
+    vec4 diffuse = light.diffuse * diff * vec4(texture(material.diffuseMap, texCoords));
+
+	//Specular Lighting
+    vec3 reflectDir = reflect(-lightDir, vertNormal);
+    float spec = pow(max(dot(vertNormal, reflectDir), 0.0), material.shininess);
+    vec4 specular = light.specular * spec * vec4(texture(material.specularMap, texCoords));
+
+	fragColor = ambient + diffuse + specular;
 }

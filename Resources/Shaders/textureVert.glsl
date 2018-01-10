@@ -1,4 +1,4 @@
-#version 330
+#version 330 core
 
 in vec4 vVertex;
 in vec4 vNormal;
@@ -14,12 +14,12 @@ uniform mat4 modelMatrix;
 uniform mat3 normalMatrix;
 uniform vec3 lightPos;
 
-void main() {
+void main(){
 	texCoords = vTexture;
-	vertNormal = normalize(normalMatrix * vNormal.xyz); /// Rotate the normal to the correct orientation 
+	vertNormal = normalize(normalMatrix * vNormal.xyz); //Rotate the normal to the correct orientation 
 	mat4 modelViewMatrix = viewMatrix * modelMatrix;
-	vec4 eyePos = modelViewMatrix * vVertex; /// Create the eye vector 
-	lightDir = normalize(lightPos - eyePos.xyz); /// Create the light direction 
+	vec4 eyePos = modelViewMatrix * vVertex; //Create the eye vector
+	lightDir = normalize(lightPos - eyePos.xyz); //Create the light direction 
 
-	gl_Position =  projectionMatrix * modelViewMatrix * vVertex; 
+	gl_Position =  projectionMatrix * modelViewMatrix * vVertex;
 }
