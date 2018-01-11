@@ -36,8 +36,9 @@
     <ClCompile Include="Engine\Script\ScriptManager.cpp" />
     <ClCompile Include="Engine\Script\Script.cpp" />
     <ClCompile Include="Game\Scripts\CharacterController.cpp" />
-	<ClCompile Include="Engine\Audio\AudioResource.cpp" />
+    <ClCompile Include="Engine\Audio\AudioResource.cpp" />
     <ClCompile Include="Game\Scripts\Testing.cpp" />
+    <ClCompile Include="Engine\Graphics\Color.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -83,7 +84,8 @@
     <ClInclude Include="Engine\Script\ScriptManager.h" />
     <ClInclude Include="Engine\Script\Script.h" />
     <ClInclude Include="Game\Scripts\CharacterController.h" />
-	<ClInclude Include="Engine\Audio\AudioResource.h" />
+    <ClInclude Include="Engine\Audio\AudioResource.h" />
     <ClInclude Include="Game\Scripts\Testing.h" />
+    <ClInclude Include="Engine\Graphics\Color.h" />
   </ItemGroup>
 </Project>

@@ -4,6 +4,7 @@
 #include "../Engine/Resource/ResourceManager.h"
 #include "../Engine/Core/SceneManager.h"
 #include "../Engine/Graphics/Model.h"
+#include "../Engine/Graphics/Texture.h"
 
 using namespace GamePackage;
 
@@ -14,6 +15,10 @@ Game::~Game(){}
 
 bool Game::Initialize(){
 	//Add resources to the ResourceManager
+	//Textures
+	Vault::ResourceManager::AddResource("SkullTexture", new Vault::Texture("Resources/Images/skull_texture.jpg"));
+	Vault::ResourceManager::AddResource("EarthTexture", new Vault::Texture("Resources/Images/earthclouds.jpg"));
+	//Models
 	Vault::ResourceManager::AddResource("SkullModel", new Vault::Model("Resources/Models/skull.obj"));
 	Vault::ResourceManager::AddResource("CubeModel", new Vault::Model("Resources/Models/cube.obj"));
 	Vault::ResourceManager::AddResource("SphereModel", new Vault::Model("Resources/Models/sphere.obj"));
@@ -21,10 +26,7 @@ bool Game::Initialize(){
 	//Add scenes to the SceneManager
 	Vault::SceneManager::AddScene(new DefaultScene());
 
-	//We do this in the GameManager now
-	//Vault::SceneManager::LoadInitialScene() == false);
-
-	//Other things that will happen here
+	//Other things that will happen here (no particular order)
 	//Load configuration files	
 	//Add buttons/axes/whatever to the InputManager
 

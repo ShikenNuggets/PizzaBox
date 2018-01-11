@@ -39,12 +39,18 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 	#endif //_DEBUG
 
 	//Create the shader
-	shader = new Shader("Resources/Shaders/phongVert.glsl", "Resources/Shaders/phongFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
+	//shader = new Shader("Resources/Shaders/phongVert.glsl", "Resources/Shaders/phongFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
+	shader = new Shader("Resources/Shaders/textureVert.glsl", "Resources/Shaders/textureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture");
 
 	return true;
 }
 
 void RenderEngine::Destroy(){
+	glDisable(GL_TEXTURE_2D);
+	glDisable(GL_DEPTH_CLAMP);
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_CULL_FACE);
+
 	if(shader != nullptr){
 		delete shader;
 		shader = nullptr;
@@ -89,17 +95,3 @@ void RenderEngine::ClearScreen(){
 void RenderEngine::SetClearColor(Vector4 color){
 	glClearColor(color.x, color.y, color.z, color.w);
 }
-
-/*
-void RenderEngine::SetTexture(bool enabled){
-	if(enabled){
-		glEnable(GL_TEXTURE_2D);
-	}else{
-		glDisable(GL_TEXTURE_2D);
-	}
-}
-
-void RenderEngine::UnbindTexture(){
-	glBindTexture(GL_TEXTURE_2D, 0);
-}
-*/

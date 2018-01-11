@@ -29,8 +29,6 @@ namespace Vault{
 
 		static void ClearScreen();
 		static void SetClearColor(Vector4 color);
-		//static void SetTexture(bool enabled);
-		//static void UnbindTexture();
 	};
 }
 

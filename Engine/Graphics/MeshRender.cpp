@@ -7,7 +7,14 @@
 
 using namespace Vault;
 
-MeshRender::MeshRender(std::string modelName_) : Component(), modelName(modelName_){
+MeshRender::MeshRender(std::string modelName_, std::string textureName_, std::string specularName_) : Component(), hasTexture(true), modelName(modelName_), textureName(textureName_), specularName(specularName_){
+	if(textureName == ""){
+		hasTexture = false;
+	}
+
+	if(specularName == ""){
+		specularName = textureName;
+	}
 }
 
 MeshRender::~MeshRender(){}
@@ -24,12 +31,26 @@ bool MeshRender::Initialize(GameObject* go_){
 		return false;
 	}
 
+	if(hasTexture){
+		material = new Material(textureName, specularName, 32);
+		if(material->Initialize() == false){
+			Debug::LogError("Material could not be initialized!");
+			return false;
+		}
+	}
+
 	return true;
 }
 
 void MeshRender::Destroy(){
 	ResourceManager::UnloadResource(modelName);
 	model = nullptr;
+
+	if(hasTexture && material != nullptr){
+		material->Destroy();
+		delete material;
+		material = nullptr;
+	}
 
 	gameObject = nullptr;
 }
@@ -47,7 +68,13 @@ void MeshRender::Render(Shader* shader, Camera* camera){
 	GLuint viewMatrixID = glGetUniformLocation(shader->Program(), "viewMatrix");
 	GLuint modelMatrixID = glGetUniformLocation(shader->Program(), "modelMatrix");
 	GLuint normalMatrixID = glGetUniformLocation(shader->Program(), "normalMatrix");
-	GLuint lightPosID = glGetUniformLocation(shader->Program(), "lightPos");
+	//LIGHT
+	GLuint lightPosID = glGetUniformLocation(shader->Program(), "light.position");
+	GLuint lightAmbientID = glGetUniformLocation(shader->Program(), "light.ambient");
+	GLuint lightDiffuseID = glGetUniformLocation(shader->Program(), "light.diffuse");
+	GLuint lightSpecularID = glGetUniformLocation(shader->Program(), "light.specular");
+	//MATERIAL
+	GLuint materialShininessID = glGetUniformLocation(shader->Program(), "material.shininess");
 
 	shader->Use();
 
@@ -55,10 +82,30 @@ void MeshRender::Render(Shader* shader, Camera* camera){
 	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, camera->GetViewMatrix());
 	Matrix3 normalMatrix = modelMatrix;
 	glUniformMatrix3fv(normalMatrixID, 1, GL_FALSE, normalMatrix);
+
 	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, camera->GetViewMatrix() * modelMatrix);
 
+	//Material
+	if(hasTexture){
+		glEnable(GL_TEXTURE_2D);
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, material->GetDiffuseMap()->TextureID());
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, material->GetSpecularMap()->TextureID());
+		glDisable(GL_TEXTURE_2D);
+
+		glUniform1fv(materialShininessID, 1, material->GetShininess());
+	}
+
+	//Light
 	Vector3 lightPos = Vector3(0.0f, 15.0f, 20.0f);
+	Color lightAmbient = Color(0.3f, 0.3f, 0.3f);
+	Color lightDiffuse = Color(0.8f, 0.8f, 0.8f);
+	Color lightSpecular = Color(1.0f, 1.0f, 1.0f);
 	glUniform3fv(lightPosID, 1, lightPos);
+	glUniform4fv(lightAmbientID, 1, lightAmbient);
+	glUniform4fv(lightDiffuseID, 1, lightDiffuse);
+	glUniform4fv(lightSpecularID, 1, lightSpecular);
 
 	for(Mesh* mesh : model->subMesh){
 		mesh->Render();

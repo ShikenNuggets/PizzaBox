@@ -90,7 +90,7 @@ bool ObjLoader::LoadOBJ(std::string path_){
 		normals.push_back(temp_normals[normalIndex - 1]);
 	}
 
-	//We won't be adding anything else to these for now, so we can shrink them to save a bit of memory
+	//We won't be adding anything else to these for now, so we can shrink them to potentially save a bit of memory
 	vertices.shrink_to_fit();
 	normals.shrink_to_fit();
 	uvCoords.shrink_to_fit();
@@ -137,6 +137,8 @@ Vector2 ObjLoader::ReadUV(std::string uvLine_){
 	//Get the UV coordinates from the string stream
 	ss >> uv.x;
 	ss >> uv.y;
+
+	uv.y = -uv.y;
 
 	return uv;
 }
