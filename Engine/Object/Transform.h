@@ -7,6 +7,7 @@ namespace Vault{
 	class Transform{
 	public:
 		Transform(Vector3 pos_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 rot_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 scale_ = Vector3(1.0f, 1.0f, 1.0f));
+		Transform(Transform* parent_, Vector3 pos_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 rot_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 scale_ = Vector3(1.0f, 1.0f, 1.0f));
 		~Transform();
 
 		static const Vector3 worldForward;
@@ -15,6 +16,11 @@ namespace Vault{
 
 		Matrix4 GetTransformation();
 
+		Vector3 GlobalPosition();
+		Vector3 GlobalRotation();
+		Vector3 GlobalScale();
+
+		Transform* GetParent();
 		Vector3 GetPosition();
 		Vector3 GetRotation();
 		Vector3 GetScale();
@@ -22,7 +28,8 @@ namespace Vault{
 		Vector3 GetForward();
 		Vector3 GetUp();
 		Vector3 GetRight();
-
+		
+		void SetParent(Transform* parent_);
 		void SetPosition(const Vector3& position_);
 		void SetPosition(const float x, const float y, const float z);
 		void SetRotation(const Vector3& rotation_);
@@ -37,13 +44,12 @@ namespace Vault{
 		void SetRight(const Vector3& position_);
 		void SetRight(const float x, const float y, const float z);
 
-		//TODO
-		//class GameObject* GetParent();
-		//void SetParent(GameObject* temp_);
 	private:
-		Vector3 position;
-		Vector3 rotation;
-		Vector3 scale;
+		Transform* parent;
+
+		Vector3 localPosition;
+		Vector3 localRotation;
+		Vector3 localScale;
 
 		Vector3 forward;
 		Vector3 up;

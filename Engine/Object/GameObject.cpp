@@ -65,6 +65,7 @@ void GameObject::AddChild(GameObject* child_){
 	_ASSERT(child_ != nullptr);
 
 	children.push_back(child_);
+	child_->GetTransform()->SetParent(transform);
 
 	if(hasInitialized && child_->Initialize() == false){
 		Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
