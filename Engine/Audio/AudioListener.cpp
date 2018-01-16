@@ -6,13 +6,14 @@
 
 using namespace Vault;
 
+//Initialize the base component and any member variables
 AudioListener::AudioListener() : Component(){
 }
 
 AudioListener::~AudioListener(){}
 
 bool AudioListener::Initialize(GameObject* go_){
-	//Check if the GameObject is a valid pointer
+	//GameObject must be a valid pointer
 	_ASSERT(go_ != nullptr);
 
 	gameObject = go_;
@@ -20,29 +21,33 @@ bool AudioListener::Initialize(GameObject* go_){
 }
 
 void AudioListener::Destroy(){
+	//If we're destroying a component then it's no longer attached to a GameObject
 	gameObject = nullptr;
 }
 
 FMOD_VECTOR AudioListener::Position(){
-	//Make sure this GameObject has a transform
+	//GameObject must have a transform
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
-	return gameObject->GetTransform()->GetPosition().ConvertToFMOD();
+	//Convert the global position vector to an FMOD vector so that FMOD can use it
+	return gameObject->GetTransform()->GlobalPosition().ConvertToFMOD();
 }
 
 FMOD_VECTOR AudioListener::Velocity(){
-	//TODO - Need a way to get the current velocity from the Rigidbody
-	//if(gameObject->GetComponent<Rigidbody>()){
-	//	return gameObject->GetComponent<Rigidbody>().velocity.ConvertToFMOD();
-	//}
-
-	return Vector3(0.0f, 0.0f, 0.0f).ConvertToFMOD();
+	//If the GameObject has a Rigidbody component, convert it to an FMOD vector so that FMOD can use it
+	//Otherwise, just create an empty vector to pass to it
+	if(gameObject->GetComponent<Rigidbody>() != nullptr){
+		return gameObject->GetComponent<Rigidbody>()->GetVelocity().ConvertToFMOD();
+	}else{
+		return Vector3(0.0f, 0.0f, 0.0f).ConvertToFMOD();
+	}
 }
 
 FMOD_VECTOR AudioListener::Forward(){
-	//Make sure this GameObject has a transform
+	//GameObject must have a transform
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
+	//Convert the forward vector to an FMOD vector so that FMOD can use it
 	return gameObject->GetTransform()->GetForward().ConvertToFMOD();
 }
 
@@ -50,5 +55,6 @@ FMOD_VECTOR AudioListener::Up(){
 	//Make sure this GameObject has a transform
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
+	//Convert the up vector to an FMOD vector so that FMOD can use it
 	return gameObject->GetTransform()->GetUp().ConvertToFMOD();
 }

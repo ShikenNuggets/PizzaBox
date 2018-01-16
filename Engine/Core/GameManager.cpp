@@ -15,17 +15,17 @@ GameManager::~GameManager(){
 }
 
 void GameManager::Run(GameInterface* gameInterface_){
-	//Make sure the GameManager doesn't already exist
+	//GameManager must not already exist
 	_ASSERT(instance == nullptr);
-	//Make sure the GameInterface is a valid pointer
+	//GameInterface must be a valid pointer
 	_ASSERT(gameInterface_ != nullptr);
 
 	instance = new GameManager();
 	//If initialization is successful, run the game loop
-	if(instance->Initialize(gameInterface_) == false){
-		std::cout << std::endl << "Error: GameManager could not be initialized!" << std::endl;
-	}else{
+	if(instance->Initialize(gameInterface_) == true){
 		instance->RunGameLoop();
+	}else{
+		std::cout << std::endl << "Error: GameManager could not be initialized!" << std::endl;
 	}
 
 	//Cleanup the GameManager
@@ -35,14 +35,18 @@ void GameManager::Run(GameInterface* gameInterface_){
 }
 
 void GameManager::Stop(){
+	//GameManager must exist
+	_ASSERT(instance != nullptr);
+
 	instance->isRunning = false;
 }
 
 std::string GameManager::Name(){
-	//Make sure the GameManager exists
+	//GameManager must exist
 	_ASSERT(instance != nullptr);
-	//Make sure the GameInterface exists
+	//GameInterface must exist
 	_ASSERT(instance->gameInterface != nullptr);
+
 	return instance->gameInterface->name;
 }
 
@@ -128,7 +132,6 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	}
 
 	//Setting isRunning here makes sure the game loop will run
-	//If it isn't set to true here (ie, if initialization fails), the game loop won't run if/when Run is called
 	isRunning = true;
 	return true;
 }
@@ -143,7 +146,8 @@ void GameManager::Destroy(){
 		gameInterface = nullptr;
 	}
 
-	SceneManager::Destroy(); //SceneManager needs to be unloaded before any other engine subsystems
+	//SceneManager needs to be unloaded before any other engine subsystems
+	SceneManager::Destroy();
 	ScriptManager::Destroy();
 	AudioManager::Destroy();
 	PhysicEngine::Destroy();
@@ -151,6 +155,9 @@ void GameManager::Destroy(){
 	RenderEngine::Destroy();
 	ResourceManager::Destroy();
 	Debug::Destroy();
+
+	//The engine is no longer initialized, so we set this to false so that nobody can try to run the engine
+	isRunning = false;
 }
 
 void GameManager::RunGameLoop(){
@@ -160,10 +167,10 @@ void GameManager::RunGameLoop(){
 
 	Timer timer = Timer();
 	timer.Start(60); //Start a 60FPS timer
+
 	//Main Game Loop
-	//If initialization was successful, isRunning will be true and the game loop will run
 	while(isRunning){
-		//Begin profiling the main game loop (only in Debug mode!)
+		//Begin profiling the main game loop (only in Debug mode)
 		#ifdef _DEBUG
 		Debug::StartProfiling("Main Game Loop");
 		#endif //_DEBUG
@@ -191,7 +198,7 @@ void GameManager::RunGameLoop(){
 		RenderEngine::Render();
 
 		//Stop measuring the length of the game loop before the Timer delay
-		//Again, only in Debug mode!!!
+		//Again, only in Debug mode
 		#ifdef _DEBUG
 		Debug::EndProfiling("Main Game Loop");
 		#endif //_DEBUG
@@ -201,7 +208,6 @@ void GameManager::RunGameLoop(){
 		timer.Delay();
 
 		//Other things that need to happen in the main game loop (no particular order)
-		//Run 'Update' on any custom game logic (scripts)
 		//Test and resolve collision
 		//Update animation
 	}

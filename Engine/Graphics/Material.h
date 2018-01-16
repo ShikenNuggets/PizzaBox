@@ -1,7 +1,6 @@
 #ifndef MATERIAL_H
 #define MATERIAL_H
 
-#include "Color.h"
 #include "Texture.h"
 
 namespace Vault{

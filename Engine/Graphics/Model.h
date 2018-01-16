@@ -7,7 +7,7 @@
 namespace Vault{
 	class Model : public Resource{
 	public:
-		Model(std::string filePath_);
+		explicit Model(const std::string filePath_);
 		~Model();
 
 		std::vector<Mesh*> subMesh;

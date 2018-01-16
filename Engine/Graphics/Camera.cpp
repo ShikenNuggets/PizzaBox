@@ -4,16 +4,14 @@
 
 using namespace Vault;
 
-Vector3 const Camera::worldUpVector = Vector3(0.0f, 1.0f, 0.0f);
-
 Camera::Camera() : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
 	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(Matrix4()), renderMode(RenderMode::Perspective){
 
-	float aspect = RenderEngine::ScreenSize().x / RenderEngine::ScreenSize().y;
+	float aspect = static_cast<float>(RenderEngine::ScreenSize().x) / static_cast<float>(RenderEngine::ScreenSize().y);
 	perspective = MatrixMath::Perspective(fieldOfView, aspect, nearPlane, farPlane);
 	orthographic = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f, -100.0f, 100.0f);
 	
-	projectionMatrix = perspective;
+	SetRenderMode(renderMode);
 }
 
 Camera::~Camera(){}
@@ -35,9 +33,8 @@ Matrix4& Camera::GetProjectionMatrix(){
 }
 
 Matrix4 Camera::GetViewMatrix() const{
-	gameObject->GetTransform()->GetTransformation();
-	return MatrixMath::LookAt(gameObject->GetTransform()->GetPosition(), 
-							  gameObject->GetTransform()->GetPosition() + gameObject->GetTransform()->GetForward(), 
+	return MatrixMath::LookAt(gameObject->GetTransform()->GlobalPosition(),
+							  gameObject->GetTransform()->GlobalPosition() + gameObject->GetTransform()->GetForward(), 
 							  gameObject->GetTransform()->GetUp());
 }
 
@@ -49,7 +46,7 @@ Matrix4 Camera::GetOrthographic() const{
 	return orthographic;
 }
 
-void Camera::SetRenderMode(RenderMode switchMode) {
+void Camera::SetRenderMode(const RenderMode switchMode){
 	renderMode = switchMode;
 	if(renderMode == RenderMode::Orthographic){
 		projectionMatrix = orthographic;

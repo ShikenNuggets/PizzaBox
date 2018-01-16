@@ -11,8 +11,7 @@ namespace Vault{
 	class GameObject{
 	public:
 		GameObject();
-		GameObject(const GameObject& go_);
-		~GameObject();
+		virtual ~GameObject();
 
 		bool Initialize();
 		void Destroy();
@@ -40,6 +39,19 @@ namespace Vault{
 			return nullptr;
 		}
 
+		template <class T> std::vector<T*> GetComponents(){
+			std::vector<T*> compList = std::vector<T*>();
+
+			for(Component* c : components){
+				T* comp = dynamic_cast<T*>(c);
+				if(comp != nullptr){
+					compList.push_back(comp);
+				}
+			}
+
+			return compList;
+		}
+
 		template <class T> T* GetComponentInChildren(){
 			T* comp = nullptr;
 
@@ -63,14 +75,14 @@ namespace Vault{
 		}
 
 		template <class T> std::vector<T*> GetComponentsInChildren(){
-			T* comp = nullptr;
+			std::vector<T*> tmpList = std::vector<T*>();
 			std::vector<T*> compList = std::vector<T*>();
 
 			//Check all children of this object
 			for(GameObject* go : children){
-				//If this child has the component, add it to the list
-				comp = go->GetComponent<T>();
-				if(comp != nullptr){
+				//Add all the T*'s this child has to the list
+				tmpList = go->GetComponents<T>();
+				for(T* comp : tmpList){
 					compList.push_back(comp);
 				}
 
@@ -85,13 +97,13 @@ namespace Vault{
 		}
 
 		template <class T> std::vector<T*> GetComponentsInFamily(){
-			//Get all the components on all child objects
-			std::vector<T*> compList = GetComponentsInChildren<T>();
+			//Get the list of any T*'s that the parent has
+			std::vector<T*> compList = GetComponents<T>();
 
-			//If the parent also has this component, add it to the list
-			T* comp = GetComponent<T>();
-			if(comp != nullptr){
-				compList.push_back(comp);
+			//Get all the components on all child objects
+			std::vector<T*> chList = GetComponentsInChildren<T>();
+			for(T* t : chList){
+				compList.push_back(t);
 			}
 
 			return compList;
@@ -103,14 +115,34 @@ namespace Vault{
 			for(unsigned int i = 0; i < components.size(); i++){
 				comp = dynamic_cast<T*>(components[i]);
 				if(comp != nullptr){
+					//Destroy and delete the component, then set it to nullptr
 					components[i]->Destroy();
 					delete components[i];
 					components[i] = nullptr;
-					components.erase(components.begin() + i);
+					break;
 				}
 			}
+
+			//Remove all nullptrs from the component list
+			std::remove(components.begin(), components.end(), nullptr);
 		}
-	private:
+
+		template <class T> void RemoveComponents(){
+			for(unsigned int i = 0; i < components.size(); i++){
+				T* comp = dynamic_cast<T*>(components[i]);
+				if(comp != nullptr){
+					//Destroy and delete the components, then set it to nullptr
+					components[i]->Destroy();
+					delete components[i];
+					components[i] = nullptr;
+				}
+			}
+
+			//Remove all nullptrs from the component list
+			std::remove(components.begin(), components.end(), nullptr);
+		}
+
+	protected:
 		Transform* transform;
 		std::vector<GameObject*> children;
 		std::vector<Component*> components;

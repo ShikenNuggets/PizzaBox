@@ -20,9 +20,9 @@ std::vector<unsigned int> ObjLoader::uvIndices = std::vector<unsigned int>();
 std::string ObjLoader::previousLoadedFile = std::string("");
 
 //Returns true if loading was successful
-bool ObjLoader::LoadOBJ(std::string path_){
+bool ObjLoader::LoadOBJ(const std::string path_){
 	//Make sure we got an actual file path
-	_ASSERT(path_ != "");
+	_ASSERT(!path_.empty());
 
 	Debug::Log("Loading OBJ file " + path_ + "...");
 
@@ -103,7 +103,7 @@ bool ObjLoader::LoadOBJ(std::string path_){
 	return true;
 }
 
-Vector3 ObjLoader::ReadVertex(std::string vertexLine_){
+Vector3 ObjLoader::ReadVertex(const std::string& vertexLine_){
 	Vector3 vert = Vector3();
 	//Ignore the first two characters of the string
 	std::stringstream ss = std::stringstream(vertexLine_.substr(2));
@@ -116,7 +116,7 @@ Vector3 ObjLoader::ReadVertex(std::string vertexLine_){
 	return vert;
 }
 
-Vector3 ObjLoader::ReadNormal(std::string normalLine_){
+Vector3 ObjLoader::ReadNormal(const std::string& normalLine_){
 	Vector3 norm = Vector3();
 	//Ignore the first three characters of the string
 	std::stringstream ss = std::stringstream(normalLine_.substr(3));
@@ -129,7 +129,7 @@ Vector3 ObjLoader::ReadNormal(std::string normalLine_){
 	return norm;
 }
 
-Vector2 ObjLoader::ReadUV(std::string uvLine_){
+Vector2 ObjLoader::ReadUV(const std::string& uvLine_){
 	Vector2 uv = Vector2();
 	//Ignore the first two characters of the string
 	std::stringstream ss = std::stringstream(uvLine_.substr(3));
@@ -143,11 +143,13 @@ Vector2 ObjLoader::ReadUV(std::string uvLine_){
 	return uv;
 }
 
-bool ObjLoader::ReadIndices(std::string indexLine_){
+bool ObjLoader::ReadIndices(const std::string& indexLine_){
+	std::string indexLine = std::string(indexLine_);
+
 	//Replace slashes in the line with spaces
-	std::replace(indexLine_.begin(), indexLine_.end(), '/', ' ');
+	std::replace(indexLine.begin(), indexLine.end(), '/', ' ');
 	//Ignore the first two characters of the string
-	std::stringstream ss = std::stringstream(indexLine_.substr(2));
+	std::stringstream ss = std::stringstream(indexLine.substr(2));
 
 	//Some absurd initial value so we know if a value's been set to something or not
 	const int garbage = -35879;

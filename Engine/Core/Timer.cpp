@@ -39,7 +39,7 @@ void Timer::Delay(){
 
 unsigned int Timer::GetSleepTime() const{
 	//If the framerate is 0, this is treated as an unlimited framerate
-	//This also has the added benefit of preventing a division by 0 on the next line
+	//This also prevents a division by 0 on the next line
 	if(frameRate == 0){
 		return 0;
 	}

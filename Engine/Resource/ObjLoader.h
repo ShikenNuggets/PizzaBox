@@ -12,17 +12,17 @@ namespace Vault{
 		static std::vector<Vector3> normals;
 		static std::vector<Vector2> uvCoords;
 
-		static bool LoadOBJ(std::string path_);
+		static bool LoadOBJ(const std::string path_);
 	private:
 		static std::vector<unsigned int> vertexIndices;
 		static std::vector<unsigned int> normalIndices;
 		static std::vector<unsigned int> uvIndices;
 		static std::string previousLoadedFile;
 
-		static Vector3 ReadVertex(std::string vertexLine_);
-		static Vector3 ReadNormal(std::string normalLine_);
-		static Vector2 ReadUV(std::string uvLine_);
-		static bool ReadIndices(std::string indexLine_);
+		static Vector3 ReadVertex(const std::string& vertexLine_);
+		static Vector3 ReadNormal(const std::string& normalLine_);
+		static Vector2 ReadUV(const std::string& uvLine_);
+		static bool ReadIndices(const std::string& indexLine_);
 	};
 }
 

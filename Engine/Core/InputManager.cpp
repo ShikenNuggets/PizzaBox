@@ -9,6 +9,12 @@ std::vector<SDL_Keycode> InputManager::keysDown = std::vector<SDL_Keycode>();
 std::vector<SDL_Keycode> InputManager::keysUp = std::vector<SDL_Keycode>();
 std::vector<SDL_Keycode> InputManager::keysHeld = std::vector<SDL_Keycode>();
 
+std::vector<Uint8> InputManager::mouseButtonsDown = std::vector<Uint8>();
+std::vector<Uint8> InputManager::mouseButtonsUp = std::vector<Uint8>();
+std::vector<Uint8> InputManager::mouseButtonsHeld = std::vector<Uint8>();
+
+ScreenCoordinate InputManager::mousePosition = ScreenCoordinate(0, 0);
+
 bool InputManager::Initialize(){
 	keysDown.clear();
 	keysDown.shrink_to_fit();
@@ -16,21 +22,40 @@ bool InputManager::Initialize(){
 	keysUp.shrink_to_fit();
 	keysHeld.clear();
 	keysHeld.shrink_to_fit();
+	mouseButtonsDown.clear();
+	mouseButtonsDown.shrink_to_fit();
+	mouseButtonsUp.clear();
+	mouseButtonsUp.shrink_to_fit();
+	mouseButtonsHeld.clear();
+	mouseButtonsHeld.shrink_to_fit();
 	return true;
 }
 
 void InputManager::Destroy(){
-	//Nothing to destroy at the moment
+	keysDown.clear();
+	keysDown.shrink_to_fit();
+	keysUp.clear();
+	keysUp.shrink_to_fit();
+	keysHeld.clear();
+	keysHeld.shrink_to_fit();
+	mouseButtonsDown.clear();
+	mouseButtonsDown.shrink_to_fit();
+	mouseButtonsUp.clear();
+	mouseButtonsUp.shrink_to_fit();
+	mouseButtonsHeld.clear();
+	mouseButtonsHeld.shrink_to_fit();
 }
 
 //Check all input events
-//If a Quit Event occurs, return false to tell the Engine to end the game
 void InputManager::PollInput(){
-	SDL_Event event;
-
+	//Buttons down and up should only be active for one frame
+	//So we reset them every time we call this function
 	keysDown.clear();
 	keysUp.clear();
+	mouseButtonsDown.clear();
+	mouseButtonsUp.clear();
 
+	SDL_Event event;
 	while(SDL_PollEvent(&event)){
 		if(event.type == SDL_QUIT){
 			GameManager::Stop(); //If a Quit event is triggered, end the game
@@ -41,11 +66,22 @@ void InputManager::PollInput(){
 		}else if(event.type == SDL_KEYUP){
 			AddKeyUp(event.key.keysym.sym);
 			RemoveKeyHeld(event.key.keysym.sym);
+		}else if(event.type == SDL_MOUSEBUTTONDOWN){
+			AddMouseButtonDown(event.button.button);
+			AddMouseButtonHeld(event.button.button);
+		}else if(event.type == SDL_MOUSEBUTTONUP){
+			AddMouseButtonUp(event.button.button);
+			RemoveMouseButtonHeld(event.button.button);
 		}
 	}
+
+	int mouseX, mouseY;
+	SDL_GetMouseState(&mouseX, &mouseY); //Gives us the X and Y position of the mouse
+	mousePosition = ScreenCoordinate(static_cast<unsigned int>(mouseX), static_cast<unsigned int>(mouseY));
 }
 
 bool InputManager::GetKeyDown(SDL_Keycode key_){
+	//If the inputted key is in the list of keysDown, then that key is down
 	for(unsigned int i = 0; i < keysDown.size(); i++){
 		if(keysDown[i] == key_){
 			return true;
@@ -56,6 +92,7 @@ bool InputManager::GetKeyDown(SDL_Keycode key_){
 }
 
 bool InputManager::GetKeyUp(SDL_Keycode key_){
+	//If the inputted key is in the list of keysUp, then that key is up
 	for(unsigned int i = 0; i < keysUp.size(); i++){
 		if(keysUp[i] == key_){
 			return true;
@@ -66,6 +103,7 @@ bool InputManager::GetKeyUp(SDL_Keycode key_){
 }
 
 bool InputManager::GetKeyHeld(SDL_Keycode key_){
+	//If the inputted key is in the list of keysHeld, then that key is being held
 	for(unsigned int i = 0; i < keysHeld.size(); i++){
 		if(keysHeld[i] == key_){
 			return true;
@@ -75,9 +113,48 @@ bool InputManager::GetKeyHeld(SDL_Keycode key_){
 	return false;
 }
 
+bool InputManager::GetMouseDown(Uint8 button){
+	//If the inputted button is in the list of buttons down, then that button is down
+	for(unsigned int i = 0; i < mouseButtonsDown.size(); i++){
+		if(mouseButtonsDown[i] == button){
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool InputManager::GetMouseUp(Uint8 button){
+	//If the inputted button is in the list of buttons up, then that button is up
+	for(unsigned int i = 0; i < mouseButtonsUp.size(); i++){
+		if(mouseButtonsUp[i] == button){
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool InputManager::GetMouseHeld(Uint8 button){
+	//If the inputted button is in the list of buttons held, then that button is being held
+	for(unsigned int i = 0; i < mouseButtonsHeld.size(); i++){
+		if(mouseButtonsHeld[i] == button){
+			return true;
+		}
+	}
+
+	return false;
+}
+
+ScreenCoordinate InputManager::GetMousePosition(){
+	//Returns the mouse position we calculated for this frame
+	return mousePosition;
+}
+
 void InputManager::AddKeyDown(SDL_Keycode key_){
 	for(unsigned int i = 0; i < keysDown.size(); i++){
 		if(keysDown[i] == key_){
+			//If the key is already in the list then there's no need to add it again
 			return;
 		}
 	}
@@ -127,6 +204,63 @@ void InputManager::RemoveKeyHeld(SDL_Keycode key_){
 	for(unsigned int i = 0; i < keysHeld.size(); i++){
 		if(keysHeld[i] == key_){
 			keysHeld.erase(keysHeld.begin() + i);
+			return;
+		}
+	}
+}
+
+void InputManager::AddMouseButtonDown(Uint8 button){
+	for(unsigned int i = 0; i < mouseButtonsDown.size(); i++){
+		if(mouseButtonsDown[i] == button){
+			return;
+		}
+	}
+
+	mouseButtonsDown.push_back(button);
+}
+
+void InputManager::AddMouseButtonUp(Uint8 button){
+	for(unsigned int i = 0; i < mouseButtonsUp.size(); i++){
+		if(mouseButtonsUp[i] == button){
+			return;
+		}
+	}
+
+	mouseButtonsUp.push_back(button);
+}
+
+void InputManager::AddMouseButtonHeld(Uint8 button){
+	for(unsigned int i = 0; i < mouseButtonsHeld.size(); i++){
+		if(mouseButtonsHeld[i] == button){
+			return;
+		}
+	}
+
+	mouseButtonsHeld.push_back(button);
+}
+
+void InputManager::RemoveMouseButtonDown(Uint8 button){
+	for(unsigned int i = 0; i < mouseButtonsDown.size(); i++){
+		if(mouseButtonsDown[i] == button){
+			mouseButtonsDown.erase(mouseButtonsDown.begin() + i);
+			return;
+		}
+	}
+}
+
+void InputManager::RemoveMouseButtonUp(Uint8 button){
+	for(unsigned int i = 0; i < mouseButtonsUp.size(); i++){
+		if(mouseButtonsUp[i] == button){
+			mouseButtonsUp.erase(mouseButtonsUp.begin() + i);
+			return;
+		}
+	}
+}
+
+void InputManager::RemoveMouseButtonHeld(Uint8 button){
+	for(unsigned int i = 0; i < mouseButtonsHeld.size(); i++){
+		if(mouseButtonsHeld[i] == button){
+			mouseButtonsHeld.erase(mouseButtonsHeld.begin() + i);
 			return;
 		}
 	}

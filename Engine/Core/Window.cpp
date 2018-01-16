@@ -5,10 +5,16 @@
 using namespace Vault;
 
 //Initialize all variables
-Window::Window(const std::string& name_, const unsigned int width_, const unsigned int height_) : name(name_), width(width_), height(height_), window(nullptr), glContext(){
-	//Why the hell are you making a zero width/ zero height window?
+Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_) : name(name_), size(width_, height_), window(nullptr), glContext(){
+	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(width_ != 0);
 	_ASSERT(height_ != 0);
+}
+
+Window::Window(const std::string name_, const ScreenCoordinate& sc) : name(name_), size(sc), window(nullptr), glContext(){
+	//Why the hell are you making a zero width / zero height window?
+	_ASSERT(sc.x != 0);
+	_ASSERT(sc.y != 0);
 }
 
 //We use Destroy to clean up memory so we don't need to do anything here
@@ -23,7 +29,7 @@ bool Window::Initialize(){
 	}
 
 	//Create SDL Window
-	window = SDL_CreateWindow(name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_OPENGL);
+	window = SDL_CreateWindow(name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, size.x, size.y, SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_OPENGL);
 	if(window == nullptr){
 		Debug::LogError("Window could not be created! SDL Error: " + std::string(SDL_GetError()));
 		return false;
@@ -37,9 +43,9 @@ bool Window::Initialize(){
 	//Initialize GLEW
 	GLenum err = glewInit();
 	if(err != GLEW_OK){
-		Debug::LogError("GLEW could not be initialized! GLEW Error Code: " + std::to_string(err));
-		//Have to do this because GLEW is dumb and can't just give you error strings as a string
-		std::cout << "GLEW Error: " << glewGetErrorString(err) << std::endl;
+		//Reinterpret cast allows us to convert a GLubyte to a const char*
+		//This is unfortunately the only way to do this
+		Debug::LogError("GLEW could not be initialized! GLEW Error: " + std::string(reinterpret_cast<const char*>(glewGetErrorString(err))));
 		return false;
 	}
 
@@ -82,10 +88,14 @@ SDL_Window* Window::GetWindow() const{
 	return window;
 }
 
-const int Window::GetWidth() const{
-	return width;
+unsigned int Window::GetWidth() const{
+	return size.x;
 }
 
-const int Window::GetHeight() const{
-	return height;
+unsigned int Window::GetHeight() const{
+	return size.y;
+}
+
+ScreenCoordinate Window::GetSize() const{
+	return size;
 }

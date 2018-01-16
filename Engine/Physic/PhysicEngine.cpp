@@ -14,7 +14,7 @@ bool PhysicEngine::Initialize(){
 void PhysicEngine::Destroy(){
 }
 
-void PhysicEngine::Update(float deltaTime_){
+void PhysicEngine::Update(const float deltaTime_){
 	//Make sure that deltaTime is positive
 	_ASSERT(deltaTime_ >= 0.0f);
 
@@ -27,6 +27,6 @@ void PhysicEngine::Update(float deltaTime_){
 	}
 }
 
-void PhysicEngine::SetGravity(Vector3 vec){
+void PhysicEngine::SetGravity(const Vector3& vec){
 	gravity = vec;
 }

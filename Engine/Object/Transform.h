@@ -6,44 +6,52 @@
 namespace Vault{
 	class Transform{
 	public:
-		Transform(Vector3 pos_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 rot_ = Vector3(0.0f, 0.0f, 0.0f), Vector3 scale_ = Vector3(1.0f, 1.0f, 1.0f));
+		Transform(Vector3 pos_ = Vector3(0.0f, 0.0f, 0.0f), Euler rot_ = Euler(0.0f, 0.0f, 0.0f), Vector3 scale_ = Vector3(1.0f, 1.0f, 1.0f));
+		Transform(Transform* parent_, Vector3 pos_ = Vector3(0.0f, 0.0f, 0.0f), Euler rot_ = Euler(0.0f, 0.0f, 0.0f), Vector3 scale_ = Vector3(1.0f, 1.0f, 1.0f));
 		~Transform();
 
 		static const Vector3 worldForward;
 		static const Vector3 worldUp;
 		static const Vector3 worldRight;
 
-		Matrix4 GetTransformation();
+		Matrix4 GetTransformation() const;
 
-		Vector3 GetPosition();
-		Vector3 GetRotation();
-		Vector3 GetScale();
+		Vector3 GlobalPosition() const;
+		Euler GlobalRotation() const;
+		Vector3 GlobalScale() const;
 
-		Vector3 GetForward();
-		Vector3 GetUp();
-		Vector3 GetRight();
+		Transform* GetParent() const;
+		Vector3 GetPosition() const;
+		Euler GetRotation() const;
+		Vector3 GetScale() const;
 
+		Vector3 GetForward() const;
+		Vector3 GetUp() const;
+		Vector3 GetRight() const;
+		
+		void SetParent(Transform* parent_);
 		void SetPosition(const Vector3& position_);
 		void SetPosition(const float x, const float y, const float z);
-		void SetRotation(const Vector3& rotation_);
+		void SetRotation(const Euler& rotation_);
 		void SetRotation(const float x, const float y, const float z);
 		void SetScale(const Vector3& scale_);
 		void SetScale(const float x, const float y, const float z);
 
-		void SetForward(const Vector3& position_);
+		//We can't adjust the rotation based on the direction vectors (yet)
+		//So I'm just commenting all this out for now
+		/*void SetForward(const Vector3& position_);
 		void SetForward(const float x, const float y, const float z);
 		void SetUp(const Vector3& position_);
 		void SetUp(const float x, const float y, const float z);
 		void SetRight(const Vector3& position_);
-		void SetRight(const float x, const float y, const float z);
+		void SetRight(const float x, const float y, const float z);*/
 
-		//TODO
-		//class GameObject* GetParent();
-		//void SetParent(GameObject* temp_);
 	private:
-		Vector3 position;
-		Vector3 rotation;
-		Vector3 scale;
+		Transform* parent;
+
+		Vector3 localPosition;
+		Euler localRotation;
+		Vector3 localScale;
 
 		Vector3 forward;
 		Vector3 up;

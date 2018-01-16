@@ -10,18 +10,18 @@ using namespace Vault;
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
 Shader* RenderEngine::shader = nullptr;
-Vector2 RenderEngine::screenSize = Vector2(800.0f, 600.0f);
+ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600);
 
-bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_){
+bool RenderEngine::Initialize(const ScreenCoordinate& sc){
+	screenSize = sc;
+
 	//Create and initialize a Window
-	window = new Window(GameManager::Name(), screenWidth_, screenHeight_);
+	window = new Window(GameManager::Name(), screenSize);
 	if(window->Initialize() == false){
 		Debug::LogError("Window could not be initialized!");
 		return false;
 	}
 
-	screenSize = Vector2(static_cast<float>(screenWidth_), static_cast<float>(screenHeight_));
-	
 	//Set OpenGL stuff
 	glFrontFace(GL_CCW);
 	glCullFace(GL_BACK);
@@ -45,7 +45,12 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 	return true;
 }
 
+bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_){
+	return Initialize(ScreenCoordinate(screenWidth_, screenHeight_));
+}
+
 void RenderEngine::Destroy(){
+	//I'm not sure if or how many of these disables are necessary
 	glDisable(GL_TEXTURE_2D);
 	glDisable(GL_DEPTH_CLAMP);
 	glDisable(GL_DEPTH_TEST);
@@ -66,12 +71,14 @@ void RenderEngine::Destroy(){
 void RenderEngine::Render(){
 	ClearScreen();
 
+	//TODO - Support for rendering multiple cameras at the same time
 	//Try to find a camera in the scene
 	Camera* mainCamera = SceneManager::CurrentScene()->GetComponentInScene<Camera>();
-	//If we didn't find one then don't bother rendering anything
-	if(mainCamera == nullptr){
+	//If we didn't find one or if the one we found is disabled then don't bother rendering anything
+	if(mainCamera == nullptr || !mainCamera->GetEnable()){
 		return;
 	}
+
 	//Loop through all MeshRender's in the scene and render them (if they're enabled)
 	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
 	for(MeshRender* mr : mrList){
@@ -84,7 +91,7 @@ void RenderEngine::Render(){
 	window->UpdateWindow();
 }
 
-Vector2 RenderEngine::ScreenSize(){
+ScreenCoordinate RenderEngine::ScreenSize(){
 	return screenSize;
 }
 

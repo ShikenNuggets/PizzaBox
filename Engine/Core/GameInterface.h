@@ -6,7 +6,7 @@
 namespace Vault{
 	class GameInterface{
 	public:
-		explicit GameInterface(const std::string& name_) : name(name_){};
+		explicit GameInterface(const std::string name_) : name(name_){};
 		virtual ~GameInterface(){};
 
 		std::string name;

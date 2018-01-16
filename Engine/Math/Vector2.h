@@ -33,8 +33,8 @@ namespace Vault{
 		std::string ToString();
 
 		//Type conversion operators, courtesy of Scott
-		inline operator const float* () const;
-		inline operator float* ();
+		//inline operator const float* () const;
+		//inline operator float* ();
 	};
 }
 

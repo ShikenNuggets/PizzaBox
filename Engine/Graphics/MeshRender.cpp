@@ -4,20 +4,22 @@
 #include "../Math/Matrix3.h"
 #include "../Tools/Debug.h"
 #include "../Resource/ResourceManager.h"
+#include "Color.h"
 
 using namespace Vault;
 
 MeshRender::MeshRender(std::string modelName_, std::string textureName_, std::string specularName_) : Component(), hasTexture(true), modelName(modelName_), textureName(textureName_), specularName(specularName_){
-	if(textureName == ""){
+	if(textureName.empty()){
 		hasTexture = false;
 	}
 
-	if(specularName == ""){
+	if(specularName.empty()){
 		specularName = textureName;
 	}
 }
 
-MeshRender::~MeshRender(){}
+MeshRender::~MeshRender(){
+}
 
 bool MeshRender::Initialize(GameObject* go_){
 	//Makes sure the GameObject is a valid pointer
@@ -43,8 +45,10 @@ bool MeshRender::Initialize(GameObject* go_){
 }
 
 void MeshRender::Destroy(){
-	ResourceManager::UnloadResource(modelName);
-	model = nullptr;
+	if(model != nullptr){
+		ResourceManager::UnloadResource(modelName);
+		model = nullptr;
+	}
 
 	if(hasTexture && material != nullptr){
 		material->Destroy();

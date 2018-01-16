@@ -4,14 +4,15 @@
 
 using namespace Vault;
 
-Rigidbody::Rigidbody(float mass_) : Component(), mass(mass_){
+Rigidbody::Rigidbody(const float mass_) : Component(), mass(mass_){
 	//Make sure that mass is positive
-	//If we decide that a mass of 0 is not allowed, change this to:
+	//TODO - If we decide that a mass of 0 is not allowed, change this to:
 	//ASSERT(mass > 0.0f);
 	_ASSERT(mass >= 0.0f);
 }
 
-Rigidbody::~Rigidbody(){}
+Rigidbody::~Rigidbody(){
+}
 
 bool Rigidbody::Initialize(GameObject* go_){
 	_ASSERT(go_ != nullptr);
@@ -24,7 +25,7 @@ void Rigidbody::Destroy(){
 	gameObject = nullptr;
 }
 
-void Rigidbody::Update(float deltaTime){
+void Rigidbody::Update(const float deltaTime){
 	//Make sure deltaTime is greater than 0
 	_ASSERT(deltaTime >= 0.0f);
 
@@ -44,10 +45,11 @@ void Rigidbody::Update(float deltaTime){
 	velocity += acceleration * deltaTime;
 	gameObject->GetTransform()->SetPosition(gameObject->GetTransform()->GetPosition() + translation);
 }
-void Rigidbody::Impulse(Vector3 impulse) {
+
+void Rigidbody::Impulse(const Vector3& impulse){
 	velocity += impulse;
 }
 
-Vector3 Rigidbody::GetVelocity() {
+Vector3 Rigidbody::GetVelocity(){
 	return velocity;
 }

@@ -6,12 +6,13 @@
 #include "AudioManager.h"
 #include "../Object/GameObject.h"
 #include "../Tools/Debug.h"
+#include "../Physic/Rigidbody.h"
 
 using namespace Vault;
 
-AudioSource::AudioSource(std::string file_, SoundType type_) : Component(), soundFile(file_), soundType(type_), sound(nullptr){
+AudioSource::AudioSource(const std::string file_, const SoundType type_) : Component(), soundFile(file_), soundType(type_), sound(nullptr){
 	//Make sure an actual file path is being passed in and not just an empty string
-	_ASSERT(soundFile != "");
+	_ASSERT(!soundFile.empty());
 }
 
 AudioSource::~AudioSource(){
@@ -50,9 +51,15 @@ void AudioSource::Update(){
 		return;
 	}
 
-	const FMOD_VECTOR _pos = gameObject->GetTransform()->GetPosition().ConvertToFMOD(); //Position in 3D space
-	//TODO - Need a way to get the current velocity from the Rigidbody
-	const FMOD_VECTOR _vel = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
+	FMOD_VECTOR _pos = gameObject->GetTransform()->GetPosition().ConvertToFMOD(); //Position in 3D space
+	FMOD_VECTOR _vel;
+	//If this object has a Rigidbody, use the Rigidbody's velocity
+	if(gameObject->GetComponent<Rigidbody>() != nullptr){
+		_vel = gameObject->GetComponent<Rigidbody>()->GetVelocity().ConvertToFMOD();
+	//Otherwise just use a zero vector
+	}else{
+		_vel = Vector3(0.0f, 0.0f, 0.0f).ConvertToFMOD();
+	}
 
 	for(FMOD::Channel* channel : loopingChannels){
 		FMOD_RESULT result = channel->set3DAttributes(&_pos, &_vel);

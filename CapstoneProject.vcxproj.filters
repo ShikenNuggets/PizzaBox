@@ -39,6 +39,10 @@
     <ClCompile Include="Engine\Audio\AudioResource.cpp" />
     <ClCompile Include="Game\Scripts\Testing.cpp" />
     <ClCompile Include="Engine\Graphics\Color.cpp" />
+    <ClCompile Include="Game\Scripts\TrackballControlled.cpp" />
+    <ClCompile Include="Engine\Input\Trackball.cpp" />
+    <ClCompile Include="Engine\Core\ScreenCoordinate.cpp" />
+    <ClCompile Include="Engine\Math\Euler.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -87,5 +91,9 @@
     <ClInclude Include="Engine\Audio\AudioResource.h" />
     <ClInclude Include="Game\Scripts\Testing.h" />
     <ClInclude Include="Engine\Graphics\Color.h" />
+    <ClInclude Include="Game\Scripts\TrackballControlled.h" />
+    <ClInclude Include="Engine\Math\Euler.h" />
+    <ClInclude Include="Engine\Input\Trackball.h" />
+    <ClInclude Include="Engine\Core\ScreenCoordinate.h" />
   </ItemGroup>
 </Project>

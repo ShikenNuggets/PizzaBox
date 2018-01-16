@@ -5,14 +5,14 @@
 
 using namespace Vault;
 
-Model::Model(std::string filePath_) : Resource(filePath_){
+Model::Model(const std::string filePath_) : Resource(filePath_){
 }
 
 Model::~Model(){
 }
 
 bool Model::Load(){
-	if(ObjLoader::LoadOBJ(fileName.c_str()) == false){
+	if(ObjLoader::LoadOBJ(fileName) == false){
 		Debug::LogError(fileName + " could not be loaded!");
 		return false;
 	}

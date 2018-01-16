@@ -4,6 +4,7 @@
 #include "Matrix4.h"
 #include "Vector3.h"
 #include "Matrix3.h"
+#include "Euler.h"
 
 namespace Vault{
 	class MatrixMath{
@@ -20,8 +21,15 @@ namespace Vault{
 
 		static Matrix4 Perspective(const float fov_, const float aspect_, const float nearPlane_, const float farPlane_);
 
-		static Matrix4 EulerToMatrix(const Vector3& v_);
-		static Vector3 MatrixToEuler(const Matrix4& m_);
+		static Matrix4 Transpose(const Matrix4& m);
+		static Matrix4 Inverse(const Matrix4& m);
+
+		static Matrix4 ViewportNDC(const int w, const int h);
+
+		static Matrix3 EulerToMatrix3(const Euler& v_);
+		static Matrix4 EulerToMatrix4(const Euler& v_);
+		static Euler Matrix3ToEuler(const Matrix3& m_);
+		static Euler Matrix4ToEuler(const Matrix4& m_);
 	private:
 		MatrixMath() = delete;
 		MatrixMath(const MatrixMath&) = delete;

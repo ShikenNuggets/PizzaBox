@@ -5,7 +5,7 @@
 using namespace Vault;
 
 //Initialize Static Variables Here
-std::map<std::string, ResourceProfile*> ResourceManager::resources = std::map<std::string, ResourceProfile*>();
+std::map<const std::string, ResourceProfile*> ResourceManager::resources = std::map<const std::string, ResourceProfile*>();
 
 bool ResourceManager::Initialize(){
 	return true;
@@ -20,7 +20,7 @@ void ResourceManager::Destroy(){
 	resources.clear();
 }
 
-void ResourceManager::AddResource(std::string resourceName_, Resource* resource_){
+void ResourceManager::AddResource(const std::string resourceName_, Resource* resource_){
 	//Try to find a resource with this name in the map
 	auto search = resources.find(resourceName_);
 
@@ -34,7 +34,7 @@ void ResourceManager::AddResource(std::string resourceName_, Resource* resource_
 	}
 }
 
-void ResourceManager::AddPermanentResource(std::string resourceName_,Resource* resource_){
+void ResourceManager::AddPermanentResource(const std::string resourceName_,Resource* resource_){
 	//Try to find a resource with this name in the map
 	auto search = resources.find(resourceName_);
 
@@ -48,7 +48,7 @@ void ResourceManager::AddPermanentResource(std::string resourceName_,Resource* r
 	}
 }
 
-void ResourceManager::UnloadResource(std::string resourceName_){
+void ResourceManager::UnloadResource(const std::string resourceName_){
 	//look through map for the key
 	auto search = resources.find(resourceName_);
 

@@ -6,10 +6,13 @@
 #include <SDL.h>
 #include <glew.h>
 
+#include "ScreenCoordinate.h"
+
 namespace Vault{
 	class Window{
 	public:
-		Window(const std::string& name_ = "Vault Engine", const unsigned int width_ = 800, const unsigned int height_ = 600);
+		explicit Window(const std::string name_ = "Vault Engine", const unsigned int width_ = 800, const unsigned int height_ = 600);
+		Window(const std::string name_, const ScreenCoordinate& sc);
 		~Window();
 
 		bool Initialize();
@@ -17,12 +20,12 @@ namespace Vault{
 
 		void UpdateWindow();
 		SDL_Window* GetWindow() const;
-		const int GetWidth() const;
-		const int GetHeight() const;
+		unsigned int GetWidth() const;
+		unsigned int GetHeight() const;
+		ScreenCoordinate GetSize() const;
 	private:
 		std::string name;
-		unsigned int width;
-		unsigned int height;
+		ScreenCoordinate size;
 
 		SDL_Window* window;
 		SDL_GLContext glContext;

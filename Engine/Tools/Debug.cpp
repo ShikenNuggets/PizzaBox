@@ -5,7 +5,7 @@
 
 using namespace Vault;
 
-std::map<std::string, Profiler*> Debug::profilers = std::map<std::string, Profiler*>();
+std::map<const std::string, Profiler*> Debug::profilers = std::map<const std::string, Profiler*>();
 
 bool Debug::Initialize(){
 #ifdef _DEBUG
@@ -37,7 +37,7 @@ void Debug::Destroy(){
 	profilers.clear();
 }
 
-void Debug::DisplayFatalErrorMessage(std::string title, std::string message){
+void Debug::DisplayFatalErrorMessage(const std::string title, const std::string message){
 	std::string spacedMessage = message + "         \n         "; //Extra spacing at the end to prevent text from getting cut off
 	int success = SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title.c_str(), spacedMessage.c_str(), NULL);
 	if(success != 0){
@@ -48,7 +48,7 @@ void Debug::DisplayFatalErrorMessage(std::string title, std::string message){
 	WriteLogFile(title + ": " + message);
 }
 
-void Debug::WriteLogFile(std::string& message){
+void Debug::WriteLogFile(const std::string& message){
 #ifdef _DEBUG
 	std::ofstream logFile;
 	logFile.open("log.txt", std::ofstream::app);
@@ -61,7 +61,7 @@ void Debug::WriteLogFile(std::string& message){
 #endif
 }
 
-void Debug::StartProfiling(std::string profilerName){
+void Debug::StartProfiling(const std::string profilerName){
 	if(profilers.find(profilerName) == profilers.end()){
 		//Key was not found, must create it first
 		profilers.insert(std::pair<std::string, Profiler*>(profilerName, new Profiler(profilerName)));
@@ -72,7 +72,7 @@ void Debug::StartProfiling(std::string profilerName){
 	}
 }
 
-double Debug::EndProfiling(std::string profilerName){
+double Debug::EndProfiling(const std::string profilerName){
 	//Make sure this key exists
 	_ASSERT(profilers.find(profilerName) != profilers.end());
 	//Make sure the profiler is currently running
@@ -82,8 +82,8 @@ double Debug::EndProfiling(std::string profilerName){
 	return timeInMilliseconds / 1000.0;
 }
 
-void Debug::DrawRayCast(Vector3 point1, int length , Vector3 color) {
-	glColor3f(color.x, color.y, color.z);
+void Debug::DrawRayCast(const Vector3& point1, const int length, const Color& color){
+	glColor3f(color.r, color.g, color.b);
 	glLineWidth(4);
 	glBegin(GL_LINES);
 	glVertex3f(point1.x, point1.y, point1.z);

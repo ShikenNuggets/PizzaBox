@@ -17,6 +17,7 @@ namespace Vault{
 		static FMOD::Studio::System* studioSystem;
 		static FMOD::System* system;
 
+		//Get rid of unwanted compiler-generated constructors, assignment operators and destructors
 		AudioManager() = delete;
 		AudioManager(const AudioManager&) = delete;
 		AudioManager(AudioManager&&) = delete;

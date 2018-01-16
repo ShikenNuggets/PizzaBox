@@ -11,7 +11,7 @@ namespace Vault{
 		unsigned int loadCount;
 		bool isPermanent;
 
-		ResourceProfile(Resource* resource_, bool permanent_) : resourcePtr(resource_), loadCount(0), isPermanent(permanent_){}
+		ResourceProfile(Resource* resource_, const bool permanent_) : resourcePtr(resource_), loadCount(0), isPermanent(permanent_){}
 
 		~ResourceProfile(){ 
 			if(resourcePtr != nullptr){
@@ -27,10 +27,10 @@ namespace Vault{
 		static bool Initialize();
 		static void Destroy();
 
-		static void AddResource(std::string resourceName_, Resource* resource_);
-		static void AddPermanentResource(std::string resourceName_, Resource* resource_);
+		static void AddResource(const std::string resourceName_, Resource* resource_);
+		static void AddPermanentResource(const std::string resourceName_, Resource* resource_);
 
-		template <class T> static T* LoadResource(std::string resourceName_){
+		template <class T> static T* LoadResource(const std::string resourceName_){
 			//Check if the resource is in the map
 			auto search = resources.find(resourceName_);
 
@@ -57,10 +57,10 @@ namespace Vault{
 			return source;
 		}
 		
-		static void UnloadResource(std::string resourceName_);
+		static void UnloadResource(const std::string resourceName_);
 
 	private:
-		static std::map<std::string, ResourceProfile*> resources;
+		static std::map<const std::string, ResourceProfile*> resources;
 
 		//Delete unwanted compiler generated constructors, assignment operators and destructors
 		ResourceManager() = delete;

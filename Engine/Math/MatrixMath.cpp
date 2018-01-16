@@ -141,16 +141,87 @@ Matrix4 MatrixMath::Perspective(const float fov_, const float aspect_, const flo
 	*/
 }
 
-Matrix4 MatrixMath::EulerToMatrix(const Vector3& v_){
-	return	MatrixMath::Rotate(v_.z, Vector3(0.0f, 0.0f, 1.0f)) * 
-			MatrixMath::Rotate(v_.x, Vector3(1.0f, 0.0f, 0.0f)) * 
-			MatrixMath::Rotate(v_.y, Vector3(0.0f, 1.0f, 0.0f));
+Matrix4 MatrixMath::Transpose(const Matrix4& m){
+	return Matrix4(	m[0], m[4], m[8], m[12],
+					m[1], m[5], m[9], m[13],
+					m[2], m[6], m[10],m[14],
+					m[3], m[7], m[11],m[15]);
+
 }
 
-Vector3 MatrixMath::MatrixToEuler(const Matrix4& m_){
-	Matrix3 m = Matrix3(m_);
+Matrix4 MatrixMath::Inverse(const Matrix4& m){
+	Matrix4 inverseM;
+	float determinate;
 
-	Vector3 e;
+	inverseM[0] =  m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
+	inverseM[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14] - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
+	inverseM[2] =  m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
+	inverseM[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10] - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
+	inverseM[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
+	inverseM[5] =  m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14] + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
+	inverseM[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14] - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
+	inverseM[7] =  m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
+	inverseM[8] =  m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13] + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
+	inverseM[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13] - m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
+	inverseM[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13] + m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
+	inverseM[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
+	inverseM[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13] - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
+	inverseM[13] =  m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13] + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
+	inverseM[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13] - m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
+	inverseM[15] =  m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9] + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
+
+	determinate = m[0] * inverseM[0] + m[1] * inverseM[4] + m[2] * inverseM[8] + m[3] * inverseM[12];
+
+	#ifdef _DEBUG  /// If in debug mode let's worry about divide by zero or nearly zero!!! 
+	if(fabs(determinate) < VaultMath::NearZero()){
+		std::string errorMsg("Divide by nearly zero in MMath::inverse!");
+		throw errorMsg;
+	}
+	#endif
+
+	determinate = 1.0f / determinate;
+	for(int i = 0; i < 16; i++){
+		inverseM[i] *= determinate;
+	}
+
+	return inverseM;
+}
+
+Matrix4 MatrixMath::ViewportNDC(const int w, const int h){
+	float minZ = 0.0f;
+	float maxZ = 1.0f;
+
+	Matrix4 m;
+	Matrix4 m1 = Scale(Vector3(1.0f, -1.0f, 1.0f));
+	Matrix4 m2 = Scale(Vector3(float(w) / 2.0f, float(h) / 2.0f, maxZ - minZ));
+	Matrix4 m3 = Translate(Vector3(float(w) / 2.0f, float(h) / 2.0f, minZ));
+	m = m3 * m2 * m1;
+
+	///This is the slightly faster way but who cares we do it rarely 
+	/***
+	m[0] = float(w)/2.0f;
+	m[5] = -float(h)/2.0f; 
+	m[10] =  maxZ - minZ;
+	m[12] = float(w)/2.0f;
+	m[13] = float(h)/2.0f;
+	m[14] = minZ;
+	m[15] = 1.0f; ***/
+
+	return m;
+}
+
+Matrix3 MatrixMath::EulerToMatrix3(const Euler& e){
+	return Matrix3(EulerToMatrix4(e));
+}
+
+Matrix4 MatrixMath::EulerToMatrix4(const Euler& e){
+	return	MatrixMath::Rotate(e.z, Vector3(0.0f, 0.0f, 1.0f)) * 
+			MatrixMath::Rotate(e.x, Vector3(1.0f, 0.0f, 0.0f)) * 
+			MatrixMath::Rotate(e.y, Vector3(0.0f, 1.0f, 0.0f));
+}
+
+Euler MatrixMath::Matrix3ToEuler(const Matrix3& m){
+	Euler e;
 	e.x = atan2(m[5], m[8]);
 
 	float cos1 = cos(e.x);
@@ -164,4 +235,8 @@ Vector3 MatrixMath::MatrixToEuler(const Matrix4& m_){
 	e.y = VaultMath::ConvertToDegrees(e.y);
 	e.z = VaultMath::ConvertToDegrees(e.z);
 	return e;
+}
+
+Euler MatrixMath::Matrix4ToEuler(const Matrix4& m){
+	return Matrix3ToEuler(Matrix3(m));
 }

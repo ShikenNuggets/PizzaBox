@@ -8,13 +8,15 @@
 namespace Vault{ 
 	class RenderEngine{
 	public:
+		static bool Initialize(const ScreenCoordinate& sc);
 		static bool Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_);
 		static void Destroy();
 
 		static void Render();
 
-		static Vector2 ScreenSize();
+		static ScreenCoordinate ScreenSize();
 	private:
+		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		RenderEngine() = delete;
 		RenderEngine(const RenderEngine&) = delete;
 		RenderEngine(RenderEngine&&) = delete;
@@ -24,8 +26,7 @@ namespace Vault{
 
 		static Window* window;
 		static Shader* shader;
-
-		static Vector2 screenSize;
+		static ScreenCoordinate screenSize;
 
 		static void ClearScreen();
 		static void SetClearColor(Vector4 color);
