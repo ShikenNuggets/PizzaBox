@@ -8,15 +8,15 @@
 namespace Vault{
 	class VaultMath{
 	public:
-		static inline float ConvertToRadians(float angle_){
+		static inline float ConvertToRadians(const float angle_){
 			return angle_ * static_cast<float>((PI() / 180.0L));
 		}
 
-		static inline float ConvertToDegrees(float angle_){
+		static inline float ConvertToDegrees(const float angle_){
 			return angle_ * static_cast<float>((180.0L / PI()));
 		}
 
-		inline static float Dot(const Vector3 &a, const Vector3 &b) {
+		inline static float Dot(const Vector3& a, const Vector3& b){
 			return(a.x * b.x + a.y * b.y + a.z * b.z);
 		}
 

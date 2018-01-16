@@ -7,7 +7,7 @@
 namespace GamePackage{
 	class Game : public Vault::GameInterface{
 	public:
-		explicit Game(std::string name_);
+		explicit Game(const std::string name_);
 		~Game();
 
 		bool Initialize();

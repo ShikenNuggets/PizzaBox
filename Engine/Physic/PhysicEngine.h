@@ -9,11 +9,12 @@ namespace Vault{
 		static bool Initialize();
 		static void Destroy();
 		
-		static void Update(float deltaTime_);
+		static void Update(const float deltaTime_);
 
 		static Vector3 gravity;
-		static void SetGravity(Vector3 vec);
+		static void SetGravity(const Vector3& vec);
 	private:
+		//Delete unwanted compiler-generated constructors, destructors and assignment operators
 		PhysicEngine() = delete;
 		PhysicEngine(const PhysicEngine&) = delete;
 		PhysicEngine(PhysicEngine&&) = delete;

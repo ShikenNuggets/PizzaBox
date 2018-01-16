@@ -7,7 +7,7 @@ namespace Vault{
 		static bool Initialize();
 		static void Destroy();
 
-		static void Update(float deltaTime_);
+		static void Update(const float deltaTime_);
 	};
 }
 

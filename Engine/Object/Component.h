@@ -14,12 +14,12 @@ namespace Vault{
 			return enabled;
 		}
 
-		void SetEnable(bool enable_){
+		void SetEnable(const bool enable_){
 			enabled = enable_;
 		}
 	protected:
-		class GameObject* gameObject;
-		bool enabled;
+		class GameObject* gameObject; //The GameObject that this component is attached to
+		bool enabled; //Is this component enabled?
 	};
 }
 

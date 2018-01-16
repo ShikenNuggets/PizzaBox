@@ -7,7 +7,7 @@
 
 using namespace Vault;
 
-Profiler::Profiler(std::string name_) : name(name_), startTime(0), times(std::vector<double>()), isProfiling(false){
+Profiler::Profiler(const std::string name_) : name(name_), startTime(0), times(std::vector<double>()), isProfiling(false){
 }
 
 Profiler::~Profiler(){

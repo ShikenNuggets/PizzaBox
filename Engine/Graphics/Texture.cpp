@@ -7,39 +7,48 @@
 
 using namespace Vault;
 
-Texture::Texture(std::string filePath) : Resource(filePath){
+Texture::Texture(const std::string filePath) : Resource(filePath){
 }
 
-Texture::~Texture(){}
+Texture::~Texture(){
+}
 
 bool Texture::Load(){
-	glGenTextures(2, textureID);
-	glBindTexture(GL_TEXTURE_2D, textureID[0]);
+	//Generate the Texture in OpenGL and get the ID
+	glGenTextures(1, &textureID);
+	//Bind the generated texture
+	glBindTexture(GL_TEXTURE_2D, textureID);
 
-	SDL_Surface *textureSurface = IMG_Load(fileName.c_str());
+	//Load in the texture from the source file
+	SDL_Surface* textureSurface = IMG_Load(fileName.c_str());
 	if(textureSurface == nullptr){
 		Debug::LogError(SDL_GetError());
 		return false;
 	}
-	/// Are we using angularAcceleration? Not in jpeg but let's be careful
+
+	//Use alpha if the image supports it, otherwise don't
 	int mode = (textureSurface->format->BytesPerPixel == 4) ? GL_RGBA : GL_RGB;
 
-	/// Wrapping and filtering options
+	//Wrapping and filtering options
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	/// Load the texture data from the SDL_Surface to the GPU memmory
+	//Load the texture data from the SDL_Surface to the GPU memmory
 	glTexImage2D(GL_TEXTURE_2D, 0, mode, textureSurface->w, textureSurface->h, 0, mode, GL_UNSIGNED_BYTE, textureSurface->pixels);
-	/// Release the memory
-	SDL_FreeSurface(textureSurface); /// let go of the memory
+	
+	//Release the memory
+	SDL_FreeSurface(textureSurface);
+	textureSurface = nullptr;
 	
 	return true;
 }
 
 void Texture::Unload(){
+	//Pretty sure we don't actually need to do anything here
+	//TODO - make sure we don't actually need to do anything here
 }
 
 GLuint Texture::TextureID(){
-	return textureID[0];
+	return textureID;
 }

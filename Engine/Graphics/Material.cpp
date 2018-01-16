@@ -7,9 +7,14 @@ using namespace Vault;
 
 //Just use the diffuse map as the specular map if no specular map is set
 Material::Material(const std::string texName, const float shiny) : diffuseMapName(texName), specularMapName(texName), shininess(shiny){
+	//Make sure an actual name was passed in
+	_ASSERT(!texName.empty());
 }
 
 Material::Material(const std::string diffMapName, const std::string specMapName, const float shiny) : diffuseMapName(diffMapName), specularMapName(specMapName), shininess(shiny){
+	//Make sure an actual name was passed in
+	_ASSERT(!diffMapName.empty());
+	_ASSERT(!specMapName.empty());
 }
 
 Material::~Material(){
@@ -32,11 +37,15 @@ bool Material::Initialize(){
 }
 
 void Material::Destroy(){
-	ResourceManager::UnloadResource(diffuseMapName);
-	diffuseMap = nullptr;
+	if(diffuseMap != nullptr){
+		ResourceManager::UnloadResource(diffuseMapName);
+		diffuseMap = nullptr;
+	}
 
-	ResourceManager::UnloadResource(specularMapName);
-	specularMap = nullptr;
+	if(specularMap != nullptr){
+		ResourceManager::UnloadResource(specularMapName);
+		specularMap = nullptr;
+	}
 }
 
 Texture* Material::GetDiffuseMap(){ 

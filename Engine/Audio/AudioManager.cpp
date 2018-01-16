@@ -9,6 +9,7 @@
 
 using namespace Vault;
 
+//Initialize static variables
 FMOD::Studio::System* AudioManager::studioSystem = nullptr;
 FMOD::System* AudioManager::system = nullptr;
 

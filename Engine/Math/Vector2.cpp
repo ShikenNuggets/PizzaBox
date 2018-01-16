@@ -86,10 +86,10 @@ std::string Vector2::ToString() {
 	return result;
 }
 
-Vector2::operator const float* () const{
-	return static_cast<const float*>(&x);
-}
-
-Vector2::operator float* (){
-	return static_cast<float*>(&x);
-}
+//Vector2::operator const float* () const{
+//	return static_cast<const float*>(&x);
+//}
+//
+//Vector2::operator float* (){
+//	return static_cast<float*>(&x);
+//}

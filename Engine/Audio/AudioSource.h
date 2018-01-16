@@ -17,7 +17,7 @@ namespace Vault{
 			AUDIOSOURCE_3D
 		};
 
-		AudioSource(std::string file_, SoundType type_ = SoundType::AUDIOSOURCE_3D);
+		AudioSource(const std::string file_, const SoundType type_ = SoundType::AUDIOSOURCE_3D);
 		~AudioSource();
 
 		bool Initialize(GameObject* go_) override;

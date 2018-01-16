@@ -74,9 +74,6 @@ namespace Vault{
 		}
 
 		std::vector<GameObject*> gameObjectList;
-
-		//gameObjectList.push_back(new Vault::GameObject());
-		//gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::Camera());
 	};
 }
 

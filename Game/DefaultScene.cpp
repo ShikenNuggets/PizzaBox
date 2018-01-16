@@ -6,44 +6,65 @@
 #include "../Engine/Audio/AudioListener.h"
 #include "../Engine/Audio/AudioSource.h"
 #include "Scripts/CharacterController.h"
+#include "Scripts/TrackballControlled.h"
 
 using namespace GamePackage;
 
 DefaultScene::DefaultScene() : Scene(){
 }
 
-DefaultScene::~DefaultScene(){}
+DefaultScene::~DefaultScene(){
+}
 
 bool DefaultScene::Initialize(){
 	//Create all GameObjects for this scene
-	gameObjectList.push_back(new Vault::GameObject());
-	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, 0.0f, 30.0f);
-	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::Camera());
-	//gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::AudioListener());
-	gameObjectList[gameObjectList.size() - 1]->GetComponent<Vault::Camera>()->SetRenderMode(Vault::Camera::RenderMode::Perspective);
+	Vault::GameObject* mainCamera = new Vault::GameObject();
+	gameObjectList.push_back(mainCamera);
+	mainCamera->GetTransform()->SetPosition(0.0f, 0.0f, 30.0f);
+	mainCamera->AddComponent(new Vault::Camera());
+	mainCamera->AddComponent(new Vault::AudioListener());
+	mainCamera->GetComponent<Vault::Camera>()->SetRenderMode(Vault::Camera::RenderMode::Perspective);
 
-	gameObjectList.push_back(new Vault::GameObject());
-	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, 0.0f, 0.0f);
-	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("SkullModel", "SkullTexture"));
-	gameObjectList[gameObjectList.size() - 1]->AddComponent(new CharacterController());
+	Vault::GameObject* skull = new Vault::GameObject();
+	gameObjectList.push_back(skull);
+	skull->GetTransform()->SetPosition(0.0f, 0.0f, 52.0f);
+	skull->AddComponent(new Vault::MeshRender("SkullModel", "SkullTexture"));
+	skull->AddComponent(new CharacterController());
+	skull->AddComponent(new TrackballControlled());
 
-	//This is the floor
-	gameObjectList.push_back(new Vault::GameObject());
-	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, -10.0f, 0.0f);
-	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetScale(32.0f, 0.01f, 32.0f);
-	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("CubeModel", "EarthTexture"));
+		Vault::GameObject* leftEye = new Vault::GameObject();
+		skull->AddChild(leftEye);
+		leftEye->AddComponent(new Vault::MeshRender("SphereModel", "EyeTexture"));
+		leftEye->GetTransform()->SetPosition(0.55f, 0.25f, 0.85f);
+		leftEye->GetTransform()->SetRotation(0.0f, -80.0f, 0.0f);
+		leftEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
+		
+		Vault::GameObject* rightEye = new Vault::GameObject();
+		skull->AddChild(rightEye);
+		rightEye->AddComponent(new Vault::MeshRender("SphereModel", "EyeTexture"));
+		rightEye->GetTransform()->SetPosition(-0.55f, 0.25f, 0.85f);
+		rightEye->GetTransform()->SetRotation(0.0f, -100.0f, 0.0f);
+		rightEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
 
-	gameObjectList.push_back(new Vault::GameObject());
-	gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(0.0f, 20.0f, 0.0f);
-	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("SkullModel", "SkullTexture"));
-	gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::Rigidbody(10));
-	gameObjectList[gameObjectList.size() - 1]->GetComponent<Vault::Rigidbody>()->Impulse(Vault::Vector3(-10.0f, 0.0f, 0.0f));
+	Vault::GameObject* floor = new Vault::GameObject();
+	gameObjectList.push_back(floor);
+	floor->GetTransform()->SetPosition(0.0f, -10.0f, 0.0f);
+	floor->GetTransform()->SetScale(32.0f, 0.01f, 32.0f);
+	floor->AddComponent(new Vault::MeshRender("CubeModel", "EarthTexture"));
+
+	Vault::GameObject* skull2 = new Vault::GameObject();
+	gameObjectList.push_back(skull2);
+	skull2->GetTransform()->SetPosition(0.0f, 20.0f, 0.0f);
+	skull2->AddComponent(new Vault::MeshRender("SkullModel", "SkullTexture"));
+	skull2->AddComponent(new Vault::Rigidbody(10));
+	skull2->GetComponent<Vault::Rigidbody>()->Impulse(Vault::Vector3(-10.0f, 0.0f, 0.0f));
 	
-	for(int i = 0; i < 200; i++){
-		gameObjectList.push_back(new Vault::GameObject());
-		gameObjectList[gameObjectList.size() - 1]->GetTransform()->SetPosition(20.0f, i * 0.5f, -i * 5.0f);
-		gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::MeshRender("SkullModel", "SkullTexture"));
-		gameObjectList[gameObjectList.size() - 1]->AddComponent(new Vault::Rigidbody(10));
+	for(int i = 0; i < 128; i++){
+		Vault::GameObject* skullLoop = new Vault::GameObject();
+		gameObjectList.push_back(skullLoop);
+		skullLoop->GetTransform()->SetPosition(20.0f, i * 0.5f, -i * 5.0f);
+		skullLoop->AddComponent(new Vault::MeshRender("SkullModel", "SkullTexture"));
+		skullLoop->AddComponent(new Vault::Rigidbody(10));
 	}
 
 	//Initialize all GameObjects

@@ -8,7 +8,7 @@
 namespace Vault{
 	class AudioResource : public Resource{
 	public:
-		AudioResource(std::string file_);
+		AudioResource(const std::string file_);
 		~AudioResource();
 
 		bool Load() override;

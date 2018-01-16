@@ -5,7 +5,7 @@
 
 namespace GamePackage {
 	class Testing : public Vault::Script {
-		void Update(float deltaTime_) override;
+		void Update(const float deltaTime_) override;
 	};
 }
 #endif //!TESTING_H

@@ -8,16 +8,18 @@
 
 using namespace GamePackage;
 
-Game::Game(std::string name_) : GameInterface(name_){
+Game::Game(const std::string name_) : GameInterface(name_){
 }
 
-Game::~Game(){}
+Game::~Game(){
+}
 
 bool Game::Initialize(){
 	//Add resources to the ResourceManager
 	//Textures
 	Vault::ResourceManager::AddResource("SkullTexture", new Vault::Texture("Resources/Images/skull_texture.jpg"));
 	Vault::ResourceManager::AddResource("EarthTexture", new Vault::Texture("Resources/Images/earthclouds.jpg"));
+	Vault::ResourceManager::AddResource("EyeTexture", new Vault::Texture("Resources/Images/eyeball.jpg"));
 	//Models
 	Vault::ResourceManager::AddResource("SkullModel", new Vault::Model("Resources/Models/skull.obj"));
 	Vault::ResourceManager::AddResource("CubeModel", new Vault::Model("Resources/Models/cube.obj"));

@@ -9,7 +9,7 @@
 namespace Vault{
 	class Camera : public Component{
 	public:
-		enum RenderMode{
+		enum class RenderMode{
 			Orthographic,
 			Perspective
 		};
@@ -26,10 +26,8 @@ namespace Vault{
 		Matrix4 GetPerspective() const;
 		Matrix4 GetOrthographic() const;
 		//Setters
-		void SetRenderMode(RenderMode switchMode);
+		void SetRenderMode(const RenderMode switchMode);
 	private:
-		const static Vector3 worldUpVector;
-
 		Matrix4 projectionMatrix, perspective, orthographic;
 		//Frustum
 		GLfloat fieldOfView, nearPlane, farPlane;

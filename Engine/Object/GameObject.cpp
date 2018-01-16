@@ -5,13 +5,16 @@
 
 using namespace Vault;
 
-GameObject::GameObject() : transform(new Transform(Vector3(), Vector3(), Vector3(1.0f, 1.0f, 1.0f))), components(std::vector<Component*>()), children(std::vector<GameObject*>()), hasInitialized(false){
+GameObject::GameObject() :	transform(new Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))),
+							components(std::vector<Component*>()), children(std::vector<GameObject*>()), hasInitialized(false){
 }
 
-GameObject::~GameObject(){}
+GameObject::~GameObject(){
+}
 
 bool GameObject::Initialize(){
 	if(hasInitialized){
+		Debug::LogWarning("You tried initializing an object that has already been initialized!");
 		return true;
 	}
 

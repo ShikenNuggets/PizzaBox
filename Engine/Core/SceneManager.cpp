@@ -27,6 +27,7 @@ void SceneManager::Destroy(){
 
 	sceneList.clear();
 	sceneList.shrink_to_fit();
+	currentSceneIndex = -1;
 }
 
 void SceneManager::AddScene(Scene* newScene_){

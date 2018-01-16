@@ -6,7 +6,7 @@
 namespace GamePackage{
 	class CharacterController : public Vault::Script{
 		void OnStart() override;
-		void Update(float deltaTime_) override;
+		void Update(const float deltaTime_) override;
 		void OnDestroy() override;
 	};
 }

@@ -233,7 +233,9 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Engine\Audio\AudioResource.cpp" />
+    <ClCompile Include="Engine\Core\ScreenCoordinate.cpp" />
     <ClCompile Include="Engine\Graphics\Color.cpp" />
+    <ClCompile Include="Engine\Math\Euler.cpp" />
     <ClCompile Include="Engine\Script\Script.cpp" />
     <ClCompile Include="Engine\Script\ScriptManager.cpp" />
     <ClCompile Include="Engine\Tools\Debug.cpp" />
@@ -249,8 +251,10 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Engine\Core\SceneManager.cpp" />
     <ClCompile Include="Engine\Core\Timer.cpp" />
     <ClCompile Include="Engine\Object\Transform.cpp" />
+    <ClCompile Include="Engine\Input\Trackball.cpp" />
     <ClCompile Include="Game\DefaultScene.cpp" />
     <ClCompile Include="Game\Scripts\CharacterController.cpp" />
+    <ClCompile Include="Game\Scripts\TrackballControlled.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Engine\Math\Matrix4.cpp" />
     <ClCompile Include="Engine\Math\MatrixMath.cpp" />
@@ -273,7 +277,9 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Audio\AudioResource.h" />
+    <ClInclude Include="Engine\Core\ScreenCoordinate.h" />
     <ClInclude Include="Engine\Graphics\Color.h" />
+    <ClInclude Include="Engine\Math\Euler.h" />
     <ClInclude Include="Engine\Resource\Resource.h" />
     <ClInclude Include="Engine\Script\Script.h" />
     <ClInclude Include="Engine\Script\ScriptManager.h" />
@@ -304,6 +310,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClInclude Include="Engine\Core\Timer.h" />
     <ClInclude Include="Engine\Core\Window.h" />
     <ClInclude Include="Engine\Object\Transform.h" />
+    <ClInclude Include="Engine\Input\Trackball.h" />
     <ClInclude Include="Game\DefaultScene.h" />
     <ClInclude Include="Game\Game.h" />
     <ClInclude Include="Engine\Graphics\Shader.h" />
@@ -318,6 +325,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClInclude Include="Engine\Graphics\Model.h" />
     <ClInclude Include="Game\Scripts\CharacterController.h" />
     <ClInclude Include="Game\Scripts\Testing.h" />
+    <ClInclude Include="Game\Scripts\TrackballControlled.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -1,10 +1,12 @@
 #ifndef SHADER_H
 #define SHADER_H
 
+#include <string>
+
 namespace Vault{
 	class Shader{
 	public:
-		Shader(const char *vsFilename, const char *fsFilename, int numAttributes, ...);
+		Shader(const std::string vsFilename, const std::string fsFilename, int numAttributes, ...);
 		~Shader();
 		unsigned int Program();
 		void Use();
@@ -14,8 +16,8 @@ namespace Vault{
 		Shader& operator = (const Shader&) = delete;
 		Shader& operator = (Shader&&) = delete;
 
-		char* ReadTextFile(const char *fileName);
-		void ReadCompileAttach(const char *vsFilename, const char *fsFilename);
+		const char* ReadTextFile(const char* fileName);
+		void ReadCompileAttach(const std::string vsFilename, const std::string fsFilename);
 		void Link();
 
 		void ExploreUniforms();

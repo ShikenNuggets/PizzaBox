@@ -10,7 +10,7 @@
 namespace Vault{
 	class Texture : public Resource{
 	public:
-		Texture(std::string filePath_);
+		explicit Texture(const std::string filePath_);
 		~Texture();
 
 		bool Load();
@@ -18,9 +18,7 @@ namespace Vault{
 
 		GLuint TextureID();
 	private:
-		//Due to some OpenGL weirdness, this needs to have 2 elements
-		//If it only has one element then we get some heap corruption
-		GLuint textureID[2];
+		GLuint textureID;
 	};
 }
 

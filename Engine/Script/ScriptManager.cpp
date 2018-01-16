@@ -14,13 +14,14 @@ bool ScriptManager::Initialize(){
 void ScriptManager::Destroy(){
 }
 
-void ScriptManager::Update(float deltaTime_){
+void ScriptManager::Update(const float deltaTime_){
 	std::vector<Script*> scriptList = SceneManager::CurrentScene()->GetComponentsInScene<Script>();
 
 	for(Script* script : scriptList){
 		if(script->GetEnable()){
 			if(!script->HasStarted()){
 				script->OnStart();
+				script->hasStarted = true;
 			}
 
 			script->Update(deltaTime_);

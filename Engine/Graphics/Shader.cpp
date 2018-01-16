@@ -13,7 +13,7 @@ using namespace Vault;
 
 //Vertex and Fragment Shader filenames, then the number of attributes (in pairs)
 //The pair consists of an index and a name
-Shader::Shader(const char *vsFilename, const char *fsFilename, int numAttributes, ...){
+Shader::Shader(const std::string vsFilename, const std::string fsFilename, int numAttributes, ...){
 	char* name;
 	int index;
 	ReadCompileAttach(vsFilename, fsFilename);
@@ -35,15 +35,15 @@ Shader::Shader(const char *vsFilename, const char *fsFilename, int numAttributes
 }
 
 
-void Shader::ReadCompileAttach(const char *vsFilename, const char *fsFilename){
+void Shader::ReadCompileAttach(const std::string vsFilename, const std::string fsFilename){
 	GLint status;
 	shader = 0;
 	vertShader = 0;
 	fragShader = 0;
 
 	try{
-		const char* vsText = ReadTextFile(vsFilename);
-		const char* fsText = ReadTextFile(fsFilename);
+		const char* vsText = ReadTextFile(vsFilename.c_str());
+		const char* fsText = ReadTextFile(fsFilename.c_str());
 
 		if(vsText == NULL || fsText == NULL){
 			return;
@@ -148,7 +148,7 @@ void Shader::Use(){
 //Read from a specified file and return a char array from the heap 
 //The memory must be deleted within this class. It may not be the best way 
 //to do this but it is all private and I did delete it! SSF
-char* Shader::ReadTextFile(const char *filename) {
+const char* Shader::ReadTextFile(const char *filename) {
 	char* buffer = NULL;
 	std::ifstream file(filename, std::ios::binary);
 	if (file.is_open()) {								/// Open the file

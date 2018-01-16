@@ -5,6 +5,9 @@
 
 namespace Vault{
 	class Script : public Component{
+		//This allows the ScriptManager to access private member variables and functions of this
+		friend class ScriptManager;
+
 	public:
 		Script();
 		virtual ~Script();
@@ -15,7 +18,7 @@ namespace Vault{
 		bool HasStarted();
 
 		virtual void OnStart();
-		virtual void Update(float deltaTime_) = 0;
+		virtual void Update(const float deltaTime_) = 0;
 		virtual void OnDestroy() = 0;
 	private:
 		bool hasStarted;
