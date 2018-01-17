@@ -1,6 +1,8 @@
 #ifndef VAULT_MATH_MATRIX_3_H
 #define VAULT_MATH_MATRIX_3_H
 
+#include "Matrix4.h"
+
 namespace Vault{
 	//Column Major Order
 	//[0][3][6]
