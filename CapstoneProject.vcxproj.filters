@@ -44,6 +44,7 @@
     <ClCompile Include="Engine\Core\ScreenCoordinate.cpp" />
     <ClCompile Include="Engine\Math\Euler.cpp" />
     <ClCompile Include="Engine\Math\Quaternion.cpp" />
+    <ClCompile Include="Engine\Math\QuaternionMath.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -97,5 +98,6 @@
     <ClInclude Include="Engine\Input\Trackball.h" />
     <ClInclude Include="Engine\Core\ScreenCoordinate.h" />
     <ClInclude Include="Engine\Math\Quaternion.h" />
+    <ClInclude Include="Engine\Math\QuaternionMath.h" />
   </ItemGroup>
 </Project>
