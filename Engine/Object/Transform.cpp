@@ -23,7 +23,7 @@ Matrix4 Transform::GetTransformation() const{
 	Matrix4 positionMatrix = MatrixMath::Translate(localPosition);
 
 	//Rotation Matrix
-	Matrix4 rotationMatrix = MatrixMath::EulerToMatrix4(localRotation);
+	Matrix4 rotationMatrix = localRotation.ToMatrix4();
 
 	//Scale Matrix
 	Matrix4 scaleMatrix = MatrixMath::Scale(localScale);
@@ -142,7 +142,7 @@ void Transform::SetScale(const float x, const float y, const float z){
 //}
 
 void Transform::CalculateDirectionVectors(){
-	Matrix4 rotationMatrix = MatrixMath::EulerToMatrix4(GlobalRotation());
+	Matrix4 rotationMatrix = GlobalRotation().ToMatrix4();
 
 	forward = rotationMatrix * worldForward;
 	up = rotationMatrix * worldUp;
