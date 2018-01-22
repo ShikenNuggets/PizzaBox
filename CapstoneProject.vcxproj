@@ -236,6 +236,13 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Engine\Core\ScreenCoordinate.cpp" />
     <ClCompile Include="Engine\Graphics\Color.cpp" />
     <ClCompile Include="Engine\Math\Euler.cpp" />
+    <ClCompile Include="Engine\Math\Matrix2.cpp" />
+    <ClCompile Include="Engine\Math\Matrix3.cpp" />
+    <ClCompile Include="Engine\Math\Plane.cpp" />
+    <ClCompile Include="Engine\Math\Quaternion.cpp" />
+    <ClCompile Include="Engine\Math\QuaternionMath.cpp" />
+    <ClCompile Include="Engine\Math\Sphere.cpp" />
+    <ClCompile Include="Engine\Math\VectorMath.cpp" />
     <ClCompile Include="Engine\Script\Script.cpp" />
     <ClCompile Include="Engine\Script\ScriptManager.cpp" />
     <ClCompile Include="Engine\Tools\Debug.cpp" />
@@ -280,6 +287,10 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClInclude Include="Engine\Core\ScreenCoordinate.h" />
     <ClInclude Include="Engine\Graphics\Color.h" />
     <ClInclude Include="Engine\Math\Euler.h" />
+    <ClInclude Include="Engine\Math\Plane.h" />
+    <ClInclude Include="Engine\Math\Quaternion.h" />
+    <ClInclude Include="Engine\Math\QuaternionMath.h" />
+    <ClInclude Include="Engine\Math\Sphere.h" />
     <ClInclude Include="Engine\Resource\Resource.h" />
     <ClInclude Include="Engine\Script\Script.h" />
     <ClInclude Include="Engine\Script\ScriptManager.h" />

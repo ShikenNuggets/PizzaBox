@@ -1,0 +1,198 @@
+#include "Matrix3.h"
+
+#include "VaultMath.h"
+#include "Euler.h"
+
+using namespace Vault;
+
+Matrix3::Matrix3(){
+	*this = Identity();
+}
+
+Matrix3::Matrix3(	const float x1, const float x2, const float x3,
+					const float y1, const float y2, const float y3,
+					const float z1, const float z2, const float z3){
+	m[0] = x1; m[3] = y1; m[6] = z1;
+	m[1] = x2; m[4] = y2; m[7] = z2;
+	m[2] = x3; m[5] = y3; m[8] = z3;
+}
+
+Matrix3::Matrix3(const float fillValue){
+	for(unsigned int i = 0; i < 9; i++){
+		m[i] = fillValue;
+	}
+}
+
+Matrix3::Matrix3(const Matrix4& m_){
+	this->m[0] = m_[0]; this->m[1] = m_[1]; this->m[2] = m_[2];
+	this->m[3] = m_[4]; this->m[4] = m_[5]; this->m[5] = m_[6];
+	this->m[6] = m_[8]; this->m[7] = m_[9]; this->m[8] = m_[10];
+}
+
+Matrix3::~Matrix3(){
+}
+
+Matrix3& Matrix3::operator =(const Matrix4& m_){
+	this->m[0] = m_[0]; this->m[1] = m_[1]; this->m[2] = m_[2];
+	this->m[3] = m_[4]; this->m[4] = m_[5]; this->m[5] = m_[6];
+	this->m[6] = m_[8]; this->m[7] = m_[9]; this->m[8] = m_[10];
+	return *this;
+}
+
+const float Matrix3::operator [](const int i) const{
+	_ASSERT(i > 0 || i < 9);
+	return m[i];
+}
+
+float& Matrix3::operator [](const int i){
+	_ASSERT(i > 0 || i < 9);
+	return m[i];
+}
+
+Matrix3 Matrix3::operator +(const Matrix3& m_) const{
+	Matrix3 result = Matrix3(0.0f);
+	for(unsigned int i = 0; i < 9; i++){
+		result[i] = m[i] + m_[i];
+	}
+
+	return result;
+}
+
+Matrix3 Matrix3::operator -(const Matrix3& m_) const{
+	Matrix3 result = Matrix3(0.0f);
+	for(unsigned int i = 0; i < 9; i++){
+		result[i] = m[i] - m_[i];
+	}
+
+	return result;
+}
+
+Matrix3 Matrix3::operator *(const float s) const{
+	if(s <= VaultMath::NearZero() && s >= -VaultMath::NearZero()){
+		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!");
+		return Matrix3(0.0f);
+	}
+
+	return Matrix3(	m[0] * s, m[1] * s, m[2] * s,
+					m[3] * s, m[4] * s, m[5] * s,
+					m[6] * s, m[7] * s, m[8] * s);
+}
+
+Matrix3 Matrix3::operator *(const Matrix3& m_) const{
+	Matrix3 result = Matrix3(0.0f);
+	result[0] = (m[0] * m_[0]) + (m[3] * m_[1]) + (m[6] * m_[2]);
+	result[3] = (m[0] * m_[3]) + (m[3] * m_[4]) + (m[6] * m_[6]);
+	result[6] = (m[0] * m_[6]) + (m[3] * m_[7]) + (m[6] * m_[8]);
+
+	result[1] = (m[1] * m_[0]) + (m[4] * m_[1]) + (m[7] * m_[2]);
+	result[4] = (m[1] * m_[3]) + (m[4] * m_[4]) + (m[7] * m_[6]);
+	result[7] = (m[1] * m_[6]) + (m[4] * m_[7]) + (m[7] * m_[8]);
+
+	result[2] = (m[2] * m_[0]) + (m[5] * m_[1]) + (m[8] * m_[2]);
+	result[5] = (m[2] * m_[3]) + (m[5] * m_[4]) + (m[8] * m_[6]);
+	result[8] = (m[2] * m_[6]) + (m[5] * m_[7]) + (m[8] * m_[8]);
+
+	return result;
+}
+
+Matrix3 Matrix3::operator /(const float s) const{
+	if(VaultMath::NearZero(s)){
+		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!");
+		return Matrix3(0.0f);
+	}
+
+	return Matrix3(	m[0] / s, m[1] / s, m[2] / s,
+					m[3] / s, m[4] / s, m[5] / s,
+					m[6] / s, m[7] / s, m[8] / s);
+}
+
+void Matrix3::operator +=(const Matrix3& m_){
+	*this = *this + m_;
+}
+
+void Matrix3::operator -=(const Matrix3& m_){
+	*this = *this - m_;
+}
+
+void Matrix3::operator *=(const float s){
+	*this = *this * s;
+}
+
+void Matrix3::operator *=(const Matrix3& m_){
+	*this = *this * m_;
+}
+
+void Matrix3::operator /=(const float s){
+	*this = *this / s;
+}
+
+Matrix3::operator float*(){
+	return static_cast<float*>(&m[0]);
+}
+
+Matrix3::operator const float*() const{
+	return static_cast<const float*>(&m[0]);
+}
+
+Matrix3 Matrix3::Identity(){
+	return Matrix3(	1.0f, 0.0f, 0.0f,
+					0.0f, 1.0f, 0.0f,
+					0.0f, 0.0f, 1.0f);
+}
+
+Matrix3 Matrix3::Transpose() const{
+	return Matrix3(	m[0], m[3], m[6],
+					m[1], m[4], m[7],
+					m[2], m[5], m[8]);
+}
+
+Matrix3 Matrix3::Transpose(const Matrix3& m_){
+	return m_.Transpose();
+}
+
+Matrix3 Matrix3::Inverse() const{
+	Matrix3 inverse = Matrix3::Identity();
+	//Calculate the Matrix of Minors
+	//1, 3, 5 and 7 are negated to create the Matrix of Cofactors
+	inverse[0] = ((m[4] * m[8]) - (m[7] * m[5]));
+	inverse[1] = -((m[3] * m[8]) - (m[6] * m[5]));
+	inverse[2] = ((m[3] * m[7]) - (m[6] * m[4]));
+	inverse[3] = -((m[1] * m[8]) - (m[7] * m[2]));
+	inverse[4] = ((m[0] * m[8]) - (m[6] * m[2]));
+	inverse[5] = -((m[0] * m[7]) - (m[6] * m[1]));
+	inverse[6] = ((m[1] * m[5]) - (m[4] * m[2]));
+	inverse[7] = -((m[0] * m[5]) - (m[3] * m[2]));
+	inverse[8] = ((m[0] * m[4]) - (m[3] * m[1]));
+	//Adjugate
+	inverse = inverse.Transpose();
+	//Calculate the determinant
+	float determinant = inverse[0] - (-inverse[1]) + inverse[2];
+
+	inverse /= determinant;
+	return inverse;
+}
+
+Matrix3 Matrix3::Inverse(const Matrix3& m_){
+	return m_.Inverse();
+}
+
+Euler Matrix3::ToEuler() const{
+	Euler e;
+	e.x = atan2(m[5], m[8]);
+
+	float cos1 = cos(e.x);
+	float cos2 = sqrt((m[0] * m[0]) + (m[1] * m[1]));
+	float sin1 = sin(e.x);
+
+	e.y = atan2(-m[2], cos2);
+	e.z = atan2(sin1 * m[6] - cos1 * m[3], cos1 * m[4] - sin1 * m[7]);
+
+	e.x = VaultMath::ConvertToDegrees(e.x);
+	e.y = VaultMath::ConvertToDegrees(e.y);
+	e.z = VaultMath::ConvertToDegrees(e.z);
+	return e;
+}
+
+Euler Matrix3::ToEuler(const Matrix3& m_){
+	return m_.ToEuler();
+}
