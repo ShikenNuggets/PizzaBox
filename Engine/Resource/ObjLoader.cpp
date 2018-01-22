@@ -24,7 +24,7 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 	//Make sure we got an actual file path
 	_ASSERT(!path_.empty());
 
-	Debug::Log("Loading OBJ file " + path_ + "...");
+	Debug::Log("Loading OBJ file " + path_ + "...", __FILE__, __LINE__);
 
 	//If the last thing we loaded was this file, then we don't need to load it again since the data is still stored here
 	if(path_ == previousLoadedFile){
@@ -49,7 +49,7 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 	objFile.open(path_, std::ios::in); //Open the file (ios::in means read-only, we don't want to write to it at all)
 	if(!objFile.is_open()){
 		//Return false if the file can't be opened
-		Debug::LogError(path_ + " could not be opened!");
+		Debug::LogError(path_ + " could not be opened!", __FILE__, __LINE__);
 		return false;
 	}
 
@@ -168,7 +168,7 @@ bool ObjLoader::ReadIndices(const std::string& indexLine_){
 	if(	val1 == garbage || val2 == garbage || val3 == garbage ||
 		val4 == garbage || val5 == garbage || val6 == garbage ||
 		val7 == garbage || val8 == garbage || val9 == garbage){
-		Debug::LogError("File cannot be read! Invalid index information, 9 values expected");
+		Debug::LogError("File cannot be read! Invalid index information, 9 values expected", __FILE__, __LINE__);
 		return false;
 	}
 

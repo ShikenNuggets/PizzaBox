@@ -51,21 +51,30 @@ bool DefaultScene::Initialize(){
 	floor->GetTransform()->SetPosition(0.0f, -10.0f, 0.0f);
 	floor->GetTransform()->SetScale(32.0f, 0.01f, 32.0f);
 	floor->AddComponent(new Vault::MeshRender("CubeModel", "EarthTexture"));
-
-	Vault::GameObject* skull2 = new Vault::GameObject();
-	gameObjectList.push_back(skull2);
-	skull2->GetTransform()->SetPosition(0.0f, 20.0f, 0.0f);
-	skull2->AddComponent(new Vault::MeshRender("SkullModel", "SkullTexture"));
-	skull2->AddComponent(new Vault::Rigidbody(10));
-	skull2->GetComponent<Vault::Rigidbody>()->Impulse(Vault::Vector3(-10.0f, 0.0f, 0.0f));
 	
-	for(int i = 0; i < 128; i++){
+	Vault::Debug::LogError("FUAAAAAA",__FILE__, __LINE__);
+	Vault::Debug::LogWarning("PLUGHAH", __FILE__, __LINE__);
+	/*for(int i = 0; i < 128; i++){
 		Vault::GameObject* skullLoop = new Vault::GameObject();
 		gameObjectList.push_back(skullLoop);
 		skullLoop->GetTransform()->SetPosition(20.0f, i * 0.5f, -i * 5.0f);
 		skullLoop->AddComponent(new Vault::MeshRender("SkullModel", "SkullTexture"));
 		skullLoop->AddComponent(new Vault::Rigidbody(10));
-	}
+
+			Vault::GameObject* leftEye = new Vault::GameObject();
+			skullLoop->AddChild(leftEye);
+			leftEye->AddComponent(new Vault::MeshRender("SphereModel", "EyeTexture"));
+			leftEye->GetTransform()->SetPosition(0.55f, 0.25f, 0.85f);
+			leftEye->GetTransform()->SetRotation(0.0f, -80.0f, 0.0f);
+			leftEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
+
+			Vault::GameObject* rightEye = new Vault::GameObject();
+			skullLoop->AddChild(rightEye);
+			rightEye->AddComponent(new Vault::MeshRender("SphereModel", "EyeTexture"));
+			rightEye->GetTransform()->SetPosition(-0.55f, 0.25f, 0.85f);
+			rightEye->GetTransform()->SetRotation(0.0f, -100.0f, 0.0f);
+			rightEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
+	}*/
 
 	//Initialize all GameObjects
 	for(Vault::GameObject* go : gameObjectList){

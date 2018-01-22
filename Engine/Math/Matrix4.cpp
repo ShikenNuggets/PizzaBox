@@ -37,7 +37,7 @@ void Matrix4::operator +=(Matrix4& m_){
 
 const float Matrix4::operator [](const int i_) const{
 	if(i_ < 0 || i_ >= 16){
-		Debug::LogError("Attempted access outside of array boundaries!");
+		Debug::LogError("Attempted access outside of array boundaries!", __FILE__, __LINE__);
 		throw 1;
 	}
 
@@ -46,7 +46,7 @@ const float Matrix4::operator [](const int i_) const{
 
 float& Matrix4::operator [](const int i_){
 	if(i_ < 0 || i_ >= 16){
-		Debug::LogError("Attempted access outside of array boundaries!");
+		Debug::LogError("Attempted access outside of array boundaries!", __FILE__, __LINE__);
 		throw 1;
 	}
 

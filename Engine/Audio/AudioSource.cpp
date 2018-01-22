@@ -26,7 +26,7 @@ bool AudioSource::Initialize(GameObject* go_){
 
 	sound = ResourceManager::LoadResource<AudioResource>(soundFile);
 	if(sound == nullptr){
-		Debug::LogError("Could not load sound file!");
+		Debug::LogError("Could not load sound file!", __FILE__, __LINE__);
 		return false;
 	}
 
@@ -64,7 +64,7 @@ void AudioSource::Update(){
 	for(FMOD::Channel* channel : loopingChannels){
 		FMOD_RESULT result = channel->set3DAttributes(&_pos, &_vel);
 		if(result != FMOD_OK){
-			Debug::LogError("Channel attributes could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)));
+			Debug::LogError("Channel attributes could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		}
 	}
 }
@@ -121,7 +121,7 @@ FMOD::Channel* AudioSource::Play(FMOD_MODE mode){
 	}
 
 	if(result != FMOD_OK){
-		Debug::LogError("Sound could not be played! FMOD Error: " + std::string(FMOD_ErrorString(result)));
+		Debug::LogError("Sound could not be played! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		return nullptr;
 	}
 
@@ -133,7 +133,7 @@ FMOD::Channel* AudioSource::Play(FMOD_MODE mode){
 
 		result = channel->set3DAttributes(&_pos, &_vel);
 		if(result != FMOD_OK){
-			Debug::LogError("Channel attributes could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)));
+			Debug::LogError("Channel attributes could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 			return nullptr;
 		}
 	}
@@ -141,14 +141,14 @@ FMOD::Channel* AudioSource::Play(FMOD_MODE mode){
 	//Set whether the channel is looping or not
 	result = channel->setMode(mode);
 	if(result != FMOD_OK){
-		Debug::LogError("Channel mode could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)));
+		Debug::LogError("Channel mode could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		return nullptr;
 	}
 
 	//Unpause the sound to play it
 	result = channel->setPaused(false);
 	if(result != FMOD_OK){
-		Debug::LogError("Channel could not be unpaused! FMOD Error: " + std::string(FMOD_ErrorString(result)));
+		Debug::LogError("Channel could not be unpaused! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		return nullptr;
 	}
 

@@ -34,8 +34,8 @@ Profiler::~Profiler(){
 
 	double averageTime = totalTime / static_cast<double>(times.size());
 
-	Debug::Log("Average Time for " + name + ": " + std::to_string(averageTime) + " ms");
-	Debug::Log("Number of times " + name + " was ran: " + std::to_string(times.size()));
+	Debug::Log("Average Time for " + name + ": " + std::to_string(averageTime) + " ms", __FILE__, __LINE__);
+	Debug::Log("Number of times " + name + " was ran: " + std::to_string(times.size()), __FILE__, __LINE__);
 }
 
 void Profiler::StartProfiling(){

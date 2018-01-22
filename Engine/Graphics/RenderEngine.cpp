@@ -18,7 +18,7 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc){
 	//Create and initialize a Window
 	window = new Window(GameManager::Name(), screenSize);
 	if(window->Initialize() == false){
-		Debug::LogError("Window could not be initialized!");
+		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
 

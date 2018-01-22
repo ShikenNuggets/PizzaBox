@@ -22,7 +22,7 @@ bool Texture::Load(){
 	//Load in the texture from the source file
 	SDL_Surface* textureSurface = IMG_Load(fileName.c_str());
 	if(textureSurface == nullptr){
-		Debug::LogError(SDL_GetError());
+		Debug::LogError(SDL_GetError(), __FILE__, __LINE__);
 		return false;
 	}
 

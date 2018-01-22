@@ -35,7 +35,7 @@ namespace Vault{
 			#ifdef _DEBUG  //If in debug mode let's worry about divide by zero or nearly zero!!! 
 				if (magnitude < NearZero()) {
 					std::string errorMsg("Divide by nearly zero!");
-					Debug::LogWarning(errorMsg);
+					Debug::LogWarning(errorMsg, __FILE__, __LINE__);
 					//return Vector3(0.0f, 0.0f, 0.0f);
 					throw errorMsg;
 				}

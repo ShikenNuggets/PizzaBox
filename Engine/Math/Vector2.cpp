@@ -32,7 +32,7 @@ Vector2 Vector2::operator *(const float s_) const{
 //Divide a Vector2 by a scalar and return the result
 Vector2 Vector2::operator /(const float s_) const{
 	if(s_ <= VaultMath::NearZero() && s_ >= -VaultMath::NearZero()){
-		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector");
+		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector", __FILE__, __LINE__);
 		return Vector2(0.0f, 0.0f);
 	}
 
@@ -65,7 +65,7 @@ Vector2 Vector2::Normalized() const{
 	const float magnitude = sqrt((x * x) + (y * y));
 
 	if(magnitude <= VaultMath::NearZero() && magnitude >= -VaultMath::NearZero()){
-		Debug::LogWarning("Division by near zero attempted!");
+		Debug::LogWarning("Division by near zero attempted!", __FILE__, __LINE__);
 		return Vector2(0.0f, 0.0f);
 	}
 
