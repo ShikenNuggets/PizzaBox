@@ -16,6 +16,10 @@ Vector3::Vector3(const float x_, const float y_, const float z_) : x(x_), y(y_),
 //The Vector3 class has no pointers so this doesn't need to do anything
 Vector3::~Vector3(){}
 
+Vector3 Vector3::operator -() const{
+	return Vector3(-x, -y, -z);
+}
+
 //Add a this Vector3 to a Vector2 and return the result
 Vector3 Vector3::operator +(const Vector2& v_) const{
 	return Vector3(x + v_.x, y + v_.y, z);
@@ -84,10 +88,18 @@ void Vector3::operator /=(const float s_){
 	*this = *this / s_;
 }
 
-Vector3 Vector3::Normalized() const{
-	const float magnitude = sqrt((x * x) + (y * y) + (z * z));
+float Vector3::Magnitude() const{
+	return sqrt((x * x) + (y * y) + (z * z));
+}
 
-	if(magnitude <= VaultMath::NearZero() && magnitude >= -VaultMath::NearZero()){
+float Vector3::Magnitude(const Vector3& v_){
+	return v_.Magnitude();
+}
+
+Vector3 Vector3::Normalized() const{
+	const float magnitude = Magnitude();
+
+	if(VaultMath::NearZero(magnitude)){
 		Debug::LogWarning("Division by near zero attempted!");
 		return Vector3(0.0f, 0.0f, 0.0f);
 	}
@@ -103,35 +115,21 @@ Vector3 Vector3::Normalized(const Vector3& v_){
 	return v_.Normalized();
 }
 
-Vector3 Vector3::RotateOnX(float angle, Vector3 v_){
-	float vCos = cos(VaultMath::ConvertToRadians(angle));
-	float vSin = sin(VaultMath::ConvertToRadians(angle));
-	v_.y = (v_.y * vCos) - (v_.z * vSin);
-	v_.z = (v_.z * vCos) - (v_.y * vSin);
-	return v_;
-}
-
-Vector3 Vector3::RotateOnY(float angle, Vector3 v_){
-	float vCos = cos(VaultMath::ConvertToRadians(angle));
-	float vSin = sin(VaultMath::ConvertToRadians(angle));
-	v_.x = (v_.x * vCos) - (v_.z * vSin);
-	v_.z = (v_.z * vCos) - (v_.x * vSin);
-	return v_;
-}
-
-Vector3 Vector3::RotateOnZ(float angle, Vector3 v_){
-	float vCos = cos(VaultMath::ConvertToRadians(angle));
-	float vSin = sin(VaultMath::ConvertToRadians(angle));
-	v_.x = (v_.x * vCos) - (v_.y * vSin);
-	v_.y = (v_.y * vCos) - (v_.x * vSin);
-	return v_;
-}
-
 std::string Vector3::ToString() {
 	std::string results = std::to_string(x);
 	results += ", " + std::to_string(y);
 	results += ", " + std::to_string(z);
 	return results;
+}
+
+float Vector3::Dot(const Vector3& a, const Vector3& b){
+	return(a.x * b.x + a.y * b.y + a.z * b.z);
+}
+
+Vector3 Vector3::Cross(const Vector3& a, const Vector3& b){
+	return Vector3(	a.y * b.z - a.z * b.y,
+					a.z * b.x - a.x * b.z,
+					a.x * b.y - a.y * b.x);
 }
 
 Vector3::operator const float* () const{

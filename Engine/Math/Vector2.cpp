@@ -14,6 +14,10 @@ Vector2::Vector2(const float x_, const float y_) : x(x_), y(y_){}
 //This class has no pointers so this doesn't need to do anything
 Vector2::~Vector2(){}
 
+Vector2 Vector2::operator -() const{
+	return Vector2(-x, -y);
+}
+
 //Add this Vector2 to another Vector2 and return the result
 Vector2 Vector2::operator +(const Vector2& v_) const{
 	return Vector2(x + v_.x, y + v_.y);
@@ -61,10 +65,18 @@ void Vector2::operator /=(const float s_){
 	*this = *this / s_;
 }
 
-Vector2 Vector2::Normalized() const{
-	const float magnitude = sqrt((x * x) + (y * y));
+float Vector2::Magnitude() const{
+	return sqrt((x * x) + (y * y));
+}
 
-	if(magnitude <= VaultMath::NearZero() && magnitude >= -VaultMath::NearZero()){
+float Vector2::Magnitude(const Vector2& v){
+	return v.Magnitude();
+}
+
+Vector2 Vector2::Normalized() const{
+	const float magnitude = Magnitude();
+
+	if(VaultMath::NearZero(magnitude)){
 		Debug::LogWarning("Division by near zero attempted!");
 		return Vector2(0.0f, 0.0f);
 	}
@@ -80,16 +92,20 @@ Vector2 Vector2::Normalized(const Vector2& v_){
 	return v_.Normalized();
 }
 
+float Vector2::Dot(const Vector2& a, const Vector2& b){
+	return (a.x * b.x) + (a.y * b.y);
+}
+
 std::string Vector2::ToString() {
 	std::string result = std::to_string(x);
 	result += ", " + std::to_string(y);
 	return result;
 }
 
-//Vector2::operator const float* () const{
-//	return static_cast<const float*>(&x);
-//}
-//
-//Vector2::operator float* (){
-//	return static_cast<float*>(&x);
-//}
+Vector2::operator const float* () const{
+	return static_cast<const float*>(&x);
+}
+
+Vector2::operator float* (){
+	return static_cast<float*>(&x);
+}
