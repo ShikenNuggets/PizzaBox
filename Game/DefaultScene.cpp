@@ -54,6 +54,7 @@ bool DefaultScene::Initialize(){
 	
 	Vault::Debug::LogError("FUAAAAAA",__FILE__, __LINE__);
 	Vault::Debug::LogWarning("PLUGHAH", __FILE__, __LINE__);
+	Vault::Debug::LogDeath("seizure, seizure, seizure", __FILE__, __LINE__);
 	/*for(int i = 0; i < 128; i++){
 		Vault::GameObject* skullLoop = new Vault::GameObject();
 		gameObjectList.push_back(skullLoop);

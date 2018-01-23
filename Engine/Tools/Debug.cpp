@@ -10,6 +10,7 @@ const HANDLE Debug::hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 
 bool Debug::Initialize(){
 #ifdef _DEBUG
+	
 	std::ofstream logFile;
 	logFile.open("log.txt");
 

@@ -46,6 +46,20 @@ namespace Vault{
 			#endif //_DEBUG
 		}
 
+		static inline void LogDeath(const std::string warning, const std::string file, int line) {
+			#ifdef _DEBUG
+			std::string fileName = GetFileName(file);
+			std::string logs = warning + ", File: " + fileName + ", Line: " + std::to_string(line);
+
+			for (int i = 0; i < logs.length() && i < 255; i++) {
+				SetConsoleTextAttribute(hConsole, i % 5 + 6);
+				std::cout << logs.at(i);
+			}
+			printf("\n");
+			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+			#endif //_DEBUG
+		}
+
 		static void DisplayFatalErrorMessage(const std::string title, const std::string message_);
 
 		static void StartProfiling(const std::string profilerName_);
