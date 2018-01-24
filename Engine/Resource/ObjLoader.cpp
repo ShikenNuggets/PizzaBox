@@ -5,12 +5,17 @@
 
 using namespace Vault;
 
-//Since these variables are static, they need to be initialized like this
-std::vector<Vector3> ObjLoader::vertices = std::vector<Vector3>();
-std::vector<Vector3> ObjLoader::normals = std::vector<Vector3>();
-std::vector<Vector2> ObjLoader::uvCoords = std::vector<Vector2>();
+ObjLoader::ObjLoader(){
+	vertices = std::vector<Vector3>();
+	normals = std::vector<Vector3>();
+	uvCoords = std::vector<Vector2>();
+}
 
-std::string ObjLoader::previousLoadedFile = std::string("");
+ObjLoader::~ObjLoader(){
+	vertices.clear();
+	normals.clear();
+	uvCoords.clear();
+}
 
 //Returns true if loading was successful
 bool ObjLoader::LoadOBJ(const std::string path_){
@@ -18,15 +23,6 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 	_ASSERT(!path_.empty());
 
 	Debug::Log("Loading OBJ file " + path_ + "...");
-
-	//If the last thing we loaded was this file, then we don't need to load it again since the data is still stored here
-	if(path_ == previousLoadedFile){
-		return true;
-	}
-
-	//Unset the previously loaded file
-	//This is so that if loading fails and we try loading the same file again we don't give out junk
-	previousLoadedFile = "";
 
 	//Clear out the old data
 	vertices.clear();
@@ -151,7 +147,6 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 	uvCoords.shrink_to_fit();
 
 	//File loading was successful
-	previousLoadedFile = path_;
 	return true;
 }
 
