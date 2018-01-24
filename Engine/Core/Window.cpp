@@ -29,7 +29,7 @@ bool Window::Initialize(){
 	}
 
 	//Create SDL Window
-	window = SDL_CreateWindow(name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, size.x, size.y, SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_OPENGL);
+	window = SDL_CreateWindow(name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, size.x, size.y, SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 	if(window == nullptr){
 		Debug::LogError("Window could not be created! SDL Error: " + std::string(SDL_GetError()), __FILE__, __LINE__);
 		return false;
@@ -83,7 +83,10 @@ void Window::SetGLAttributes(){
 	//Set up the depth buffer
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 32);
 }
-
+void Window::SetWindowSize(const int width_, const int height_) {
+	size.x = width_;
+	size.y = height_;
+}
 SDL_Window* Window::GetWindow() const{
 	return window;
 }

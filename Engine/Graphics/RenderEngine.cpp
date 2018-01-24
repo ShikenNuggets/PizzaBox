@@ -94,7 +94,11 @@ void RenderEngine::Render(){
 ScreenCoordinate RenderEngine::ScreenSize(){
 	return screenSize;
 }
-
+void RenderEngine::OnResize(const int w_, const int h_) {
+	window->SetWindowSize(w_, h_);
+	glViewport(0, 0, window->GetWidth(), window->GetHeight());
+	SceneManager::CurrentScene()->GetComponentInScene<Camera>()->Reset(w_, h_);
+}
 void RenderEngine::ClearScreen(){
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }

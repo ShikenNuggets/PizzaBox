@@ -57,21 +57,33 @@ void InputManager::PollInput(){
 
 	SDL_Event event;
 	while(SDL_PollEvent(&event)){
-		if(event.type == SDL_QUIT){
-			GameManager::Stop(); //If a Quit event is triggered, end the game
-			return; //No point in checking any other input in this case
-		}else if(event.type == SDL_KEYDOWN){
-			AddKeyDown(event.key.keysym.sym);
-			AddKeyHeld(event.key.keysym.sym);
-		}else if(event.type == SDL_KEYUP){
-			AddKeyUp(event.key.keysym.sym);
-			RemoveKeyHeld(event.key.keysym.sym);
-		}else if(event.type == SDL_MOUSEBUTTONDOWN){
-			AddMouseButtonDown(event.button.button);
-			AddMouseButtonHeld(event.button.button);
-		}else if(event.type == SDL_MOUSEBUTTONUP){
-			AddMouseButtonUp(event.button.button);
-			RemoveMouseButtonHeld(event.button.button);
+		switch (event.type) {
+			case SDL_QUIT:
+				GameManager::Stop(); //If a Quit event is triggered, end the game
+				break;
+			case SDL_KEYDOWN:
+				AddKeyDown(event.key.keysym.sym);
+				AddKeyHeld(event.key.keysym.sym);
+				break;
+			case SDL_KEYUP:
+				AddKeyUp(event.key.keysym.sym);
+				RemoveKeyHeld(event.key.keysym.sym);
+				break;
+			case SDL_MOUSEBUTTONDOWN:
+				AddMouseButtonDown(event.button.button);
+				AddMouseButtonHeld(event.button.button);;
+				break;
+			case SDL_MOUSEBUTTONUP:
+				AddMouseButtonUp(event.button.button);
+				RemoveMouseButtonHeld(event.button.button);
+				break;
+			case SDL_WINDOWEVENT:
+				if (event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+					RenderEngine::OnResize(event.window.data1, event.window.data2);
+				}
+				break;
+			default:
+				break;
 		}
 	}
 

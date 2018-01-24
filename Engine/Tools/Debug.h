@@ -25,6 +25,22 @@ namespace Vault{
 			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
+		static inline void Log(const std::string log) {						//log without filepath or line
+			#ifdef _DEBUG
+			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN);
+			std::cout << log << std::endl;
+			WriteLogFile(log);
+			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+			#endif //_DEBUG
+		}
+		static inline void Log(const std::string log, const int color) {									//log with selected colour
+			#ifdef _DEBUG
+				SetConsoleTextAttribute(hConsole, color);
+				std::cout << log << std::endl;
+				WriteLogFile(log);
+				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+			#endif //_DEBUG
+		}
 
 		static inline void LogWarning(const std::string warning, const std::string file, const int line){
 			#ifdef _DEBUG
@@ -78,7 +94,7 @@ namespace Vault{
 		static std::map<const std::string, Profiler*> profilers;
 
 		static void WriteLogFile(const std::string& message, const std::string file, const int line);
-
+		static void WriteLogFile(const std::string& message);
 		static std::string GetFileName(const std::string& s);
 	};
 }

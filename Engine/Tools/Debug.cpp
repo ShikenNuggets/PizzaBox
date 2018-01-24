@@ -62,6 +62,18 @@ void Debug::WriteLogFile(const std::string& message, const std::string file, con
 	logFile.close();
 #endif
 }
+void Debug::WriteLogFile(const std::string& message) {
+#ifdef _DEBUG
+	std::ofstream logFile;
+	logFile.open("log.txt", std::ofstream::app);
+
+	if (logFile.is_open()) {
+		logFile << message << std::endl;
+	}
+
+	logFile.close();
+#endif
+}
 
 void Debug::StartProfiling(const std::string profilerName){
 	if(profilers.find(profilerName) == profilers.end()){

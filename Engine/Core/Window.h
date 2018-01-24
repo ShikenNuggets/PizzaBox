@@ -9,7 +9,7 @@
 #include "ScreenCoordinate.h"
 
 namespace Vault{
-	class Window{
+	class Window {
 	public:
 		explicit Window(const std::string name_ = "Vault Engine", const unsigned int width_ = 800, const unsigned int height_ = 600);
 		Window(const std::string name_, const ScreenCoordinate& sc);
@@ -19,6 +19,7 @@ namespace Vault{
 		void Destroy();
 
 		void UpdateWindow();
+		void SetWindowSize(const int Width_, const int Height_);
 		SDL_Window* GetWindow() const;
 		unsigned int GetWidth() const;
 		unsigned int GetHeight() const;
@@ -29,7 +30,6 @@ namespace Vault{
 
 		SDL_Window* window;
 		SDL_GLContext glContext;
-		
 		void SetGLAttributes();
 	};
 }
