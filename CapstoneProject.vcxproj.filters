@@ -50,6 +50,7 @@
     <ClCompile Include="Engine\Math\VectorMath.cpp" />
     <ClCompile Include="Engine\Math\Sphere.cpp" />
     <ClCompile Include="Engine\Math\Plane.cpp" />
+    <ClCompile Include="Engine\Resource\TinyObjLoader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -106,5 +107,6 @@
     <ClInclude Include="Engine\Math\QuaternionMath.h" />
     <ClInclude Include="Engine\Math\Sphere.h" />
     <ClInclude Include="Engine\Math\Plane.h" />
+    <ClInclude Include="Engine\Resource\TinyObjLoader.h" />
   </ItemGroup>
 </Project>
