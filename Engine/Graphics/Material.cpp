@@ -23,13 +23,13 @@ Material::~Material(){
 bool Material::Initialize(){
 	diffuseMap = ResourceManager::LoadResource<Texture>(diffuseMapName);
 	if(diffuseMap == nullptr){
-		Debug::LogError(diffuseMapName + " could not be loaded!");
+		Debug::LogError(diffuseMapName + " could not be loaded!", __FILE__, __LINE__);
 		return false;
 	}
 
 	specularMap = ResourceManager::LoadResource<Texture>(specularMapName);
 	if(specularMap == nullptr){
-		Debug::LogError(specularMapName + " could not be loaded!");
+		Debug::LogError(specularMapName + " could not be loaded!", __FILE__, __LINE__);
 		return false;
 	}
 

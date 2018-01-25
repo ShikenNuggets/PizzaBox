@@ -16,7 +16,8 @@ Game::~Game(){
 
 bool Game::Initialize(){
 	//Add resources to the ResourceManager
-	//Textures
+	//Textures 
+	Vault::ResourceManager::AddResource("DefaultTexture", new Vault::Texture("Resources/Images/DefaultTexture.jpg"));
 	Vault::ResourceManager::AddResource("SkullTexture", new Vault::Texture("Resources/Images/skull_texture.jpg"));
 	Vault::ResourceManager::AddResource("EarthTexture", new Vault::Texture("Resources/Images/earthclouds.jpg"));
 	Vault::ResourceManager::AddResource("EyeTexture", new Vault::Texture("Resources/Images/eyeball.jpg"));

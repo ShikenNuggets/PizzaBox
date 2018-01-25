@@ -24,7 +24,7 @@ namespace Vault{
 			}
 
 			if(displayWarning){
-				Debug::LogWarning("You might have a memory leak in your scene! Do you cleanup your GameObjects in the Destroy function?");
+				Debug::LogWarning("You might have a memory leak in your scene! Do you cleanup your GameObjects in the Destroy function?", __FILE__, __LINE__);
 			}
 
 			gameObjectList.clear();

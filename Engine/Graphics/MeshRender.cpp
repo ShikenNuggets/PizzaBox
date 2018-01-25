@@ -29,14 +29,14 @@ bool MeshRender::Initialize(GameObject* go_){
 
 	model = ResourceManager::LoadResource<Model>(modelName);
 	if(model == nullptr){
-		Debug::LogError("Model was not loaded correctly");
+		Debug::LogError("Model was not loaded correctly", __FILE__, __LINE__);
 		return false;
 	}
 
 	if(hasTexture){
 		material = new Material(textureName, specularName, 32);
 		if(material->Initialize() == false){
-			Debug::LogError("Material could not be initialized!");
+			Debug::LogError("Material could not be initialized!", __FILE__, __LINE__);
 			return false;
 		}
 	}

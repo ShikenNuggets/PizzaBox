@@ -25,7 +25,7 @@ namespace Vault{
 		};
 
 		inline static constexpr bool NearZero(const float s){
-			if(s < NearZero() && s > -NearZero()){
+			if(s <= NearZero() && s >= -NearZero()){
 				return true;
 			}else{
 				return false;

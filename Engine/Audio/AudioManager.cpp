@@ -17,14 +17,14 @@ bool AudioManager::Initialize(){
 	//Create the FMOD Studio System
 	FMOD_RESULT result = FMOD::Studio::System::create(&studioSystem);
 	if(result != FMOD_OK){
-		Debug::LogError("FMOD Studio System could not be created! FMOD Error: " + std::string(FMOD_ErrorString(result)));
+		Debug::LogError("FMOD Studio System could not be created! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		return false;
 	}
 
 	//Get the Low Level System from the Studio System
 	result = studioSystem->getLowLevelSystem(&system);
 	if(result != FMOD_OK){
-		Debug::LogError("Could not get the Low Level System! FMOD Error: " + std::string(FMOD_ErrorString(result)));
+		Debug::LogError("Could not get the Low Level System! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		return false;
 	}
 
@@ -32,14 +32,14 @@ bool AudioManager::Initialize(){
 	unsigned int version;
 	result = system->getVersion(&version);
 	if(result != FMOD_OK){
-		Debug::LogError("FMOD Studio System version could not be found! FMOD Error: " + std::string(FMOD_ErrorString(result)));
+		Debug::LogError("FMOD Studio System version could not be found! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		return false;
 	}
 
 	//Check the header version number against the library version number
 	//If they don't match, then the library is incompatible with the headers
 	if(version != FMOD_VERSION){
-		Debug::LogError("FMOD library version (" + std::to_string(version) + ") does not match header version (" + std::to_string(FMOD_VERSION) + ")!");
+		Debug::LogError("FMOD library version (" + std::to_string(version) + ") does not match header version (" + std::to_string(FMOD_VERSION) + ")!", __FILE__, __LINE__);
 		return false;
 	}
 
@@ -49,7 +49,7 @@ bool AudioManager::Initialize(){
 	//Initialize the FMOD studio system (which also initialized the low level system)
 	result = studioSystem->initialize(1024, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, 0);
 	if(result != FMOD_OK){
-		Debug::LogError("FMOD Studio System could not be initialized! FMOD Error: " + std::string(FMOD_ErrorString(result)));
+		Debug::LogError("FMOD Studio System could not be initialized! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		return false;
 	}
 
@@ -63,7 +63,7 @@ void AudioManager::Destroy(){
 	if(studioSystem != nullptr){
 		FMOD_RESULT result = studioSystem->release();
 		if(result != FMOD_OK){
-			Debug::LogError("FMOD Studio System was not released! FMOD Error Code: " + std::string(FMOD_ErrorString(result)));
+			Debug::LogError("FMOD Studio System was not released! FMOD Error Code: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		}
 
 		studioSystem = nullptr;

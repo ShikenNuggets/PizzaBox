@@ -15,7 +15,7 @@ bool Model::Load(){
 	ObjLoader loader = ObjLoader();
 
 	if(loader.LoadOBJ(fileName) == false){
-		Debug::LogError(fileName + " could not be loaded!");
+		Debug::LogError(fileName + " could not be loaded!", __FILE__, __LINE__);
 		return false;
 	}
 

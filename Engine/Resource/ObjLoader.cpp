@@ -22,7 +22,7 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 	//Make sure we got an actual file path
 	_ASSERT(!path_.empty());
 
-	Debug::Log("Loading OBJ file " + path_ + "...");
+	Debug::Log("Loading OBJ file " + path_ + "...", __FILE__, __LINE__);
 
 	//Clear out the old data
 	vertices.clear();
@@ -38,7 +38,7 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 
 	std::string err;
 	if(tinyobj::LoadObj(&attrib, &shapes, &materials, &err, path_.c_str()) == false){
-		Debug::LogError(path_ + " could not be loaded! TinyOBJ Error: " + err);
+		Debug::LogError(path_ + " could not be loaded! TinyOBJ Error: " + err, , __FILE__, __LINE__);
 		return false;
 	}
 

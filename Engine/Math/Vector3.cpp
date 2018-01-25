@@ -49,7 +49,7 @@ Vector3 Vector3::operator *(const float s_) const{
 //Modified: 2017-07-03 || Tested: Never
 Vector3 Vector3::operator /(const float s_) const{
 	if(s_ <= VaultMath::NearZero() && s_ >= -VaultMath::NearZero()){
-		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector");
+		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector", __FILE__, __LINE__);
 		return Vector3(0.0f, 0.0f, 0.0f);
 	}
 
@@ -100,7 +100,7 @@ Vector3 Vector3::Normalized() const{
 	const float magnitude = Magnitude();
 
 	if(VaultMath::NearZero(magnitude)){
-		Debug::LogWarning("Division by near zero attempted!");
+		Debug::LogWarning("Division by near zero attempted!", __FILE__, __LINE__);
 		return Vector3(0.0f, 0.0f, 0.0f);
 	}
 

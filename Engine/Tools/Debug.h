@@ -6,33 +6,73 @@
 #include <map>
 #include "../Math/Vector3.h"
 #include "../Graphics/Color.h"
-
+#include "Windows.h"
 #include "Profiler.h"
 
 namespace Vault{
 	class Debug{
 	public:
+		static const HANDLE hConsole;
 		static bool Initialize();
 		static void Destroy();
 
-		static inline void Log(const std::string log){
+		static inline void Log(const std::string log, const std::string file, const int line){
 			#ifdef _DEBUG
+			SetConsoleTextAttribute(hConsole, FOREGROUND_GREEN);
+			std::string fileName = GetFileName(file);
+				std::cout << log << "\t\t\t || File:  " << fileName << ", Line: "<< line << std::endl;
+				WriteLogFile(log, fileName, line);
+			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+			#endif //_DEBUG
+		}
+		static inline void Log(const std::string log) {						//log without filepath or line
+			#ifdef _DEBUG
+			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN);
 			std::cout << log << std::endl;
 			WriteLogFile(log);
+			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+			#endif //_DEBUG
+		}
+		static inline void Log(const std::string log, const int color) {									//log with selected colour
+			#ifdef _DEBUG
+				SetConsoleTextAttribute(hConsole, color);
+				std::cout << log << std::endl;
+				WriteLogFile(log);
+				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
 
-		static inline void LogWarning(const std::string warning){
+		static inline void LogWarning(const std::string warning, const std::string file, const int line){
 			#ifdef _DEBUG
-			std::cout << "Warning: " << warning << std::endl;
-			WriteLogFile("Warning: " + warning);
+			SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
+			std::string fileName = GetFileName(file);
+			std::cout << "Warning: " << warning << "\t\t\t || File:  " << fileName << ", Line: " << line << std::endl;
+			WriteLogFile("Warning: " + warning, fileName, line);
+			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
 
-		static inline void LogError(const std::string error){
+		static inline void LogError(const std::string error, const std::string file, const int line){
 			#ifdef _DEBUG
-			std::cout << "Error: " << error << std::endl;
-			WriteLogFile("Error: " + error);
+			SetConsoleTextAttribute(hConsole, FOREGROUND_RED);
+			std::string fileName = GetFileName(file);
+			std::cout << "Error: " << error << "\t\t\t || File:  " << fileName << ", Line: " << line << std::endl;
+			WriteLogFile("Error: " + error, fileName, line);
+			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+			#endif //_DEBUG
+		}
+
+		static inline void LogDeath(const std::string warning, const std::string file, int line) {
+			#ifdef _DEBUG
+			std::string fileName = GetFileName(file);
+			std::string logs = warning + ", File: " + fileName + ", Line: " + std::to_string(line);
+
+			for(unsigned int i = 0; i < logs.length() && i < 255; i++){
+				SetConsoleTextAttribute(hConsole, i % 5 + 6);
+				std::cout << logs.at(i);
+			}
+			printf("\n");
+			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
 
@@ -53,7 +93,9 @@ namespace Vault{
 
 		static std::map<const std::string, Profiler*> profilers;
 
+		static void WriteLogFile(const std::string& message, const std::string file, const int line);
 		static void WriteLogFile(const std::string& message);
+		static std::string GetFileName(const std::string& s);
 	};
 }
 

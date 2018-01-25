@@ -45,7 +45,7 @@ bool SceneManager::LoadInitialScene(){
 
 	currentSceneIndex = 0;
 	if(sceneList[currentSceneIndex]->Initialize() == false){
-		Debug::LogError("Scene could not be initialized!");
+		Debug::LogError("Scene could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
 
@@ -67,7 +67,7 @@ bool SceneManager::LoadScene(const unsigned int sceneIndex_){
 	//Set the current scene index and load the current scene
 	currentSceneIndex = sceneIndex_;
 	if(sceneList[currentSceneIndex]->Initialize() == false){
-		Debug::LogError("Scene could not be initialized!");
+		Debug::LogError("Scene could not be initialized!", __FILE__, __LINE__);
 		GameManager::Stop();
 		return false;
 	}
@@ -92,11 +92,11 @@ bool SceneManager::TestLoadingAllScenes(){
 
 	for(unsigned int i = 0; i < sceneList.size(); i++){
 		if(sceneList[i]->Initialize() == false){
-			Debug::LogError("Scene at index " + std::to_string(i) + " failed to initialize!");
+			Debug::LogError("Scene at index " + std::to_string(i) + " failed to initialize!", __FILE__, __LINE__);
 			return false;
 		}
 
-		Debug::Log("Scene " + std::to_string(i) + " initialized successfully");
+		Debug::Log("Scene " + std::to_string(i) + " initialized successfully", __FILE__, __LINE__);
 		sceneList[i]->Destroy();
 	}
 
