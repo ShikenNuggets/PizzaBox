@@ -21,8 +21,8 @@ Matrix4 MatrixMath::LookAt(	float eyeX, float eyeY, float eyeZ,
 
 	Vector3 forward = (at - eye).Normalized();
 	up.Normalize();
-	Vector3 side = VaultMath::Cross(forward, up).Normalized();
-	up = VaultMath::Cross(side,forward);
+	Vector3 side = Vector3::Cross(forward, up).Normalized();
+	up = Vector3::Cross(side,forward);
 
 	result[0] = side.x;
 	result[1] = side.y;
@@ -39,9 +39,9 @@ Matrix4 MatrixMath::LookAt(	float eyeX, float eyeY, float eyeZ,
 	result[10] = -forward.z;
 	result[11] = 0.0;
 
-	result[12] = -VaultMath::Dot(side,eye);	
-	result[13] = -VaultMath::Dot(up,eye);
-	result[14] =  VaultMath::Dot(forward,eye);
+	result[12] = -Vector3::Dot(side,eye);	
+	result[13] = -Vector3::Dot(up,eye);
+	result[14] =  Vector3::Dot(forward,eye);
 	result[15] = 1.0;
 
 	return result;
@@ -55,7 +55,7 @@ Matrix4 MatrixMath::Rotate(const float angle_, const Vector3& v_) {
 	float cosang, sinang, cosm, TempAngle;
 	Vector3 rotAxis(v_.x, v_.y, v_.z);
 
-	rotAxis = VaultMath::Normalize(rotAxis);
+	rotAxis.Normalize();
 	TempAngle = VaultMath::ConvertToRadians(angle_);
 	cosang = cos(TempAngle);
 	sinang = sin(TempAngle);
@@ -117,6 +117,23 @@ Matrix4 MatrixMath::Orthographic(const float left_, const float right_, const fl
 	return ortho;
 }
 
+//The orthographic projection matrix is linear and affine but nothing else so there is has no inverse
+//Therefore, it is labeled singular or non-invertable.
+//I would still like to back transform from screen space to world space though
+//Here's my unOrtho - It undoes what the orthographic matrix creates
+//Multiply screen coordinates by this matrix and you should get x and y world coordinates
+Matrix4 MatrixMath::UnOrtho(const Matrix4& ortho){
+	Matrix4 m;
+	m[0] = 1.0f / ortho[0];
+	m[5] = 1.0f/ ortho[5];
+	m[10] = 1.0f / ortho[10];
+	m[12] = -ortho[12] * m[0];
+	m[13] = -ortho[13] * m[5];
+	m[14] = -ortho[14] * m[10];
+	m[15] = 1.0f;
+	return m;
+}
+
 //Courtesy of Scott
 Matrix4 MatrixMath::Perspective(const float fov_, const float aspect_, const float nearPlane_, const float farPlane_){
 	float cot = 1.0f / tan(VaultMath::ConvertToRadians(fov_* 0.5f));
@@ -141,52 +158,6 @@ Matrix4 MatrixMath::Perspective(const float fov_, const float aspect_, const flo
 	*/
 }
 
-Matrix4 MatrixMath::Transpose(const Matrix4& m){
-	return Matrix4(	m[0], m[4], m[8], m[12],
-					m[1], m[5], m[9], m[13],
-					m[2], m[6], m[10],m[14],
-					m[3], m[7], m[11],m[15]);
-
-}
-
-Matrix4 MatrixMath::Inverse(const Matrix4& m){
-	Matrix4 inverseM;
-	float determinate;
-
-	inverseM[0] =  m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
-	inverseM[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14] - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
-	inverseM[2] =  m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
-	inverseM[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10] - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
-	inverseM[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
-	inverseM[5] =  m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14] + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
-	inverseM[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14] - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
-	inverseM[7] =  m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
-	inverseM[8] =  m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13] + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
-	inverseM[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13] - m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
-	inverseM[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13] + m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
-	inverseM[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
-	inverseM[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13] - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
-	inverseM[13] =  m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13] + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
-	inverseM[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13] - m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
-	inverseM[15] =  m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9] + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
-
-	determinate = m[0] * inverseM[0] + m[1] * inverseM[4] + m[2] * inverseM[8] + m[3] * inverseM[12];
-
-	#ifdef _DEBUG  /// If in debug mode let's worry about divide by zero or nearly zero!!! 
-	if(fabs(determinate) < VaultMath::NearZero()){
-		std::string errorMsg("Divide by nearly zero in MMath::inverse!");
-		throw errorMsg;
-	}
-	#endif
-
-	determinate = 1.0f / determinate;
-	for(int i = 0; i < 16; i++){
-		inverseM[i] *= determinate;
-	}
-
-	return inverseM;
-}
-
 Matrix4 MatrixMath::ViewportNDC(const int w, const int h){
 	float minZ = 0.0f;
 	float maxZ = 1.0f;
@@ -208,35 +179,4 @@ Matrix4 MatrixMath::ViewportNDC(const int w, const int h){
 	m[15] = 1.0f; ***/
 
 	return m;
-}
-
-Matrix3 MatrixMath::EulerToMatrix3(const Euler& e){
-	return Matrix3(EulerToMatrix4(e));
-}
-
-Matrix4 MatrixMath::EulerToMatrix4(const Euler& e){
-	return	MatrixMath::Rotate(e.z, Vector3(0.0f, 0.0f, 1.0f)) * 
-			MatrixMath::Rotate(e.x, Vector3(1.0f, 0.0f, 0.0f)) * 
-			MatrixMath::Rotate(e.y, Vector3(0.0f, 1.0f, 0.0f));
-}
-
-Euler MatrixMath::Matrix3ToEuler(const Matrix3& m){
-	Euler e;
-	e.x = atan2(m[5], m[8]);
-
-	float cos1 = cos(e.x);
-	float cos2 = sqrt((m[0] * m[0]) + (m[1] * m[1]));
-	float sin1 = sin(e.x);
-
-	e.y = atan2(-m[2], cos2);
-	e.z = atan2(sin1 * m[6] - cos1 * m[3], cos1 * m[4] - sin1 * m[7]);
-
-	e.x = VaultMath::ConvertToDegrees(e.x);
-	e.y = VaultMath::ConvertToDegrees(e.y);
-	e.z = VaultMath::ConvertToDegrees(e.z);
-	return e;
-}
-
-Euler MatrixMath::Matrix4ToEuler(const Matrix4& m){
-	return Matrix3ToEuler(Matrix3(m));
 }

@@ -42,7 +42,7 @@ void TrackballControlled::Update(const float deltaTime){
 
 			trackball->OnMouseMove(lastMousePos);
 
-			gameObject->GetTransform()->SetRotation(Vault::MatrixMath::Matrix3ToEuler(trackball->GetMatrix3()));
+			gameObject->GetTransform()->SetRotation(trackball->GetMatrix3().ToEuler());
 		}
 	}
 }
