@@ -9,7 +9,7 @@ unsigned int TimerSubsystems::prevTicks = 0;
 unsigned int TimerSubsystems::currTicks = 0;
 
 bool TimerSubsystems::Initialize(unsigned int tfr = 0) {	//TFR = Target FrameRate
-	frameRate = tfr;s
+	frameRate = tfr;
 	return true;
 }
 void TimerSubsystems::Destroy() {
