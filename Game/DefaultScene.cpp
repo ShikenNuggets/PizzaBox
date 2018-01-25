@@ -51,10 +51,7 @@ bool DefaultScene::Initialize(){
 	floor->GetTransform()->SetPosition(0.0f, -10.0f, 0.0f);
 	floor->GetTransform()->SetScale(32.0f, 0.01f, 32.0f);
 	floor->AddComponent(new Vault::MeshRender("CubeModel", "EarthTexture"));
-	
-	Vault::Debug::LogError("FUAAAAAA",__FILE__, __LINE__);
-	Vault::Debug::LogWarning("PLUGHAH", __FILE__, __LINE__);
-	Vault::Debug::LogDeath("seizure, seizure, seizure", __FILE__, __LINE__);
+
 	/*for(int i = 0; i < 128; i++){
 		Vault::GameObject* skullLoop = new Vault::GameObject();
 		gameObjectList.push_back(skullLoop);

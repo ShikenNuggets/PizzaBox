@@ -70,7 +70,7 @@ Matrix2 Matrix2::operator *(const Matrix2& m_) const{
 
 Matrix2 Matrix2::operator /(const float s) const{
 	if(VaultMath::NearZero(s)){
-		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!");
+		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!", __FILE__, __LINE__);
 		return Matrix2(0.0f);
 	}
 

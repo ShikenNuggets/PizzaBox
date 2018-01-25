@@ -67,7 +67,7 @@ namespace Vault{
 			std::string fileName = GetFileName(file);
 			std::string logs = warning + ", File: " + fileName + ", Line: " + std::to_string(line);
 
-			for (int i = 0; i < logs.length() && i < 255; i++) {
+			for(unsigned int i = 0; i < logs.length() && i < 255; i++){
 				SetConsoleTextAttribute(hConsole, i % 5 + 6);
 				std::cout << logs.at(i);
 			}

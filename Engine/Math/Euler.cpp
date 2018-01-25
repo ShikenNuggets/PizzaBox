@@ -33,7 +33,7 @@ Euler Euler::operator *(const float f) const{
 
 Euler Euler::operator /(const float f) const{
 	if(VaultMath::NearZero(f)){
-		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero Euler");
+		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero Euler", __FILE__, __LINE__);
 		return Euler(0.0f, 0.0f, 0.0f);
 	}
 

@@ -103,7 +103,7 @@ Vector4 Matrix4::operator *(const Vector4& v) const{
 
 Matrix4 Matrix4::operator /(const float s) const{
 	if(VaultMath::NearZero(s)){
-		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!");
+		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!", __FILE__, __LINE__);
 		return Matrix4(0.0f);
 	}
 
