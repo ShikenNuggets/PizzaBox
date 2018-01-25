@@ -7,6 +7,7 @@
 
 namespace Vault{
 	class VectorMath{
+	public:
 		static Vector3 Rotate(const Vector3& n, const float theta, const Vector3& v);
 
 		//Reflect off a normal  

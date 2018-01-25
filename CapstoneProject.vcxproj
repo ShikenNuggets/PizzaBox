@@ -243,6 +243,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Engine\Math\QuaternionMath.cpp" />
     <ClCompile Include="Engine\Math\Sphere.cpp" />
     <ClCompile Include="Engine\Math\VectorMath.cpp" />
+    <ClCompile Include="Engine\Resource\TinyObjLoader.cpp" />
     <ClCompile Include="Engine\Script\Script.cpp" />
     <ClCompile Include="Engine\Script\ScriptManager.cpp" />
     <ClCompile Include="Engine\Tools\Debug.cpp" />
@@ -292,6 +293,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClInclude Include="Engine\Math\QuaternionMath.h" />
     <ClInclude Include="Engine\Math\Sphere.h" />
     <ClInclude Include="Engine\Resource\Resource.h" />
+    <ClInclude Include="Engine\Resource\TinyObjLoader.h" />
     <ClInclude Include="Engine\Script\Script.h" />
     <ClInclude Include="Engine\Script\ScriptManager.h" />
     <ClInclude Include="Engine\Tools\Debug.h" />
