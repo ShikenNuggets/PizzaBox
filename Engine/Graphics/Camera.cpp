@@ -28,6 +28,10 @@ void Camera::Destroy(){
 	gameObject = nullptr;
 }
 
+void Camera::Reset(int w, int h) {
+
+}
+
 Matrix4& Camera::GetProjectionMatrix(){
 	return projectionMatrix;
 }

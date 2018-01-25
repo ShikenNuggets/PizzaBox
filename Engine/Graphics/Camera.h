@@ -20,6 +20,8 @@ namespace Vault{
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
+		void Reset(int w, int h);
+
 		//Getters
 		Matrix4& GetProjectionMatrix();
 		Matrix4 GetViewMatrix() const;

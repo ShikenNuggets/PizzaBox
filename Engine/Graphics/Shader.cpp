@@ -24,7 +24,7 @@ Shader::Shader(const std::string vsFilename, const std::string fsFilename, int n
 	for(int i = 0; i < numAttributes; ++i){
 		index = va_arg(args, int);
 		name = va_arg(args, char*);
-		Debug::Log("Binding attribute " + std::string(name) + " at " + std::to_string(index));
+		Debug::Log("Binding attribute " + std::string(name) + " at " + std::to_string(index), __FILE__, __LINE__);
 		glBindAttribLocation(shader, index, name);
 	}
 
@@ -103,7 +103,7 @@ void Shader::ReadCompileAttach(const std::string vsFilename, const std::string f
 		}
 
 	}catch (std::string error){
-		Debug::LogError(error);
+		Debug::LogError(error, __FILE__, __LINE__);
 	}
 
 }
@@ -124,7 +124,7 @@ void Shader::Link(){
 		}
 
 	}catch(std::string error){
-		Debug::LogError(error);
+		Debug::LogError(error, __FILE__, __LINE__);
 	}
 
 }
@@ -167,7 +167,7 @@ const char* Shader::ReadTextFile(const char *filename) {
 		file.close();
 	}else{
 		std::string errorMsg("Can't open shader file!");
-		Debug::LogError(filename + std::string(": ") + errorMsg);
+		Debug::LogError(filename + std::string(": ") + errorMsg, __FILE__, __LINE__);
 	}
 
 	return buffer;
@@ -183,7 +183,7 @@ void Shader::ExploreUniforms() {
 	unsigned int loc;
 
 	glGetProgramiv(shader, GL_ACTIVE_UNIFORMS, &count);
-	Debug::Log("There are " + std::to_string(count) + " active uniforms");
+	Debug::Log("There are " + std::to_string(count) + " active uniforms", __FILE__, __LINE__);
 	//printf("There are %d active Uniforms\n", count);
 
 	/// get the length of the longest named uniform 
@@ -199,7 +199,7 @@ void Shader::ExploreUniforms() {
 		/// Get the (unsigned int) loc for this uniform
 		loc = glGetUniformLocation(shader, name);
 
-		Debug::Log("\"" + std::string(name) + "\" loc:" + std::to_string(loc));
+		Debug::Log("\"" + std::string(name) + "\" loc:" + std::to_string(loc), __FILE__, __LINE__);
 		//printf("\"%s\" loc:%d\n", name, loc);
 	}
 

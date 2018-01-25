@@ -14,20 +14,20 @@ GameObject::~GameObject(){
 
 bool GameObject::Initialize(){
 	if(hasInitialized){
-		Debug::LogWarning("You tried initializing an object that has already been initialized!");
+		Debug::LogWarning("You tried initializing an object that has already been initialized!", __FILE__, __LINE__);
 		return true;
 	}
 
 	for(Component* component : components){
 		if(component->Initialize(this) == false){
-			Debug::LogError("Component could not be initialized!");
+			Debug::LogError("Component could not be initialized!", __FILE__, __LINE__);
 			return false;
 		}
 	}
 
 	for(GameObject* go : children){
 		if(go->Initialize() == false){
-			Debug::LogError("Child object could not be initialized!");
+			Debug::LogError("Child object could not be initialized!", __FILE__, __LINE__);
 			return false;
 		}
 	}

@@ -15,6 +15,7 @@ namespace Vault{
 		static void Render();
 
 		static ScreenCoordinate ScreenSize();
+		static void OnResize(const int, const int);
 	private:
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		RenderEngine() = delete;

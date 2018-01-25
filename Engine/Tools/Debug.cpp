@@ -6,9 +6,11 @@
 using namespace Vault;
 
 std::map<const std::string, Profiler*> Debug::profilers = std::map<const std::string, Profiler*>();
+const HANDLE Debug::hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 
 bool Debug::Initialize(){
 #ifdef _DEBUG
+	
 	std::ofstream logFile;
 	logFile.open("log.txt");
 
@@ -41,19 +43,31 @@ void Debug::DisplayFatalErrorMessage(const std::string title, const std::string 
 	std::string spacedMessage = message + "         \n         "; //Extra spacing at the end to prevent text from getting cut off
 	int success = SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title.c_str(), spacedMessage.c_str(), NULL);
 	if(success != 0){
-		LogError(std::string("MessageBox could not be shown. SDL Error: ") + SDL_GetError());
-		LogError(message);
+		LogError(std::string("MessageBox could not be shown. SDL Error: ") + SDL_GetError(), __FILE__, __LINE__);
+		LogError(message,__FILE__, __LINE__);
 	}
-
-	WriteLogFile(title + ": " + message);
+	std::string fileName = GetFileName(__FILE__);
+	WriteLogFile(title + ": " + message, fileName, __LINE__);
 }
 
-void Debug::WriteLogFile(const std::string& message){
+void Debug::WriteLogFile(const std::string& message, const std::string file, const int line){
 #ifdef _DEBUG
 	std::ofstream logFile;
 	logFile.open("log.txt", std::ofstream::app);
 
 	if(logFile.is_open()){
+		logFile << message << "\t\t\t || File:  " << file << ", Line: " << line << std::endl;
+	}
+
+	logFile.close();
+#endif
+}
+void Debug::WriteLogFile(const std::string& message) {
+#ifdef _DEBUG
+	std::ofstream logFile;
+	logFile.open("log.txt", std::ofstream::app);
+
+	if (logFile.is_open()) {
 		logFile << message << std::endl;
 	}
 
@@ -90,4 +104,17 @@ void Debug::DrawRayCast(const Vector3& point1, const int length, const Color& co
 	glVertex3f(point1.x * length, point1.y* length, point1.z * length);
 	glEnd();
 	glFlush();
+}
+
+std::string Debug::GetFileName(const std::string& s) {
+
+	char sep = '/';
+#ifdef _WIN32
+	sep = '\\';
+#endif
+	size_t i = s.rfind(sep, s.length());
+	if (i != std::string::npos) {
+		return(s.substr(i + 1, s.length() - i));
+	}
+	return("");
 }

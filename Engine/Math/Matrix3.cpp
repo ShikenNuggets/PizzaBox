@@ -69,7 +69,7 @@ Matrix3 Matrix3::operator -(const Matrix3& m_) const{
 
 Matrix3 Matrix3::operator *(const float s) const{
 	if(s <= VaultMath::NearZero() && s >= -VaultMath::NearZero()){
-		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!");
+		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!", __FILE__, __LINE__);
 		return Matrix3(0.0f);
 	}
 
@@ -97,7 +97,7 @@ Matrix3 Matrix3::operator *(const Matrix3& m_) const{
 
 Matrix3 Matrix3::operator /(const float s) const{
 	if(VaultMath::NearZero(s)){
-		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!");
+		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!", __FILE__, __LINE__);
 		return Matrix3(0.0f);
 	}
 

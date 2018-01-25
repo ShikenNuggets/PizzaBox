@@ -24,14 +24,14 @@ Window::~Window(){
 bool Window::Initialize(){
 	//Initialize SDL
 	if(SDL_Init(SDL_INIT_EVERYTHING) > 0){
-		Debug::LogError("SDL could not be initialized! SDL Error: " + std::string(SDL_GetError()));
+		Debug::LogError("SDL could not be initialized! SDL Error: " + std::string(SDL_GetError()), __FILE__, __LINE__);
 		return false;
 	}
 
 	//Create SDL Window
-	window = SDL_CreateWindow(name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, size.x, size.y, SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_OPENGL);
+	window = SDL_CreateWindow(name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, size.x, size.y, SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 	if(window == nullptr){
-		Debug::LogError("Window could not be created! SDL Error: " + std::string(SDL_GetError()));
+		Debug::LogError("Window could not be created! SDL Error: " + std::string(SDL_GetError()), __FILE__, __LINE__);
 		return false;
 	}
 
@@ -45,7 +45,7 @@ bool Window::Initialize(){
 	if(err != GLEW_OK){
 		//Reinterpret cast allows us to convert a GLubyte to a const char*
 		//This is unfortunately the only way to do this
-		Debug::LogError("GLEW could not be initialized! GLEW Error: " + std::string(reinterpret_cast<const char*>(glewGetErrorString(err))));
+		Debug::LogError("GLEW could not be initialized! GLEW Error: " + std::string(reinterpret_cast<const char*>(glewGetErrorString(err))), __FILE__, __LINE__);
 		return false;
 	}
 
@@ -83,7 +83,10 @@ void Window::SetGLAttributes(){
 	//Set up the depth buffer
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 32);
 }
-
+void Window::SetWindowSize(const int width_, const int height_) {
+	size.x = width_;
+	size.y = height_;
+}
 SDL_Window* Window::GetWindow() const{
 	return window;
 }

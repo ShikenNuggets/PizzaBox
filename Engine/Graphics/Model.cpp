@@ -13,7 +13,7 @@ Model::~Model(){
 
 bool Model::Load(){
 	if(ObjLoader::LoadOBJ(fileName) == false){
-		Debug::LogError(fileName + " could not be loaded!");
+		Debug::LogError(fileName + " could not be loaded!", __FILE__, __LINE__);
 		return false;
 	}
 
