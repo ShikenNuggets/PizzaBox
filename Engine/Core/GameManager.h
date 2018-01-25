@@ -3,7 +3,6 @@
 
 #include "../Tools/Debug.h"
 #include "../Graphics/RenderEngine.h"
-#include "Timer.h"
 #include "InputManager.h"
 #include "SceneManager.h"
 #include "../Resource/ResourceManager.h"
