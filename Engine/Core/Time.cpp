@@ -1,0 +1,82 @@
+#include "Time.h"
+
+using namespace Vault;
+
+//Initialize static variables here
+unsigned int Time::frameRate = 0;
+float Time::timeScale = 1.0f;
+unsigned int Time::prevTicks = 0;
+unsigned int Time::currTicks = 0;
+
+bool Time::Initialize(unsigned int fps = 0){
+	frameRate = fps;
+	return true;
+}
+
+void Time::Destroy(){
+}
+
+void Time::Start(){
+	prevTicks = SDL_GetTicks();
+	currTicks = SDL_GetTicks();
+}
+
+float Time::DeltaTime(){
+	return RealDeltaTime() * timeScale;
+}
+
+void Time::UpdateFrameTicks(){
+	prevTicks = currTicks;
+	currTicks = SDL_GetTicks();
+}
+
+float Time::RealDeltaTime(){
+	float deltaTime = static_cast<float>(currTicks - prevTicks) / 1000.0f;
+	
+	//If the actual change in time is more than a tenth of a second, then just use 1/10 as the deltaTime
+	//This is to prevent time-related glitches in the event of hitting a breakpoint, a window event, a lag spike, etc
+	//The actual value here is somewhat arbitrary, but to maximize its effect it should be somewhere between 1/5 and 1/20
+	//If it's too low it'll affect normal framerates, and if it's too high it won't be effective enough
+	if(deltaTime > 1.0f / 10.0f){
+		deltaTime = 1.0f / 10.0f;
+	}
+
+	return deltaTime;
+}
+
+void Time::Delay(){
+	const unsigned int sleepTime = GetSleepTime();
+
+	if(sleepTime > 0){
+		SDL_Delay(sleepTime);	
+	}
+}
+
+void Time::SetFrameRate(const unsigned int target){
+	frameRate = target;
+}
+
+void Time::SetTimeScale(const float scale){
+	timeScale = scale;
+}
+
+unsigned int Time::GetSleepTime(){
+	//If the framerate is 0, this is treated as an unlimited framerate
+	//This also prevents a division by 0 on the next line
+	if(frameRate == 0){
+		return 0;
+	}
+
+	unsigned int msPerFrame = 1000 / frameRate;
+
+	if(msPerFrame == 0){
+		return 0;
+	}
+
+	unsigned int sleepTime = msPerFrame - (SDL_GetTicks() - currTicks);
+	if(sleepTime > msPerFrame){
+		return msPerFrame;
+	}
+
+	return sleepTime;
+}

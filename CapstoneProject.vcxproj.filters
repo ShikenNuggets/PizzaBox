@@ -43,7 +43,7 @@
     <ClCompile Include="Engine\Input\Trackball.cpp" />
     <ClCompile Include="Engine\Core\ScreenCoordinate.cpp" />
     <ClCompile Include="Engine\Math\Euler.cpp" />
-    <ClCompile Include="Engine\Core\TimerSubsystems.cpp" />
+    <ClCompile Include="Engine\Core\Time.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -96,6 +96,6 @@
     <ClInclude Include="Engine\Math\Euler.h" />
     <ClInclude Include="Engine\Input\Trackball.h" />
     <ClInclude Include="Engine\Core\ScreenCoordinate.h" />
-    <ClInclude Include="Engine\Core\TimerSubsystems.h" />
+    <ClInclude Include="Engine\Core\Time.h" />
   </ItemGroup>
 </Project>
