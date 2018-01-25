@@ -38,7 +38,7 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 
 	std::string err;
 	if(tinyobj::LoadObj(&attrib, &shapes, &materials, &err, path_.c_str()) == false){
-		Debug::LogError(path_ + " could not be loaded! TinyOBJ Error: " + err, , __FILE__, __LINE__);
+		Debug::LogError(path_ + " could not be loaded! TinyOBJ Error: " + err, __FILE__, __LINE__);
 		return false;
 	}
 
