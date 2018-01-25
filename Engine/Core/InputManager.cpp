@@ -1,5 +1,5 @@
 #include "InputManager.h"
-
+#include <SDL.h>
 #include "GameManager.h"
 
 using namespace Vault;
@@ -167,30 +167,33 @@ void InputManager::AddKeyDown(SDL_Keycode key_){
 	for(unsigned int i = 0; i < keysDown.size(); i++){
 		if(keysDown[i] == key_){
 			//If the key is already in the list then there's no need to add it again
+			std::string key = SDL_GetKeyName(key_);
+			Debug::LogWarning("the Key: " + key + " already exist!");
 			return;
 		}
 	}
-
 	keysDown.push_back(key_);
 }
 
 void InputManager::AddKeyUp(SDL_Keycode key_){
 	for(unsigned int i = 0; i < keysUp.size(); i++){
 		if(keysUp[i] == key_){
+			std::string key = SDL_GetKeyName(key_);
+			Debug::LogWarning("the Key: " + key + " already exist!");
 			return;
 		}
 	}
-
 	keysUp.push_back(key_);
 }
 
 void InputManager::AddKeyHeld(SDL_Keycode key_){
 	for(unsigned int i = 0; i < keysHeld.size(); i++){
 		if(keysHeld[i] == key_){
+			std::string key = SDL_GetKeyName(key_);
+			Debug::LogWarning("the Key: " + key + " already exist!");
 			return;
 		}
 	}
-
 	keysHeld.push_back(key_);
 }
 
@@ -201,6 +204,8 @@ void InputManager::RemoveKeyDown(SDL_Keycode key_){
 			return;
 		}
 	}
+	std::string key = SDL_GetKeyName(key_);
+	Debug::LogWarning("the Key: " + key + " does not exist!");
 }
 
 void InputManager::RemoveKeyUp(SDL_Keycode key_){
@@ -210,6 +215,8 @@ void InputManager::RemoveKeyUp(SDL_Keycode key_){
 			return;
 		}
 	}
+	std::string key = SDL_GetKeyName(key_);
+	Debug::LogWarning("the Key: " + key + " does not exist!");
 }
 
 void InputManager::RemoveKeyHeld(SDL_Keycode key_){
@@ -219,11 +226,14 @@ void InputManager::RemoveKeyHeld(SDL_Keycode key_){
 			return;
 		}
 	}
+	std::string key = SDL_GetKeyName(key_);
+	Debug::LogWarning("the Key: " + key + " does not exist!");
 }
 
 void InputManager::AddMouseButtonDown(Uint8 button){
 	for(unsigned int i = 0; i < mouseButtonsDown.size(); i++){
 		if(mouseButtonsDown[i] == button){
+			Debug::LogWarning("the mouse button down already exist!");
 			return;
 		}
 	}
@@ -234,6 +244,7 @@ void InputManager::AddMouseButtonDown(Uint8 button){
 void InputManager::AddMouseButtonUp(Uint8 button){
 	for(unsigned int i = 0; i < mouseButtonsUp.size(); i++){
 		if(mouseButtonsUp[i] == button){
+			Debug::LogWarning("the mouse button up already exist!");
 			return;
 		}
 	}
@@ -244,6 +255,7 @@ void InputManager::AddMouseButtonUp(Uint8 button){
 void InputManager::AddMouseButtonHeld(Uint8 button){
 	for(unsigned int i = 0; i < mouseButtonsHeld.size(); i++){
 		if(mouseButtonsHeld[i] == button){
+			Debug::LogWarning("the mouse button held already exist!");
 			return;
 		}
 	}
@@ -258,6 +270,7 @@ void InputManager::RemoveMouseButtonDown(Uint8 button){
 			return;
 		}
 	}
+	Debug::LogWarning("the mouse button down does not exist!");
 }
 
 void InputManager::RemoveMouseButtonUp(Uint8 button){
@@ -267,6 +280,7 @@ void InputManager::RemoveMouseButtonUp(Uint8 button){
 			return;
 		}
 	}
+	Debug::LogWarning("the mouse button up does not exist!");
 }
 
 void InputManager::RemoveMouseButtonHeld(Uint8 button){
@@ -276,4 +290,5 @@ void InputManager::RemoveMouseButtonHeld(Uint8 button){
 			return;
 		}
 	}
+	Debug::LogWarning("the mouse button held does not exist!");
 }
