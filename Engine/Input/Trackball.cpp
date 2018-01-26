@@ -14,7 +14,7 @@ Trackball::~Trackball(){
 }
 
 void Trackball::SetWindowDimensions(const ScreenCoordinate& windowSize){
-	inverseNDC = MatrixMath::Inverse(MatrixMath::ViewportNDC(windowSize.x, windowSize.y));
+	inverseNDC = MatrixMath::ViewportNDC(windowSize.x, windowSize.y).Inverse();
 }
 
 void Trackball::OnLeftMouseDown(const ScreenCoordinate& mousePos){
@@ -23,9 +23,9 @@ void Trackball::OnLeftMouseDown(const ScreenCoordinate& mousePos){
 
 void Trackball::OnMouseMove(const ScreenCoordinate& mousePos){
 	endVector = GetMouseVector(mousePos);
-	const float cosAngle = VaultMath::Dot(startVector, endVector);
+	const float cosAngle = Vector3::Dot(startVector, endVector);
 	const float angle = VaultMath::ConvertToDegrees(acos(cosAngle));
-	const Vector3 rotAxis = VaultMath::Cross(startVector, endVector);
+	const Vector3 rotAxis = Vector3::Cross(startVector, endVector);
 
 	if((rotAxis.x > VaultMath::NearZero() || rotAxis.x < -VaultMath::NearZero()) && (rotAxis.y > VaultMath::NearZero() || rotAxis.y < -VaultMath::NearZero()) && (rotAxis.z > VaultMath::NearZero() || rotAxis.z < -VaultMath::NearZero())){
 		mouseRotationMatrix = MatrixMath::Rotate(angle, rotAxis) * mouseRotationMatrix;
@@ -45,7 +45,7 @@ const Vector3 Trackball::GetMouseVector(const ScreenCoordinate& mousePos) const{
 		v.z = sqrt(1.0f - (xSquared + ySquared));
 	}else{
 		v.z = 0.5f / sqrt(xSquared + ySquared);
-		v = VaultMath::Normalize(v);
+		v.Normalize();
 	}
 
 	return v;

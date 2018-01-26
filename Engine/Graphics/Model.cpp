@@ -12,13 +12,15 @@ Model::~Model(){
 }
 
 bool Model::Load(){
-	if(ObjLoader::LoadOBJ(fileName) == false){
+	ObjLoader loader = ObjLoader();
+
+	if(loader.LoadOBJ(fileName) == false){
 		Debug::LogError(fileName + " could not be loaded!", __FILE__, __LINE__);
 		return false;
 	}
 
 	//Get the data out of the ObjLoader and into our own mesh
-	subMesh.push_back(new Mesh(ObjLoader::vertices, ObjLoader::normals, ObjLoader::uvCoords));
+	subMesh.push_back(new Mesh(loader.vertices, loader.normals, loader.uvCoords));
 
 	return true;
 }

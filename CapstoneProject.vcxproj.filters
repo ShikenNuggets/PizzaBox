@@ -43,7 +43,15 @@
     <ClCompile Include="Engine\Input\Trackball.cpp" />
     <ClCompile Include="Engine\Core\ScreenCoordinate.cpp" />
     <ClCompile Include="Engine\Math\Euler.cpp" />
-    <ClCompile Include="Engine\Core\Time.cpp" />
+    <ClCompile Include="Engine\Math\Quaternion.cpp" />
+    <ClCompile Include="Engine\Math\QuaternionMath.cpp" />
+    <ClCompile Include="Engine\Math\Matrix2.cpp" />
+    <ClCompile Include="Engine\Math\Matrix3.cpp" />
+    <ClCompile Include="Engine\Math\VectorMath.cpp" />
+    <ClCompile Include="Engine\Math\Sphere.cpp" />
+    <ClCompile Include="Engine\Math\Plane.cpp" />
+    <ClCompile Include="Engine\Resource\TinyObjLoader.cpp" />
+	<ClCompile Include="Engine\Core\Time.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -96,6 +104,11 @@
     <ClInclude Include="Engine\Math\Euler.h" />
     <ClInclude Include="Engine\Input\Trackball.h" />
     <ClInclude Include="Engine\Core\ScreenCoordinate.h" />
-    <ClInclude Include="Engine\Core\Time.h" />
+    <ClInclude Include="Engine\Math\Quaternion.h" />
+    <ClInclude Include="Engine\Math\QuaternionMath.h" />
+    <ClInclude Include="Engine\Math\Sphere.h" />
+    <ClInclude Include="Engine\Math\Plane.h" />
+    <ClInclude Include="Engine\Resource\TinyObjLoader.h" />
+	<ClInclude Include="Engine\Core\Time.h" />
   </ItemGroup>
 </Project>

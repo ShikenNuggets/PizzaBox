@@ -8,21 +8,16 @@
 namespace Vault{
 	class ObjLoader{
 	public:
-		static std::vector<Vector3> vertices;
-		static std::vector<Vector3> normals;
-		static std::vector<Vector2> uvCoords;
+		ObjLoader();
+		~ObjLoader();
 
-		static bool LoadOBJ(const std::string path_);
+		std::vector<Vector3> vertices;
+		std::vector<Vector3> normals;
+		std::vector<Vector2> uvCoords;
+
+		bool LoadOBJ(const std::string path_);
 	private:
-		static std::vector<unsigned int> vertexIndices;
-		static std::vector<unsigned int> normalIndices;
-		static std::vector<unsigned int> uvIndices;
-		static std::string previousLoadedFile;
-
-		static Vector3 ReadVertex(const std::string& vertexLine_);
-		static Vector3 ReadNormal(const std::string& normalLine_);
-		static Vector2 ReadUV(const std::string& uvLine_);
-		static bool ReadIndices(const std::string& indexLine_);
+		static Vector3 CalculateNormal(const Vector3& v0, const Vector3& v1, const Vector3& v2);
 	};
 }
 

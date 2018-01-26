@@ -13,10 +13,11 @@ namespace Vault{
 		float z;
 		float w;
 
-		Vector4(const float x_ = 0.0f, const float y_ = 0.0f, const float z_ = 0.0f, const float w_ = 0.0f); //Constructor
+		explicit Vector4(const float x_ = 0.0f, const float y_ = 0.0f, const float z_ = 0.0f, const float w_ = 0.0f); //Constructor
 		~Vector4(); //Destructor
 
 		//Various operator overloads for performing math operations with Vectors
+		Vector4 operator -() const;
 		Vector4 operator +(const Vector2& v_) const;
 		Vector4 operator +(const Vector3& v_) const;
 		Vector4 operator +(const Vector4& v_) const;
@@ -25,6 +26,10 @@ namespace Vault{
 		Vector4 operator -(const Vector4& v_) const;
 		Vector4 operator *(const float s_) const;
 		Vector4 operator /(const float s_) const;
+
+		inline friend Vector4 operator *(const float s_, const Vector4& v_){
+			return v_ * s_;
+		}
 
 		void operator +=(const Vector2& v_);
 		void operator +=(const Vector3& v_);
@@ -35,9 +40,12 @@ namespace Vault{
 		void operator *=(const float s_);
 		void operator /=(const float s_);
 
+		float Magnitude() const;
+		static float Magnitude(const Vector4& v_);
 		Vector4 Normalized() const;
 		void Normalize();
 		static Vector4 Normalized(const Vector4& v_);
+		static float Dot(const Vector4& a, const Vector4& b);
 
 		std::string ToString();
 

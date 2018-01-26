@@ -52,7 +52,7 @@ bool DefaultScene::Initialize(){
 	floor->GetTransform()->SetScale(32.0f, 0.01f, 32.0f);
 	floor->AddComponent(new Vault::MeshRender("CubeModel", "EarthTexture"));
 	
-	for(int i = 0; i < 128; i++){
+	/*for(int i = 0; i < 128; i++){
 		Vault::GameObject* skullLoop = new Vault::GameObject();
 		gameObjectList.push_back(skullLoop);
 		skullLoop->GetTransform()->SetPosition( i % 5 * 20.0f, i * 2.7f, i % 7 * 5.2f);
@@ -73,7 +73,7 @@ bool DefaultScene::Initialize(){
 			rightEye->GetTransform()->SetPosition(-0.55f, 0.25f, 0.85f);
 			rightEye->GetTransform()->SetRotation(0.0f, -100.0f, 0.0f);
 			rightEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
-	}
+	}*/
 
 	//Initialize all GameObjects
 	for(Vault::GameObject* go : gameObjectList){

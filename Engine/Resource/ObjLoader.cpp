@@ -1,23 +1,21 @@
 #include "ObjLoader.h"
 
-#include <fstream>
-#include <sstream>
-#include <algorithm>
-
+#include "TinyObjLoader.h"
 #include "../Tools/Debug.h"
 
 using namespace Vault;
 
-//Since these variables are static, they need to be initialized like this
-std::vector<Vector3> ObjLoader::vertices = std::vector<Vector3>();
-std::vector<Vector3> ObjLoader::normals = std::vector<Vector3>();
-std::vector<Vector2> ObjLoader::uvCoords = std::vector<Vector2>();
+ObjLoader::ObjLoader(){
+	vertices = std::vector<Vector3>();
+	normals = std::vector<Vector3>();
+	uvCoords = std::vector<Vector2>();
+}
 
-std::vector<unsigned int> ObjLoader::vertexIndices = std::vector<unsigned int>();
-std::vector<unsigned int> ObjLoader::normalIndices = std::vector<unsigned int>();
-std::vector<unsigned int> ObjLoader::uvIndices = std::vector<unsigned int>();
-
-std::string ObjLoader::previousLoadedFile = std::string("");
+ObjLoader::~ObjLoader(){
+	vertices.clear();
+	normals.clear();
+	uvCoords.clear();
+}
 
 //Returns true if loading was successful
 bool ObjLoader::LoadOBJ(const std::string path_){
@@ -26,164 +24,134 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 
 	Debug::Log("Loading OBJ file " + path_ + "...", __FILE__, __LINE__);
 
-	//If the last thing we loaded was this file, then we don't need to load it again since the data is still stored here
-	if(path_ == previousLoadedFile){
-		return true;
-	}
-
-	//Unset the previously loaded file
-	//This is so that if loading fails and we try loading the same file again we don't give out junk
-	previousLoadedFile = "";
-
 	//Clear out the old data
 	vertices.clear();
 	normals.clear();
 	uvCoords.clear();
-	vertexIndices.clear();
-	normalIndices.clear();
-	uvIndices.clear();
 
 	/*********************************ACTUALLY LOAD THE DAMN FILE********************************************/
 
-	std::fstream objFile;
-	objFile.open(path_, std::ios::in); //Open the file (ios::in means read-only, we don't want to write to it at all)
-	if(!objFile.is_open()){
-		//Return false if the file can't be opened
-		Debug::LogError(path_ + " could not be opened!", __FILE__, __LINE__);
+	//Create the variables we need to get the data out of TinyOBJ
+	tinyobj::attrib_t attrib;
+	std::vector<tinyobj::shape_t> shapes;
+	std::vector<tinyobj::material_t> materials;
+
+	std::string err;
+	if(tinyobj::LoadObj(&attrib, &shapes, &materials, &err, path_.c_str()) == false){
+		Debug::LogError(path_ + " could not be loaded! TinyOBJ Error: " + err, __FILE__, __LINE__);
 		return false;
 	}
 
-	//Create temp variables to store our model data
-	std::vector<Vector3> temp_vertices;
-	std::vector<Vector3> temp_normals;
-	std::vector<Vector2> temp_uvs;
+	//Use this to print out any TinyObj Messages
+	//I have this commented out because TinyOBJ gets annoyed about missing material files
+	//Debug::Log("TinyOBJ: " + err);
 
-	//Loop through every line in the file
-	std::string line;
-	while(std::getline(objFile, line)){
-		if(line.substr(0, 2) == "v "){
-			temp_vertices.push_back(ReadVertex(line)); //This line is a vertex
-		}else if(line.substr(0, 3) == "vn "){
-			temp_normals.push_back(ReadNormal(line)); //This line is a normal
-		}else if(line.substr(0, 3) == "vt "){
-			temp_uvs.push_back(ReadUV(line)); //This line is a texture coordinate
-		}else if(line.substr(0, 2) == "f "){
-			if(ReadIndices(line) == false){ //This line has index information
-				return false;
+	for(unsigned int s = 0; s < shapes.size(); s++){
+		for(unsigned int f = 0; f < shapes[s].mesh.indices.size() / 3; f++){
+			//We do 3 vertices at a time so that we can calculate the normals if necessary
+			tinyobj::index_t idx0 = shapes[s].mesh.indices[3 * f + 0];
+			tinyobj::index_t idx1 = shapes[s].mesh.indices[3 * f + 1];
+			tinyobj::index_t idx2 = shapes[s].mesh.indices[3 * f + 2];
+
+			//Vertices
+			Vector3 v[3];
+			if(attrib.vertices.size() > 0){
+				int f0 = idx0.vertex_index;
+				int f1 = idx1.vertex_index;
+				int f2 = idx2.vertex_index;
+
+				_ASSERT(f0 >= 0);
+				_ASSERT(f1 >= 0);
+				_ASSERT(f2 >= 0);
+
+				v[0].x = attrib.vertices[3 * f0 + 0];
+				v[0].y = attrib.vertices[3 * f0 + 1];
+				v[0].z = attrib.vertices[3 * f0 + 2];
+
+				v[1].x = attrib.vertices[3 * f1 + 0];
+				v[1].y = attrib.vertices[3 * f1 + 1];
+				v[1].z = attrib.vertices[3 * f1 + 2];
+
+				v[2].x = attrib.vertices[3 * f2 + 0];
+				v[2].y = attrib.vertices[3 * f2 + 1];
+				v[2].z = attrib.vertices[3 * f2 + 2];
+			}else{
+				//If there are no vertices, then... wut
+				_ASSERT(attrib.vertices.size() > 0);
 			}
-		}else if(line.substr(0, 1) == "#"){
-			continue; //This line is a comment
+
+			//Normals
+			Vector3 n[3];
+			if(attrib.normals.size() > 0){
+				int f0 = idx0.normal_index;
+				int f1 = idx1.normal_index;
+				int f2 = idx2.normal_index;
+
+				_ASSERT(f0 >= 0);
+				_ASSERT(f1 >= 0);
+				_ASSERT(f2 >= 0);
+
+				n[0].x = attrib.normals[3 * f0 + 0];
+				n[0].y = attrib.normals[3 * f0 + 1];
+				n[0].z = attrib.normals[3 * f0 + 2];
+
+				n[1].x = attrib.normals[3 * f1 + 0];
+				n[1].y = attrib.normals[3 * f1 + 1];
+				n[1].z = attrib.normals[3 * f1 + 2];
+
+				n[2].x = attrib.normals[3 * f2 + 0];
+				n[2].y = attrib.normals[3 * f2 + 1];
+				n[2].z = attrib.normals[3 * f2 + 2];
+			}else{
+				//If there are no normals then we'll calculate them ourselves
+				//This isn't as accurate as getting them from the model data, but it gets the job done
+				n[0] = n[1] = n[2] = CalculateNormal(v[0], v[1], v[2]);
+			}
+
+			//Texture Coordinates
+			Vector2 tc[3];
+			if(attrib.texcoords.size() > 0){
+				_ASSERT(attrib.texcoords.size() > static_cast<unsigned int>(2 * idx0.texcoord_index + 1));
+				_ASSERT(attrib.texcoords.size() > static_cast<unsigned int>(2 * idx1.texcoord_index + 1));
+				_ASSERT(attrib.texcoords.size() > static_cast<unsigned int>(2 * idx2.texcoord_index + 1));
+
+				tc[0].x = attrib.texcoords[2 * idx0.texcoord_index];
+				tc[0].y = 1.0f - attrib.texcoords[2 * idx0.texcoord_index + 1];
+
+				tc[1].x = attrib.texcoords[2 * idx1.texcoord_index];
+				tc[1].y = 1.0f - attrib.texcoords[2 * idx1.texcoord_index + 1];
+
+				tc[2].x = attrib.texcoords[2 * idx2.texcoord_index];
+				tc[2].y = 1.0f - attrib.texcoords[2 * idx2.texcoord_index + 1];
+			}else{
+				//If there are no texture coordinates then just zero them out
+				tc[0] = Vector2(0.0f, 0.0f);
+				tc[1] = Vector2(0.0f, 0.0f);
+				tc[2] = Vector2(0.0f, 0.0f);
+			}
+
+			//Push all information into our main lists
+			for(int k = 0; k < 3; k++){
+				vertices.push_back(v[k]);
+				normals.push_back(n[k]);
+				uvCoords.push_back(tc[k]);
+			}
 		}
 	}
 
 	/*********************************AFTER ACTUALLY LOADING THE DAMN FILE***********************************/
 
-	//For each vertex of each triangle
-	for(unsigned int i = 0; i < vertexIndices.size(); i++){
-		//Get the indices of its attributes
-		unsigned int vertexIndex = vertexIndices[i];
-		unsigned int uvIndex = uvIndices[i];
-		unsigned int normalIndex = normalIndices[i];
-		//Get the attributes and put them in the lists
-		vertices.push_back(temp_vertices[vertexIndex - 1]);
-		uvCoords.push_back(temp_uvs[uvIndex - 1]);
-		normals.push_back(temp_normals[normalIndex - 1]);
-	}
-
 	//We won't be adding anything else to these for now, so we can shrink them to potentially save a bit of memory
 	vertices.shrink_to_fit();
 	normals.shrink_to_fit();
 	uvCoords.shrink_to_fit();
-	vertexIndices.shrink_to_fit();
-	normalIndices.shrink_to_fit();
-	uvIndices.shrink_to_fit();
 
 	//File loading was successful
-	previousLoadedFile = path_;
 	return true;
 }
 
-Vector3 ObjLoader::ReadVertex(const std::string& vertexLine_){
-	Vector3 vert = Vector3();
-	//Ignore the first two characters of the string
-	std::stringstream ss = std::stringstream(vertexLine_.substr(2));
-
-	//Get the vertex values from the string stream
-	ss >> vert.x;
-	ss >> vert.y;
-	ss >> vert.z;
-
-	return vert;
-}
-
-Vector3 ObjLoader::ReadNormal(const std::string& normalLine_){
-	Vector3 norm = Vector3();
-	//Ignore the first three characters of the string
-	std::stringstream ss = std::stringstream(normalLine_.substr(3));
-
-	//Get the normal values from the string stream
-	ss >> norm.x;
-	ss >> norm.y;
-	ss >> norm.z;
-
-	return norm;
-}
-
-Vector2 ObjLoader::ReadUV(const std::string& uvLine_){
-	Vector2 uv = Vector2();
-	//Ignore the first two characters of the string
-	std::stringstream ss = std::stringstream(uvLine_.substr(3));
-
-	//Get the UV coordinates from the string stream
-	ss >> uv.x;
-	ss >> uv.y;
-
-	uv.y = -uv.y;
-
-	return uv;
-}
-
-bool ObjLoader::ReadIndices(const std::string& indexLine_){
-	std::string indexLine = std::string(indexLine_);
-
-	//Replace slashes in the line with spaces
-	std::replace(indexLine.begin(), indexLine.end(), '/', ' ');
-	//Ignore the first two characters of the string
-	std::stringstream ss = std::stringstream(indexLine.substr(2));
-
-	//Some absurd initial value so we know if a value's been set to something or not
-	const int garbage = -35879;
-	//Values for storing index information - initialized to garbage
-	int val1 = garbage;	int val2 = garbage;	int val3 = garbage;
-	int val4 = garbage;	int val5 = garbage;	int val6 = garbage;
-	int val7 = garbage;	int val8 = garbage;	int val9 = garbage;
-
-	//Get index information from the string stream
-	ss >> val1;	ss >> val2;	ss >> val3;
-	ss >> val4;	ss >> val5;	ss >> val6;
-	ss >> val7;	ss >> val8;	ss >> val9;
-
-	//If any of the values are still garbage, there were less than 9 values in the line
-	//We can't read the file if this is the case
-	if(	val1 == garbage || val2 == garbage || val3 == garbage ||
-		val4 == garbage || val5 == garbage || val6 == garbage ||
-		val7 == garbage || val8 == garbage || val9 == garbage){
-		Debug::LogError("File cannot be read! Invalid index information, 9 values expected", __FILE__, __LINE__);
-		return false;
-	}
-
-	//Put all of the index information into our lists
-	vertexIndices.push_back(static_cast<unsigned int>(val1));
-	vertexIndices.push_back(static_cast<unsigned int>(val4));
-	vertexIndices.push_back(static_cast<unsigned int>(val7));
-
-	uvIndices.push_back(static_cast<unsigned int>(val2));
-	uvIndices.push_back(static_cast<unsigned int>(val5));
-	uvIndices.push_back(static_cast<unsigned int>(val8));
-
-	normalIndices.push_back(static_cast<unsigned int>(val3));
-	normalIndices.push_back(static_cast<unsigned int>(val6));
-	normalIndices.push_back(static_cast<unsigned int>(val9));
-
-	return true;
+Vector3 ObjLoader::CalculateNormal(const Vector3& v1, const Vector3& v2, const Vector3& v3){
+	const Vector3 va = v1 - v2;
+	const Vector3 vb = v1 - v3;
+	return Vector3::Cross(va, vb).Normalized();
 }
