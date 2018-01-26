@@ -225,8 +225,6 @@ void InputManager::RemoveKeyHeld(SDL_Keycode key_){
 }
 
 void InputManager::AddMouseButtonDown(Uint8 button){
-	Debug::LogWarning("Attempted to add mouse button '" + std::to_string(button) + "' to mouseButtonsDown list!");
-
 	for(unsigned int i = 0; i < mouseButtonsDown.size(); i++){
 		if(mouseButtonsDown[i] == button){
 			Debug::LogWarning("Attempted to add mouse button '" + std::to_string(button) + "' to mouseButtonsDown list!");
