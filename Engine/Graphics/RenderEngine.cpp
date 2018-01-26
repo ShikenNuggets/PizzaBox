@@ -31,11 +31,11 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc){
 	glEnable(GL_DEPTH_CLAMP);
 	glEnable(GL_TEXTURE_2D);
 
-	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+	SetClearColor(Color::Black);
 
-	//Set the clear color to gray if we're in the Debug configuration
+	//Set the clear color to dark gray if we're in the Debug configuration
 	#ifdef _DEBUG
-	glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+	SetClearColor(Color::DarkGray);
 	#endif //_DEBUG
 
 	//Create the shader
