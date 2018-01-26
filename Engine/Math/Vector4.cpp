@@ -16,6 +16,10 @@ Vector4::Vector4(const float x_, const float y_, const float z_, const float w_)
 //This class has no pointers so this doesn't need to do anything
 Vector4::~Vector4(){}
 
+Vector4 Vector4::operator -() const{
+	return Vector4(-x, -y, -z, -w);
+}
+
 //Add a Vector2 to this and return the result
 Vector4 Vector4::operator +(const Vector2& v_) const{
 	return Vector4(x + v_.x, y + v_.y, z, w);
@@ -103,8 +107,16 @@ void Vector4::operator /=(const float s_){
 	*this = *this * s_;
 }
 
+float Vector4::Magnitude() const{
+	return sqrt((x * x) + (y * y) + (z * z) + (w * w));
+}
+
+float Vector4::Magnitude(const Vector4& v_){
+	return v_.Magnitude();
+}
+
 Vector4 Vector4::Normalized() const{
-	const float magnitude = sqrt((x * x) + (y * y) + (z * z) + (w * w));
+	const float magnitude = Magnitude();
 
 	if(magnitude <= VaultMath::NearZero() && magnitude >= -VaultMath::NearZero()){
 		Debug::LogWarning("Division by near zero attempted!", __FILE__, __LINE__);
@@ -118,9 +130,12 @@ void Vector4::Normalize(){
 	*this = Normalized();
 }
 
-
 Vector4 Vector4::Normalized(const Vector4& v_){
 	return v_.Normalized();
+}
+
+float Vector4::Dot(const Vector4& a, const Vector4& b){
+	return (a.x * b.x) + (a.y * b.y) + (a.z * b.z) + (a.w * a.w);
 }
 
 std::string Vector4::ToString() {

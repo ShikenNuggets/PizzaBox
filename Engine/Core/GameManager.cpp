@@ -1,5 +1,6 @@
 #include "GameManager.h"
-#include "TimerSubsystems.h"
+
+#include "Time.h"
 
 using namespace Vault;
 
@@ -104,7 +105,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	}
 
 	//Initialize the TimerSubsystems
-	if (TimerSubsystems::Initialize(60) == false) {
+	if (Time::Initialize(60) == false) {
 		Debug::DisplayFatalErrorMessage("Initialization Error", "Timer subsystems could not be initialized!");
 		return false;
 	}
@@ -172,7 +173,7 @@ void GameManager::RunGameLoop(){
 	//If it failed then this should never have been called in the first place
 	_ASSERT(isRunning == true);
 
-	TimerSubsystems::Start();
+	Time::Start();
 
 	//Main Game Loop
 	while(isRunning){
@@ -183,7 +184,7 @@ void GameManager::RunGameLoop(){
 
 		//Update the timer for this frame
 		//This should be the first thing that happens
-		TimerSubsystems::UpdateFrameTicks();
+		Time::UpdateFrameTicks();
 
 		//Check all input for this frame
 		//If a quit event is triggered, PollInput will call GameManager::Stop()
@@ -191,10 +192,10 @@ void GameManager::RunGameLoop(){
 		InputManager::PollInput();
 
 		//Update Custom Game Logic
-		ScriptManager::Update(TimerSubsystems::DeltaTime());
+		ScriptManager::Update(Time::DeltaTime());
 
 		//Update all physics objects in the current scene
-		PhysicEngine::Update(TimerSubsystems::DeltaTime());
+		PhysicEngine::Update(Time::DeltaTime());
 
 		//Update the Audio Engine
 		AudioManager::Update();
@@ -211,7 +212,7 @@ void GameManager::RunGameLoop(){
 
 		//Wait the appropriate amount of time before starting the next frame
 		//This should be the last thing that happens in the game loop
-		TimerSubsystems::Delay();
+		Time::Delay();
 
 		//Other things that need to happen in the main game loop (no particular order)
 		//Test and resolve collision
