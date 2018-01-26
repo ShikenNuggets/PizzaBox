@@ -44,11 +44,27 @@ namespace Vault{
 
 		static inline void LogWarning(const std::string warning, const std::string file, const int line){
 			#ifdef _DEBUG
-			SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
-			std::string fileName = GetFileName(file);
-			std::cout << "Warning: " << warning << "\t\t\t || File:  " << fileName << ", Line: " << line << std::endl;
-			WriteLogFile("Warning: " + warning, fileName, line);
-			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+				SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
+				std::string fileName = GetFileName(file);
+				std::cout << "Warning: " << warning << "\t\t\t || File:  " << fileName << ", Line: " << line << std::endl;
+				WriteLogFile("Warning: " + warning, fileName, line);
+				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+			#endif //_DEBUG
+		}
+		static inline void LogWarning(const std::string warning) {
+			#ifdef _DEBUG
+				SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
+				std::cout << "Warning: " << warning << std::endl;
+				WriteLogFile("Warning: " + warning);
+				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+			#endif //_DEBUG
+		}
+		static inline void LogWarning(const std::string warning, const int color) {
+			#ifdef _DEBUG
+				SetConsoleTextAttribute(hConsole, color);
+				std::cout << "Warning: " << warning << std::endl;
+				WriteLogFile("Warning: " + warning);
+				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
 
@@ -59,6 +75,22 @@ namespace Vault{
 			std::cout << "Error: " << error << "\t\t\t || File:  " << fileName << ", Line: " << line << std::endl;
 			WriteLogFile("Error: " + error, fileName, line);
 			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+			#endif //_DEBUG
+		}
+		static inline void LogError(const std::string error) {
+			#ifdef _DEBUG
+				SetConsoleTextAttribute(hConsole, FOREGROUND_RED);
+				std::cout << "Error: " << error << std::endl;
+				WriteLogFile("Error: " + error);
+				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+			#endif //_DEBUG
+		}
+		static inline void LogError(const std::string error, const int color) {
+			#ifdef _DEBUG
+				SetConsoleTextAttribute(hConsole, color);
+				std::cout << "Error: " << error << std::endl;
+				WriteLogFile("Error: " + error);
+				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
 

@@ -1,5 +1,5 @@
 #include "InputManager.h"
-
+#include <SDL.h>
 #include "GameManager.h"
 
 using namespace Vault;
@@ -170,7 +170,6 @@ void InputManager::AddKeyDown(SDL_Keycode key_){
 			return;
 		}
 	}
-
 	keysDown.push_back(key_);
 }
 
@@ -180,7 +179,6 @@ void InputManager::AddKeyUp(SDL_Keycode key_){
 			return;
 		}
 	}
-
 	keysUp.push_back(key_);
 }
 
@@ -190,7 +188,6 @@ void InputManager::AddKeyHeld(SDL_Keycode key_){
 			return;
 		}
 	}
-
 	keysHeld.push_back(key_);
 }
 
@@ -201,6 +198,8 @@ void InputManager::RemoveKeyDown(SDL_Keycode key_){
 			return;
 		}
 	}
+	std::string key = SDL_GetKeyName(key_);
+	Debug::LogWarning("Attempted to remove '" + key + "' key from keysDown list!");
 }
 
 void InputManager::RemoveKeyUp(SDL_Keycode key_){
@@ -210,6 +209,8 @@ void InputManager::RemoveKeyUp(SDL_Keycode key_){
 			return;
 		}
 	}
+	std::string key = SDL_GetKeyName(key_);
+	Debug::LogWarning("Attempted to remove '" + key + "' key from keysUp list!");
 }
 
 void InputManager::RemoveKeyHeld(SDL_Keycode key_){
@@ -219,11 +220,14 @@ void InputManager::RemoveKeyHeld(SDL_Keycode key_){
 			return;
 		}
 	}
+	std::string key = SDL_GetKeyName(key_);
+	Debug::LogWarning("Attempted to remove '" + key + "' key from keysHeld list!");
 }
 
 void InputManager::AddMouseButtonDown(Uint8 button){
 	for(unsigned int i = 0; i < mouseButtonsDown.size(); i++){
 		if(mouseButtonsDown[i] == button){
+			Debug::LogWarning("Attempted to add mouse button '" + std::to_string(button) + "' to mouseButtonsDown list!");
 			return;
 		}
 	}
@@ -234,6 +238,7 @@ void InputManager::AddMouseButtonDown(Uint8 button){
 void InputManager::AddMouseButtonUp(Uint8 button){
 	for(unsigned int i = 0; i < mouseButtonsUp.size(); i++){
 		if(mouseButtonsUp[i] == button){
+			Debug::LogWarning("Attempted to add mouse button '" + std::to_string(button) + "' to mouseButtonsUp list!");
 			return;
 		}
 	}
@@ -244,6 +249,7 @@ void InputManager::AddMouseButtonUp(Uint8 button){
 void InputManager::AddMouseButtonHeld(Uint8 button){
 	for(unsigned int i = 0; i < mouseButtonsHeld.size(); i++){
 		if(mouseButtonsHeld[i] == button){
+			Debug::LogWarning("Attempted to add mouse button '" + std::to_string(button) + "' to mouseButtonsHeld list!");
 			return;
 		}
 	}
@@ -258,6 +264,7 @@ void InputManager::RemoveMouseButtonDown(Uint8 button){
 			return;
 		}
 	}
+	Debug::LogWarning("Attempted to remove mouse button '" + std::to_string(button) + "' from mouseButtonsDown list!");
 }
 
 void InputManager::RemoveMouseButtonUp(Uint8 button){
@@ -267,6 +274,7 @@ void InputManager::RemoveMouseButtonUp(Uint8 button){
 			return;
 		}
 	}
+	Debug::LogWarning("Attempted to remove mouse button '" + std::to_string(button) + "' from mouseButtonsUp list!");
 }
 
 void InputManager::RemoveMouseButtonHeld(Uint8 button){
@@ -276,4 +284,5 @@ void InputManager::RemoveMouseButtonHeld(Uint8 button){
 			return;
 		}
 	}
+	Debug::LogWarning("Attempted to remove mouse button '" + std::to_string(button) + "' from mouseButtonsHeld list!");
 }

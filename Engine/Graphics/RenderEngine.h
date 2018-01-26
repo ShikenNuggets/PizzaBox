@@ -3,7 +3,7 @@
 
 #include "../Core/Window.h"
 #include "Shader.h"
-#include "../Math/Vector4.h"
+#include "Color.h"
 
 namespace Vault{ 
 	class RenderEngine{
@@ -30,7 +30,7 @@ namespace Vault{
 		static ScreenCoordinate screenSize;
 
 		static void ClearScreen();
-		static void SetClearColor(Vector4 color);
+		static void SetClearColor(Color color);
 	};
 }
 
