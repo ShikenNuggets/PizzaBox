@@ -68,7 +68,7 @@ namespace Vault{
 			std::string logs = warning + ", File: " + fileName + ", Line: " + std::to_string(line);
 
 			for(unsigned int i = 0; i < logs.length() && i < 255; i++){
-				SetConsoleTextAttribute(hConsole, i % 5 + 6);
+				SetConsoleTextAttribute(hConsole, i % 8);
 				std::cout << logs.at(i);
 			}
 			printf("\n");

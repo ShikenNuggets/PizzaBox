@@ -1,5 +1,7 @@
 #include "GameManager.h"
 
+#include "Time.h"
+
 using namespace Vault;
 
 //Static instance
@@ -98,7 +100,13 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 
 	//Initialize the ScriptManager
 	if(ScriptManager::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "ScriptManager could not be initialized!");
+		Debug::DisplayFatalErrorMessage("Initialization Error", "Script Manager could not be initialized!");
+		return false;
+	}
+
+	//Initialize the TimerSubsystems
+	if (Time::Initialize(60) == false) {
+		Debug::DisplayFatalErrorMessage("Initialization Error", "Timer subsystems could not be initialized!");
 		return false;
 	}
 
@@ -165,8 +173,7 @@ void GameManager::RunGameLoop(){
 	//If it failed then this should never have been called in the first place
 	_ASSERT(isRunning == true);
 
-	Timer timer = Timer();
-	timer.Start(60); //Start a 60FPS timer
+	Time::Start();
 
 	//Main Game Loop
 	while(isRunning){
@@ -177,7 +184,7 @@ void GameManager::RunGameLoop(){
 
 		//Update the timer for this frame
 		//This should be the first thing that happens
-		timer.UpdateFrameTicks();
+		Time::UpdateFrameTicks();
 
 		//Check all input for this frame
 		//If a quit event is triggered, PollInput will call GameManager::Stop()
@@ -185,10 +192,10 @@ void GameManager::RunGameLoop(){
 		InputManager::PollInput();
 
 		//Update Custom Game Logic
-		ScriptManager::Update(timer.GetDeltaTime());
+		ScriptManager::Update(Time::DeltaTime());
 
 		//Update all physics objects in the current scene
-		PhysicEngine::Update(timer.GetDeltaTime());
+		PhysicEngine::Update(Time::DeltaTime());
 
 		//Update the Audio Engine
 		AudioManager::Update();
@@ -205,7 +212,7 @@ void GameManager::RunGameLoop(){
 
 		//Wait the appropriate amount of time before starting the next frame
 		//This should be the last thing that happens in the game loop
-		timer.Delay();
+		Time::Delay();
 
 		//Other things that need to happen in the main game loop (no particular order)
 		//Test and resolve collision

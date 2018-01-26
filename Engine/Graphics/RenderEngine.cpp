@@ -95,6 +95,7 @@ ScreenCoordinate RenderEngine::ScreenSize(){
 	return screenSize;
 }
 void RenderEngine::OnResize(const int w_, const int h_) {
+	screenSize = ScreenCoordinate(w_, h_);
 	window->SetWindowSize(w_, h_);
 	glViewport(0, 0, window->GetWidth(), window->GetHeight());
 	SceneManager::CurrentScene()->GetComponentInScene<Camera>()->Reset(w_, h_);

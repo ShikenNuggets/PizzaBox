@@ -51,14 +51,15 @@ bool DefaultScene::Initialize(){
 	floor->GetTransform()->SetPosition(0.0f, -10.0f, 0.0f);
 	floor->GetTransform()->SetScale(32.0f, 0.01f, 32.0f);
 	floor->AddComponent(new Vault::MeshRender("CubeModel", "EarthTexture"));
-
+	
 	/*for(int i = 0; i < 128; i++){
 		Vault::GameObject* skullLoop = new Vault::GameObject();
 		gameObjectList.push_back(skullLoop);
-		skullLoop->GetTransform()->SetPosition(20.0f, i * 0.5f, -i * 5.0f);
+		skullLoop->GetTransform()->SetPosition( i % 5 * 20.0f, i * 2.7f, i % 7 * 5.2f);
 		skullLoop->AddComponent(new Vault::MeshRender("SkullModel", "SkullTexture"));
 		skullLoop->AddComponent(new Vault::Rigidbody(10));
-
+		skullLoop->AddComponent(new TrackballControlled());
+		skullLoop->AddComponent(new CharacterController());
 			Vault::GameObject* leftEye = new Vault::GameObject();
 			skullLoop->AddChild(leftEye);
 			leftEye->AddComponent(new Vault::MeshRender("SphereModel", "EyeTexture"));
