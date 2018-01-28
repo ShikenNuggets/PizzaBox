@@ -16,7 +16,7 @@ namespace Vault{
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		void Render(Shader* shader, Camera* camera);
+		void Render(Camera* camera);
 
 	private:
 		bool hasTexture;
