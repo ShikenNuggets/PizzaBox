@@ -18,6 +18,7 @@ namespace Vault{
 		Texture* GetSpecularMap();
 		float* GetShininess();
 
+		void SwitchShader(const std::string tempShader);
 		void SetShininess(const float s);
 
 	private:

@@ -67,7 +67,15 @@ Texture* Material::GetSpecularMap(){
 float* Material::GetShininess(){
 	return &shininess;
 }
-
+void Material::SwitchShader(const std::string tempShader) {
+	shader = ResourceManager::LoadResource<Shader>(tempShader);
+	if (shader == nullptr) {
+		Debug::LogError(shaderName + " could not be loaded!", __FILE__, __LINE__);
+		shader = ResourceManager::LoadResource<Shader>(shaderName);
+		return;
+	}
+	shaderName = tempShader;
+}
 void Material::SetShininess(const float s){
 	shininess = s;
 }
