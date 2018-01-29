@@ -3,8 +3,8 @@
 namespace Vault {
 	class Random {
 	public:
-		static int random(const int min, const int max);
-		static float random(const float min, const float max);
+		static int Range(const int min, const int max);
+		static float Range(const float min, const float max);
 	};
 }
 #endif //!RANDOM_H
