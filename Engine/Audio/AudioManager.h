@@ -3,6 +3,10 @@
 
 #include <fmod_studio.hpp>
 
+#include "AudioResource.h"
+#include "AudioSource.h"
+#include "../Math/Vector3.h"
+
 namespace Vault{
 	class AudioManager{
 	public:
@@ -11,8 +15,9 @@ namespace Vault{
 
 		static void Update();
 
-		static FMOD::Studio::System* StudioSystem();
-		static FMOD::System* System();
+		static bool CreateSound(std::string filePath, FMOD::Sound** sound2D, FMOD::Sound** sound3D);
+		static bool Play(AudioResource* sound, AudioSource::SoundType soundType, FMOD_MODE mode, FMOD::Channel** channel, Vector3 position = Vector3(0.0f, 0.0f, 0.0f), Vector3 velocity = Vector3(0.0f, 0.0f, 0.0f));
+
 	private:
 		static FMOD::Studio::System* studioSystem;
 		static FMOD::System* system;

@@ -13,11 +13,11 @@ namespace Vault{
 	class AudioSource : public Component{
 	public:
 		enum class SoundType{
-			AUDIOSOURCE_2D,
-			AUDIOSOURCE_3D
+			_2D,
+			_3D
 		};
 
-		AudioSource(const std::string file_, const SoundType type_ = SoundType::AUDIOSOURCE_3D);
+		AudioSource(const std::string file_, const SoundType type_ = SoundType::_3D);
 		~AudioSource();
 
 		bool Initialize(GameObject* go_) override;
@@ -29,7 +29,7 @@ namespace Vault{
 		void PlayContinuous();
 		void StopContinuous();
 	private:
-		std::string soundFile;
+		std::string resourceName;
 		SoundType soundType;
 		AudioResource* sound;
 		std::vector<FMOD::Channel*> playingChannels;

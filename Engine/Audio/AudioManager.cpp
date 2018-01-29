@@ -106,10 +106,65 @@ void AudioManager::Update(){
 	system->update(); //Not sure if this is needed
 }
 
-FMOD::Studio::System* AudioManager::StudioSystem(){
-	return studioSystem;
+bool AudioManager::CreateSound(std::string filePath, FMOD::Sound** sound2D, FMOD::Sound** sound3D){
+	//Load the sound as a 2D sound
+	FMOD_RESULT result = system->createSound(filePath.c_str(), FMOD_2D, 0, sound2D);
+	if(result != FMOD_OK){
+		Debug::LogError("Sound could not be created! FMOD Error Code: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
+		return false;
+	}
+
+	//Load the sound as a 3D sound
+	result = system->createSound(filePath.c_str(), FMOD_3D, 0, sound3D);
+	if(result != FMOD_OK){
+		Debug::LogError("Sound could not be created! FMOD Error Code: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
+		return false;
+	}
+
+	return true;
 }
 
-FMOD::System* AudioManager::System(){
-	return system;
+bool AudioManager::Play(AudioResource* sound, AudioSource::SoundType soundType, FMOD_MODE mode, FMOD::Channel** channel, Vector3 position, Vector3 velocity){
+	FMOD_RESULT result;
+	
+	//Start the sound paused so we can change it's attributes before the user hears anything
+	//If we don't do this the audio may 'pop' when we change the attributes
+	if(soundType == AudioSource::SoundType::_2D){
+		result = system->playSound(sound->Sound2D(), 0, true, channel);
+	}else if(soundType == AudioSource::SoundType::_3D){
+		result = system->playSound(sound->Sound3D(), 0, true, channel);
+	}
+
+	if(result != FMOD_OK){
+		Debug::LogError("Sound could not be played! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
+		return false;
+	}
+
+	//If it's 3D audio then we need to worry about position and velocity information
+	if(soundType == AudioSource::SoundType::_3D){
+		const FMOD_VECTOR _pos = position.ConvertToFMOD();	//Position in 3D space
+		const FMOD_VECTOR _vel = velocity.ConvertToFMOD();	//Velocity
+
+		result = (*channel)->set3DAttributes(&_pos, &_vel);
+		if(result != FMOD_OK){
+			Debug::LogError("Channel attributes could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
+			return false;
+		}
+	}
+
+	//Set whether the channel is looping or not
+	result = (*channel)->setMode(mode);
+	if(result != FMOD_OK){
+		Debug::LogError("Channel mode could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
+		return false;
+	}
+
+	//Unpause the sound to play it
+	result = (*channel)->setPaused(false);
+	if(result != FMOD_OK){
+		Debug::LogError("Channel could not be unpaused! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
+		return false;
+	}
+
+	return true;
 }
