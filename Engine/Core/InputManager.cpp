@@ -5,45 +5,33 @@
 using namespace Vault;
 
 //Initialize static variables
-std::vector<SDL_Keycode> InputManager::keysDown = std::vector<SDL_Keycode>();
-std::vector<SDL_Keycode> InputManager::keysUp = std::vector<SDL_Keycode>();
-std::vector<SDL_Keycode> InputManager::keysHeld = std::vector<SDL_Keycode>();
+std::set<SDL_Keycode> InputManager::keysDown = std::set<SDL_Keycode>();
+std::set<SDL_Keycode> InputManager::keysUp = std::set<SDL_Keycode>();
+std::set<SDL_Keycode> InputManager::keysHeld = std::set<SDL_Keycode>();
 
-std::vector<Uint8> InputManager::mouseButtonsDown = std::vector<Uint8>();
-std::vector<Uint8> InputManager::mouseButtonsUp = std::vector<Uint8>();
-std::vector<Uint8> InputManager::mouseButtonsHeld = std::vector<Uint8>();
+std::set<Uint8> InputManager::mouseButtonsDown = std::set<Uint8>();
+std::set<Uint8> InputManager::mouseButtonsUp = std::set<Uint8>();
+std::set<Uint8> InputManager::mouseButtonsHeld = std::set<Uint8>();
 
 ScreenCoordinate InputManager::mousePosition = ScreenCoordinate(0, 0);
 
 bool InputManager::Initialize(){
 	keysDown.clear();
-	keysDown.shrink_to_fit();
 	keysUp.clear();
-	keysUp.shrink_to_fit();
 	keysHeld.clear();
-	keysHeld.shrink_to_fit();
 	mouseButtonsDown.clear();
-	mouseButtonsDown.shrink_to_fit();
 	mouseButtonsUp.clear();
-	mouseButtonsUp.shrink_to_fit();
 	mouseButtonsHeld.clear();
-	mouseButtonsHeld.shrink_to_fit();
 	return true;
 }
 
 void InputManager::Destroy(){
 	keysDown.clear();
-	keysDown.shrink_to_fit();
 	keysUp.clear();
-	keysUp.shrink_to_fit();
 	keysHeld.clear();
-	keysHeld.shrink_to_fit();
 	mouseButtonsDown.clear();
-	mouseButtonsDown.shrink_to_fit();
 	mouseButtonsUp.clear();
-	mouseButtonsUp.shrink_to_fit();
 	mouseButtonsHeld.clear();
-	mouseButtonsHeld.shrink_to_fit();
 }
 
 //Check all input events
@@ -57,7 +45,7 @@ void InputManager::PollInput(){
 
 	SDL_Event event;
 	while(SDL_PollEvent(&event)){
-		switch (event.type) {
+		switch(event.type){
 			case SDL_QUIT:
 				GameManager::Stop(); //If a Quit event is triggered, end the game
 				break;
@@ -78,7 +66,7 @@ void InputManager::PollInput(){
 				RemoveMouseButtonHeld(event.button.button);
 				break;
 			case SDL_WINDOWEVENT:
-				if (event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+				if(event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED){
 					RenderEngine::OnResize(event.window.data1, event.window.data2);
 				}
 				break;
@@ -94,68 +82,32 @@ void InputManager::PollInput(){
 
 bool InputManager::GetKeyDown(SDL_Keycode key_){
 	//If the inputted key is in the list of keysDown, then that key is down
-	for(unsigned int i = 0; i < keysDown.size(); i++){
-		if(keysDown[i] == key_){
-			return true;
-		}
-	}
-
-	return false;
+	return keysDown.find(key_) != keysDown.end();
 }
 
 bool InputManager::GetKeyUp(SDL_Keycode key_){
 	//If the inputted key is in the list of keysUp, then that key is up
-	for(unsigned int i = 0; i < keysUp.size(); i++){
-		if(keysUp[i] == key_){
-			return true;
-		}
-	}
-
-	return false;
+	return keysUp.find(key_) != keysUp.end();
 }
 
 bool InputManager::GetKeyHeld(SDL_Keycode key_){
 	//If the inputted key is in the list of keysHeld, then that key is being held
-	for(unsigned int i = 0; i < keysHeld.size(); i++){
-		if(keysHeld[i] == key_){
-			return true;
-		}
-	}
-
-	return false;
+	return keysHeld.find(key_) != keysHeld.end();
 }
 
 bool InputManager::GetMouseDown(Uint8 button){
 	//If the inputted button is in the list of buttons down, then that button is down
-	for(unsigned int i = 0; i < mouseButtonsDown.size(); i++){
-		if(mouseButtonsDown[i] == button){
-			return true;
-		}
-	}
-
-	return false;
+	return mouseButtonsDown.find(button) != mouseButtonsDown.end();
 }
 
 bool InputManager::GetMouseUp(Uint8 button){
 	//If the inputted button is in the list of buttons up, then that button is up
-	for(unsigned int i = 0; i < mouseButtonsUp.size(); i++){
-		if(mouseButtonsUp[i] == button){
-			return true;
-		}
-	}
-
-	return false;
+	return mouseButtonsUp.find(button) != mouseButtonsUp.end();
 }
 
 bool InputManager::GetMouseHeld(Uint8 button){
 	//If the inputted button is in the list of buttons held, then that button is being held
-	for(unsigned int i = 0; i < mouseButtonsHeld.size(); i++){
-		if(mouseButtonsHeld[i] == button){
-			return true;
-		}
-	}
-
-	return false;
+	return mouseButtonsHeld.find(button) != mouseButtonsHeld.end();
 }
 
 ScreenCoordinate InputManager::GetMousePosition(){
@@ -164,125 +116,115 @@ ScreenCoordinate InputManager::GetMousePosition(){
 }
 
 void InputManager::AddKeyDown(SDL_Keycode key_){
-	for(unsigned int i = 0; i < keysDown.size(); i++){
-		if(keysDown[i] == key_){
-			//If the key is already in the list then there's no need to add it again
-			return;
-		}
-	}
-	keysDown.push_back(key_);
+	keysDown.insert(key_);
 }
 
 void InputManager::AddKeyUp(SDL_Keycode key_){
-	for(unsigned int i = 0; i < keysUp.size(); i++){
-		if(keysUp[i] == key_){
-			return;
-		}
-	}
-	keysUp.push_back(key_);
+	keysUp.insert(key_);
 }
 
 void InputManager::AddKeyHeld(SDL_Keycode key_){
-	for(unsigned int i = 0; i < keysHeld.size(); i++){
-		if(keysHeld[i] == key_){
-			return;
-		}
-	}
-	keysHeld.push_back(key_);
+	keysHeld.insert(key_);
 }
 
 void InputManager::RemoveKeyDown(SDL_Keycode key_){
-	for(unsigned int i = 0; i < keysDown.size(); i++){
-		if(keysDown[i] == key_){
-			keysDown.erase(keysDown.begin() + i);
+	#ifdef _DEBUG
+		if(keysDown.find(key_) == keysDown.end()){
+			std::string key = SDL_GetKeyName(key_);
+			Debug::LogWarning("Attempted to remove '" + key + "' key from keysDown list!");
 			return;
 		}
-	}
-	std::string key = SDL_GetKeyName(key_);
-	Debug::LogWarning("Attempted to remove '" + key + "' key from keysDown list!");
+	#endif //_DEBUG
+
+	keysDown.erase(key_);
 }
 
 void InputManager::RemoveKeyUp(SDL_Keycode key_){
-	for(unsigned int i = 0; i < keysUp.size(); i++){
-		if(keysUp[i] == key_){
-			keysUp.erase(keysUp.begin() + i);
+	#ifdef _DEBUG
+		if(keysUp.find(key_) == keysUp.end()){
+			std::string key = SDL_GetKeyName(key_);
+			Debug::LogWarning("Attempted to remove '" + key + "' key from keysUp list!");
 			return;
 		}
-	}
-	std::string key = SDL_GetKeyName(key_);
-	Debug::LogWarning("Attempted to remove '" + key + "' key from keysUp list!");
+	#endif //_DEBUG
+
+	keysUp.erase(key_);
 }
 
 void InputManager::RemoveKeyHeld(SDL_Keycode key_){
-	for(unsigned int i = 0; i < keysHeld.size(); i++){
-		if(keysHeld[i] == key_){
-			keysHeld.erase(keysHeld.begin() + i);
+	#ifdef _DEBUG
+		if(keysHeld.find(key_) == keysHeld.end()){
+			std::string key = SDL_GetKeyName(key_);
+			Debug::LogWarning("Attempted to remove '" + key + "' key from keysUp list!");
 			return;
 		}
-	}
-	std::string key = SDL_GetKeyName(key_);
-	Debug::LogWarning("Attempted to remove '" + key + "' key from keysHeld list!");
+	#endif //_DEBUG
+
+	keysHeld.erase(key_);
 }
 
 void InputManager::AddMouseButtonDown(Uint8 button){
-	for(unsigned int i = 0; i < mouseButtonsDown.size(); i++){
-		if(mouseButtonsDown[i] == button){
-			Debug::LogWarning("Attempted to add mouse button '" + std::to_string(button) + "' to mouseButtonsDown list!");
+	#ifdef _DEBUG
+		if(mouseButtonsDown.find(button) != mouseButtonsDown.end()){
+			Debug::LogWarning("Attempted to re-add mouse button '" + std::to_string(button) + "' to mouseButtonsDown list!");
 			return;
 		}
-	}
+	#endif //_DEBUG
 
-	mouseButtonsDown.push_back(button);
+	mouseButtonsDown.insert(button);
 }
 
 void InputManager::AddMouseButtonUp(Uint8 button){
-	for(unsigned int i = 0; i < mouseButtonsUp.size(); i++){
-		if(mouseButtonsUp[i] == button){
-			Debug::LogWarning("Attempted to add mouse button '" + std::to_string(button) + "' to mouseButtonsUp list!");
+	#ifdef _DEBUG
+		if(mouseButtonsUp.find(button) != mouseButtonsUp.end()){
+			Debug::LogWarning("Attempted to re-add mouse button '" + std::to_string(button) + "' to mouseButtonsUp list!");
 			return;
 		}
-	}
+	#endif //_DEBUG
 
-	mouseButtonsUp.push_back(button);
+	mouseButtonsUp.insert(button);
 }
 
 void InputManager::AddMouseButtonHeld(Uint8 button){
-	for(unsigned int i = 0; i < mouseButtonsHeld.size(); i++){
-		if(mouseButtonsHeld[i] == button){
-			Debug::LogWarning("Attempted to add mouse button '" + std::to_string(button) + "' to mouseButtonsHeld list!");
+	#ifdef _DEBUG
+		if(mouseButtonsHeld.find(button) != mouseButtonsHeld.end()){
+			Debug::LogWarning("Attempted to re-add mouse button '" + std::to_string(button) + "' to mouseButtonsHeld list!");
 			return;
 		}
-	}
+	#endif //_DEBUG
 
-	mouseButtonsHeld.push_back(button);
+	mouseButtonsHeld.insert(button);
 }
 
 void InputManager::RemoveMouseButtonDown(Uint8 button){
-	for(unsigned int i = 0; i < mouseButtonsDown.size(); i++){
-		if(mouseButtonsDown[i] == button){
-			mouseButtonsDown.erase(mouseButtonsDown.begin() + i);
+	#ifdef _DEBUG
+		if(mouseButtonsDown.find(button) == mouseButtonsDown.end()){
+			Debug::LogWarning("Attempted to remove mouse button '" + std::to_string(button) + "' from mouseButtonsDown list!");
 			return;
 		}
-	}
-	Debug::LogWarning("Attempted to remove mouse button '" + std::to_string(button) + "' from mouseButtonsDown list!");
+	#endif //_DEBUG
+
+	mouseButtonsDown.erase(button);	
 }
 
 void InputManager::RemoveMouseButtonUp(Uint8 button){
-	for(unsigned int i = 0; i < mouseButtonsUp.size(); i++){
-		if(mouseButtonsUp[i] == button){
-			mouseButtonsUp.erase(mouseButtonsUp.begin() + i);
+	#ifdef _DEBUG
+		if(mouseButtonsUp.find(button) == mouseButtonsUp.end()){
+			Debug::LogWarning("Attempted to remove mouse button '" + std::to_string(button) + "' from mouseButtonsUp list!");
 			return;
 		}
-	}
-	Debug::LogWarning("Attempted to remove mouse button '" + std::to_string(button) + "' from mouseButtonsUp list!");
+	#endif // _DEBUG
+
+	mouseButtonsUp.erase(button);
 }
 
 void InputManager::RemoveMouseButtonHeld(Uint8 button){
-	for(unsigned int i = 0; i < mouseButtonsHeld.size(); i++){
-		if(mouseButtonsHeld[i] == button){
-			mouseButtonsHeld.erase(mouseButtonsHeld.begin() + i);
+	#ifdef _DEBUG
+		if(mouseButtonsHeld.find(button) == mouseButtonsHeld.end()){
+			Debug::LogWarning("Attempted to remove mouse button '" + std::to_string(button) + "' from mouseButtonsHeld list!");
 			return;
 		}
-	}
-	Debug::LogWarning("Attempted to remove mouse button '" + std::to_string(button) + "' from mouseButtonsHeld list!");
+	#endif //_DEBUG
+
+	mouseButtonsHeld.erase(button);
 }

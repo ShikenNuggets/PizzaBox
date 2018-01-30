@@ -1,7 +1,7 @@
 #ifndef INPUT_MANAGER_H
 #define INPUT_MANAGER_H
 
-#include <vector>
+#include <set>
 
 #include <SDL.h>
 
@@ -32,13 +32,13 @@ namespace Vault{
 		InputManager& operator=(InputManager&&) = delete;
 		~InputManager() = delete;
 
-		static std::vector<SDL_Keycode> keysDown;
-		static std::vector<SDL_Keycode> keysUp;
-		static std::vector<SDL_Keycode> keysHeld;
+		static std::set<SDL_Keycode> keysDown;
+		static std::set<SDL_Keycode> keysUp;
+		static std::set<SDL_Keycode> keysHeld;
 
-		static std::vector<Uint8> mouseButtonsDown;
-		static std::vector<Uint8> mouseButtonsUp;
-		static std::vector<Uint8> mouseButtonsHeld;
+		static std::set<Uint8> mouseButtonsDown;
+		static std::set<Uint8> mouseButtonsUp;
+		static std::set<Uint8> mouseButtonsHeld;
 
 		static ScreenCoordinate mousePosition;
 
