@@ -15,6 +15,13 @@ std::set<Uint8> InputManager::mouseButtonsHeld = std::set<Uint8>();
 
 ScreenCoordinate InputManager::mousePosition = ScreenCoordinate(0, 0);
 
+std::vector<SDL_Joystick*> InputManager::gamepads = std::vector<SDL_Joystick*>();
+
+//The way SDL handles analog sticks on a game controller is that it converts its position
+//into a number between -32768 to 32767. This mean a light tap could report a position of 1000+
+//We want to ignore light taps, so we need a dead zone where input from the joystick is ignored
+const int InputManager::gamepadDeadZone = 8000;
+
 bool InputManager::Initialize(){
 	keysDown.clear();
 	keysUp.clear();
@@ -22,10 +29,27 @@ bool InputManager::Initialize(){
 	mouseButtonsDown.clear();
 	mouseButtonsUp.clear();
 	mouseButtonsHeld.clear();
+
+	for(int i = 0; i < SDL_NumJoysticks(); i++){
+		SDL_Joystick* joystick = SDL_JoystickOpen(i);
+		if(joystick == nullptr){
+			Debug::LogError("Unable to open GameController! SDL Error: " + std::string(SDL_GetError()));
+			return false;
+		}
+		gamepads.push_back(joystick);
+	}
+	gamepads.shrink_to_fit();
+
 	return true;
 }
 
 void InputManager::Destroy(){
+	for(SDL_Joystick* js : gamepads){
+		SDL_JoystickClose(js);
+		js = nullptr;
+	}
+	gamepads.clear();
+
 	keysDown.clear();
 	keysUp.clear();
 	keysHeld.clear();
@@ -113,6 +137,29 @@ bool InputManager::GetMouseHeld(Uint8 button){
 ScreenCoordinate InputManager::GetMousePosition(){
 	//Returns the mouse position we calculated for this frame
 	return mousePosition;
+}
+
+short InputManager::GetGamepadAxis(const unsigned int gamepad_, const int axis_){
+	if(gamepad_ < gamepads.size()){
+		int numberOfAxes = SDL_JoystickNumAxes(gamepads[gamepad_]);
+		if(numberOfAxes < 0){
+			Debug::LogError("Could not get the number of axes for this joystick! SDL Error: " + std::string(SDL_GetError()));
+			return 0;
+		}
+
+		if(axis_ < numberOfAxes){
+			short axisValue = SDL_JoystickGetAxis(gamepads[gamepad_], axis_);
+			if(axisValue == 0 && !std::string(SDL_GetError()).empty()){
+				Debug::LogError("Could not get axis value! SDL Error: " + std::string(SDL_GetError()));
+			}
+
+			if(axisValue > gamepadDeadZone || axisValue < -gamepadDeadZone){
+				return axisValue;
+			}
+		}
+	}
+
+	return 0;
 }
 
 void InputManager::AddKeyDown(SDL_Keycode key_){

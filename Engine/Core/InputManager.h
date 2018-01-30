@@ -2,6 +2,7 @@
 #define INPUT_MANAGER_H
 
 #include <set>
+#include <vector>
 
 #include <SDL.h>
 
@@ -23,6 +24,8 @@ namespace Vault{
 		static bool GetMouseUp(Uint8 button);
 		static bool GetMouseHeld(Uint8 button);
 		static ScreenCoordinate GetMousePosition();
+
+		static short GetGamepadAxis(const unsigned int gamepad_, const int axis_);
 	private:
 		//Destroy unwanted compiler generated constructors, destructor and assignment operators
 		InputManager() = delete;
@@ -41,6 +44,9 @@ namespace Vault{
 		static std::set<Uint8> mouseButtonsHeld;
 
 		static ScreenCoordinate mousePosition;
+
+		static std::vector<SDL_Joystick*> gamepads;
+		static const int gamepadDeadZone;
 
 		static void AddKeyDown(SDL_Keycode key_);
 		static void AddKeyUp(SDL_Keycode key_);
