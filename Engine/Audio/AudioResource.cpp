@@ -14,17 +14,8 @@ AudioResource::~AudioResource(){
 }
 
 bool AudioResource::Load(){
-	//Load the sound as a 2D sound
-	FMOD_RESULT result = AudioManager::System()->createSound(fileName.c_str(), FMOD_2D, 0, &sound2D);
-	if(result != FMOD_OK){
-		Debug::LogError("Sound could not be created! FMOD Error Code: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
-		return false;
-	}
-
-	//Load the sound as a 3D sound
-	result = AudioManager::System()->createSound(fileName.c_str(), FMOD_3D, 0, &sound3D);
-	if(result != FMOD_OK){
-		Debug::LogError("Sound could not be created! FMOD Error Code: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
+	if(AudioManager::CreateSound(fileName, &sound2D, &sound3D) == false){
+		Debug::LogError("Sound could not be created!");
 		return false;
 	}
 

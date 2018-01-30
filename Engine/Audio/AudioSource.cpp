@@ -10,9 +10,9 @@
 
 using namespace Vault;
 
-AudioSource::AudioSource(const std::string file_, const SoundType type_) : Component(), soundFile(file_), soundType(type_), sound(nullptr){
+AudioSource::AudioSource(const std::string file_, const SoundType type_) : Component(), resourceName(file_), soundType(type_), sound(nullptr){
 	//Make sure an actual file path is being passed in and not just an empty string
-	_ASSERT(!soundFile.empty());
+	_ASSERT(!resourceName.empty());
 }
 
 AudioSource::~AudioSource(){
@@ -24,7 +24,7 @@ bool AudioSource::Initialize(GameObject* go_){
 
 	gameObject = go_;
 
-	sound = ResourceManager::LoadResource<AudioResource>(soundFile);
+	sound = ResourceManager::LoadResource<AudioResource>(resourceName);
 	if(sound == nullptr){
 		Debug::LogError("Could not load sound file!", __FILE__, __LINE__);
 		return false;
@@ -38,7 +38,7 @@ void AudioSource::Destroy(){
 	StopAll();
 
 	if(sound != nullptr){
-		ResourceManager::UnloadResource(soundFile);
+		ResourceManager::UnloadResource(resourceName);
 		sound = nullptr;
 	}
 
@@ -46,7 +46,7 @@ void AudioSource::Destroy(){
 }
 
 void AudioSource::Update(){
-	if(soundType == SoundType::AUDIOSOURCE_2D){
+	if(soundType == SoundType::_2D){
 		//2D sounds don't use positional information, so we don't need to do anything here if the sound is 2D
 		return;
 	}
@@ -62,6 +62,13 @@ void AudioSource::Update(){
 	}
 
 	for(FMOD::Channel* channel : loopingChannels){
+		FMOD_RESULT result = channel->set3DAttributes(&_pos, &_vel);
+		if(result != FMOD_OK){
+			Debug::LogError("Channel attributes could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
+		}
+	}
+
+	for(FMOD::Channel* channel : playingChannels){
 		FMOD_RESULT result = channel->set3DAttributes(&_pos, &_vel);
 		if(result != FMOD_OK){
 			Debug::LogError("Channel attributes could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
@@ -109,46 +116,19 @@ void AudioSource::StopContinuous(){
 
 //Function to hold the shared functionality of PlayOnce and PlayContinuous
 FMOD::Channel* AudioSource::Play(FMOD_MODE mode){
-	FMOD_RESULT result;
 	FMOD::Channel* channel = nullptr;
 
-	//Start the sound paused so we can change it's attributes before the user hears anything
-	//If we don't do this the audio may 'pop' when we change the attributes
-	if(soundType == SoundType::AUDIOSOURCE_2D){
-		result = AudioManager::System()->playSound(sound->Sound2D(), 0, true, &channel);
-	}else if(soundType == SoundType::AUDIOSOURCE_3D){
-		result = AudioManager::System()->playSound(sound->Sound3D(), 0, true, &channel);
-	}
-
-	if(result != FMOD_OK){
-		Debug::LogError("Sound could not be played! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
-		return nullptr;
-	}
-
-	//If it's 3D audio then we need to worry about position and velocity information
-	if(soundType == SoundType::AUDIOSOURCE_3D){
-		const FMOD_VECTOR _pos = gameObject->GetTransform()->GetPosition().ConvertToFMOD(); //Position in 3D space
-		//TODO - Need a way to get the current velocity from the Rigidbody
-		const FMOD_VECTOR _vel = { 0.0f, 0.0f, 0.0f }; //Velocity in m/s
-
-		result = channel->set3DAttributes(&_pos, &_vel);
-		if(result != FMOD_OK){
-			Debug::LogError("Channel attributes could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
-			return nullptr;
+	Vector3 position = Vector3(0.0f, 0.0f, 0.0f);
+	Vector3 velocity = Vector3(0.0f, 0.0f, 0.0f);
+	if(mode == FMOD_3D){
+		position = gameObject->GetTransform()->GetPosition();
+		if(gameObject->GetComponent<Rigidbody>()){
+			velocity = gameObject->GetComponent<Rigidbody>()->GetVelocity();
 		}
 	}
 
-	//Set whether the channel is looping or not
-	result = channel->setMode(mode);
-	if(result != FMOD_OK){
-		Debug::LogError("Channel mode could not be set! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
-		return nullptr;
-	}
-
-	//Unpause the sound to play it
-	result = channel->setPaused(false);
-	if(result != FMOD_OK){
-		Debug::LogError("Channel could not be unpaused! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
+	if(AudioManager::Play(sound, soundType, mode, &channel, position, velocity) == false){
+		Debug::LogError("Sound could not be played!");
 		return nullptr;
 	}
 
