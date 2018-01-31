@@ -25,6 +25,8 @@ namespace Vault{
 		static bool GetMouseUp(Uint8 button);
 		static bool GetMouseHeld(Uint8 button);
 		static ScreenCoordinate GetMousePosition();
+		static int GetMouseWheelX();
+		static int GetMouseWheelY();
 
 		static short GetGamepadAxis(const unsigned int gamepad_, const int axis_);
 		static Uint8 GetGamepadDPad(const unsigned int gamepad_, const int padIndex_ = 0);
@@ -50,6 +52,8 @@ namespace Vault{
 		static std::set<Uint8> mouseButtonsHeld;
 
 		static ScreenCoordinate mousePosition;
+		static int mouseWheelX;
+		static int mouseWheelY;
 
 		static std::vector<Gamepad*> gamepads;
 

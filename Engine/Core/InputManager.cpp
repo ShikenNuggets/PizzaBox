@@ -16,6 +16,8 @@ std::set<Uint8> InputManager::mouseButtonsUp = std::set<Uint8>();
 std::set<Uint8> InputManager::mouseButtonsHeld = std::set<Uint8>();
 
 ScreenCoordinate InputManager::mousePosition = ScreenCoordinate(0, 0);
+int InputManager::mouseWheelX = 0;
+int InputManager::mouseWheelY = 0;
 
 std::vector<Gamepad*> InputManager::gamepads = std::vector<Gamepad*>();
 
@@ -53,6 +55,9 @@ void InputManager::PollInput(){
 	mouseButtonsDown.clear();
 	mouseButtonsUp.clear();
 
+	mouseWheelX = 0;
+	mouseWheelY = 0;
+
 	for(Gamepad* gp : gamepads){
 		gp->buttonsDown.clear();
 		gp->buttonsUp.clear();
@@ -84,6 +89,10 @@ void InputManager::PollInput(){
 			case SDL_MOUSEBUTTONUP:
 				AddMouseButtonUp(event.button.button);
 				RemoveMouseButtonHeld(event.button.button);
+				break;
+			case SDL_MOUSEWHEEL:
+				mouseWheelX = event.wheel.x;
+				mouseWheelY = event.wheel.y;
 				break;
 			case SDL_JOYDEVICEADDED:
 				if(AddGamepad(event.jdevice.which) == false){
@@ -154,6 +163,14 @@ bool InputManager::GetMouseHeld(Uint8 button){
 ScreenCoordinate InputManager::GetMousePosition(){
 	//Returns the mouse position we calculated for this frame
 	return mousePosition;
+}
+
+int InputManager::GetMouseWheelX(){
+	return mouseWheelX;
+}
+
+int InputManager::GetMouseWheelY(){
+	return mouseWheelY;
 }
 
 short InputManager::GetGamepadAxis(const unsigned int gamepad_, const int axis_){
