@@ -1,5 +1,7 @@
 #include "InputManager.h"
+
 #include <SDL.h>
+
 #include "GameManager.h"
 
 using namespace Vault;
@@ -15,15 +17,7 @@ std::set<Uint8> InputManager::mouseButtonsHeld = std::set<Uint8>();
 
 ScreenCoordinate InputManager::mousePosition = ScreenCoordinate(0, 0);
 
-std::vector<SDL_Joystick*> InputManager::gamepads = std::vector<SDL_Joystick*>();
-std::set<Uint8> InputManager::gamepadButtonsDown = std::set<Uint8>();
-std::set<Uint8> InputManager::gamepadButtonsUp = std::set<Uint8>();
-std::set<Uint8> InputManager::gamepadButtonsHeld = std::set<Uint8>();
-
-//The way SDL handles analog sticks on a game controller is that it converts its position
-//into a number between -32768 to 32767. This mean a light tap could report a position of 1000+
-//We want to ignore light taps, so we need a dead zone where input from the joystick is ignored
-const int InputManager::gamepadDeadZone = 8000;
+std::vector<Gamepad*> InputManager::gamepads = std::vector<Gamepad*>();
 
 bool InputManager::Initialize(){
 	keysDown.clear();
@@ -33,25 +27,12 @@ bool InputManager::Initialize(){
 	mouseButtonsUp.clear();
 	mouseButtonsHeld.clear();
 
-	for(int i = 0; i < SDL_NumJoysticks(); i++){
-		SDL_Joystick* joystick = SDL_JoystickOpen(i);
-		if(joystick == nullptr){
-			Debug::LogError("Unable to open GameController! SDL Error: " + std::string(SDL_GetError()));
-			return false;
-		}
-		gamepads.push_back(joystick);
-	}
-	gamepads.shrink_to_fit();
-
-	Debug::Log(std::to_string(gamepads.size()) + " gamepads connected successfully", __FILE__, __LINE__);
-
 	return true;
 }
 
 void InputManager::Destroy(){
-	for(SDL_Joystick* js : gamepads){
-		SDL_JoystickClose(js);
-		js = nullptr;
+	for(unsigned int i = 0; i < gamepads.size(); i++){
+		RemoveGamepad(i);
 	}
 	gamepads.clear();
 
@@ -71,8 +52,11 @@ void InputManager::PollInput(){
 	keysUp.clear();
 	mouseButtonsDown.clear();
 	mouseButtonsUp.clear();
-	gamepadButtonsDown.clear();
-	gamepadButtonsUp.clear();
+
+	for(Gamepad* gp : gamepads){
+		gp->buttonsDown.clear();
+		gp->buttonsUp.clear();
+	}
 
 	SDL_Event event;
 	while(SDL_PollEvent(&event)){
@@ -88,6 +72,11 @@ void InputManager::PollInput(){
 				AddKeyUp(event.key.keysym.sym);
 				RemoveKeyHeld(event.key.keysym.sym);
 				break;
+			case SDL_MOUSEMOTION:
+				int mouseX, mouseY;
+				SDL_GetMouseState(&mouseX, &mouseY); //Gives us the X and Y position of the mouse
+				mousePosition = ScreenCoordinate(static_cast<unsigned int>(mouseX), static_cast<unsigned int>(mouseY));
+				break;
 			case SDL_MOUSEBUTTONDOWN:
 				AddMouseButtonDown(event.button.button);
 				AddMouseButtonHeld(event.button.button);;
@@ -96,14 +85,31 @@ void InputManager::PollInput(){
 				AddMouseButtonUp(event.button.button);
 				RemoveMouseButtonHeld(event.button.button);
 				break;
+			case SDL_JOYDEVICEADDED:
+				if(AddGamepad(event.jdevice.which) == false){
+					Debug::DisplayFatalErrorMessage("Error!", "Gamepad could not be connected! SDL Error: " + std::string(SDL_GetError()));
+					GameManager::Stop();
+					break;
+				}
+				Debug::Log("Gamepad " + std::to_string(event.jdevice.which) + " connected successfully", __FILE__, __LINE__);
+				break;
+			case SDL_JOYDEVICEREMOVED:
+				RemoveGamepad(event.jdevice.which);
+				Debug::Log("Gamepad " + std::to_string(event.jdevice.which) + " disconnected successfully", __FILE__, __LINE__);
+				break;
 			case SDL_JOYBUTTONDOWN:
-				AddGamepadButtonDown(event.jbutton.button);
-				AddGamepadButtonHeld(event.jbutton.button);
+				gamepads[event.jbutton.which]->AddButtonDown(event.jbutton.button);
+				gamepads[event.jbutton.which]->AddButtonHeld(event.jbutton.button);
 				break;
 			case SDL_JOYBUTTONUP:
-				AddGamepadButtonUp(event.jbutton.button);
-				RemoveGamepadButtonHeld(event.jbutton.button);
+				gamepads[event.jbutton.which]->AddButtonUp(event.jbutton.button);
+				gamepads[event.jbutton.which]->RemoveButtonHeld(event.jbutton.button);
 				break;
+			case SDL_JOYAXISMOTION:
+				gamepads[event.jaxis.which]->SetAxisValue(event.jaxis.axis);
+				break;
+			case SDL_JOYHATMOTION:
+				gamepads[event.jhat.which]->SetPadValue(event.jhat.hat);
 			case SDL_WINDOWEVENT:
 				if(event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED){
 					RenderEngine::OnResize(event.window.data1, event.window.data2);
@@ -113,10 +119,6 @@ void InputManager::PollInput(){
 				break;
 		}
 	}
-
-	int mouseX, mouseY;
-	SDL_GetMouseState(&mouseX, &mouseY); //Gives us the X and Y position of the mouse
-	mousePosition = ScreenCoordinate(static_cast<unsigned int>(mouseX), static_cast<unsigned int>(mouseY));
 }
 
 bool InputManager::GetKeyDown(SDL_Keycode key_){
@@ -155,54 +157,63 @@ ScreenCoordinate InputManager::GetMousePosition(){
 }
 
 short InputManager::GetGamepadAxis(const unsigned int gamepad_, const int axis_){
-	if(gamepad_ < gamepads.size()){
-		int numberOfAxes = SDL_JoystickNumAxes(gamepads[gamepad_]);
-		if(numberOfAxes < 0){
-			Debug::LogError("Could not get the number of axes for this joystick! SDL Error: " + std::string(SDL_GetError()));
-			return 0;
-		}
-
-		if(axis_ < numberOfAxes){
-			short axisValue = SDL_JoystickGetAxis(gamepads[gamepad_], axis_);
-			if(axisValue == 0 && !std::string(SDL_GetError()).empty()){
-				Debug::LogError("Could not get axis value! SDL Error: " + std::string(SDL_GetError()));
-			}
-
-			if(axisValue > gamepadDeadZone || axisValue < -gamepadDeadZone){
-				return axisValue;
-			}
-		}
+	if(gamepad_ >= gamepads.size()){
+		return 0;
 	}
 
-	return 0;
+	if(axis_ >= gamepads[gamepad_]->axes.size()){
+		return 0;
+	}
+
+	short axisValue = gamepads[gamepad_]->axes[axis_];
+	if(axisValue < Gamepad::deadZone && axisValue > -Gamepad::deadZone){
+		return 0;
+	}
+
+	return axisValue;
 }
 
 Uint8 InputManager::GetGamepadDPad(const unsigned int gamepad_, const int padIndex_){
-	if(gamepad_ < gamepads.size()){
-		int numHats = SDL_JoystickNumHats(gamepads[gamepad_]);
-		if(numHats < 0){
-			Debug::LogError("Could not get the number of hats for this joystick! SDL Error: " + std::string(SDL_GetError()));
-			return SDL_HAT_CENTERED;
-		}
-
-		if(padIndex_ < numHats){
-			return SDL_JoystickGetHat(gamepads[gamepad_], padIndex_);
-		}
+	if(gamepad_ >= gamepads.size()){
+		return SDL_HAT_CENTERED;
 	}
 
-	return SDL_HAT_CENTERED;
+	if(padIndex_ >= gamepads[gamepad_]->pads.size()){
+		return SDL_HAT_CENTERED;
+	}
+
+	return gamepads[gamepad_]->pads[padIndex_];
 }
 
-bool InputManager::GetGamepadButtonDown(const unsigned int button_){
-	return gamepadButtonsDown.find(button_) != gamepadButtonsDown.end();
+bool InputManager::GetGamepadButtonDown(const unsigned int gamepad_, const unsigned int button_){
+	return gamepads[gamepad_]->buttonsDown.find(button_) != gamepads[gamepad_]->buttonsDown.end();
 }
 
-bool InputManager::GetGamepadButtonUp(const unsigned int button_){
-	return gamepadButtonsUp.find(button_) != gamepadButtonsUp.end();
+bool InputManager::GetGamepadButtonUp(const unsigned int gamepad_, const unsigned int button_){
+	return gamepads[gamepad_]->buttonsUp.find(button_) != gamepads[gamepad_]->buttonsUp.end();
 }
 
-bool InputManager::GetGamepadButtonHeld(const unsigned int button_){
-	return gamepadButtonsHeld.find(button_) != gamepadButtonsHeld.end();
+bool InputManager::GetGamepadButtonHeld(const unsigned int gamepad_, const unsigned int button_){
+	return gamepads[gamepad_]->buttonsHeld.find(button_) != gamepads[gamepad_]->buttonsHeld.end();
+}
+
+bool InputManager::AddGamepad(const unsigned int index){
+	Gamepad* gamepad = new Gamepad();
+	if(gamepad->Open(index) == false){
+		Debug::LogError("Gamepad could not be created!", __FILE__, __LINE__);
+		return false;
+	}
+
+	gamepads.push_back(gamepad);
+	return true;
+}
+
+void InputManager::RemoveGamepad(const unsigned int index){
+	_ASSERT(index >= 0);
+	_ASSERT(index < gamepads.size());
+
+	delete gamepads[index];
+	gamepads[index] = nullptr;
 }
 
 void InputManager::AddKeyDown(SDL_Keycode key_){
@@ -317,70 +328,4 @@ void InputManager::RemoveMouseButtonHeld(Uint8 button){
 	#endif //_DEBUG
 
 	mouseButtonsHeld.erase(button);
-}
-
-void InputManager::AddGamepadButtonDown(Uint8 button_){
-	#ifdef _DEBUG
-		if(gamepadButtonsDown.find(button_) != gamepadButtonsDown.end()){
-			Debug::LogWarning("Attempted to re-add gamepad button '" + std::to_string(button_) + "' to gamepadButtonsDown list!");
-			return;
-		}
-	#endif //_DEBUG
-
-	gamepadButtonsDown.insert(button_);
-}
-
-void InputManager::AddGamepadButtonUp(Uint8 button_){
-	#ifdef _DEBUG
-		if(gamepadButtonsUp.find(button_) != gamepadButtonsUp.end()){
-			Debug::LogWarning("Attempted to re-add gamepad button '" + std::to_string(button_) + "' to gamepadButtonsUp list!");
-			return;
-		}
-	#endif //_DEBUG
-
-	gamepadButtonsUp.insert(button_);
-}
-
-void InputManager::AddGamepadButtonHeld(Uint8 button_){
-	#ifdef _DEBUG
-		if(gamepadButtonsHeld.find(button_) != gamepadButtonsHeld.end()){
-			Debug::LogWarning("Attempted to re-add gamepad button '" + std::to_string(button_) + "' to gamepadButtonsHeld list!");
-			return;
-		}
-	#endif //_DEBUG
-
-	gamepadButtonsHeld.insert(button_);
-}
-
-void InputManager::RemoveGamepadButtonDown(Uint8 button_){
-	#ifdef _DEBUG
-		if(gamepadButtonsDown.find(button_) == gamepadButtonsDown.end()){
-			Debug::LogWarning("Attempted to remove gamepad button '" + std::to_string(button_) + "' from gamepadButtonsDown list!");
-			return;
-		}
-	#endif //_DEBUG
-
-	gamepadButtonsDown.erase(button_);
-}
-
-void InputManager::RemoveGamepadButtonUp(Uint8 button_){
-	#ifdef _DEBUG
-		if(gamepadButtonsUp.find(button_) == gamepadButtonsUp.end()){
-			Debug::LogWarning("Attempted to remove gamepad button '" + std::to_string(button_) + "' from gamepadButtonsUp list!");
-			return;
-		}
-	#endif //_DEBUG
-
-	gamepadButtonsUp.erase(button_);
-}
-
-void InputManager::RemoveGamepadButtonHeld(Uint8 button_){
-	#ifdef _DEBUG
-		if(gamepadButtonsHeld.find(button_) == gamepadButtonsHeld.end()){
-			Debug::LogWarning("Attempted to remove gamepad button '" + std::to_string(button_) + "' from gamepadButtonsHeld list!");
-			return;
-		}
-	#endif //_DEBUG
-
-	gamepadButtonsHeld.erase(button_);
 }

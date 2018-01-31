@@ -6,7 +6,8 @@
 
 #include <SDL.h>
 
-#include "../Core/Window.h"
+#include "../Input/Gamepad.h"
+#include "../Core/ScreenCoordinate.h"
 
 namespace Vault{
 	class InputManager{
@@ -27,10 +28,10 @@ namespace Vault{
 
 		static short GetGamepadAxis(const unsigned int gamepad_, const int axis_);
 		static Uint8 GetGamepadDPad(const unsigned int gamepad_, const int padIndex_ = 0);
-		static bool GetGamepadButtonDown(const unsigned int button_);
-		static bool GetGamepadButtonUp(const unsigned int button_);
-		static bool GetGamepadButtonHeld(const unsigned int button_);
-	private:
+		static bool GetGamepadButtonDown(const unsigned int gamepad_, const unsigned int button_);
+		static bool GetGamepadButtonUp(const unsigned int gamepad_, const unsigned int button_);
+		static bool GetGamepadButtonHeld(const unsigned int gamepad_, const unsigned int button_);
+
 		//Destroy unwanted compiler generated constructors, destructor and assignment operators
 		InputManager() = delete;
 		InputManager(const InputManager&) = delete;
@@ -39,6 +40,7 @@ namespace Vault{
 		InputManager& operator=(InputManager&&) = delete;
 		~InputManager() = delete;
 
+	private:
 		static std::set<SDL_Keycode> keysDown;
 		static std::set<SDL_Keycode> keysUp;
 		static std::set<SDL_Keycode> keysHeld;
@@ -49,11 +51,10 @@ namespace Vault{
 
 		static ScreenCoordinate mousePosition;
 
-		static std::vector<SDL_Joystick*> gamepads;
-		static const int gamepadDeadZone;
-		static std::set<Uint8> gamepadButtonsDown;
-		static std::set<Uint8> gamepadButtonsUp;
-		static std::set<Uint8> gamepadButtonsHeld;
+		static std::vector<Gamepad*> gamepads;
+
+		static bool AddGamepad(const unsigned int index);
+		static void RemoveGamepad(const unsigned int index);
 
 		static void AddKeyDown(SDL_Keycode key_);
 		static void AddKeyUp(SDL_Keycode key_);
@@ -68,13 +69,6 @@ namespace Vault{
 		static void RemoveMouseButtonDown(Uint8 button_);
 		static void RemoveMouseButtonUp(Uint8 button_);
 		static void RemoveMouseButtonHeld(Uint8 button_);
-
-		static void AddGamepadButtonDown(Uint8 button_);
-		static void AddGamepadButtonUp(Uint8 button_);
-		static void AddGamepadButtonHeld(Uint8 button_);
-		static void RemoveGamepadButtonDown(Uint8 button_);
-		static void RemoveGamepadButtonUp(Uint8 button_);
-		static void RemoveGamepadButtonHeld(Uint8 button_);
 	};
 }
 
