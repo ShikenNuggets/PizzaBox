@@ -65,6 +65,7 @@ void Gamepad::Close(){
 
 void Gamepad::SetAxisValue(const unsigned int axis_){
 	if(axis_ >= axes.size()){
+		Debug::LogWarning("Axis index is invalid!", __FILE__, __LINE__);
 		return;
 	}
 
@@ -78,10 +79,19 @@ void Gamepad::SetAxisValue(const unsigned int axis_){
 
 void Gamepad::SetPadValue(const unsigned int pad_){
 	if(pad_ >= pads.size()){
+		Debug::LogWarning("Pad index is invalid!", __FILE__, __LINE__);
 		return;
 	}
 
 	pads[pad_] = SDL_JoystickGetHat(joystick, pad_);
+	/*if(pads[pad_] == SDL_HAT_CENTERED && !std::string(SDL_GetError()).empty()){
+		Debug::LogError("Could not get pad value! SDL Error: " + std::string(SDL_GetError()));
+	}*/
+}
+
+void Gamepad::Reset(){
+	buttonsDown.clear();
+	buttonsUp.clear();
 }
 
 void Gamepad::AddButtonDown(const Uint8 button_){

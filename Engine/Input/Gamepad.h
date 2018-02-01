@@ -28,6 +28,7 @@ namespace Vault{
 		void SetAxisValue(const unsigned int axis);
 		void SetPadValue(const unsigned int pad);
 
+		void Reset();
 		void AddButtonDown(const Uint8 button_);
 		void AddButtonUp(const Uint8 button_);
 		void AddButtonHeld(const Uint8 button_);

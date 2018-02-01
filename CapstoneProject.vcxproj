@@ -235,7 +235,11 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Engine\Audio\AudioResource.cpp" />
     <ClCompile Include="Engine\Core\ScreenCoordinate.cpp" />
     <ClCompile Include="Engine\Graphics\Color.cpp" />
+    <ClCompile Include="Engine\Input\Axis.cpp" />
+    <ClCompile Include="Engine\Input\Button.cpp" />
     <ClCompile Include="Engine\Input\Gamepad.cpp" />
+    <ClCompile Include="Engine\Input\Keyboard.cpp" />
+    <ClCompile Include="Engine\Input\Mouse.cpp" />
     <ClCompile Include="Engine\Math\Euler.cpp" />
     <ClCompile Include="Engine\Math\Matrix2.cpp" />
     <ClCompile Include="Engine\Math\Matrix3.cpp" />
@@ -289,7 +293,11 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClInclude Include="Engine\Audio\AudioResource.h" />
     <ClInclude Include="Engine\Core\ScreenCoordinate.h" />
     <ClInclude Include="Engine\Graphics\Color.h" />
+    <ClInclude Include="Engine\Input\Axis.h" />
+    <ClInclude Include="Engine\Input\Button.h" />
     <ClInclude Include="Engine\Input\Gamepad.h" />
+    <ClInclude Include="Engine\Input\Keyboard.h" />
+    <ClInclude Include="Engine\Input\Mouse.h" />
     <ClInclude Include="Engine\Math\Euler.h" />
     <ClInclude Include="Engine\Math\Plane.h" />
     <ClInclude Include="Engine\Math\Quaternion.h" />
