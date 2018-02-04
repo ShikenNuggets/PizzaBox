@@ -16,7 +16,7 @@ namespace Vault{
 		Axis();
 		~Axis();
 
-		void SetKeyInput(const SDL_Keycode negative_, const SDL_Keycode positive_);
+		void SetKeyInput(const SDL_Keycode positive_, const SDL_Keycode negative_);
 		void SetMouseAxis(const AxisType type_);
 		void SetScrollAxis(const AxisType type_);
 		void SetGamepadAxis(const unsigned int gamepadIndex_, const unsigned int axis_);
