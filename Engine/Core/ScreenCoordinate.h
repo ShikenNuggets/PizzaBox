@@ -11,6 +11,12 @@ namespace Vault{
 
 		bool operator ==(const ScreenCoordinate& sc) const;
 		bool operator !=(const ScreenCoordinate& sc) const;
+
+		ScreenCoordinate operator +(const ScreenCoordinate& sc) const;
+		ScreenCoordinate operator -(const ScreenCoordinate& sc) const;
+
+		void operator +=(const ScreenCoordinate& sc);
+		void operator -=(const ScreenCoordinate& sc);
 	};
 }
 
