@@ -19,7 +19,7 @@ namespace Vault{
 		void SetKeyInput(const SDL_Keycode positive_, const SDL_Keycode negative_);
 		void SetMouseAxis(const AxisType type_);
 		void SetScrollAxis(const AxisType type_);
-		void SetGamepadAxis(const unsigned int gamepadIndex_, const unsigned int axis_);
+		void SetGamepadAxis(const unsigned int gamepadIndex_, const unsigned int axis_, const float deadzone = 0.25f);
 		void SetGamepadPad(const unsigned int gamepadIndex_, const AxisType type_, const unsigned int pad_ = 0);
 
 		float GetAxis();
@@ -30,6 +30,7 @@ namespace Vault{
 		AxisType* mouse;
 		AxisType* scrollWheel;
 		unsigned int gamepadIndex;
+		float gamepadDeadZone;
 		unsigned int* gamepadAxis;
 		AxisType* padType;
 		unsigned int* padIndex;

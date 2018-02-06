@@ -242,10 +242,6 @@ short InputManager::GetGamepadAxis(const unsigned int gamepad_, const int axis_)
 	}
 
 	short axisValue = gamepads[gamepad_]->axes[axis_];
-	if(axisValue < Gamepad::deadZone && axisValue > -Gamepad::deadZone){
-		return 0;
-	}
-
 	return axisValue;
 }
 

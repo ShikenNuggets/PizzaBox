@@ -8,8 +8,6 @@
 
 namespace Vault{
 	struct Gamepad{
-		static const int deadZone;
-
 		SDL_Joystick* joystick;
 		std::vector<short> axes;
 		std::vector<Uint8> pads;

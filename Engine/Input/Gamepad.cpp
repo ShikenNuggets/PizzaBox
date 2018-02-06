@@ -4,11 +4,6 @@
 
 using namespace Vault;
 
-//The way SDL handles analog sticks on a game controller is that it converts its position
-//into a number between -32768 to 32767. This mean a light tap could report a position of 1000+
-//We want to ignore light taps, so we need a dead zone where input from the joystick is ignored
-const int Gamepad::deadZone = 8000;
-
 Gamepad::Gamepad() : joystick(), axes(std::vector<short>()), pads(std::vector<Uint8>()), buttonsDown(std::set<Uint8>()), buttonsUp(std::set<Uint8>()), buttonsHeld(std::set<Uint8>()){
 }
 

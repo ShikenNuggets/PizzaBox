@@ -1,11 +1,12 @@
 #include "Axis.h"
 
 #include "../Core/InputManager.h"
+#include "../Graphics/RenderEngine.h"
 #include "../Tools/Debug.h"
 
 using namespace Vault;
 
-Axis::Axis() : negativeKey(nullptr), positiveKey(nullptr), mouse(nullptr), scrollWheel(nullptr), gamepadIndex(0), gamepadAxis(nullptr), padIndex(nullptr){
+Axis::Axis() : negativeKey(nullptr), positiveKey(nullptr), mouse(nullptr), scrollWheel(nullptr), gamepadIndex(0), gamepadDeadZone(8000), gamepadAxis(nullptr), padIndex(nullptr){
 }
 
 Axis::~Axis(){
@@ -21,7 +22,7 @@ Axis::~Axis(){
 
 	if(mouse != nullptr){
 		delete mouse;
-		mouse == nullptr;
+		mouse = nullptr;
 	}
 
 	if(scrollWheel != nullptr){
@@ -60,12 +61,16 @@ void Axis::SetScrollAxis(const AxisType type_){
 	scrollWheel = new AxisType(type_);
 }
 
-void Axis::SetGamepadAxis(const unsigned int gamepadIndex_, const unsigned int axis_){
+void Axis::SetGamepadAxis(const unsigned int gamepadIndex_, const unsigned int axis_, const float deadzone){
+	_ASSERT(deadzone > 0.0f);
+	_ASSERT(deadzone < 1.0f);
+
 	gamepadIndex = gamepadIndex_;
+	gamepadDeadZone = deadzone;
 	gamepadAxis = new unsigned int(axis_);
 }
 
-void Axis::SetGamepadPad(const unsigned int gamepadIndex_, const AxisType type_, const const unsigned int pad_){
+void Axis::SetGamepadPad(const unsigned int gamepadIndex_, const AxisType type_, const unsigned int pad_){
 	gamepadIndex = gamepadIndex_;
 	padType = new AxisType(type_);
 	padIndex = new unsigned int(pad_);
@@ -84,25 +89,18 @@ float Axis::GetAxis(){
 	}
 
 	if(mouse != nullptr){
-		if(*mouse == AxisType::X){
-			if(InputManager::GetMousePosition().x > oldMousePos.x){
-				oldMousePos = InputManager::GetMousePosition();
-				return 1.0f;
-			}else if(InputManager::GetMousePosition().x < oldMousePos.x){
-				oldMousePos = InputManager::GetMousePosition();
-				return -1.0f;
-			}
-		}else{
-			if(InputManager::GetMousePosition().y > oldMousePos.y){
-				oldMousePos = InputManager::GetMousePosition();
-				return -1.0f;
-			}else if(InputManager::GetMousePosition().y < oldMousePos.y){
-				oldMousePos = InputManager::GetMousePosition();
-				return 1.0f;
-			}
-		}
+		ScreenCoordinate screenSize = RenderEngine::ScreenSize();
+		ScreenCoordinate currentMousePos = InputManager::GetMousePosition();
+		int mouseDeltaX = static_cast<int>(currentMousePos.x) - static_cast<int>(oldMousePos.x);
+		int mouseDeltaY = static_cast<int>(currentMousePos.y) - static_cast<int>(oldMousePos.y);
+		oldMousePos = currentMousePos;
 
-		oldMousePos = InputManager::GetMousePosition();
+		if(*mouse == AxisType::X && mouseDeltaX != 0){
+			Debug::Log(std::to_string(mouseDeltaX));
+			return static_cast<float>(mouseDeltaX) / static_cast<float>(screenSize.x);
+		}else if(*mouse == AxisType::Y && mouseDeltaY != 0){
+			return static_cast<float>(mouseDeltaY) / static_cast<float>(screenSize.y);
+		}
 	}
 
 	if(scrollWheel != nullptr){
@@ -122,10 +120,9 @@ float Axis::GetAxis(){
 
 	if(gamepadAxis != nullptr){
 		short axisValue = InputManager::GetGamepadAxis(gamepadIndex, *gamepadAxis);
-		if(axisValue > 0){
-			return 1.0f;
-		}else if(axisValue < 0){
-			return -1.0f;
+		float f = static_cast<float>(axisValue) / 32'768;
+		if(f > gamepadDeadZone || f < -gamepadDeadZone){
+			return f;
 		}
 	}
 
