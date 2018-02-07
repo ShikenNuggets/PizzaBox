@@ -6,7 +6,7 @@
 namespace Vault{
 	class Resource{
 	public:
-		Resource(const std::string file_) : fileName(file_){}
+		Resource(const std::string file_ = " ") : fileName(file_){}
 		virtual ~Resource(){}
 
 		virtual bool Load() = 0;

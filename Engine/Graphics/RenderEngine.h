@@ -2,7 +2,6 @@
 #define RENDER_ENGINE_H
 
 #include "../Core/Window.h"
-#include "Shader.h"
 #include "Color.h"
 
 namespace Vault{ 
@@ -26,7 +25,6 @@ namespace Vault{
 		~RenderEngine() = delete;
 
 		static Window* window;
-		static Shader* shader;
 		static ScreenCoordinate screenSize;
 
 		static void ClearScreen();

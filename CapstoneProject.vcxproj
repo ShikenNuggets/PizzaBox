@@ -288,6 +288,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Engine\Graphics\Model.cpp" />
     <ClCompile Include="Game\Scripts\Testing.cpp" />
     <ClCompile Include="Engine\Core\Time.cpp" />
+    <ClCompile Include="Engine\Tools\Random.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Audio\AudioResource.h" />
@@ -351,6 +352,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClInclude Include="Game\Scripts\Testing.h" />
     <ClInclude Include="Game\Scripts\TrackballControlled.h" />
     <ClInclude Include="Engine\Core\Time.h" />
+    <ClInclude Include="Engine\Tools\Random.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

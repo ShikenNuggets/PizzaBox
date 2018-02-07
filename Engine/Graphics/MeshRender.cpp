@@ -59,28 +59,27 @@ void MeshRender::Destroy(){
 	gameObject = nullptr;
 }
 
-void MeshRender::Render(Shader* shader, Camera* camera){
+void MeshRender::Render(Camera* camera){
 	//Make sure we're getting a valid Shader and Camera pointer
-	_ASSERT(shader != nullptr);
 	_ASSERT(camera != nullptr);
 	//Make sure we have a model to render
 	_ASSERT(model != nullptr);
 
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 	//Get the locations of the uniforms
-	GLuint projectionMatrixID = glGetUniformLocation(shader->Program(), "projectionMatrix");
-	GLuint viewMatrixID = glGetUniformLocation(shader->Program(), "viewMatrix");
-	GLuint modelMatrixID = glGetUniformLocation(shader->Program(), "modelMatrix");
-	GLuint normalMatrixID = glGetUniformLocation(shader->Program(), "normalMatrix");
+	GLuint projectionMatrixID = glGetUniformLocation(material->GetShader()->Program(), "projectionMatrix");
+	GLuint viewMatrixID = glGetUniformLocation(material->GetShader()->Program(), "viewMatrix");
+	GLuint modelMatrixID = glGetUniformLocation(material->GetShader()->Program(), "modelMatrix");
+	GLuint normalMatrixID = glGetUniformLocation(material->GetShader()->Program(), "normalMatrix");
 	//LIGHT
-	GLuint lightPosID = glGetUniformLocation(shader->Program(), "light.position");
-	GLuint lightAmbientID = glGetUniformLocation(shader->Program(), "light.ambient");
-	GLuint lightDiffuseID = glGetUniformLocation(shader->Program(), "light.diffuse");
-	GLuint lightSpecularID = glGetUniformLocation(shader->Program(), "light.specular");
+	GLuint lightPosID = glGetUniformLocation(material->GetShader()->Program(), "light.position");
+	GLuint lightAmbientID = glGetUniformLocation(material->GetShader()->Program(), "light.ambient");
+	GLuint lightDiffuseID = glGetUniformLocation(material->GetShader()->Program(), "light.diffuse");
+	GLuint lightSpecularID = glGetUniformLocation(material->GetShader()->Program(), "light.specular");
 	//MATERIAL
-	GLuint materialShininessID = glGetUniformLocation(shader->Program(), "material.shininess");
+	GLuint materialShininessID = glGetUniformLocation(material->GetShader()->Program(), "material.shininess");
 
-	shader->Use();
+	material->GetShader()->Use();
 
 	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, camera->GetProjectionMatrix());
 	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, camera->GetViewMatrix());

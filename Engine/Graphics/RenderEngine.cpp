@@ -9,7 +9,6 @@ using namespace Vault;
 
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
-Shader* RenderEngine::shader = nullptr;
 ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600);
 
 bool RenderEngine::Initialize(const ScreenCoordinate& sc){
@@ -38,10 +37,6 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc){
 	SetClearColor(Color::DarkGray);
 	#endif //_DEBUG
 
-	//Create the shader
-	//shader = new Shader("Resources/Shaders/phongVert.glsl", "Resources/Shaders/phongFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "texCoords");
-	shader = new Shader("Resources/Shaders/textureVert.glsl", "Resources/Shaders/textureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture");
-
 	return true;
 }
 
@@ -55,11 +50,6 @@ void RenderEngine::Destroy(){
 	glDisable(GL_DEPTH_CLAMP);
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
-
-	if(shader != nullptr){
-		delete shader;
-		shader = nullptr;
-	}
 
 	if(window != nullptr){
 		window->Destroy();
@@ -83,7 +73,7 @@ void RenderEngine::Render(){
 	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
 	for(MeshRender* mr : mrList){
 		if(mr->GetEnable()){
-			mr->Render(shader, mainCamera);
+			mr->Render(mainCamera);
 		}
 	}
 
@@ -98,7 +88,7 @@ void RenderEngine::OnResize(const int w_, const int h_) {
 	screenSize = ScreenCoordinate(w_, h_);
 	window->SetWindowSize(w_, h_);
 	glViewport(0, 0, window->GetWidth(), window->GetHeight());
-	SceneManager::CurrentScene()->GetComponentInScene<Camera>()->Reset(w_, h_);
+	SceneManager::CurrentScene()->GetComponentInScene<Camera>()->Reset();
 }
 void RenderEngine::ClearScreen(){
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

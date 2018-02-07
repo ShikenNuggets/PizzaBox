@@ -5,7 +5,7 @@
 #include "Mesh.h"
 
 namespace Vault{
-	class Model : public Resource{
+	class Model : public Resource {
 	public:
 		explicit Model(const std::string filePath_);
 		~Model();

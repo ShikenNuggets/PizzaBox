@@ -7,11 +7,7 @@ using namespace Vault;
 Camera::Camera() : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
 	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(Matrix4()), renderMode(RenderMode::Perspective){
 
-	float aspect = static_cast<float>(RenderEngine::ScreenSize().x) / static_cast<float>(RenderEngine::ScreenSize().y);
-	perspective = MatrixMath::Perspective(fieldOfView, aspect, nearPlane, farPlane);
-	orthographic = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f, -100.0f, 100.0f);
-	
-	SetRenderMode(renderMode);
+	Reset();
 }
 
 Camera::~Camera(){}
@@ -28,8 +24,11 @@ void Camera::Destroy(){
 	gameObject = nullptr;
 }
 
-void Camera::Reset(int w, int h) {
-
+void Camera::Reset() {
+	float aspect = static_cast<float>(RenderEngine::ScreenSize().x) / static_cast<float>(RenderEngine::ScreenSize().y);
+	perspective = MatrixMath::Perspective(fieldOfView, aspect, nearPlane, farPlane);
+	orthographic = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f, -100.0f, 100.0f);
+	SetRenderMode(renderMode);
 }
 
 Matrix4& Camera::GetProjectionMatrix(){

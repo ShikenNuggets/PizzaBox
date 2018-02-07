@@ -13,28 +13,36 @@ using namespace Vault;
 
 //Vertex and Fragment Shader filenames, then the number of attributes (in pairs)
 //The pair consists of an index and a name
-Shader::Shader(const std::string vsFilename, const std::string fsFilename, int numAttributes, ...){
-	char* name;
-	int index;
-	ReadCompileAttach(vsFilename, fsFilename);
-
+Shader::Shader(const std::string vsFilename, const std::string fsFilename, int numAttributes, ...) : Resource(vsFilename), fragmentFileName(fsFilename),
+	indexList(std::vector<int>()), names(std::vector<char*>()) {
 	va_list args;
 	va_start(args, numAttributes);
 
-	for(int i = 0; i < numAttributes; ++i){
-		index = va_arg(args, int);
-		name = va_arg(args, char*);
-		Debug::Log("Binding attribute " + std::string(name) + " at " + std::to_string(index), __FILE__, __LINE__);
-		glBindAttribLocation(shader, index, name);
+	for (int i = 0; i < numAttributes; ++i) {
+		indexList.push_back(va_arg(args, int));
+		names.push_back(va_arg(args, char*));
 	}
 
 	va_end(args);
+}
+bool Shader::Load() {
+	ReadCompileAttach(fileName, fragmentFileName);
+
+	for (unsigned int i = 0; i < indexList.size(); i++) {
+		glBindAttribLocation(shader, indexList[i], names[i]);
+	}
 
 	Link();
 	ExploreUniforms();
+	return true;
 }
-
-
+void Shader::Unload() {
+	glDetachShader(shader, fragShader);
+	glDetachShader(shader, vertShader);
+	glDeleteShader(fragShader);
+	glDeleteShader(vertShader);
+	glDeleteProgram(shader);
+}
 void Shader::ReadCompileAttach(const std::string vsFilename, const std::string fsFilename){
 	GLint status;
 	shader = 0;
@@ -129,14 +137,6 @@ void Shader::Link(){
 
 }
 
-Shader::~Shader(){
-	glDetachShader(shader, fragShader);
-	glDetachShader(shader, vertShader);
-	glDeleteShader(fragShader);
-	glDeleteShader(vertShader);
-	glDeleteProgram(shader);
-}
-
 unsigned int Shader::Program(){
 	return shader;
 }
@@ -204,4 +204,13 @@ void Shader::ExploreUniforms() {
 	}
 
 	free(name);
+}
+
+Shader::~Shader() {
+	indexList.clear();
+	indexList.shrink_to_fit();
+	
+	names.clear();
+	names.shrink_to_fit();
+
 }
