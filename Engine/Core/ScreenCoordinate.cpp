@@ -19,3 +19,19 @@ bool ScreenCoordinate::operator ==(const ScreenCoordinate& sc) const{
 bool ScreenCoordinate::operator !=(const ScreenCoordinate& sc) const{
 	return !(*this == sc);
 }
+
+ScreenCoordinate ScreenCoordinate::operator +(const ScreenCoordinate& sc) const{
+	return ScreenCoordinate(x + sc.x, y + sc.y);
+}
+
+ScreenCoordinate ScreenCoordinate::operator -(const ScreenCoordinate& sc) const{
+	return ScreenCoordinate(x - sc.x, y - sc.y);
+}
+
+void ScreenCoordinate::operator +=(const ScreenCoordinate& sc){
+	*this = *this + sc;
+}
+
+void ScreenCoordinate::operator -=(const ScreenCoordinate& sc){
+	*this = *this - sc;
+}

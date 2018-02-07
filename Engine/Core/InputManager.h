@@ -2,10 +2,14 @@
 #define INPUT_MANAGER_H
 
 #include <vector>
+#include <map>
 
-#include <SDL.h>
-
-#include "../Core/Window.h"
+#include "../Input/Keyboard.h"
+#include "../Input/Mouse.h"
+#include "../Input/Gamepad.h"
+#include "../Input/Button.h"
+#include "../Input/Axis.h"
+#include "../Core/ScreenCoordinate.h"
 
 namespace Vault{
 	class InputManager{
@@ -15,6 +19,14 @@ namespace Vault{
 
 		static void PollInput();
 
+		static bool GetButtonDown(const std::string button_);
+		static bool GetButtonUp(const std::string button_);
+		static bool GetButtonHeld(const std::string button_);
+		static float GetAxis(const std::string axis_);
+
+		static void AddButton(const std::string name_, Button* button);
+		static void AddAxis(const std::string name_, Axis* axis);
+
 		static bool GetKeyDown(SDL_Keycode key_);
 		static bool GetKeyUp(SDL_Keycode key_);
 		static bool GetKeyHeld(SDL_Keycode key_);
@@ -23,7 +35,15 @@ namespace Vault{
 		static bool GetMouseUp(Uint8 button);
 		static bool GetMouseHeld(Uint8 button);
 		static ScreenCoordinate GetMousePosition();
-	private:
+		static int GetMouseWheelX();
+		static int GetMouseWheelY();
+
+		static short GetGamepadAxis(const unsigned int gamepad_, const int axis_);
+		static Uint8 GetGamepadDPad(const unsigned int gamepad_, const int padIndex_ = 0);
+		static bool GetGamepadButtonDown(const unsigned int gamepad_, const unsigned int button_);
+		static bool GetGamepadButtonUp(const unsigned int gamepad_, const unsigned int button_);
+		static bool GetGamepadButtonHeld(const unsigned int gamepad_, const unsigned int button_);
+
 		//Destroy unwanted compiler generated constructors, destructor and assignment operators
 		InputManager() = delete;
 		InputManager(const InputManager&) = delete;
@@ -32,29 +52,16 @@ namespace Vault{
 		InputManager& operator=(InputManager&&) = delete;
 		~InputManager() = delete;
 
-		static std::vector<SDL_Keycode> keysDown;
-		static std::vector<SDL_Keycode> keysUp;
-		static std::vector<SDL_Keycode> keysHeld;
+	private:
+		static Keyboard* keyboard;
+		static Mouse* mouse;
+		static std::vector<Gamepad*> gamepads;
 
-		static std::vector<Uint8> mouseButtonsDown;
-		static std::vector<Uint8> mouseButtonsUp;
-		static std::vector<Uint8> mouseButtonsHeld;
+		static std::map<std::string, Button*> buttons;
+		static std::map<std::string, Axis*> axes;
 
-		static ScreenCoordinate mousePosition;
-
-		static void AddKeyDown(SDL_Keycode key_);
-		static void AddKeyUp(SDL_Keycode key_);
-		static void AddKeyHeld(SDL_Keycode key_);
-		static void RemoveKeyDown(SDL_Keycode key_);
-		static void RemoveKeyUp(SDL_Keycode key_);
-		static void RemoveKeyHeld(SDL_Keycode key_);
-
-		static void AddMouseButtonDown(Uint8 button_);
-		static void AddMouseButtonUp(Uint8 button_);
-		static void AddMouseButtonHeld(Uint8 button_);
-		static void RemoveMouseButtonDown(Uint8 button_);
-		static void RemoveMouseButtonUp(Uint8 button_);
-		static void RemoveMouseButtonHeld(Uint8 button_);
+		static bool AddGamepad(const unsigned int index);
+		static void RemoveGamepad(const unsigned int index);
 	};
 }
 
