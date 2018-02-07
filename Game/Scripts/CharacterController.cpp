@@ -11,95 +11,49 @@ void CharacterController::OnStart(){
 }
 
 void CharacterController::Update(const float deltaTime_){
-	if(Vault::InputManager::GetKeyHeld(SDLK_w)){
-		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
-		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(0.0f, 0.0f, -50.0f)* deltaTime_);
-	}
+	Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
+	float moveX = Vault::InputManager::GetAxis("Horizontal");
+	float moveY = Vault::InputManager::GetAxis("Vertical");
+	float moveZ = Vault::InputManager::GetAxis("Depth");
+	Vault::Vector3 moveAxis = Vault::Vector3(15.0f * moveX, 15.0f * moveY, 15.0f * moveZ) * deltaTime_;
+	gameObject->GetTransform()->SetPosition(currentPosition + moveAxis);
 
-	if(Vault::InputManager::GetKeyHeld(SDLK_s)){
-		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
-		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(0.0f, 0.0f, 50.0f)* deltaTime_);
-	}
+	//----------------------------------------------------------------------------------//
 
-	if(Vault::InputManager::GetKeyHeld(SDLK_a)){
-		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
-		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(-50.0f, 0.0f, 0.0f)* deltaTime_);
-	}
+	Vault::Vector3 currentScale = gameObject->GetTransform()->GetScale();
+	float scaleAxis = Vault::InputManager::GetAxis("Scale");
+	gameObject->GetTransform()->SetScale(currentScale + Vault::Vector3(1.0f, 1.0f, 1.0f) * scaleAxis * deltaTime_);
 
-	if(Vault::InputManager::GetKeyHeld(SDLK_d)){
-		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
-		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(50.0f, 0.0f, 0.0f)* deltaTime_);
-	}
+	//----------------------------------------------------------------------------------//
 
-	if(Vault::InputManager::GetKeyHeld(SDLK_z)){
-		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
-		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(0.0f, -50.0f, 0.0f)* deltaTime_);
-	}
+	Vault::Euler currentRotation = gameObject->GetTransform()->GetRotation();
+	float rotateX = Vault::InputManager::GetAxis("RotateX");
+	float rotateY = Vault::InputManager::GetAxis("RotateY");
+	float rotateZ = Vault::InputManager::GetAxis("RotateZ");
+	Vault::Euler rotateAxis = Vault::Euler(90.0f * rotateX, 90.0f * rotateY, 90.0f * rotateZ) * deltaTime_;
+	gameObject->GetTransform()->SetRotation(currentRotation + rotateAxis);
 
-	if(Vault::InputManager::GetKeyHeld(SDLK_x)){
-		Vault::Vector3 currentPosition = gameObject->GetTransform()->GetPosition();
-		gameObject->GetTransform()->SetPosition(currentPosition + Vault::Vector3(0.0f, 50.0f, 0.0f)* deltaTime_);
-	}
-	//----------------------------------------------------------------------------------
-	if(Vault::InputManager::GetKeyHeld(SDLK_h)){
-		Vault::Vector3 currentScale = gameObject->GetTransform()->GetScale();
-		gameObject->GetTransform()->SetScale(currentScale + Vault::Vector3(5.0f, 5.0f, 5.0f)* deltaTime_);
-	}
+	//----------------------------------------------------------------------------------//
 
-	if(Vault::InputManager::GetKeyHeld(SDLK_j)){
-		Vault::Vector3 currentScale = gameObject->GetTransform()->GetScale();
-		gameObject->GetTransform()->SetScale(currentScale + Vault::Vector3(-5.0f, -5.0f, -5.0f)* deltaTime_);
-	}
-	//----------------------------------------------------------------------------------
-	if(Vault::InputManager::GetKeyHeld(SDLK_q)){
-		Vault::Euler currentRotation = gameObject->GetTransform()->GetRotation();
-		gameObject->GetTransform()->SetRotation(currentRotation + Vault::Euler(0.0f, 90.0f, 0.0f) * deltaTime_);
-	}
-
-	if(Vault::InputManager::GetKeyHeld(SDLK_e)){
-		Vault::Euler currentRotation = gameObject->GetTransform()->GetRotation();
-		gameObject->GetTransform()->SetRotation(currentRotation + Vault::Euler(0.0f, -90.0f, 0.0f)* deltaTime_);
-	}
-	//----------------------------------------------------------------------------------
-	if(Vault::InputManager::GetKeyHeld(SDLK_k)){
-		Vault::Euler currentRotation = gameObject->GetTransform()->GetRotation();
-		gameObject->GetTransform()->SetRotation(currentRotation + Vault::Euler(90.0f, 0.0f, 0.0f)* deltaTime_);
-	}
-
-	if(Vault::InputManager::GetKeyHeld(SDLK_l)){
-		Vault::Euler currentRotation = gameObject->GetTransform()->GetRotation();
-		gameObject->GetTransform()->SetRotation(currentRotation + Vault::Euler(-90.0f, 0.0f, 0.0f)* deltaTime_);
-	}
-	//----------------------------------------------------------------------------------
-	if(Vault::InputManager::GetKeyHeld(SDLK_m)){
-		Vault::Euler currentRotation = gameObject->GetTransform()->GetRotation();
-		gameObject->GetTransform()->SetRotation(currentRotation + Vault::Euler(0.0f, 0.0f, 90.0f)* deltaTime_);
-	}
-
-	if(Vault::InputManager::GetKeyHeld(SDLK_n)){
-		Vault::Euler currentRotation = gameObject->GetTransform()->GetRotation();
-		gameObject->GetTransform()->SetRotation(currentRotation + Vault::Euler(0.0f, 0.0f, -90.0f)* deltaTime_);
-	}
-	//----------------------------------------------------------------------------------
-	if(Vault::InputManager::GetKeyHeld(SDLK_p)){
-		gameObject->GetTransform()->SetRotation(Vault::Euler(0.0f, 0.0f, 0.0f));
-	}
-
-	if(Vault::InputManager::GetKeyHeld(SDLK_o)){
+	if(Vault::InputManager::GetButtonDown("ResetPos")){
 		gameObject->GetTransform()->SetPosition(Vault::Vector3(0.0f, 0.0f, 0.0f));
 	}
 
-	if(Vault::InputManager::GetKeyHeld(SDLK_i)){
+	if(Vault::InputManager::GetButtonDown("ResetRot")){
+		gameObject->GetTransform()->SetRotation(Vault::Euler(0.0f, 0.0f, 0.0f));
+	}
+
+	if(Vault::InputManager::GetButtonDown("ResetScale")){
 		gameObject->GetTransform()->SetScale(Vault::Vector3(1.0f, 1.0f, 1.0f));
 	}
 
-	if(Vault::InputManager::GetKeyUp(SDLK_f)){
-		std::cout << "Camera Vetor" << std::endl;
-		std::cout << "Position: " << gameObject->GetTransform()->GetPosition().ToString() << std::endl;
-		std::cout << "Forward: " << gameObject->GetTransform()->GetForward().ToString() << std::endl;
-		std::cout << "Right:   " << gameObject->GetTransform()->GetRight().ToString() << std::endl;
-		std::cout << "Up:      " << gameObject->GetTransform()->GetUp().ToString() << "\n" << std::endl;
-		std::cout << "--------------------------------------------" << std::endl;
+	if(Vault::InputManager::GetButtonDown("Print")){
+		Vault::Debug::Log("Vectors: ");
+		Vault::Debug::Log("Position: " + gameObject->GetTransform()->GetPosition().ToString());
+		Vault::Debug::Log("Forward: " + gameObject->GetTransform()->GetForward().ToString());
+		Vault::Debug::Log("Right: " + gameObject->GetTransform()->GetRight().ToString());
+		Vault::Debug::Log("Up: " + gameObject->GetTransform()->GetUp().ToString());
+		Vault::Debug::Log("--------------------------------------------");
 	}
 }
 
