@@ -11,11 +11,19 @@
 namespace Vault{
 	class TextRender : public Component{
 	public:
-		TextRender(const std::string fontResource_, const std::string text_, const float scale_ = 1.0f, const Color color_ = Color::White);
+		TextRender(const std::string fontResource_, const std::string text_ = "TextRender", const float scale_ = 1.0f, const Color color_ = Color::White);
 		~TextRender() override;
 
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
+
+		std::string GetText();
+		float GetScale();
+		Color GetColor();
+
+		void SetText(const std::string text_);
+		void SetScale(const float scale_);
+		void SetColor(const Color& color_);
 
 		void Render(Camera* camera_);
 
