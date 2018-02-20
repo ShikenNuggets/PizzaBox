@@ -57,7 +57,10 @@
     <ClCompile Include="Engine\Input\Keyboard.cpp" />
     <ClCompile Include="Engine\Input\Button.cpp" />
     <ClCompile Include="Engine\Input\Axis.cpp" />
-	<ClCompile Include="Engine\Tools\Random.cpp" />
+    <ClCompile Include="Engine\Tools\Random.cpp" />
+    <ClCompile Include="Engine\Graphics\Text\TextRender.cpp" />
+    <ClCompile Include="Engine\Graphics\Text\FontEngine.cpp" />
+    <ClCompile Include="Engine\Graphics\Text\Font.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -121,6 +124,10 @@
     <ClInclude Include="Engine\Input\Keyboard.h" />
     <ClInclude Include="Engine\Input\Button.h" />
     <ClInclude Include="Engine\Input\Axis.h" />
-	<ClInclude Include="Engine\Tools\Random.h" />
+    <ClInclude Include="Engine\Tools\Random.h" />
+    <ClInclude Include="Engine\Graphics\Text\TextRender.h" />
+    <ClInclude Include="Engine\Graphics\Text\FontEngine.h" />
+    <ClInclude Include="Engine\Graphics\Text\FontCharacter.h" />
+    <ClInclude Include="Engine\Graphics\Text\Font.h" />
   </ItemGroup>
 </Project>

@@ -2,6 +2,7 @@
 
 #include "../Core/SceneManager.h"
 #include "../Graphics/MeshRender.h"
+#include "../Graphics/Text/TextRender.h"
 #include "../Graphics/Camera.h"
 #include "../Core/GameManager.h"
 
@@ -26,9 +27,11 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc){
 	glCullFace(GL_BACK);
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_DEPTH_TEST);
-
 	glEnable(GL_DEPTH_CLAMP);
 	glEnable(GL_TEXTURE_2D);
+
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	SetClearColor(Color::Black);
 
@@ -46,6 +49,7 @@ bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned in
 
 void RenderEngine::Destroy(){
 	//I'm not sure if or how many of these disables are necessary
+	glDisable(GL_BLEND);
 	glDisable(GL_TEXTURE_2D);
 	glDisable(GL_DEPTH_CLAMP);
 	glDisable(GL_DEPTH_TEST);
@@ -74,6 +78,17 @@ void RenderEngine::Render(){
 	for(MeshRender* mr : mrList){
 		if(mr->GetEnable()){
 			mr->Render(mainCamera);
+		}
+	}
+
+	//Clear the depth buffer before drawing text
+	//This guarantees that text will always be visible no matter how close anything else is to the camera
+	glClear(GL_DEPTH_BUFFER_BIT);
+	//Loop through all TextRender components in the scene and render them if they're enabled
+	std::vector<TextRender*> trList = SceneManager::CurrentScene()->GetComponentsInScene<TextRender>();
+	for(TextRender* tr : trList){
+		if(tr->GetEnable()){
+			tr->Render(mainCamera);
 		}
 	}
 

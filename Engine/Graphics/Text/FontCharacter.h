@@ -1,0 +1,17 @@
+#ifndef FONT_CHARACTER_H
+#define FONT_CHARACTER_H
+
+#include <glew.h>
+
+#include "../../Core/ScreenCoordinate.h"
+
+namespace Vault{
+	struct FontCharacter{
+		GLuint textureID;
+		ScreenCoordinate size;
+		ScreenCoordinate offset;
+		int next;
+	};
+}
+
+#endif FONT_CHARACTER_H
