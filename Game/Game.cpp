@@ -4,9 +4,11 @@
 #include "../Engine/Resource/ResourceManager.h"
 #include "../Engine/Core/SceneManager.h"
 #include "../Engine/Graphics/Model.h"
+#include "../Engine/Graphics/Text/Font.h"
 #include "../Engine/Graphics/Texture.h"
 #include "../Engine/Core/InputManager.h"
 #include "../Engine/Graphics/Shader.h"
+
 using namespace GamePackage;
 
 Game::Game(const std::string name_) : GameInterface(name_){
@@ -19,6 +21,7 @@ bool Game::Initialize(){
 	//Add resources to the ResourceManager
 	//Shaders
 	Vault::ResourceManager::AddResource("DefaultShader", new Vault::Shader("Resources/Shaders/textureVert.glsl", "Resources/Shaders/textureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
+	Vault::ResourceManager::AddResource("TextShader", new Vault::Shader("Resources/Shaders/fontVert.glsl", "Resources/Shaders/fontFrag.glsl", 1, 0, "vertex"));
 	
 	//Textures 
 	Vault::ResourceManager::AddResource("DefaultTexture", new Vault::Texture("Resources/Images/DefaultTexture.jpg"));
@@ -30,6 +33,9 @@ bool Game::Initialize(){
 	Vault::ResourceManager::AddResource("SkullModel", new Vault::Model("Resources/Models/skull.obj"));
 	Vault::ResourceManager::AddResource("CubeModel", new Vault::Model("Resources/Models/cube.obj"));
 	Vault::ResourceManager::AddResource("SphereModel", new Vault::Model("Resources/Models/sphere.obj"));
+
+	//Fonts
+	Vault::ResourceManager::AddResource("ArialFont", new Vault::Font("Resources/Fonts/arial.ttf"));
 
 	//Inputs
 	Vault::Axis* horizontal = new Vault::Axis();

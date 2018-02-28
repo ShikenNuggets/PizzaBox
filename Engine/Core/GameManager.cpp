@@ -80,6 +80,12 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
+	//Initialize the FontEngine
+	if(FontEngine::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "FontEngine could not be initialized!");
+		return false;
+	}
+
 	//Initialize the InputManager
 	if(InputManager::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "InputManager could not be initialized!");
@@ -160,6 +166,7 @@ void GameManager::Destroy(){
 	AudioManager::Destroy();
 	PhysicEngine::Destroy();
 	InputManager::Destroy();
+	FontEngine::Destroy();
 	RenderEngine::Destroy();
 	ResourceManager::Destroy();
 	Debug::Destroy();

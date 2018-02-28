@@ -258,14 +258,26 @@ Uint8 InputManager::GetGamepadDPad(const unsigned int gamepad_, const int padInd
 }
 
 bool InputManager::GetGamepadButtonDown(const unsigned int gamepad_, const unsigned int button_){
+	if(gamepads.size() >= gamepad_){
+		return false;
+	}
+
 	return gamepads[gamepad_]->buttonsDown.find(button_) != gamepads[gamepad_]->buttonsDown.end();
 }
 
 bool InputManager::GetGamepadButtonUp(const unsigned int gamepad_, const unsigned int button_){
+	if(gamepads.size() >= gamepad_){
+		return false;
+	}
+
 	return gamepads[gamepad_]->buttonsUp.find(button_) != gamepads[gamepad_]->buttonsUp.end();
 }
 
 bool InputManager::GetGamepadButtonHeld(const unsigned int gamepad_, const unsigned int button_){
+	if(gamepads.size() >= gamepad_){
+		return false;
+	}
+
 	return gamepads[gamepad_]->buttonsHeld.find(button_) != gamepads[gamepad_]->buttonsHeld.end();
 }
 
