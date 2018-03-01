@@ -1,5 +1,7 @@
 #include "ViewportRect.h"
 
+#include "../Tools/Debug.h"
+
 using namespace Vault;
 
 const ViewportRect ViewportRect::fullScreen		= ViewportRect(0.0f, 0.0f, 1.0f, 1.0f);
@@ -13,30 +15,32 @@ const ViewportRect ViewportRect::bottomLeft		= ViewportRect(0.0f, 0.0f, 0.5f, 0.
 const ViewportRect ViewportRect::bottomRight	= ViewportRect(0.5f, 0.0f, 0.5f, 0.5f);
 
 ViewportRect::ViewportRect(const float x_, const float y_, const float w_, const float h_) : x(x_), y(y_), width(w_), height(h_){
-	if(x > 1.0f){
-		x = 1.0f;
-	}else if(x < 0.0f){
-		x = 0.0f;
-	}
-
-	if(y > 1.0f){
-		y = 1.0f;
-	}else if(y < 0.0f){
-		y = 0.0f;
-	}
-
-	if(width > 1.0f){
-		width = 1.0f;
-	}else if(width < 0.0f){
-		width = 0.0f;
-	}
-
-	if(height > 1.0f){
-		height = 1.0f;
-	}else if(height < 0.0f){
-		height = 0.0f;
-	}
+	#ifdef _DEBUG
+	CheckValidity();
+	#endif //_DEBUG
 }
 
 ViewportRect::~ViewportRect(){
+}
+
+void ViewportRect::CheckValidity(){
+	if(x > 1.0f || x < 0.0f){
+		Debug::LogWarning("ViewportRect X was not between 0 and 1!", __FILE__, __LINE__);
+		x = 0.0f;
+	}
+
+	if(y > 1.0f || y < 0.0f){
+		Debug::LogWarning("ViewportRect Y was not between 0 and 1!", __FILE__, __LINE__);
+		y = 0.0f;
+	}
+
+	if(width > 1.0f || width < 0.0f){
+		Debug::LogWarning("ViewportRect width was not between 0 and 1!", __FILE__, __LINE__);
+		width = 1.0f;
+	}
+
+	if(height > 1.0f || height < 0.0f){
+		Debug::LogWarning("ViewportRect height was not between 0 and 1!", __FILE__, __LINE__);
+		height = 1.0f;
+	}
 }

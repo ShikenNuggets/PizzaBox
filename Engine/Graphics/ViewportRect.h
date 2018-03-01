@@ -20,6 +20,8 @@ namespace Vault{
 
 		ViewportRect(const float x_, const float y_, const float w_, const float h_);
 		~ViewportRect();
+
+		void CheckValidity();
 	};
 }
 
