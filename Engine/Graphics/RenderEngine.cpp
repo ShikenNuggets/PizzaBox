@@ -65,30 +65,32 @@ void RenderEngine::Destroy(){
 void RenderEngine::Render(){
 	ClearScreen();
 
-	//TODO - Support for rendering multiple cameras at the same time
-	//Try to find a camera in the scene
-	Camera* mainCamera = SceneManager::CurrentScene()->GetComponentInScene<Camera>();
-	//If we didn't find one or if the one we found is disabled then don't bother rendering anything
-	if(mainCamera == nullptr || !mainCamera->GetEnable()){
-		return;
-	}
-
-	//Loop through all MeshRender's in the scene and render them (if they're enabled)
+	std::vector<Camera*> cameras = SceneManager::CurrentScene()->GetComponentsInScene<Camera>();
 	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
-	for(MeshRender* mr : mrList){
-		if(mr->GetEnable()){
-			mr->Render(mainCamera);
-		}
-	}
-
-	//Clear the depth buffer before drawing text
-	//This guarantees that text will always be visible no matter how close anything else is to the camera
-	glClear(GL_DEPTH_BUFFER_BIT);
-	//Loop through all TextRender components in the scene and render them if they're enabled
 	std::vector<TextRender*> trList = SceneManager::CurrentScene()->GetComponentsInScene<TextRender>();
-	for(TextRender* tr : trList){
-		if(tr->GetEnable()){
-			tr->Render(mainCamera);
+	for(Camera* cam : cameras){
+		if(!cam->GetEnable()){
+			continue;
+		}
+
+		ViewportRect v = cam->GetViewportRect();
+		glViewport(screenSize.x * v.x, screenSize.y * v.y, screenSize.x * v.width, screenSize.y * v.height);
+
+		//Loop through all MeshRender's in the scene and render them (if they're enabled)
+		for(MeshRender* mr : mrList){
+			if(mr->GetEnable()){
+				mr->Render(cam);
+			}
+		}
+
+		//Clear the depth buffer before drawing text
+		//This guarantees that text will always be visible no matter how close anything else is to the camera
+		glClear(GL_DEPTH_BUFFER_BIT);
+		//Loop through all TextRender components in the scene and render them if they're enabled
+		for(TextRender* tr : trList){
+			if(tr->GetEnable()){
+				tr->Render(cam);
+			}
 		}
 	}
 
@@ -99,12 +101,16 @@ void RenderEngine::Render(){
 ScreenCoordinate RenderEngine::ScreenSize(){
 	return screenSize;
 }
-void RenderEngine::OnResize(const int w_, const int h_) {
+
+void RenderEngine::OnResize(const int w_, const int h_){
 	screenSize = ScreenCoordinate(w_, h_);
 	window->SetWindowSize(w_, h_);
-	glViewport(0, 0, window->GetWidth(), window->GetHeight());
-	SceneManager::CurrentScene()->GetComponentInScene<Camera>()->Reset();
+
+	for(Camera* cam : SceneManager::CurrentScene()->GetComponentsInScene<Camera>()){
+		cam->Reset();
+	}
 }
+
 void RenderEngine::ClearScreen(){
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }

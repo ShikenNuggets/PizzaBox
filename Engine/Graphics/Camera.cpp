@@ -5,8 +5,7 @@
 using namespace Vault;
 
 Camera::Camera() : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
-	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(Matrix4()), renderMode(RenderMode::Perspective){
-
+	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(Matrix4()), renderMode(RenderMode::Perspective), viewportRect(ViewportRect::fullScreen){
 	Reset();
 }
 
@@ -24,8 +23,8 @@ void Camera::Destroy(){
 	gameObject = nullptr;
 }
 
-void Camera::Reset() {
-	float aspect = static_cast<float>(RenderEngine::ScreenSize().x) / static_cast<float>(RenderEngine::ScreenSize().y);
+void Camera::Reset(){
+	float aspect = static_cast<float>(RenderEngine::ScreenSize().x * viewportRect.width) / static_cast<float>(RenderEngine::ScreenSize().y * viewportRect.height);
 	perspective = MatrixMath::Perspective(fieldOfView, aspect, nearPlane, farPlane);
 	orthographic = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f, -100.0f, 100.0f);
 	SetRenderMode(renderMode);
@@ -49,6 +48,10 @@ Matrix4 Camera::GetOrthographic() const{
 	return orthographic;
 }
 
+ViewportRect Camera::GetViewportRect() const{
+	return viewportRect;
+}
+
 void Camera::SetRenderMode(const RenderMode switchMode){
 	renderMode = switchMode;
 	if(renderMode == RenderMode::Orthographic){
@@ -56,4 +59,9 @@ void Camera::SetRenderMode(const RenderMode switchMode){
 	}else if(renderMode == RenderMode::Perspective){
 		projectionMatrix = perspective;
 	}
+}
+
+void Camera::SetViewportRect(const ViewportRect& vr_){
+	viewportRect = vr_;
+	Reset();
 }

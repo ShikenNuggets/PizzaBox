@@ -5,6 +5,7 @@
 
 #include "../Math/Matrix4.h"
 #include "../Object/GameObject.h"
+#include "ViewportRect.h"
 
 namespace Vault{
 	class Camera : public Component{
@@ -27,14 +28,17 @@ namespace Vault{
 		Matrix4 GetViewMatrix() const;
 		Matrix4 GetPerspective() const;
 		Matrix4 GetOrthographic() const;
+		ViewportRect GetViewportRect() const;
 		//Setters
 		void SetRenderMode(const RenderMode switchMode);
+		void SetViewportRect(const ViewportRect& vr_);
 	private:
 		Matrix4 projectionMatrix, perspective, orthographic;
 		//Frustum
 		GLfloat fieldOfView, nearPlane, farPlane;
 
 		RenderMode renderMode;
+		ViewportRect viewportRect;
 	};
 }
 
