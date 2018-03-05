@@ -10,7 +10,7 @@ namespace Vault{
 		virtual bool Initialize(class GameObject* go_) = 0;
 		virtual void Destroy() = 0;
 
-		bool GetEnable(){
+		bool GetEnable() const{
 			return enabled;
 		}
 
