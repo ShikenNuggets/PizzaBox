@@ -1,5 +1,7 @@
 #include "RenderEngine.h"
 
+#include <algorithm>
+
 #include "../Core/SceneManager.h"
 #include "../Graphics/MeshRender.h"
 #include "../Graphics/Text/TextRender.h"
@@ -65,22 +67,22 @@ void RenderEngine::Destroy(){
 void RenderEngine::Render(){
 	ClearScreen();
 
+	//Get all cameras and renderable components in the scene
 	std::vector<Camera*> cameras = SceneManager::CurrentScene()->GetComponentsInScene<Camera>();
 	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
 	std::vector<TextRender*> trList = SceneManager::CurrentScene()->GetComponentsInScene<TextRender>();
-	for(Camera* cam : cameras){
-		if(!cam->GetEnable()){
-			continue;
-		}
+	//Remove any disabled components since we don't need to do anything with them
+	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
+	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
+	trList.erase(std::remove_if(trList.begin(), trList.end(), [](const TextRender* tr){ return !tr->GetEnable(); }), trList.end());
 
+	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
 		glViewport(screenSize.x * v.x, screenSize.y * v.y, screenSize.x * v.width, screenSize.y * v.height);
 
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){
-			if(mr->GetEnable()){
-				mr->Render(cam);
-			}
+			mr->Render(cam);
 		}
 
 		//Clear the depth buffer before drawing text
@@ -88,9 +90,7 @@ void RenderEngine::Render(){
 		glClear(GL_DEPTH_BUFFER_BIT);
 		//Loop through all TextRender components in the scene and render them if they're enabled
 		for(TextRender* tr : trList){
-			if(tr->GetEnable()){
-				tr->Render(cam);
-			}
+			tr->Render(cam);
 		}
 	}
 
