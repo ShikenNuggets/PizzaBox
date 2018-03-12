@@ -232,7 +232,7 @@ int InputManager::GetMouseWheelY(){
 	return mouse->wheelY;
 }
 
-short InputManager::GetGamepadAxis(const unsigned int gamepad_, const int axis_){
+short InputManager::GetGamepadAxis(const unsigned int gamepad_, const unsigned int axis_){
 	if(gamepad_ >= gamepads.size()){
 		return 0;
 	}
@@ -245,7 +245,7 @@ short InputManager::GetGamepadAxis(const unsigned int gamepad_, const int axis_)
 	return axisValue;
 }
 
-Uint8 InputManager::GetGamepadDPad(const unsigned int gamepad_, const int padIndex_){
+Uint8 InputManager::GetGamepadDPad(const unsigned int gamepad_, const unsigned int padIndex_){
 	if(gamepad_ >= gamepads.size()){
 		return SDL_HAT_CENTERED;
 	}

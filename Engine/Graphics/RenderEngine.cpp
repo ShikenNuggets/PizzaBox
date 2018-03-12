@@ -78,7 +78,7 @@ void RenderEngine::Render(){
 
 	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
-		glViewport(screenSize.x * v.x, screenSize.y * v.y, screenSize.x * v.width, screenSize.y * v.height);
+		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height));
 
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){

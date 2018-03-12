@@ -38,8 +38,8 @@ namespace Vault{
 		static int GetMouseWheelX();
 		static int GetMouseWheelY();
 
-		static short GetGamepadAxis(const unsigned int gamepad_, const int axis_);
-		static Uint8 GetGamepadDPad(const unsigned int gamepad_, const int padIndex_ = 0);
+		static short GetGamepadAxis(const unsigned int gamepad_, const unsigned int axis_);
+		static Uint8 GetGamepadDPad(const unsigned int gamepad_, const unsigned int padIndex_ = 0);
 		static bool GetGamepadButtonDown(const unsigned int gamepad_, const unsigned int button_);
 		static bool GetGamepadButtonUp(const unsigned int gamepad_, const unsigned int button_);
 		static bool GetGamepadButtonHeld(const unsigned int gamepad_, const unsigned int button_);
