@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "../Graphics/Mesh.h"
 #include "../Math/Vector3.h"
 
 namespace Vault{
@@ -11,9 +12,7 @@ namespace Vault{
 		ObjLoader();
 		~ObjLoader();
 
-		std::vector<Vector3> vertices;
-		std::vector<Vector3> normals;
-		std::vector<Vector2> uvCoords;
+		std::vector<Mesh*> meshes;
 
 		bool LoadOBJ(const std::string path_);
 	private:

@@ -20,7 +20,9 @@ bool Model::Load(){
 	}
 
 	//Get the data out of the ObjLoader and into our own mesh
-	subMesh.push_back(new Mesh(loader.vertices, loader.normals, loader.uvCoords));
+	for(Mesh* m : loader.meshes){
+		subMesh.push_back(m);
+	}
 
 	return true;
 }

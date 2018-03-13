@@ -6,15 +6,11 @@
 using namespace Vault;
 
 ObjLoader::ObjLoader(){
-	vertices = std::vector<Vector3>();
-	normals = std::vector<Vector3>();
-	uvCoords = std::vector<Vector2>();
 }
 
 ObjLoader::~ObjLoader(){
-	vertices.clear();
-	normals.clear();
-	uvCoords.clear();
+	meshes.clear();
+	meshes.shrink_to_fit();
 }
 
 //Returns true if loading was successful
@@ -24,10 +20,9 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 
 	Debug::Log("Loading OBJ file " + path_ + "...", __FILE__, __LINE__);
 
-	//Clear out the old data
-	vertices.clear();
-	normals.clear();
-	uvCoords.clear();
+	std::vector<Vector3> vertices = std::vector<Vector3>();
+	std::vector<Vector3> normals = std::vector<Vector3>();
+	std::vector<Vector2> uvCoords = std::vector<Vector2>();
 
 	/*********************************ACTUALLY LOAD THE DAMN FILE********************************************/
 
@@ -137,6 +132,11 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 				uvCoords.push_back(tc[k]);
 			}
 		}
+
+		meshes.push_back(new Mesh(vertices, normals, uvCoords));
+		vertices.clear();
+		normals.clear();
+		uvCoords.clear();
 	}
 
 	/*********************************AFTER ACTUALLY LOADING THE DAMN FILE***********************************/
