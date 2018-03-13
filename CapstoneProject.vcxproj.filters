@@ -61,6 +61,7 @@
     <ClCompile Include="Engine\Graphics\Text\TextRender.cpp" />
     <ClCompile Include="Engine\Graphics\Text\FontEngine.cpp" />
     <ClCompile Include="Engine\Graphics\Text\Font.cpp" />
+    <ClCompile Include="Engine\Graphics\ViewportRect.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Core\GameInterface.h" />
@@ -129,5 +130,6 @@
     <ClInclude Include="Engine\Graphics\Text\FontEngine.h" />
     <ClInclude Include="Engine\Graphics\Text\FontCharacter.h" />
     <ClInclude Include="Engine\Graphics\Text\Font.h" />
+    <ClInclude Include="Engine\Graphics\ViewportRect.h" />
   </ItemGroup>
 </Project>

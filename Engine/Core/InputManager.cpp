@@ -49,7 +49,9 @@ void InputManager::PollInput(){
 	keyboard->Reset();
 	mouse->Reset();
 	for(Gamepad* gp : gamepads){
-		gp->Reset();
+		if(gp != nullptr){
+			gp->Reset();
+		}
 	}
 
 	SDL_Event event;
@@ -232,8 +234,8 @@ int InputManager::GetMouseWheelY(){
 	return mouse->wheelY;
 }
 
-short InputManager::GetGamepadAxis(const unsigned int gamepad_, const int axis_){
-	if(gamepad_ >= gamepads.size()){
+short InputManager::GetGamepadAxis(const unsigned int gamepad_, const unsigned int axis_){
+	if(gamepad_ >= gamepads.size() || gamepads[gamepad_] == nullptr){
 		return 0;
 	}
 
@@ -245,8 +247,8 @@ short InputManager::GetGamepadAxis(const unsigned int gamepad_, const int axis_)
 	return axisValue;
 }
 
-Uint8 InputManager::GetGamepadDPad(const unsigned int gamepad_, const int padIndex_){
-	if(gamepad_ >= gamepads.size()){
+Uint8 InputManager::GetGamepadDPad(const unsigned int gamepad_, const unsigned int padIndex_){
+	if(gamepad_ >= gamepads.size() || gamepads[gamepad_] == nullptr){
 		return SDL_HAT_CENTERED;
 	}
 
@@ -258,7 +260,7 @@ Uint8 InputManager::GetGamepadDPad(const unsigned int gamepad_, const int padInd
 }
 
 bool InputManager::GetGamepadButtonDown(const unsigned int gamepad_, const unsigned int button_){
-	if(gamepads.size() >= gamepad_){
+	if(gamepads.size() >= gamepad_ || gamepads[gamepad_] == nullptr){
 		return false;
 	}
 
@@ -266,7 +268,7 @@ bool InputManager::GetGamepadButtonDown(const unsigned int gamepad_, const unsig
 }
 
 bool InputManager::GetGamepadButtonUp(const unsigned int gamepad_, const unsigned int button_){
-	if(gamepads.size() >= gamepad_){
+	if(gamepads.size() >= gamepad_ || gamepads[gamepad_] == nullptr){
 		return false;
 	}
 
@@ -274,7 +276,7 @@ bool InputManager::GetGamepadButtonUp(const unsigned int gamepad_, const unsigne
 }
 
 bool InputManager::GetGamepadButtonHeld(const unsigned int gamepad_, const unsigned int button_){
-	if(gamepads.size() >= gamepad_){
+	if(gamepads.size() >= gamepad_ || gamepads[gamepad_] == nullptr){
 		return false;
 	}
 
