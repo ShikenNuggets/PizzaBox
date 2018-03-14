@@ -86,7 +86,7 @@ void MeshRender::Render(Camera* camera){
 	Matrix3 normalMatrix = modelMatrix;
 	glUniformMatrix3fv(normalMatrixID, 1, GL_FALSE, normalMatrix);
 
-	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, camera->GetViewMatrix() * modelMatrix);
+	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, modelMatrix);
 
 	//Material
 	if(hasTexture){
