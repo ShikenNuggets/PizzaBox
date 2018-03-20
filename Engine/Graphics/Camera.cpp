@@ -35,9 +35,18 @@ Matrix4& Camera::GetProjectionMatrix(){
 }
 
 Matrix4 Camera::GetViewMatrix() const{
-	return MatrixMath::LookAt(gameObject->GetTransform()->GlobalPosition(),
+	Euler rot = gameObject->GetTransform()->GlobalRotation();
+
+	Matrix4 viewMatrix = Matrix4::Identity();
+	viewMatrix *= MatrixMath::Rotate(rot.x, Vector3(1.0f, 0.0f, 0.0f));
+	viewMatrix *= MatrixMath::Rotate(rot.y, Vector3(0.0f, 1.0f, 0.0f));
+	viewMatrix *= MatrixMath::Rotate(rot.z, Vector3(0.0f, 0.0f, 1.0f));
+	viewMatrix *= MatrixMath::Translate(-gameObject->GetTransform()->GlobalPosition());
+	return viewMatrix;
+
+	/*return MatrixMath::LookAt(gameObject->GetTransform()->GlobalPosition(),
 							  gameObject->GetTransform()->GlobalPosition() + gameObject->GetTransform()->GetForward(), 
-							  gameObject->GetTransform()->GetUp());
+							  gameObject->GetTransform()->GetUp());*/
 }
 
 Matrix4 Camera::GetPerspective() const{
