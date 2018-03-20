@@ -5,7 +5,7 @@
 using namespace Vault;
 
 Camera::Camera() : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
-	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(Matrix4()), renderMode(RenderMode::Perspective), viewportRect(ViewportRect::fullScreen){
+	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(perspective), renderMode(RenderMode::Perspective), viewportRect(ViewportRect::fullScreen){
 	Reset();
 }
 
@@ -44,6 +44,8 @@ Matrix4 Camera::GetViewMatrix() const{
 	viewMatrix *= MatrixMath::Translate(-gameObject->GetTransform()->GlobalPosition());
 	return viewMatrix;
 
+	//The old way
+	//This REALLY doesn't work for some reason
 	/*return MatrixMath::LookAt(gameObject->GetTransform()->GlobalPosition(),
 							  gameObject->GetTransform()->GlobalPosition() + gameObject->GetTransform()->GetForward(), 
 							  gameObject->GetTransform()->GetUp());*/

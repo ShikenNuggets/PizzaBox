@@ -12,27 +12,21 @@ Model::~Model(){
 }
 
 bool Model::Load(){
-	ObjLoader loader = ObjLoader();
-
-	if(loader.LoadOBJ(fileName) == false){
+	//Attempt to load our meshList list with the OBJ data
+	if(ObjLoader::Load(fileName, &meshList) == false){
 		Debug::LogError(fileName + " could not be loaded!", __FILE__, __LINE__);
 		return false;
-	}
-
-	//Get the data out of the ObjLoader and into our own mesh
-	for(Mesh* m : loader.meshes){
-		subMesh.push_back(m);
 	}
 
 	return true;
 }
 
 void Model::Unload(){
-	for(unsigned int i = 0; i < subMesh.size(); i++){
-		delete subMesh[i];
-		subMesh[i] = nullptr;
+	for(Mesh* mesh : meshList){
+		delete mesh;
+		mesh = nullptr;
 	}
 
-	subMesh.clear();
-	subMesh.shrink_to_fit();
+	meshList.clear();
+	meshList.shrink_to_fit();
 }

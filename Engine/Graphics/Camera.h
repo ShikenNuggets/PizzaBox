@@ -33,7 +33,8 @@ namespace Vault{
 		void SetRenderMode(const RenderMode switchMode);
 		void SetViewportRect(const ViewportRect& vr_);
 	private:
-		Matrix4 projectionMatrix, perspective, orthographic;
+		Matrix4 perspective, orthographic;
+		Matrix4& projectionMatrix;
 		//Frustum
 		GLfloat fieldOfView, nearPlane, farPlane;
 

@@ -110,7 +110,7 @@ void MeshRender::Render(Camera* camera){
 	glUniform4fv(lightDiffuseID, 1, lightDiffuse);
 	glUniform4fv(lightSpecularID, 1, lightSpecular);
 
-	for(Mesh* mesh : model->subMesh){
+	for(Mesh* mesh : model->meshList){
 		mesh->Render();
 	}
 }

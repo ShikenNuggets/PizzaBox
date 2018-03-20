@@ -5,16 +5,8 @@
 
 using namespace Vault;
 
-ObjLoader::ObjLoader(){
-}
-
-ObjLoader::~ObjLoader(){
-	meshes.clear();
-	meshes.shrink_to_fit();
-}
-
 //Returns true if loading was successful
-bool ObjLoader::LoadOBJ(const std::string path_){
+bool ObjLoader::Load(const std::string path_, std::vector<Mesh*>* meshList_){
 	//Make sure we got an actual file path
 	_ASSERT(!path_.empty());
 
@@ -24,7 +16,7 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 	std::vector<Vector3> normals = std::vector<Vector3>();
 	std::vector<Vector2> uvCoords = std::vector<Vector2>();
 
-	/*********************************ACTUALLY LOAD THE DAMN FILE********************************************/
+	/*********************************ACTUALLY LOAD THE FILE********************************************/
 
 	//Create the variables we need to get the data out of TinyOBJ
 	tinyobj::attrib_t attrib;
@@ -36,10 +28,6 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 		Debug::LogError(path_ + " could not be loaded! TinyOBJ Error: " + err, __FILE__, __LINE__);
 		return false;
 	}
-
-	//Use this to print out any TinyObj Messages
-	//I have this commented out because TinyOBJ gets annoyed about missing material files
-	//Debug::Log("TinyOBJ: " + err);
 
 	for(unsigned int s = 0; s < shapes.size(); s++){
 		for(unsigned int f = 0; f < shapes[s].mesh.indices.size() / 3; f++){
@@ -71,7 +59,7 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 				v[2].y = attrib.vertices[3 * f2 + 1];
 				v[2].z = attrib.vertices[3 * f2 + 2];
 			}else{
-				//If there are no vertices, then... wut
+				//There must be vertices
 				_ASSERT(attrib.vertices.size() > 0);
 			}
 
@@ -99,7 +87,7 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 				n[2].z = attrib.normals[3 * f2 + 2];
 			}else{
 				//If there are no normals then we'll calculate them ourselves
-				//This isn't as accurate as getting them from the model data, but it gets the job done
+				//This isn't perfectly accurate, but it gets the job done
 				n[0] = n[1] = n[2] = CalculateNormal(v[0], v[1], v[2]);
 			}
 
@@ -133,25 +121,19 @@ bool ObjLoader::LoadOBJ(const std::string path_){
 			}
 		}
 
-		meshes.push_back(new Mesh(vertices, normals, uvCoords));
-		vertices.clear();
-		normals.clear();
-		uvCoords.clear();
+		//Push all out data into a mesh and into the mesh list
+		meshList_->push_back(new Mesh(vertices, normals, uvCoords));
 	}
 
-	/*********************************AFTER ACTUALLY LOADING THE DAMN FILE***********************************/
+	/*********************************AFTER ACTUALLY LOADING THE FILE***********************************/
 
-	//We won't be adding anything else to these for now, so we can shrink them to potentially save a bit of memory
-	vertices.shrink_to_fit();
-	normals.shrink_to_fit();
-	uvCoords.shrink_to_fit();
+	//We won't be adding anything else to this, so we can shrink the capacity to potentially save a bit of memory
+	meshList_->shrink_to_fit();
 
 	//File loading was successful
 	return true;
 }
 
 Vector3 ObjLoader::CalculateNormal(const Vector3& v1, const Vector3& v2, const Vector3& v3){
-	const Vector3 va = v1 - v2;
-	const Vector3 vb = v1 - v3;
-	return Vector3::Cross(va, vb).Normalized();
+	return Vector3::Cross((v1 - v2), (v1 - v3)).Normalized();
 }

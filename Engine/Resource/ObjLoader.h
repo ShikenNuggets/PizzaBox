@@ -9,12 +9,7 @@
 namespace Vault{
 	class ObjLoader{
 	public:
-		ObjLoader();
-		~ObjLoader();
-
-		std::vector<Mesh*> meshes;
-
-		bool LoadOBJ(const std::string path_);
+		static bool Load(const std::string path_, std::vector<Mesh*>* meshList_);
 	private:
 		static Vector3 CalculateNormal(const Vector3& v0, const Vector3& v1, const Vector3& v2);
 	};

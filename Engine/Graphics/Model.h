@@ -10,7 +10,7 @@ namespace Vault{
 		explicit Model(const std::string filePath_);
 		~Model();
 
-		std::vector<Mesh*> subMesh;
+		std::vector<Mesh*> meshList;
 
 		bool Load() override;
 		void Unload() override;
