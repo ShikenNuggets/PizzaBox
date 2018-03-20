@@ -84,8 +84,6 @@ void TextRender::Render(Camera* camera_){
 	float x = gameObject->GetTransform()->GetPosition().x;
 	float y = gameObject->GetTransform()->GetPosition().y;
 
-	const std::string text = std::string("This is a test");
-
 	//Activate corresponding render state	
 	textShader->Use();
 	glUniform3fv(glGetUniformLocation(textShader->Program(), "textColor"), 1, color);
