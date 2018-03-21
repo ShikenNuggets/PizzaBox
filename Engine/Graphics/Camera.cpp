@@ -35,11 +35,11 @@ Matrix4& Camera::GetProjectionMatrix(){
 }
 
 Matrix4 Camera::GetViewMatrix() const{
-	Euler rot = gameObject->GetTransform()->GlobalRotation();
+	Euler rot = -gameObject->GetTransform()->GlobalRotation();
 
 	Matrix4 viewMatrix = Matrix4::Identity();
-	viewMatrix *= MatrixMath::Rotate(rot.x, Vector3(1.0f, 0.0f, 0.0f));
 	viewMatrix *= MatrixMath::Rotate(rot.y, Vector3(0.0f, 1.0f, 0.0f));
+	viewMatrix *= MatrixMath::Rotate(rot.x, Vector3(1.0f, 0.0f, 0.0f));
 	viewMatrix *= MatrixMath::Rotate(rot.z, Vector3(0.0f, 0.0f, 1.0f));
 	viewMatrix *= MatrixMath::Translate(-gameObject->GetTransform()->GlobalPosition());
 	return viewMatrix;
