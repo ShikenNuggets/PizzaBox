@@ -15,8 +15,13 @@ void CharacterController::Update(const float deltaTime_){
 	float moveX = Vault::InputManager::GetAxis("Horizontal");
 	float moveY = Vault::InputManager::GetAxis("Vertical");
 	float moveZ = Vault::InputManager::GetAxis("Depth");
-	Vault::Vector3 moveAxis = Vault::Vector3(15.0f * moveX, 15.0f * moveY, 15.0f * moveZ) * deltaTime_;
-	gameObject->GetTransform()->SetPosition(currentPosition + moveAxis);
+	
+	gameObject->GetTransform()->Translate(gameObject->GetTransform()->GetRight() * 15.0f * moveX * deltaTime_);
+	gameObject->GetTransform()->Translate(gameObject->GetTransform()->GetUp() * 15.0f * moveY * deltaTime_);
+	gameObject->GetTransform()->Translate(gameObject->GetTransform()->GetForward() * -15.0f * moveZ * deltaTime_);
+
+	//Vault::Vector3 moveAxis = Vault::Vector3(15.0f * moveX, 15.0f * moveY, 15.0f * moveZ) * deltaTime_;
+	//gameObject->GetTransform()->SetPosition(currentPosition + moveAxis);
 
 	//----------------------------------------------------------------------------------//
 
@@ -31,7 +36,7 @@ void CharacterController::Update(const float deltaTime_){
 	float rotateY = Vault::InputManager::GetAxis("RotateY");
 	float rotateZ = Vault::InputManager::GetAxis("RotateZ");
 	Vault::Euler rotateAxis = Vault::Euler(90.0f * rotateX, 90.0f * rotateY, 90.0f * rotateZ) * deltaTime_;
-	gameObject->GetTransform()->SetRotation(currentRotation + rotateAxis);
+	gameObject->GetTransform()->Rotate(rotateAxis);
 
 	//----------------------------------------------------------------------------------//
 
