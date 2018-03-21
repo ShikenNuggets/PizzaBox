@@ -41,10 +41,12 @@ void Transform::Translate(const Vector3& translation_){
 
 void Transform::Rotate(const Euler& rotation_){
 	localRotation += rotation_;
+	CalculateDirectionVectors();
 }
 
 void Transform::Rotate(const Matrix3& rotation_){
 	localRotation += rotation_.ToEuler();
+	CalculateDirectionVectors();
 }
 
 Vector3 Transform::GlobalPosition() const{
