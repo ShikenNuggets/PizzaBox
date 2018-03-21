@@ -24,12 +24,16 @@ bool DefaultScene::Initialize(){
 	mainCamera->AddComponent(new Vault::Camera());
 	mainCamera->AddComponent(new Vault::AudioListener());
 	mainCamera->GetComponent<Vault::Camera>()->SetRenderMode(Vault::Camera::RenderMode::Perspective);
+	mainCamera->AddComponent(new CharacterController());
+	//mainCamera->AddComponent(new TrackballControlled());
+
 
 	Vault::GameObject* skull = new Vault::GameObject();
-	gameObjectList.push_back(skull);
-	skull->GetTransform()->SetPosition(0.0f, 0.0f, 52.0f);
+	//gameObjectList.push_back(skull);
+	mainCamera->AddChild(skull);
+	skull->GetTransform()->SetPosition(0.0f, 0.0f, -20.0f);
 	skull->AddComponent(new Vault::MeshRender("SkullModel", "SkullTexture"));
-	skull->AddComponent(new CharacterController());
+	//skull->AddComponent(new CharacterController());
 	skull->AddComponent(new TrackballControlled());
 
 		Vault::GameObject* leftEye = new Vault::GameObject();

@@ -92,6 +92,11 @@ bool Game::Initialize(){
 	print->SetGamepadInput(0, 3);
 	Vault::InputManager::AddButton("Print", print);
 
+	Vault::Button* Die = new Vault::Button();
+	Die->SetKeyInput(SDLK_ESCAPE);
+	Die->SetGamepadInput(0, 7);
+	Vault::InputManager::AddButton("Exit", Die);
+
 	//Add scenes to the SceneManager
 	Vault::SceneManager::AddScene(new DefaultScene());
 

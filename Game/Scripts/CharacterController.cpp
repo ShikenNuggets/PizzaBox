@@ -3,6 +3,7 @@
 #include "../../Engine/Tools/Debug.h"
 #include "../../Engine/Object/GameObject.h"
 #include "../../Engine/Core/InputManager.h"
+#include "../../Engine/Core/GameManager.h"
 
 using namespace GamePackage;
 
@@ -59,6 +60,9 @@ void CharacterController::Update(const float deltaTime_){
 		Vault::Debug::Log("Right: " + gameObject->GetTransform()->GetRight().ToString());
 		Vault::Debug::Log("Up: " + gameObject->GetTransform()->GetUp().ToString());
 		Vault::Debug::Log("--------------------------------------------");
+	}
+	if (Vault::InputManager::GetButtonDown("Exit")) {
+		Vault::GameManager::Stop();
 	}
 }
 
