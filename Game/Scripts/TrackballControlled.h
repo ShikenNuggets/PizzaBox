@@ -1,7 +1,7 @@
 #ifndef TRACKBALL_CONTROLLED_H
 #define TRACKBALL_CONTROLLED_H
 
-#include "../../Engine/Core/Window.h"
+#include "../../Engine/Core/ScreenCoordinate.h"
 #include "../../Engine/Script/Script.h"
 #include "../../Engine/Input/Trackball.h"
 

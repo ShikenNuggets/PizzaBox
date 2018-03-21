@@ -28,7 +28,7 @@ void Trackball::OnMouseMove(const ScreenCoordinate& mousePos){
 	const Vector3 rotAxis = Vector3::Cross(startVector, endVector);
 
 	if((rotAxis.x > VaultMath::NearZero() || rotAxis.x < -VaultMath::NearZero()) && (rotAxis.y > VaultMath::NearZero() || rotAxis.y < -VaultMath::NearZero()) && (rotAxis.z > VaultMath::NearZero() || rotAxis.z < -VaultMath::NearZero())){
-		mouseRotationMatrix = MatrixMath::Rotate(angle, rotAxis) * mouseRotationMatrix;
+		mouseRotationMatrix = MatrixMath::Rotate(angle, rotAxis);
 	}
 
 	startVector = endVector;
