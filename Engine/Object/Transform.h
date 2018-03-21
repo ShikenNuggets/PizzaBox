@@ -16,6 +16,10 @@ namespace Vault{
 
 		Matrix4 GetTransformation() const;
 
+		void Translate(const Vector3& translation_);
+		void Rotate(const Euler& rotation_);
+		void Rotate(const Matrix3& rotation_);
+
 		Vector3 GlobalPosition() const;
 		Euler GlobalRotation() const;
 		Vector3 GlobalScale() const;

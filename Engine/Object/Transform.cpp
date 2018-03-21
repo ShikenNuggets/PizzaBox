@@ -35,6 +35,18 @@ Matrix4 Transform::GetTransformation() const{
 	}
 }
 
+void Transform::Translate(const Vector3& translation_){
+	localPosition += translation_;
+}
+
+void Transform::Rotate(const Euler& rotation_){
+	localRotation += rotation_;
+}
+
+void Transform::Rotate(const Matrix3& rotation_){
+	localRotation += rotation_.ToEuler();
+}
+
 Vector3 Transform::GlobalPosition() const{
 	if(parent == nullptr){
 		return localPosition;
