@@ -114,3 +114,11 @@ void MeshRender::Render(Camera* camera){
 		mesh->Render();
 	}
 }
+
+Material* MeshRender::GetMaterial() const{
+	return material;
+}
+
+void MeshRender::SetMaterial(Material* material_){
+	material = material_;
+}

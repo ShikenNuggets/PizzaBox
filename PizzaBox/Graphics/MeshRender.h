@@ -18,6 +18,9 @@ namespace PizzaBox{
 
 		void Render(Camera* camera);
 
+		Material* GetMaterial() const;
+		void SetMaterial(Material* material_);
+
 	private:
 		bool hasTexture;
 		std::string modelName;
