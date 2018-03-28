@@ -1,10 +1,10 @@
 #ifndef DEFAULT_SCENE_H
 #define DEFAULT_SCENE_H
 
-#include "../Engine/Core/Scene.h"
+#include <Core/Scene.h>
 
 namespace GamePackage {
-	class DefaultScene : public Vault::Scene{
+	class DefaultScene : public PizzaBox::Scene{
 	public:
 		DefaultScene();
 		~DefaultScene();

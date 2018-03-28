@@ -1,10 +1,10 @@
 #ifndef CHARACTER_CONTROLLER_H
 #define CHARACTER_CONTROLLER_H
 
-#include "../../Engine/Script/Script.h"
+#include <Script/Script.h>
 
 namespace GamePackage{
-	class CharacterController : public Vault::Script{
+	class CharacterController : public PizzaBox::Script{
 		void OnStart() override;
 		void Update(const float deltaTime_) override;
 		void OnDestroy() override;

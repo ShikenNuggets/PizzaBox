@@ -1,10 +1,10 @@
 #ifndef TESTING_H
 #define TESTING_H
 
-#include "../../Engine/Script/Script.h"
+#include <Script/Script.h>
 
 namespace GamePackage {
-	class Testing : public Vault::Script {
+	class Testing : public PizzaBox::Script {
 		void Update(const float deltaTime_) override;
 	};
 }
