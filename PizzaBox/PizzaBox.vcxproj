@@ -135,7 +135,7 @@
     </Link>
     <Lib>
       <AdditionalLibraryDirectories>$(SolutionDir)\SDK\freetype\win32;$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x86;$(SolutionDir)\SDL\SDL2_image-2.0.1\lib\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;freetype271.lib;freetype271MT.lib;</AdditionalDependencies>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;fmod_vc.lib;fmodstudio_vc.lib;freetype271.lib;freetype271MT.lib</AdditionalDependencies>
     </Lib>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -155,7 +155,7 @@
     </Link>
     <Lib>
       <AdditionalLibraryDirectories>$(SolutionDir)\SDK\freetype\win64;$(SolutionDir)\SDK\FMOD\studio\lib;$(SolutionDir)\SDK\FMOD\lowlevel\lib;$(SolutionDir)\SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)\SDK\SDL2-2.0.5\lib\x64;$(SolutionDir)\SDL\SDL2_image-2.0.1\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;freetype271.lib;freetype271MT.lib;fmod_vc.lib;fmodstudio_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;freetype271.lib;freetype271MT.lib;fmod64_vc.lib;fmodstudio64_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>

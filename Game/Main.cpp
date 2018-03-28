@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include <VaultEngine/Core/GameManager.h>
+#include <Core/GameManager.h>
 #include "Game.h"
 
 int main(int argc, char* argv[]){
