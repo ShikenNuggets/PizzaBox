@@ -1,0 +1,153 @@
+#ifndef GAME_OBJECT_H
+#define GAME_OBJECT_H
+
+#include <vector>
+
+#include "Transform.h"
+#include "Component.h"
+#include "../Tools/Debug.h"
+
+namespace PizzaBox{
+	class GameObject{
+	public:
+		GameObject();
+		virtual ~GameObject();
+
+		bool Initialize();
+		void Destroy();
+
+		void AddChild(GameObject* child_);
+		void AddComponent(Component* component_);
+
+		Transform* GetTransform();
+		GameObject* GetChild(const unsigned int index);
+
+		template <class T> T* GetComponent(){
+			T* comp = nullptr;
+
+			//Check every component on this object
+			for(Component* c : components){
+				//Cast this Component* to a T* (whatever type of component you're looking for)
+				comp = dynamic_cast<T*>(c);
+				//If the cast was successful (did not return nullptr), then we have that type of component, so return it
+				if(comp != nullptr){
+					return comp;
+				}
+			}
+
+			//If no component of this type was found, return nullptr
+			return nullptr;
+		}
+
+		template <class T> std::vector<T*> GetComponents(){
+			std::vector<T*> compList = std::vector<T*>();
+
+			for(Component* c : components){
+				T* comp = dynamic_cast<T*>(c);
+				if(comp != nullptr){
+					compList.push_back(comp);
+				}
+			}
+
+			return compList;
+		}
+
+		template <class T> T* GetComponentInChildren(){
+			T* comp = nullptr;
+
+			//Check all children of this GameObject
+			for(GameObject* go : children){
+				//If the current checked object has this component, return it
+				comp = go->GetComponent<T>();
+				if(comp != nullptr){
+					return comp;
+				}
+
+				//If not, check the children of this child for the component
+				comp = go->GetComponentInChildren<T>();
+				if(comp != nullptr){
+					return comp;
+				}
+			}
+
+			//If no component of this type was found, return nullptr
+			return nullptr;
+		}
+
+		template <class T> std::vector<T*> GetComponentsInChildren(){
+			std::vector<T*> tmpList = std::vector<T*>();
+			std::vector<T*> compList = std::vector<T*>();
+
+			//Check all children of this object
+			for(GameObject* go : children){
+				//Add all the T*'s this child has to the list
+				tmpList = go->GetComponents<T>();
+				for(T* comp : tmpList){
+					compList.push_back(comp);
+				}
+
+				//Get all the components from the children of this object and add them to the list
+				std::vector<T*> c = go->GetComponentsInChildren<T>();
+				for(T* t : c){
+					compList.push_back(t);
+				}
+			}
+
+			return compList;
+		}
+
+		template <class T> std::vector<T*> GetComponentsInFamily(){
+			//Get the list of any T*'s that the parent has
+			std::vector<T*> compList = GetComponents<T>();
+
+			//Get all the components on all child objects
+			std::vector<T*> chList = GetComponentsInChildren<T>();
+			for(T* t : chList){
+				compList.push_back(t);
+			}
+
+			return compList;
+		}
+
+		template <class T> void RemoveComponent(){
+			T* comp = nullptr;
+
+			for(unsigned int i = 0; i < components.size(); i++){
+				comp = dynamic_cast<T*>(components[i]);
+				if(comp != nullptr){
+					//Destroy and delete the component, then set it to nullptr
+					components[i]->Destroy();
+					delete components[i];
+					components[i] = nullptr;
+					break;
+				}
+			}
+
+			//Remove all nullptrs from the component list
+			std::remove(components.begin(), components.end(), nullptr);
+		}
+
+		template <class T> void RemoveComponents(){
+			for(unsigned int i = 0; i < components.size(); i++){
+				T* comp = dynamic_cast<T*>(components[i]);
+				if(comp != nullptr){
+					//Destroy and delete the components, then set it to nullptr
+					components[i]->Destroy();
+					delete components[i];
+					components[i] = nullptr;
+				}
+			}
+
+			//Remove all nullptrs from the component list
+			std::remove(components.begin(), components.end(), nullptr);
+		}
+
+	protected:
+		Transform* transform;
+		std::vector<GameObject*> children;
+		std::vector<Component*> components;
+		bool hasInitialized;
+	};
+}
+
+#endif //!GAME_OBJECT_H

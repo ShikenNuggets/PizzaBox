@@ -1,0 +1,116 @@
+#include "MeshRender.h"
+
+#include "RenderEngine.h"
+#include "../Math/Matrix3.h"
+#include "../Tools/Debug.h"
+#include "../Resource/ResourceManager.h"
+#include "Color.h"
+
+using namespace PizzaBox;
+
+MeshRender::MeshRender(std::string modelName_, std::string textureName_, std::string specularName_) : Component(), hasTexture(true), modelName(modelName_), textureName(textureName_), specularName(specularName_){
+	if(textureName.empty()){
+		hasTexture = false;
+	}
+
+	if(specularName.empty()){
+		specularName = textureName;
+	}
+}
+
+MeshRender::~MeshRender(){
+}
+
+bool MeshRender::Initialize(GameObject* go_){
+	//Makes sure the GameObject is a valid pointer
+	_ASSERT(go_ != nullptr);
+
+	gameObject = go_;
+
+	model = ResourceManager::LoadResource<Model>(modelName);
+	if(model == nullptr){
+		Debug::LogError("Model was not loaded correctly", __FILE__, __LINE__);
+		return false;
+	}
+
+	if(hasTexture){
+		material = new Material(textureName, specularName, 32);
+		if(material->Initialize() == false){
+			Debug::LogError("Material could not be initialized!", __FILE__, __LINE__);
+			return false;
+		}
+	}
+
+	return true;
+}
+
+void MeshRender::Destroy(){
+	if(model != nullptr){
+		ResourceManager::UnloadResource(modelName);
+		model = nullptr;
+	}
+
+	if(hasTexture && material != nullptr){
+		material->Destroy();
+		delete material;
+		material = nullptr;
+	}
+
+	gameObject = nullptr;
+}
+
+void MeshRender::Render(Camera* camera){
+	//Make sure we're getting a valid Shader and Camera pointer
+	_ASSERT(camera != nullptr);
+	//Make sure we have a model to render
+	_ASSERT(model != nullptr);
+
+	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
+	//Get the locations of the uniforms
+	GLuint projectionMatrixID = glGetUniformLocation(material->GetShader()->Program(), "projectionMatrix");
+	GLuint viewMatrixID = glGetUniformLocation(material->GetShader()->Program(), "viewMatrix");
+	GLuint modelMatrixID = glGetUniformLocation(material->GetShader()->Program(), "modelMatrix");
+	GLuint normalMatrixID = glGetUniformLocation(material->GetShader()->Program(), "normalMatrix");
+	//LIGHT
+	GLuint lightPosID = glGetUniformLocation(material->GetShader()->Program(), "light.position");
+	GLuint lightAmbientID = glGetUniformLocation(material->GetShader()->Program(), "light.ambient");
+	GLuint lightDiffuseID = glGetUniformLocation(material->GetShader()->Program(), "light.diffuse");
+	GLuint lightSpecularID = glGetUniformLocation(material->GetShader()->Program(), "light.specular");
+	//MATERIAL
+	GLuint materialShininessID = glGetUniformLocation(material->GetShader()->Program(), "material.shininess");
+
+	material->GetShader()->Use();
+
+	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, camera->GetProjectionMatrix());
+	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, camera->GetViewMatrix());
+	Matrix3 normalMatrix = modelMatrix;
+	glUniformMatrix3fv(normalMatrixID, 1, GL_FALSE, normalMatrix);
+
+	glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, modelMatrix);
+
+	//Material
+	if(hasTexture){
+		glEnable(GL_TEXTURE_2D);
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, material->GetDiffuseMap()->TextureID());
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, material->GetSpecularMap()->TextureID());
+		glDisable(GL_TEXTURE_2D);
+
+		glUniform1fv(materialShininessID, 1, material->GetShininess());
+	}
+
+	//Light
+	Vector3 lightPos = Vector3(0.0f, 15.0f, 20.0f);
+	Color lightAmbient = Color(0.3f, 0.3f, 0.3f);
+	Color lightDiffuse = Color(0.8f, 0.8f, 0.8f);
+	Color lightSpecular = Color(1.0f, 1.0f, 1.0f);
+	glUniform3fv(lightPosID, 1, lightPos);
+	glUniform4fv(lightAmbientID, 1, lightAmbient);
+	glUniform4fv(lightDiffuseID, 1, lightDiffuse);
+	glUniform4fv(lightSpecularID, 1, lightSpecular);
+
+	for(Mesh* mesh : model->meshList){
+		mesh->Render();
+	}
+}

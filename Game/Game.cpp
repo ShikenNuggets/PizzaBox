@@ -1,13 +1,13 @@
 #include "Game.h"
 #include "DefaultScene.h"
 
-#include "../Engine/Resource/ResourceManager.h"
-#include "../Engine/Core/SceneManager.h"
-#include "../Engine/Graphics/Model.h"
-#include "../Engine/Graphics/Text/Font.h"
-#include "../Engine/Graphics/Texture.h"
-#include "../Engine/Core/InputManager.h"
-#include "../Engine/Graphics/Shader.h"
+#include <Resource/ResourceManager.h>
+#include <Core/SceneManager.h>
+#include <Graphics/Model.h>
+#include <Graphics/Text/Font.h>
+#include <Graphics/Texture.h>
+#include <Core/InputManager.h>
+#include <Graphics/Shader.h>
 
 using namespace GamePackage;
 
@@ -20,85 +20,85 @@ Game::~Game(){
 bool Game::Initialize(){
 	//Add resources to the ResourceManager
 	//Shaders
-	Vault::ResourceManager::AddResource("DefaultShader", new Vault::Shader("Resources/Shaders/textureVert.glsl", "Resources/Shaders/textureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
-	Vault::ResourceManager::AddResource("TextShader", new Vault::Shader("Resources/Shaders/fontVert.glsl", "Resources/Shaders/fontFrag.glsl", 1, 0, "vertex"));
+	PizzaBox::ResourceManager::AddResource("DefaultShader", new PizzaBox::Shader("Resources/Shaders/textureVert.glsl", "Resources/Shaders/textureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
+	PizzaBox::ResourceManager::AddResource("TextShader", new PizzaBox::Shader("Resources/Shaders/fontVert.glsl", "Resources/Shaders/fontFrag.glsl", 1, 0, "vertex"));
 	
 	//Textures 
-	Vault::ResourceManager::AddResource("DefaultTexture", new Vault::Texture("Resources/Images/DefaultTexture.jpg"));
-	Vault::ResourceManager::AddResource("SkullTexture", new Vault::Texture("Resources/Images/skull_texture.jpg"));
-	Vault::ResourceManager::AddResource("EarthTexture", new Vault::Texture("Resources/Images/earthclouds.jpg"));
-	Vault::ResourceManager::AddResource("EyeTexture", new Vault::Texture("Resources/Images/eyeball.jpg"));
+	PizzaBox::ResourceManager::AddResource("DefaultTexture", new PizzaBox::Texture("Resources/Images/DefaultTexture.jpg"));
+	PizzaBox::ResourceManager::AddResource("SkullTexture", new PizzaBox::Texture("Resources/Images/skull_texture.jpg"));
+	PizzaBox::ResourceManager::AddResource("EarthTexture", new PizzaBox::Texture("Resources/Images/earthclouds.jpg"));
+	PizzaBox::ResourceManager::AddResource("EyeTexture", new PizzaBox::Texture("Resources/Images/eyeball.jpg"));
 	
 	//Models
-	Vault::ResourceManager::AddResource("SkullModel", new Vault::Model("Resources/Models/skull.obj"));
-	Vault::ResourceManager::AddResource("CubeModel", new Vault::Model("Resources/Models/cube.obj"));
-	Vault::ResourceManager::AddResource("SphereModel", new Vault::Model("Resources/Models/sphere.obj"));
+	PizzaBox::ResourceManager::AddResource("SkullModel", new PizzaBox::Model("Resources/Models/skull.obj"));
+	PizzaBox::ResourceManager::AddResource("CubeModel", new PizzaBox::Model("Resources/Models/cube.obj"));
+	PizzaBox::ResourceManager::AddResource("SphereModel", new PizzaBox::Model("Resources/Models/sphere.obj"));
 
 	//Fonts
-	Vault::ResourceManager::AddResource("ArialFont", new Vault::Font("Resources/Fonts/arial.ttf"));
+	PizzaBox::ResourceManager::AddResource("ArialFont", new PizzaBox::Font("Resources/Fonts/arial.ttf"));
 
 	//Inputs
-	Vault::Axis* horizontal = new Vault::Axis();
+	PizzaBox::Axis* horizontal = new PizzaBox::Axis();
 	horizontal->SetKeyInput(SDLK_d, SDLK_a);
 	horizontal->SetGamepadAxis(0, 0);
-	Vault::InputManager::AddAxis("Horizontal", horizontal);
+	PizzaBox::InputManager::AddAxis("Horizontal", horizontal);
 
-	Vault::Axis* vertical = new Vault::Axis();
+	PizzaBox::Axis* vertical = new PizzaBox::Axis();
 	vertical->SetKeyInput(SDLK_x, SDLK_z);
-	vertical->SetGamepadPad(0, Vault::Axis::AxisType::Y);
-	Vault::InputManager::AddAxis("Vertical", vertical);
+	vertical->SetGamepadPad(0, PizzaBox::Axis::AxisType::Y);
+	PizzaBox::InputManager::AddAxis("Vertical", vertical);
 
-	Vault::Axis* depthMove = new Vault::Axis();
+	PizzaBox::Axis* depthMove = new PizzaBox::Axis();
 	depthMove->SetKeyInput(SDLK_s, SDLK_w);
 	depthMove->SetGamepadAxis(0, 1);
-	Vault::InputManager::AddAxis("Depth", depthMove);
+	PizzaBox::InputManager::AddAxis("Depth", depthMove);
 
-	Vault::Axis* scale = new Vault::Axis();
+	PizzaBox::Axis* scale = new PizzaBox::Axis();
 	scale->SetKeyInput(SDLK_h, SDLK_j);
-	scale->SetGamepadPad(0, Vault::Axis::AxisType::X);
-	Vault::InputManager::AddAxis("Scale", scale);
+	scale->SetGamepadPad(0, PizzaBox::Axis::AxisType::X);
+	PizzaBox::InputManager::AddAxis("Scale", scale);
 
-	Vault::Axis* rotateX = new Vault::Axis();
+	PizzaBox::Axis* rotateX = new PizzaBox::Axis();
 	rotateX->SetKeyInput(SDLK_k, SDLK_l);
 	rotateX->SetGamepadAxis(0, 4);
-	Vault::InputManager::AddAxis("RotateX", rotateX);
+	PizzaBox::InputManager::AddAxis("RotateX", rotateX);
 
-	Vault::Axis* rotateY = new Vault::Axis();
+	PizzaBox::Axis* rotateY = new PizzaBox::Axis();
 	rotateY->SetKeyInput(SDLK_q, SDLK_e);
 	rotateY->SetGamepadAxis(0, 3);
-	Vault::InputManager::AddAxis("RotateY", rotateY);
+	PizzaBox::InputManager::AddAxis("RotateY", rotateY);
 
-	Vault::Axis* rotateZ = new Vault::Axis();
+	PizzaBox::Axis* rotateZ = new PizzaBox::Axis();
 	rotateZ->SetKeyInput(SDLK_m, SDLK_n);
-	Vault::InputManager::AddAxis("RotateZ", rotateZ);
+	PizzaBox::InputManager::AddAxis("RotateZ", rotateZ);
 
-	Vault::Button* resetPos = new Vault::Button();
+	PizzaBox::Button* resetPos = new PizzaBox::Button();
 	resetPos->SetKeyInput(SDLK_o);
 	resetPos->SetGamepadInput(0, 0);
-	Vault::InputManager::AddButton("ResetPos", resetPos);
+	PizzaBox::InputManager::AddButton("ResetPos", resetPos);
 
-	Vault::Button* resetRot = new Vault::Button();
+	PizzaBox::Button* resetRot = new PizzaBox::Button();
 	resetRot->SetKeyInput(SDLK_p);
 	resetRot->SetGamepadInput(0, 1);
-	Vault::InputManager::AddButton("ResetRot", resetRot);
+	PizzaBox::InputManager::AddButton("ResetRot", resetRot);
 
-	Vault::Button* resetScale = new Vault::Button();
+	PizzaBox::Button* resetScale = new PizzaBox::Button();
 	resetScale->SetKeyInput(SDLK_i);
 	resetScale->SetGamepadInput(0, 2);
-	Vault::InputManager::AddButton("ResetScale", resetScale);
+	PizzaBox::InputManager::AddButton("ResetScale", resetScale);
 
-	Vault::Button* print = new Vault::Button();
+	PizzaBox::Button* print = new PizzaBox::Button();
 	print->SetKeyInput(SDLK_f);
 	print->SetGamepadInput(0, 3);
-	Vault::InputManager::AddButton("Print", print);
+	PizzaBox::InputManager::AddButton("Print", print);
 
-	Vault::Button* Die = new Vault::Button();
+	PizzaBox::Button* Die = new PizzaBox::Button();
 	Die->SetKeyInput(SDLK_ESCAPE);
 	Die->SetGamepadInput(0, 7);
-	Vault::InputManager::AddButton("Exit", Die);
+	PizzaBox::InputManager::AddButton("Exit", Die);
 
 	//Add scenes to the SceneManager
-	Vault::SceneManager::AddScene(new DefaultScene());
+	PizzaBox::SceneManager::AddScene(new DefaultScene());
 
 	//Other things that will happen here (no particular order)
 	//Load configuration files

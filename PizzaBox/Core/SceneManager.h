@@ -1,0 +1,34 @@
+#ifndef SCENE_MANAGER_H
+#define SCENE_MANAGER_H
+
+#include <vector>
+
+#include "Scene.h"
+
+namespace PizzaBox{
+	class SceneManager{
+	public:
+		static bool Initialize();
+		static void Destroy();
+
+		static void AddScene(Scene* newScene_);
+		static bool LoadInitialScene();
+		static bool LoadScene(const unsigned int sceneIndex_);
+		static Scene* CurrentScene();
+
+		static bool TestLoadingAllScenes();
+	private:
+		//Delete unwanted compiler-generated constructors, destructors and assignment operators
+		SceneManager() = delete;
+		SceneManager(const SceneManager&) = delete;
+		SceneManager(SceneManager&&) = delete;
+		SceneManager& operator=(const SceneManager&) = delete;
+		SceneManager& operator=(SceneManager&&) = delete;
+		~SceneManager() = delete;
+
+		static std::vector<Scene*> sceneList;
+		static int currentSceneIndex;
+	};
+}
+
+#endif //!SCENE_MANAGER_H

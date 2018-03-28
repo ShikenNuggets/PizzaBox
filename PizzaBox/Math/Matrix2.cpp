@@ -1,0 +1,129 @@
+#include "Matrix2.h"
+
+#include "VaultMath.h"
+#include "../Tools/Debug.h"
+
+using namespace PizzaBox;
+
+Matrix2::Matrix2(){
+	*this = Identity();
+}
+
+Matrix2::Matrix2(const float x1, const float x2, const float y1, const float y2){
+	m[0] = x1;
+	m[1] = x2;
+	m[2] = y1;
+	m[3] = y2;
+}
+
+Matrix2::Matrix2(const float fillValue){
+	for(unsigned int i = 0; i < 4; i++){
+		m[i] = fillValue;
+	}
+}
+
+Matrix2::~Matrix2(){
+}
+
+const float Matrix2::operator [](const int i) const{
+	_ASSERT(i > 0 || i < 4);
+	return m[i];
+}
+
+float& Matrix2::operator [](const int i){
+	_ASSERT(i > 0 || i < 4);
+	return m[i];
+}
+
+Matrix2 Matrix2::operator +(const Matrix2& m_) const{
+	Matrix2 result = Matrix2(0.0f);
+	for(unsigned int i = 0; i < 4; i++){
+		result[i] = m[i] + m_[i];
+	}
+
+	return result;
+}
+
+Matrix2 Matrix2::operator -(const Matrix2& m_) const{
+	Matrix2 result = Matrix2(0.0f);
+	for(unsigned int i = 0; i < 4; i++){
+		result[i] = m[i] - m_[i];
+	}
+
+	return result;
+}
+
+Matrix2 Matrix2::operator *(const float s) const{
+	return Matrix2(m[0] * s, m[1] * s, m[2] * s, m[3] * s);
+}
+
+Matrix2 Matrix2::operator *(const Matrix2& m_) const{
+	Matrix2 result = Matrix2(0.0f);
+	result[0] = (m[0] * m_[0]) + (m[2] * m_[1]);
+	result[2] = (m[0] * m_[2]) + (m[2] * m_[3]);
+	
+	result[1] = (m[1] * m_[0]) + (m[3] * m_[1]);
+	result[3] = (m[1] * m_[2]) + (m[3] * m_[3]);
+	
+	return result;
+}
+
+Matrix2 Matrix2::operator /(const float s) const{
+	if(VaultMath::NearZero(s)){
+		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!", __FILE__, __LINE__);
+		return Matrix2(0.0f);
+	}
+
+	return Matrix2(m[0] / s, m[1] / s, m[2] / s, m[3] / s);
+}
+
+void Matrix2::operator +=(const Matrix2& m_){
+	*this = *this + m_;
+}
+
+void Matrix2::operator -=(const Matrix2& m_){
+	*this = *this - m_;
+}
+
+void Matrix2::operator *=(const float s){
+	*this = *this * s;
+}
+
+void Matrix2::operator *=(const Matrix2& m_){
+	*this = *this * m_;
+}
+
+void Matrix2::operator /=(const float s){
+	*this = *this / s;
+}
+
+Matrix2::operator float*(){
+	return static_cast<float*>(&m[0]);
+}
+
+Matrix2::operator const float*() const{
+	return static_cast<const float*>(&m[0]);
+}
+
+Matrix2 Matrix2::Identity(){
+	return Matrix2(	1.0f, 0.0f, 
+					0.0f, 1.0f);
+}
+
+Matrix2 Matrix2::Transpose() const{
+	return Matrix2(	m[0], m[2],
+					m[1], m[3]);
+}
+
+Matrix2 Matrix2::Transpose(const Matrix2& m_){
+	return m_.Transpose();
+}
+
+Matrix2 Matrix2::Inverse() const{
+	return Matrix2(	m[3], -m[1],
+					-m[2], m[0]);
+}
+
+Matrix2 Matrix2::Inverse(const Matrix2& m_){
+	return m_.Inverse();
+}

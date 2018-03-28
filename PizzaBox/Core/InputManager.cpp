@@ -1,0 +1,303 @@
+#include "InputManager.h"
+
+#include <SDL.h>
+
+#include "GameManager.h"
+
+using namespace PizzaBox;
+
+//Initialize static variables
+Keyboard* InputManager::keyboard = nullptr;
+Mouse* InputManager::mouse = nullptr;
+std::vector<Gamepad*> InputManager::gamepads = std::vector<Gamepad*>();
+
+std::map<std::string, Button*> InputManager::buttons = std::map<std::string, Button*>();
+std::map<std::string, Axis*> InputManager::axes = std::map<std::string, Axis*>();
+
+bool InputManager::Initialize(){
+	_ASSERT(keyboard == nullptr);
+	_ASSERT(mouse == nullptr);
+	_ASSERT(gamepads.empty());
+	_ASSERT(buttons.empty());
+	_ASSERT(axes.empty());
+
+	keyboard = new Keyboard();
+	mouse = new Mouse();
+	return true;
+}
+
+void InputManager::Destroy(){
+	axes.clear();
+	buttons.clear();
+	
+	for(unsigned int i = 0; i < gamepads.size(); i++){
+		RemoveGamepad(i);
+	}
+	gamepads.clear();
+
+	delete mouse;
+	mouse = nullptr;
+
+	delete keyboard;
+	keyboard = nullptr;
+}
+
+//Check all input events
+void InputManager::PollInput(){
+	//Buttons down and up should only be active for one frame
+	//So we reset them every time we call this function
+	keyboard->Reset();
+	mouse->Reset();
+	for(Gamepad* gp : gamepads){
+		if(gp != nullptr){
+			gp->Reset();
+		}
+	}
+
+	SDL_Event event;
+	while(SDL_PollEvent(&event)){
+		switch(event.type){
+			case SDL_QUIT:
+				GameManager::Stop(); //If a Quit event is triggered, end the game
+				break;
+			case SDL_KEYDOWN:
+				keyboard->AddKeyDown(event.key.keysym.sym);
+				keyboard->AddKeyHeld(event.key.keysym.sym);
+				break;
+			case SDL_KEYUP:
+				keyboard->AddKeyUp(event.key.keysym.sym);
+				keyboard->RemoveKeyHeld(event.key.keysym.sym);
+				break;
+			case SDL_MOUSEMOTION:
+				int mouseX, mouseY;
+				SDL_GetMouseState(&mouseX, &mouseY); //Gives us the X and Y position of the mouse
+				mouse->SetPosition(ScreenCoordinate(static_cast<unsigned int>(mouseX), static_cast<unsigned int>(mouseY)));
+				break;
+			case SDL_MOUSEBUTTONDOWN:
+				mouse->AddButtonDown(event.button.button);
+				mouse->AddButtonHeld(event.button.button);;
+				break;
+			case SDL_MOUSEBUTTONUP:
+				mouse->AddButtonUp(event.button.button);
+				mouse->RemoveButtonHeld(event.button.button);
+				break;
+			case SDL_MOUSEWHEEL:
+				mouse->SetWheelX(event.wheel.x);
+				mouse->SetWheelY(event.wheel.y);
+				break;
+			case SDL_JOYDEVICEADDED:
+				if(AddGamepad(event.jdevice.which) == false){
+					Debug::DisplayFatalErrorMessage("Error!", "Gamepad could not be connected! SDL Error: " + std::string(SDL_GetError()));
+					GameManager::Stop();
+					break;
+				}
+				Debug::Log("Gamepad " + std::to_string(event.jdevice.which) + " connected successfully", __FILE__, __LINE__);
+				break;
+			case SDL_JOYDEVICEREMOVED:
+				RemoveGamepad(event.jdevice.which);
+				Debug::Log("Gamepad " + std::to_string(event.jdevice.which) + " disconnected successfully", __FILE__, __LINE__);
+				break;
+			case SDL_JOYBUTTONDOWN:
+				gamepads[event.jbutton.which]->AddButtonDown(event.jbutton.button);
+				gamepads[event.jbutton.which]->AddButtonHeld(event.jbutton.button);
+				break;
+			case SDL_JOYBUTTONUP:
+				gamepads[event.jbutton.which]->AddButtonUp(event.jbutton.button);
+				gamepads[event.jbutton.which]->RemoveButtonHeld(event.jbutton.button);
+				break;
+			case SDL_JOYAXISMOTION:
+				gamepads[event.jaxis.which]->SetAxisValue(event.jaxis.axis);
+				break;
+			case SDL_JOYHATMOTION:
+				gamepads[event.jhat.which]->SetPadValue(event.jhat.hat);
+			case SDL_WINDOWEVENT:
+				if(event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED){
+					RenderEngine::OnResize(event.window.data1, event.window.data2);
+				}
+				break;
+			default:
+				break;
+		}
+	}
+}
+
+bool InputManager::GetButtonDown(const std::string button_){
+	auto search = buttons.find(button_);
+	if(search == buttons.end()){
+		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		return false;
+	}
+
+	return search->second->GetDown();
+}
+
+bool InputManager::GetButtonUp(const std::string button_){
+	auto search = buttons.find(button_);
+	if(search == buttons.end()){
+		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		return false;
+	}
+
+	return search->second->GetUp();
+}
+
+bool InputManager::GetButtonHeld(const std::string button_){
+	auto search = buttons.find(button_);
+	if(search == buttons.end()){
+		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		return false;
+	}
+
+	return search->second->GetHeld();
+}
+
+float InputManager::GetAxis(const std::string axis_){
+	auto search = axes.find(axis_);
+	if(search == axes.end()){
+		Debug::LogError("Attempted to access an axis that hasn't been set up!", __FILE__, __LINE__);
+		return false;
+	}
+
+	return search->second->GetAxis();
+}
+
+void InputManager::AddButton(const std::string name_, Button* button_){
+	_ASSERT(button_ != nullptr);
+
+	//Try to find a resource with this name in the map
+	auto search = buttons.find(name_);
+
+	//This assertion will trigger if a resource with this name is already in the map
+	_ASSERT(search == buttons.end());
+
+	if(search == buttons.end()){
+		//If there isn't a resource with this name in the map then create one
+		buttons.insert(std::make_pair(name_, button_));
+	}
+}
+
+void InputManager::AddAxis(const std::string name_, Axis* axis_){
+	_ASSERT(axis_ != nullptr);
+
+	//Try to find a resource with this name in the map
+	auto search = axes.find(name_);
+
+	//This assertion will trigger if a resource with this name is already in the map
+	_ASSERT(search == axes.end());
+
+	if(search == axes.end()){
+		//If there isn't a resource with this name in the map then create one
+		axes.insert(std::make_pair(name_, axis_));
+	}
+}
+
+bool InputManager::GetKeyDown(SDL_Keycode key_){
+	//If the inputted key is in the list of keysDown, then that key is down
+	return keyboard->keysDown.find(key_) != keyboard->keysDown.end();
+}
+
+bool InputManager::GetKeyUp(SDL_Keycode key_){
+	//If the inputted key is in the list of keysUp, then that key is up
+	return keyboard->keysUp.find(key_) != keyboard->keysUp.end();
+}
+
+bool InputManager::GetKeyHeld(SDL_Keycode key_){
+	//If the inputted key is in the list of keysHeld, then that key is being held
+	return keyboard->keysHeld.find(key_) != keyboard->keysHeld.end();
+}
+
+bool InputManager::GetMouseDown(Uint8 button){
+	//If the inputted button is in the list of buttons down, then that button is down
+	return mouse->buttonsDown.find(button) != mouse->buttonsDown.end();
+}
+
+bool InputManager::GetMouseUp(Uint8 button){
+	//If the inputted button is in the list of buttons up, then that button is up
+	return mouse->buttonsUp.find(button) != mouse->buttonsUp.end();
+}
+
+bool InputManager::GetMouseHeld(Uint8 button){
+	//If the inputted button is in the list of buttons held, then that button is being held
+	return mouse->buttonsHeld.find(button) != mouse->buttonsHeld.end();
+}
+
+ScreenCoordinate InputManager::GetMousePosition(){
+	//Returns the mouse position we calculated for this frame
+	return mouse->position;
+}
+
+int InputManager::GetMouseWheelX(){
+	return mouse->wheelX;
+}
+
+int InputManager::GetMouseWheelY(){
+	return mouse->wheelY;
+}
+
+short InputManager::GetGamepadAxis(const unsigned int gamepad_, const unsigned int axis_){
+	if(gamepad_ >= gamepads.size() || gamepads[gamepad_] == nullptr){
+		return 0;
+	}
+
+	if(axis_ >= gamepads[gamepad_]->axes.size()){
+		return 0;
+	}
+
+	short axisValue = gamepads[gamepad_]->axes[axis_];
+	return axisValue;
+}
+
+Uint8 InputManager::GetGamepadDPad(const unsigned int gamepad_, const unsigned int padIndex_){
+	if(gamepad_ >= gamepads.size() || gamepads[gamepad_] == nullptr){
+		return SDL_HAT_CENTERED;
+	}
+
+	if(padIndex_ >= gamepads[gamepad_]->pads.size()){
+		return SDL_HAT_CENTERED;
+	}
+
+	return gamepads[gamepad_]->pads[padIndex_];
+}
+
+bool InputManager::GetGamepadButtonDown(const unsigned int gamepad_, const unsigned int button_){
+	if(gamepads.size() >= gamepad_ || gamepads[gamepad_] == nullptr){
+		return false;
+	}
+
+	return gamepads[gamepad_]->buttonsDown.find(button_) != gamepads[gamepad_]->buttonsDown.end();
+}
+
+bool InputManager::GetGamepadButtonUp(const unsigned int gamepad_, const unsigned int button_){
+	if(gamepads.size() >= gamepad_ || gamepads[gamepad_] == nullptr){
+		return false;
+	}
+
+	return gamepads[gamepad_]->buttonsUp.find(button_) != gamepads[gamepad_]->buttonsUp.end();
+}
+
+bool InputManager::GetGamepadButtonHeld(const unsigned int gamepad_, const unsigned int button_){
+	if(gamepads.size() >= gamepad_ || gamepads[gamepad_] == nullptr){
+		return false;
+	}
+
+	return gamepads[gamepad_]->buttonsHeld.find(button_) != gamepads[gamepad_]->buttonsHeld.end();
+}
+
+bool InputManager::AddGamepad(const unsigned int index){
+	Gamepad* gamepad = new Gamepad();
+	if(gamepad->Open(index) == false){
+		Debug::LogError("Gamepad could not be created!", __FILE__, __LINE__);
+		return false;
+	}
+
+	gamepads.push_back(gamepad);
+	return true;
+}
+
+void InputManager::RemoveGamepad(const unsigned int index){
+	_ASSERT(index >= 0);
+	_ASSERT(index < gamepads.size());
+
+	delete gamepads[index];
+	gamepads[index] = nullptr;
+}

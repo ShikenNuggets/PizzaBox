@@ -1,44 +1,44 @@
 #include "TrackballControlled.h"
 
-#include "../../Engine/Graphics/RenderEngine.h"
-#include "../../Engine/Core/InputManager.h"
-#include "../../Engine/Object/GameObject.h"
+#include <Graphics/RenderEngine.h>
+#include <Core/InputManager.h>
+#include <Object/GameObject.h>
 
 using namespace GamePackage;
 
-TrackballControlled::TrackballControlled() : Vault::Script(), isActive(false), trackball(nullptr), screenSize(), lastMousePos(){
+TrackballControlled::TrackballControlled() : PizzaBox::Script(), isActive(false), trackball(nullptr), screenSize(), lastMousePos(){
 }
 
 TrackballControlled::~TrackballControlled(){
 }
 
 void TrackballControlled::OnStart(){
-	screenSize = Vault::RenderEngine::ScreenSize();
-	trackball = new Vault::Trackball(screenSize);
+	screenSize = PizzaBox::RenderEngine::ScreenSize();
+	trackball = new PizzaBox::Trackball(screenSize);
 	Script::OnStart();
 }
 
 void TrackballControlled::Update(const float deltaTime){
 	//Checking this every frame is SUPER inefficient, but it'll be fine for now
-	if(screenSize != Vault::RenderEngine::ScreenSize()){
-		screenSize = Vault::RenderEngine::ScreenSize();
+	if(screenSize != PizzaBox::RenderEngine::ScreenSize()){
+		screenSize = PizzaBox::RenderEngine::ScreenSize();
 		trackball->SetWindowDimensions(screenSize);
 	}
 
-	if(Vault::InputManager::GetMouseDown(SDL_BUTTON_LEFT)){
-		lastMousePos = Vault::InputManager::GetMousePosition();
+	if(PizzaBox::InputManager::GetMouseDown(SDL_BUTTON_LEFT)){
+		lastMousePos = PizzaBox::InputManager::GetMousePosition();
 		isActive = true;
 		trackball->OnLeftMouseDown(lastMousePos);
 	}
 
-	if(Vault::InputManager::GetMouseUp(SDL_BUTTON_LEFT)){
+	if(PizzaBox::InputManager::GetMouseUp(SDL_BUTTON_LEFT)){
 		isActive = false;
 	}
 
 	if(isActive){
 		//If the mouse position has changed, update the trackball
-		if(lastMousePos != Vault::InputManager::GetMousePosition()){
-			lastMousePos = Vault::InputManager::GetMousePosition();
+		if(lastMousePos != PizzaBox::InputManager::GetMousePosition()){
+			lastMousePos = PizzaBox::InputManager::GetMousePosition();
 
 			trackball->OnMouseMove(lastMousePos);
 

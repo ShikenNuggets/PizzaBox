@@ -1,12 +1,12 @@
 #ifndef TRACKBALL_CONTROLLED_H
 #define TRACKBALL_CONTROLLED_H
 
-#include "../../Engine/Core/ScreenCoordinate.h"
-#include "../../Engine/Script/Script.h"
-#include "../../Engine/Input/Trackball.h"
+#include <Core/ScreenCoordinate.h>
+#include <Script/Script.h>
+#include <Input/Trackball.h>
 
 namespace GamePackage{
-	class TrackballControlled : public Vault::Script{
+	class TrackballControlled : public PizzaBox::Script{
 	public:
 		TrackballControlled();
 		~TrackballControlled();
@@ -16,9 +16,9 @@ namespace GamePackage{
 		void OnDestroy() override;
 	private:
 		bool isActive = false;
-		Vault::Trackball* trackball;
-		Vault::ScreenCoordinate screenSize;
-		Vault::ScreenCoordinate lastMousePos;
+		PizzaBox::Trackball* trackball;
+		PizzaBox::ScreenCoordinate screenSize;
+		PizzaBox::ScreenCoordinate lastMousePos;
 	};
 }
 

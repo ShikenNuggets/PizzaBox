@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>15.0</VCProjectVersion>
+    <ProjectGuid>{7F148812-9397-4EF8-8C5B-9DFDA23847C5}</ProjectGuid>
+    <RootNamespace>Game</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0.15063.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v141</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v141</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v141</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v141</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
+    <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
+    <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
+    <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
+    <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <AdditionalDependencies>$(SolutionDir)Build\VaultEngine\$(Configuration)\$(Platform)\VaultEngine.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <Manifest>
+      <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
+    </Manifest>
+    <PostBuildEvent>
+      <Command>copy $(SolutionDir)SDK\SDL2-2.0.5\lib\x86\SDL2.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\SDL2_image.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libjpeg-9.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libpng16-16.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libtiff-5.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libwebp-4.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\zlib1.dll $(TargetDir)
+copy $(SolutionDir)SDK\glew-2.0.0\lib\Release\$(Platform)\glew32.dll $(TargetDir)
+copy $(SolutionDir)SDK\FMOD\lowlevel\lib\fmodL.dll $(TargetDir)
+copy $(SolutionDir)SDK\FMOD\studio\lib\fmodStudioL.dll $(TargetDir)
+copy $(SolutionDir)SDK\freetype\win32\freetype271.dll $(TargetDir)
+copy $(SolutionDir)SDK\freetype\win32\freetype271MT.dll $(TargetDir)
+echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+    </Link>
+    <Manifest>
+      <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
+    </Manifest>
+    <PostBuildEvent>
+      <Command>copy $(SolutionDir)SDK\SDL2-2.0.5\lib\x64\SDL2.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\SDL2_image.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libjpeg-9.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libpng16-16.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libtiff-5.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libwebp-4.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\zlib1.dll $(TargetDir)
+copy $(SolutionDir)SDK\glew-2.0.0\lib\Release\$(Platform)\glew32.dll $(TargetDir)
+copy $(SolutionDir)SDK\FMOD\lowlevel\lib\fmodL64.dll $(TargetDir)
+copy $(SolutionDir)SDK\FMOD\studio\lib\fmodStudioL64.dll $(TargetDir)
+copy $(SolutionDir)SDK\freetype\win64\freetype271.dll $(TargetDir)
+copy $(SolutionDir)SDK\freetype\win64\freetype271MT.dll $(TargetDir)
+echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+    <Manifest>
+      <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
+    </Manifest>
+    <PostBuildEvent>
+      <Command>copy $(SolutionDir)SDK\SDL2-2.0.5\lib\x86\SDL2.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\SDL2_image.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libjpeg-9.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libpng16-16.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libtiff-5.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libwebp-4.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\zlib1.dll $(TargetDir)
+copy $(SolutionDir)SDK\glew-2.0.0\lib\Release\$(Platform)\glew32.dll $(TargetDir)
+copy $(SolutionDir)SDK\FMOD\lowlevel\lib\fmod.dll $(TargetDir)
+copy $(SolutionDir)SDK\FMOD\studio\lib\fmodStudio.dll $(TargetDir)
+copy $(SolutionDir)SDK\freetype\win32\freetype271.dll $(TargetDir)
+copy $(SolutionDir)SDK\freetype\win32\freetype271MT.dll $(TargetDir)
+echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+    <Manifest>
+      <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
+    </Manifest>
+    <PostBuildEvent>
+      <Command>copy $(SolutionDir)SDK\SDL2-2.0.5\lib\x64\SDL2.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\SDL2_image.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libjpeg-9.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libpng16-16.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libtiff-5.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libwebp-4.dll $(TargetDir)
+copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\zlib1.dll $(TargetDir)
+copy $(SolutionDir)SDK\glew-2.0.0\lib\Release\$(Platform)\glew32.dll $(TargetDir)
+copy $(SolutionDir)SDK\FMOD\lowlevel\lib\fmod64.dll $(TargetDir)
+copy $(SolutionDir)SDK\FMOD\studio\lib\fmodStudio64.dll $(TargetDir)
+copy $(SolutionDir)SDK\freetype\win64\freetype271.dll $(TargetDir)
+copy $(SolutionDir)SDK\freetype\win64\freetype271MT.dll $(TargetDir)
+echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="DefaultScene.cpp" />
+    <ClCompile Include="Game.cpp" />
+    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="Scripts\CharacterController.cpp" />
+    <ClCompile Include="Scripts\Testing.cpp" />
+    <ClCompile Include="Scripts\TrackballControlled.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="DefaultScene.h" />
+    <ClInclude Include="Game.h" />
+    <ClInclude Include="Scripts\CharacterController.h" />
+    <ClInclude Include="Scripts\Testing.h" />
+    <ClInclude Include="Scripts\TrackballControlled.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
