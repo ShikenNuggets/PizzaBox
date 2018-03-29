@@ -29,23 +29,7 @@ void Rigidbody::Update(const float deltaTime){
 	//Make sure deltaTime is greater than 0
 	_ASSERT(deltaTime >= 0.0f);
 
-	//force = PhysicEngine::gravity * mass;
-
-	//if(gameObject->GetTransform()->GetPosition().y <= -8.0f){
-	//	linearVelocity = Vector3(0.0f, 18.0f, 0.0f);
-	//}
-
-	//if(gameObject->GetTransform()->GetPosition().y >= 10.0f){
-	//	//velocity = Vector3(0.0f, -3.0f, 0.0f);
-	//}
-
-	//acceleration = force / mass;
-	//
-	//Vector3 translation = linearVelocity * deltaTime + ((acceleration * deltaTime * deltaTime) / 2);
-	//linearVelocity += acceleration * deltaTime;
-	//gameObject->GetTransform()->SetPosition(gameObject->GetTransform()->GetPosition() + translation);
-
-	//LinearMotion(deltaTime);
+	LinearMotion(deltaTime);
 	AngularMotion(deltaTime);
 }
 
@@ -65,12 +49,19 @@ Vector3 Rigidbody::GetAngularVelocity() {
 	return angularVelocity;
 }
 
+float Rigidbody::GetMass() {
+	return mass;
+}
+
 void Rigidbody::SetLinearVelocity(const Vector3& vel) {
 	linearVelocity = vel;
 }
 
 void Rigidbody::SetAngularVelocity(const Vector3& vel) {
 	angularVelocity = vel;
+}
+void Rigidbody::SetAcceleration(const Vector3& accel) {
+	acceleration = accel;
 }
 
 void Rigidbody::LinearMotion(const float deltaTime) {

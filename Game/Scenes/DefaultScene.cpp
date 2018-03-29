@@ -5,8 +5,8 @@
 #include <Physic/Rigidbody.h>
 #include <Audio/AudioListener.h>
 #include <Audio/AudioSource.h>
-#include "Scripts/CharacterController.h"
-#include "Scripts/TrackballControlled.h"
+#include "../Scripts/CharacterController.h"
+#include "../Scripts/TrackballControlled.h"
 
 using namespace GamePackage;
 

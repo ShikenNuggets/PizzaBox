@@ -10,7 +10,7 @@
 namespace PizzaBox{
 	class MeshRender : public Component{
 	public:
-		explicit MeshRender(std::string modelName_, std::string textureName_ = "", std::string specularName_ = "");
+		explicit MeshRender(std::string modelName_, std::string textureName_ = "DefaultTexture", std::string specularName_ = "DefaultTexture");
 		~MeshRender();
 
 		bool Initialize(GameObject* go_) override;

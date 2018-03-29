@@ -1,5 +1,6 @@
 #include "Game.h"
-#include "DefaultScene.h"
+#include "Scenes\DefaultScene.h"
+#include "Scenes\SolarScene.h"
 
 #include <Resource/ResourceManager.h>
 #include <Core/SceneManager.h>
@@ -28,6 +29,15 @@ bool Game::Initialize(){
 	PizzaBox::ResourceManager::AddResource("SkullTexture", new PizzaBox::Texture("Resources/Images/skull_texture.jpg"));
 	PizzaBox::ResourceManager::AddResource("EarthTexture", new PizzaBox::Texture("Resources/Images/earthclouds.jpg"));
 	PizzaBox::ResourceManager::AddResource("EyeTexture", new PizzaBox::Texture("Resources/Images/eyeball.jpg"));
+
+	PizzaBox::ResourceManager::AddResource("SunTexture", new PizzaBox::Texture("Resources/Images/Sun.jpg"));
+	PizzaBox::ResourceManager::AddResource("MercuryTexture", new PizzaBox::Texture("Resources/Images/Mercury.jpg"));
+	PizzaBox::ResourceManager::AddResource("VenusTexture", new PizzaBox::Texture("Resources/Images/Venus.jpg"));
+	PizzaBox::ResourceManager::AddResource("MarsTexture", new PizzaBox::Texture("Resources/Images/Mars.jpg"));
+	PizzaBox::ResourceManager::AddResource("JupiterTexture", new PizzaBox::Texture("Resources/Images/Jupiter.jpg"));
+	PizzaBox::ResourceManager::AddResource("SaturnTexture", new PizzaBox::Texture("Resources/Images/Saturn.jpg"));
+	PizzaBox::ResourceManager::AddResource("UranusTexture", new PizzaBox::Texture("Resources/Images/Uranus.jpg"));
+	PizzaBox::ResourceManager::AddResource("NeptuneTexture", new PizzaBox::Texture("Resources/Images/Neptune.jpg"));
 	
 	//Models
 	PizzaBox::ResourceManager::AddResource("SkullModel", new PizzaBox::Model("Resources/Models/skull.obj"));
@@ -98,7 +108,8 @@ bool Game::Initialize(){
 	PizzaBox::InputManager::AddButton("Exit", Die);
 
 	//Add scenes to the SceneManager
-	PizzaBox::SceneManager::AddScene(new DefaultScene());
+	//PizzaBox::SceneManager::AddScene(new DefaultScene());
+	PizzaBox::SceneManager::AddScene(new SolarScene());
 
 	//Other things that will happen here (no particular order)
 	//Load configuration files

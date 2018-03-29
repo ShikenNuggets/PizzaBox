@@ -20,10 +20,12 @@ namespace PizzaBox{
 		//Getters
 		Vector3 GetLinearVelocity();
 		Vector3 GetAngularVelocity();
+		float GetMass();
 
-		//Getters
+		//Setters
 		void SetLinearVelocity(const Vector3& vel);
 		void SetAngularVelocity(const Vector3& vel);
+		void SetAcceleration(const Vector3& accel);
 
 		//Freeze translation of 
 		//bool FreezePosAxis(const Vector3& axis, const bool isFrozen);
