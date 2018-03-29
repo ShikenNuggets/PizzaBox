@@ -37,7 +37,7 @@ FMOD_VECTOR AudioListener::Velocity(){
 	//If the GameObject has a Rigidbody component, convert it to an FMOD vector so that FMOD can use it
 	//Otherwise, just create an empty vector to pass to it
 	if(gameObject->GetComponent<Rigidbody>() != nullptr){
-		return gameObject->GetComponent<Rigidbody>()->GetVelocity().ConvertToFMOD();
+		return gameObject->GetComponent<Rigidbody>()->GetLinearVelocity().ConvertToFMOD();
 	}else{
 		return Vector3(0.0f, 0.0f, 0.0f).ConvertToFMOD();
 	}

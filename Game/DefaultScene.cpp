@@ -24,31 +24,57 @@ bool DefaultScene::Initialize(){
 	mainCamera->AddComponent(new PizzaBox::Camera());
 	mainCamera->AddComponent(new PizzaBox::AudioListener());
 	mainCamera->GetComponent<PizzaBox::Camera>()->SetRenderMode(PizzaBox::Camera::RenderMode::Perspective);
-	mainCamera->AddComponent(new CharacterController());
-	//mainCamera->AddComponent(new TrackballControlled());
+	//mainCamera->AddComponent(new CharacterController());
+	mainCamera->AddComponent(new TrackballControlled());
+
 
 
 	PizzaBox::GameObject* skull = new PizzaBox::GameObject();
-	//gameObjectList.push_back(skull);
-	mainCamera->AddChild(skull);
+	gameObjectList.push_back(skull);
+	//mainCamera->AddChild(skull);
 	skull->GetTransform()->SetPosition(0.0f, 0.0f, -20.0f);
 	skull->AddComponent(new PizzaBox::MeshRender("SkullModel", "SkullTexture"));
-	//skull->AddComponent(new CharacterController());
-	skull->AddComponent(new TrackballControlled());
+	skull->AddComponent(new PizzaBox::Rigidbody(1.0f, false));
+	//skull->GetComponent<PizzaBox::Rigidbody>()->AngularImpulse(PizzaBox::Vector3(50.0f, 0.0f, 0.0f));
+	//skull->GetComponent<PizzaBox::Rigidbody>()->Impulse(PizzaBox::Vector3(10.0f, 0.0f, 0.0f));
+	skull->AddComponent(new CharacterController());
+	//skull->AddComponent(new TrackballControlled());
 
-		PizzaBox::GameObject* leftEye = new PizzaBox::GameObject();
-		skull->AddChild(leftEye);
-		leftEye->AddComponent(new PizzaBox::MeshRender("SphereModel", "EyeTexture"));
-		leftEye->GetTransform()->SetPosition(0.55f, 0.25f, 0.85f);
-		leftEye->GetTransform()->SetRotation(0.0f, -80.0f, 0.0f);
-		leftEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
-		
-		PizzaBox::GameObject* rightEye = new PizzaBox::GameObject();
-		skull->AddChild(rightEye);
-		rightEye->AddComponent(new PizzaBox::MeshRender("SphereModel", "EyeTexture"));
-		rightEye->GetTransform()->SetPosition(-0.55f, 0.25f, 0.85f);
-		rightEye->GetTransform()->SetRotation(0.0f, -100.0f, 0.0f);
-		rightEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
+	PizzaBox::GameObject* leftEye = new PizzaBox::GameObject();
+	skull->AddChild(leftEye);
+	leftEye->AddComponent(new PizzaBox::MeshRender("SphereModel", "EyeTexture"));
+	leftEye->GetTransform()->SetPosition(0.55f, 0.25f, 0.85f);
+	leftEye->GetTransform()->SetRotation(0.0f, -80.0f, 0.0f);
+	leftEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
+
+	PizzaBox::GameObject* rightEye = new PizzaBox::GameObject();
+	skull->AddChild(rightEye);
+	rightEye->AddComponent(new PizzaBox::MeshRender("SphereModel", "EyeTexture"));
+	rightEye->GetTransform()->SetPosition(-0.55f, 0.25f, 0.85f);
+	rightEye->GetTransform()->SetRotation(0.0f, -100.0f, 0.0f);
+	rightEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
+
+	//PizzaBox::GameObject* skull = new PizzaBox::GameObject();
+	//gameObjectList.push_back(skull);
+	////mainCamera->AddChild(skull);
+	//skull->GetTransform()->SetPosition(0.0f, 0.0f, -20.0f);
+	//skull->AddComponent(new PizzaBox::MeshRender("SkullModel", "SkullTexture"));
+	//skull->AddComponent(new CharacterController());
+	////skull->AddComponent(new TrackballControlled());
+
+	//	PizzaBox::GameObject* leftEye = new PizzaBox::GameObject();
+	//	skull->AddChild(leftEye);
+	//	leftEye->AddComponent(new PizzaBox::MeshRender("SphereModel", "EyeTexture"));
+	//	leftEye->GetTransform()->SetPosition(0.55f, 0.25f, 0.85f);
+	//	leftEye->GetTransform()->SetRotation(0.0f, -80.0f, 0.0f);
+	//	leftEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
+	//	
+	//	PizzaBox::GameObject* rightEye = new PizzaBox::GameObject();
+	//	skull->AddChild(rightEye);
+	//	rightEye->AddComponent(new PizzaBox::MeshRender("SphereModel", "EyeTexture"));
+	//	rightEye->GetTransform()->SetPosition(-0.55f, 0.25f, 0.85f);
+	//	rightEye->GetTransform()->SetRotation(0.0f, -100.0f, 0.0f);
+	//	rightEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
 
 	PizzaBox::GameObject* floor = new PizzaBox::GameObject();
 	gameObjectList.push_back(floor);

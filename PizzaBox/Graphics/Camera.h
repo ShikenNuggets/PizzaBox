@@ -32,6 +32,7 @@ namespace PizzaBox{
 		//Setters
 		void SetRenderMode(const RenderMode switchMode);
 		void SetViewportRect(const ViewportRect& vr_);
+		void SetFOV(float fov_);
 	private:
 		Matrix4 perspective, orthographic;
 		Matrix4& projectionMatrix;

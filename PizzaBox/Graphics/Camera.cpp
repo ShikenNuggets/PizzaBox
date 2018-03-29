@@ -76,3 +76,8 @@ void Camera::SetViewportRect(const ViewportRect& vr_){
 	viewportRect = vr_;
 	Reset();
 }
+
+void Camera::SetFOV(float fov_) {
+	fieldOfView = fov_;
+	Reset();
+}
