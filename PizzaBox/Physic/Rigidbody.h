@@ -20,6 +20,7 @@ namespace PizzaBox{
 		//Getters
 		Vector3 GetLinearVelocity();
 		Vector3 GetAngularVelocity();
+		Vector3 GetAcceleration();
 		float GetMass();
 
 		//Setters
@@ -32,7 +33,7 @@ namespace PizzaBox{
 		//Freeze Rotation of 
 		//bool FreezeRotAxis(const Vector3& axis, const bool isFrozen);
 	private:
-		Vector3 force, acceleration;
+		Vector3 force, acceleration, angularAcceleration;
 		Vector3 linearVelocity, angularVelocity;
 		float mass;
 		bool useGravity;

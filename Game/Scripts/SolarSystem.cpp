@@ -16,14 +16,46 @@ void SolarSystem::Update(const float deltaTime_) {
 
 
 void SolarSystem::OnDestroy() {
+
 }
 
 void SolarSystem::ApplyGravity(const float deltaTime_) {
+	//variable
+	PizzaBox::Vector3 Direction, Fg, Nv, oldAccel;
+	double Distance, F;
+	double G = 6.67408e-11;			//Gravitational constant
+
+	for (int i = 0; i < planets.size(); i++) {
+		oldAccel = PizzaBox::Vector3();
+		for (int j = 0; j < planets.size(); j++) {
+			if (i == j) {
+				continue;
+			}
+
+			Direction = planets[j]->GetTransform()->GetPosition() - planets[i]->GetTransform()->GetPosition();					//Direction
+			Distance = sqrt(Direction.x * Direction.x + Direction.y * Direction.y + Direction.z * Direction.z);					//Distance(r)
+
+			if (Distance > 1 || Distance < 0) {
+				//Normailized vector
+				Nv = Direction / Distance;	
+				//Fgravity	
+				F = (G * planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass() * planets[j]->GetComponent<PizzaBox::Rigidbody>()->GetMass()) / (Distance * Distance);
+				//Fg = Force of gravity
+				Fg = Nv * F;
+				oldAccel += Fg / planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass() / 10000000;
+				
+			}// end of if Distance
+		}// end of for j
+		planets[i]->GetComponent<PizzaBox::Rigidbody>()->SetAcceleration(oldAccel);
+	}//end of for i
+
+	/*
 	for (int i = 0; i < planets.size(); i++) {
 		//apply gravity
 		if (deltaTime_ > 0.0f) {
 			PizzaBox::Vector3 Direction, Fg, Nv;
 			double Distance, F;
+			
 
 			Direction = gameObject->GetTransform()->GetPosition() - planets[i]->GetTransform()->GetPosition();					//Direction
 			Distance = sqrt(Direction.x * Direction.x + Direction.y * Direction.y + Direction.z * Direction.z);					//Distance(r)
@@ -31,13 +63,16 @@ void SolarSystem::ApplyGravity(const float deltaTime_) {
 			if (Distance > 1 || Distance < 0) {
 					//Normailized vector
 				Nv = Direction / Distance;																						
-					//Fgravity
-				F = (1 * gameObject->GetComponent<PizzaBox::Rigidbody>()->GetMass() * planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass()) / (Distance * Distance);	
+					//Fgravity						Mass 1							*								Mass2						  /    r^2
+				F = (G * gameObject->GetComponent<PizzaBox::Rigidbody>()->GetMass() * planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass()) / (Distance * Distance);
 					//Fg = Force of gravity
 				Fg = Nv * F;
 
-				planets[i]->GetComponent<PizzaBox::Rigidbody>()->SetAcceleration(Fg / planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass());
+				planets[i]->GetComponent<PizzaBox::Rigidbody>()->SetAcceleration( Fg / planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass() / 10000000);
+
+				//planets[i]->GetComponent<PizzaBox::Rigidbody>()->SetAcceleration( planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetAcceleration() + Fg / planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass() / 10000000  );
 			}
 		}
 	}
+	*/
 }

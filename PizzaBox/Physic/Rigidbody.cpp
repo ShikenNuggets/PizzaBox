@@ -49,6 +49,10 @@ Vector3 Rigidbody::GetAngularVelocity() {
 	return angularVelocity;
 }
 
+Vector3 Rigidbody::GetAcceleration() {
+	return acceleration;
+}
+
 float Rigidbody::GetMass() {
 	return mass;
 }
@@ -66,11 +70,17 @@ void Rigidbody::SetAcceleration(const Vector3& accel) {
 
 void Rigidbody::LinearMotion(const float deltaTime) {
 	if (useGravity) {
-		gameObject->GetTransform()->SetPosition(gameObject->GetTransform()->GetPosition() + linearVelocity * deltaTime + 0.5f * (acceleration + PhysicEngine::gravity) * deltaTime * deltaTime);
+
+		gameObject->GetTransform()->SetPosition(
+			gameObject->GetTransform()->GetPosition() + linearVelocity * deltaTime + 0.5f * (acceleration + PhysicEngine::gravity) * deltaTime * deltaTime
+		);
+
 		linearVelocity += (acceleration + PhysicEngine::gravity) * deltaTime;
 	}
 	else {
-		gameObject->GetTransform()->SetPosition(gameObject->GetTransform()->GetPosition() + linearVelocity * deltaTime + 0.5f * acceleration  * deltaTime * deltaTime);
+		gameObject->GetTransform()->SetPosition(
+			gameObject->GetTransform()->GetPosition() + linearVelocity * deltaTime + 0.5f * acceleration  * deltaTime * deltaTime
+		);
 		linearVelocity += acceleration * deltaTime;
 	}
 }
