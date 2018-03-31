@@ -8,7 +8,7 @@
 
 using namespace PizzaBox;
 
-MeshRender::MeshRender(std::string modelName_, std::string textureName_, std::string specularName_) : Component(), hasTexture(true), modelName(modelName_), textureName(textureName_), specularName(specularName_){
+MeshRender::MeshRender(std::string modelName_, std::string textureName_, std::string specularName_) : Component(), hasTexture(true), modelName(modelName_), textureName(textureName_), specularName(specularName_), material(nullptr){
 	if(textureName.empty()){
 		hasTexture = false;
 	}
@@ -34,7 +34,7 @@ bool MeshRender::Initialize(GameObject* go_){
 	}
 
 	if(hasTexture){
-		material = new Material(textureName, specularName, 32);
+		if(material == nullptr) material = new Material(textureName, specularName, 32);
 		if(material->Initialize() == false){
 			Debug::LogError("Material could not be initialized!", __FILE__, __LINE__);
 			return false;

@@ -23,6 +23,7 @@ bool Game::Initialize(){
 	//Shaders
 	PizzaBox::ResourceManager::AddResource("DefaultShader", new PizzaBox::Shader("Resources/Shaders/textureVert.glsl", "Resources/Shaders/textureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
 	PizzaBox::ResourceManager::AddResource("TextShader", new PizzaBox::Shader("Resources/Shaders/fontVert.glsl", "Resources/Shaders/fontFrag.glsl", 1, 0, "vertex"));
+	PizzaBox::ResourceManager::AddResource("DevonShader", new PizzaBox::Shader("Resources/Shaders/DevonVert.glsl", "Resources/Shaders/DevonFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture")); // this does not work
 	
 	//Textures 
 	PizzaBox::ResourceManager::AddResource("DefaultTexture", new PizzaBox::Texture("Resources/Images/DefaultTexture.jpg"));

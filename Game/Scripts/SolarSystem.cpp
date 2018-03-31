@@ -25,16 +25,19 @@ void SolarSystem::ApplyGravity(const float deltaTime_) {
 			PizzaBox::Vector3 Direction, Fg, Nv;
 			double Distance, F;
 
-			Direction = gameObject->GetTransform()->GetPosition() - planets[i]->GetTransform()->GetPosition();										//Direction
-			Distance = sqrt(Direction.x * Direction.x + Direction.y * Direction.y);					//Distance(r)
+			Direction = gameObject->GetTransform()->GetPosition() - planets[i]->GetTransform()->GetPosition();					//Direction
+			Distance = sqrt(Direction.x * Direction.x + Direction.y * Direction.y + Direction.z * Direction.z);					//Distance(r)
 
 			if (Distance > 1 || Distance < 0) {
-				Nv = Direction / Distance;															//Normailized vector
-				F = (1 * gameObject->GetComponent<PizzaBox::Rigidbody>()->GetMass() * planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass()) / (Distance * Distance);						//Fgravity
-				Fg = Nv * F;																		//force of gravity
+					//Normailized vector
+				Nv = Direction / Distance;																						
+					//Fgravity
+				F = (1 * gameObject->GetComponent<PizzaBox::Rigidbody>()->GetMass() * planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass()) / (Distance * Distance);	
+					//Fg = Force of gravity
+				Fg = Nv * F;
+
 				planets[i]->GetComponent<PizzaBox::Rigidbody>()->SetAcceleration(Fg / planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass());
 			}
 		}
 	}
-	
 }
