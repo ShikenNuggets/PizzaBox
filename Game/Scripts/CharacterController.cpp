@@ -1,5 +1,6 @@
 #include "CharacterController.h"
 
+#include <Core\Time.h>
 #include <Tools/Debug.h>
 #include <Object/GameObject.h>
 #include <Core/InputManager.h>
@@ -9,6 +10,7 @@ using namespace GamePackage;
 
 void CharacterController::OnStart(){
 	Script::OnStart();
+	toggle = false;
 }
 
 void CharacterController::Update(const float deltaTime_){
@@ -61,9 +63,22 @@ void CharacterController::Update(const float deltaTime_){
 		PizzaBox::Debug::Log("Up: " + gameObject->GetTransform()->GetUp().ToString());
 		PizzaBox::Debug::Log("--------------------------------------------");
 	}
+
 	if (PizzaBox::InputManager::GetButtonDown("Exit")) {
 		PizzaBox::GameManager::Stop();
+		//ExitProcess(0);				// <-- this will shut down the console as well
 	}
+
+	if (PizzaBox::InputManager::GetButtonDown("togglePause")) {
+		toggle = !toggle;
+
+		if (toggle == true) {
+			PizzaBox::Time::SetTimeScale(0.0f);
+		} else if (toggle == false) {
+			PizzaBox::Time::SetTimeScale(1.0f);
+		}
+	}
+	
 }
 
 void CharacterController::OnDestroy(){

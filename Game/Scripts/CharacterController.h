@@ -8,6 +8,8 @@ namespace GamePackage{
 		void OnStart() override;
 		void Update(const float deltaTime_) override;
 		void OnDestroy() override;
+
+		bool toggle;
 	};
 }
 

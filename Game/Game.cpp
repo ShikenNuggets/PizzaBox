@@ -108,6 +108,11 @@ bool Game::Initialize(){
 	Die->SetGamepadInput(0, 7);
 	PizzaBox::InputManager::AddButton("Exit", Die);
 
+	PizzaBox::Button* pauseToggle = new PizzaBox::Button();
+	pauseToggle->SetKeyInput(SDLK_g);
+	pauseToggle->SetGamepadInput(0, 1);
+	PizzaBox::InputManager::AddButton("togglePause", pauseToggle);
+
 	//Add scenes to the SceneManager
 	//PizzaBox::SceneManager::AddScene(new DefaultScene());
 	PizzaBox::SceneManager::AddScene(new SolarScene());
