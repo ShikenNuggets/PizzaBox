@@ -173,6 +173,8 @@
     <ClCompile Include="Graphics\Camera.cpp" />
     <ClCompile Include="Graphics\Color.cpp" />
     <ClCompile Include="Graphics\Material.cpp" />
+    <ClCompile Include="Graphics\Materials\TexturedMaterial.cpp" />
+    <ClCompile Include="Graphics\Materials\UnlitColorMaterial.cpp" />
     <ClCompile Include="Graphics\Mesh.cpp" />
     <ClCompile Include="Graphics\MeshRender.cpp" />
     <ClCompile Include="Graphics\Model.cpp" />
@@ -232,6 +234,10 @@
     <ClInclude Include="Graphics\Camera.h" />
     <ClInclude Include="Graphics\Color.h" />
     <ClInclude Include="Graphics\Material.h" />
+    <ClInclude Include="Graphics\Materials\BaseMaterial.h" />
+    <ClInclude Include="Graphics\Materials\MeshMaterial.h" />
+    <ClInclude Include="Graphics\Materials\TexturedMaterial.h" />
+    <ClInclude Include="Graphics\Materials\UnlitColorMaterial.h" />
     <ClInclude Include="Graphics\Mesh.h" />
     <ClInclude Include="Graphics\MeshRender.h" />
     <ClInclude Include="Graphics\Model.h" />
