@@ -1,9 +1,9 @@
 #version 330 core
 
-in vec3 color;
+uniform vec4 materialColor;
 
 out vec4 fragColor;
 
 void main(){
-	fragColor = vec4(color.xyz, 1.0);
+	fragColor = materialColor;
 }
