@@ -23,6 +23,7 @@ bool Game::Initialize(){
 	PizzaBox::ResourceManager::AddResource("DefaultShader", new PizzaBox::Shader("Resources/Shaders/textureVert.glsl", "Resources/Shaders/textureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
 	PizzaBox::ResourceManager::AddResource("TextShader", new PizzaBox::Shader("Resources/Shaders/fontVert.glsl", "Resources/Shaders/fontFrag.glsl", 1, 0, "vertex"));
 	PizzaBox::ResourceManager::AddResource("UnlitColorShader", new PizzaBox::Shader("Resources/Shaders/unlitColorVert.glsl", "Resources/Shaders/unlitColorFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
+	PizzaBox::ResourceManager::AddResource("ColorShader", new PizzaBox::Shader("Resources/Shaders/colorVert.glsl", "Resources/Shaders/colorFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
 
 	//Textures 
 	PizzaBox::ResourceManager::AddResource("DefaultTexture", new PizzaBox::Texture("Resources/Images/DefaultTexture.jpg"));
