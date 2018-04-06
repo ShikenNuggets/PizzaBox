@@ -222,7 +222,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="DefaultScene.cpp" />
+    <ClCompile Include="Scenes\DefaultScene.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Scripts\CharacterController.cpp" />
@@ -230,7 +230,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Scripts\TrackballControlled.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="DefaultScene.h" />
+    <ClInclude Include="Scenes\DefaultScene.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="Scripts\CharacterController.h" />
     <ClInclude Include="Scripts\Testing.h" />

@@ -1,5 +1,5 @@
 #include "Game.h"
-#include "DefaultScene.h"
+#include "Scenes/DefaultScene.h"
 
 #include <Resource/ResourceManager.h>
 #include <Core/SceneManager.h>

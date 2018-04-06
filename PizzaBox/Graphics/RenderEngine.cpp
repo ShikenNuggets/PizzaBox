@@ -7,6 +7,7 @@
 #include "../Graphics/Text/TextRender.h"
 #include "../Graphics/Camera.h"
 #include "../Core/GameManager.h"
+#include "SkyBox.h"
 
 using namespace PizzaBox;
 
@@ -36,7 +37,7 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc){
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	SetClearColor(Color::Black);
-
+	
 	//Set the clear color to dark gray if we're in the Debug configuration
 	#ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
@@ -71,6 +72,7 @@ void RenderEngine::Render(){
 	std::vector<Camera*> cameras = SceneManager::CurrentScene()->GetComponentsInScene<Camera>();
 	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
 	std::vector<TextRender*> trList = SceneManager::CurrentScene()->GetComponentsInScene<TextRender>();
+	SkyBox* skb = SceneManager::CurrentScene()->sky;
 	//Remove any disabled components since we don't need to do anything with them
 	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
 	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
@@ -84,6 +86,8 @@ void RenderEngine::Render(){
 		for(MeshRender* mr : mrList){
 			mr->Render(cam);
 		}
+
+		skb->Render(cam);
 
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera
