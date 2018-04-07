@@ -24,7 +24,7 @@ bool DefaultScene::Initialize(){
 	//Create all GameObjects for this scene
 	PizzaBox::GameObject* mainCamera = new PizzaBox::GameObject();
 	gameObjectList.push_back(mainCamera);
-	mainCamera->GetTransform()->SetPosition(0.0f, 0.0f, 30.0f);
+	mainCamera->GetTransform()->SetPosition(0.0f, 0.0f, 10.0f);
 	mainCamera->AddComponent(new PizzaBox::Camera());
 	mainCamera->AddComponent(new PizzaBox::AudioListener());
 	mainCamera->GetComponent<PizzaBox::Camera>()->SetRenderMode(PizzaBox::Camera::RenderMode::Perspective);

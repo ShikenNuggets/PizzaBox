@@ -21,9 +21,9 @@ namespace PizzaBox {
 	private:
 		Shader* skyboxShader;
 		vector<string> faces;
-		unsigned int cubemapTexture;
+		unsigned int cubemapTexture, skyboxVAO, skyboxVBO;
 
-		void SetUpCubeMap(unsigned int texture, vector<string> faces_);
+		unsigned int SetUpCubeMap(vector<string> faces_);
 	};
 }
 
