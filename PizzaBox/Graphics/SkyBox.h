@@ -13,7 +13,7 @@ namespace PizzaBox {
 		SkyBox();
 		~SkyBox();
 
-		bool Initialize();
+		bool Initialize(float size);
 		void Destroy();
 
 		void Render(Camera* camera);

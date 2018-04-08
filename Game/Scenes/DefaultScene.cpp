@@ -19,7 +19,7 @@ DefaultScene::~DefaultScene(){
 bool DefaultScene::Initialize(){
 	//skybox
 	sky = new PizzaBox::SkyBox();
-	sky->Initialize();
+	sky->Initialize(1000.f);
 
 	//Create all GameObjects for this scene
 	PizzaBox::GameObject* mainCamera = new PizzaBox::GameObject();
@@ -38,9 +38,10 @@ bool DefaultScene::Initialize(){
 
 
 	//PizzaBox::GameObject* skull = new PizzaBox::GameObject();
-	////gameObjectList.push_back(skull);
-	//mainCamera->AddChild(skull);
-	//skull->GetTransform()->SetPosition(0.0f, 0.0f, -20.0f);
+	//gameObjectList.push_back(skull);
+	////mainCamera->AddChild(skull);
+	//skull->GetTransform()->SetPosition(0.0f, 0.0f, 0.0f);
+	//skull->GetTransform()->SetScale(0.5f, 0.5f, 0.5f);
 	//skull->AddComponent(new PizzaBox::MeshRender("SkullModel", "SkullTexture"));
 	////skull->AddComponent(new CharacterController());
 	//skull->AddComponent(new TrackballControlled());
