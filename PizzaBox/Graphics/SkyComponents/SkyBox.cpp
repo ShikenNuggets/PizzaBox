@@ -1,11 +1,12 @@
 #include "SkyBox.h"
 #include <SDL_image.h>
-#include "../Resource/ResourceManager.h"
+#include "../../Resource/ResourceManager.h"
+#include "SkyFile.h"
 
 using namespace PizzaBox;
 
-SkyBox::SkyBox() {
-	
+SkyBox::SkyBox(string skyboxFile) : Sky() {
+	cubemapTexture = ResourceManager::LoadResource<SkyFile>(skyboxFile)->textureID;
 }
 
 SkyBox::~SkyBox() {
@@ -13,8 +14,8 @@ SkyBox::~SkyBox() {
 }
 
 
-bool SkyBox::Initialize(float size) {
-	skyboxShader = ResourceManager::LoadResource<Shader>("SkyBoxShader");
+bool SkyBox::Initialize(float size, string shaderName) {
+	skyShader = ResourceManager::LoadResource<Shader>(shaderName);
 	float skyboxVertices[] = {
 		// positions          
 		-size,  size, -size,
@@ -68,16 +69,6 @@ bool SkyBox::Initialize(float size) {
 	glEnableVertexAttribArray(0);
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
 
-	//path to textures												Order Need inorder to look ok
-	faces = {
-		"Resources/SkyboxTextures/mp_cupertin/cupertin-lake_rt.tga",	// right face
-		"Resources/SkyboxTextures/mp_cupertin/cupertin-lake_lf.tga",	// left face
-		"Resources/SkyboxTextures/mp_cupertin/cupertin-lake_up.tga",	// up face
-		"Resources/SkyboxTextures/mp_cupertin/cupertin-lake_dn.tga",	// down face
-		"Resources/SkyboxTextures/mp_cupertin/cupertin-lake_bk.tga",	// back face
-		"Resources/SkyboxTextures/mp_cupertin/cupertin-lake_ft.tga"		// front face
-	};
-	cubemapTexture = SetUpCubeMap(faces);
 	return true;
 }
 
@@ -89,10 +80,10 @@ void SkyBox::Destroy() {
 
 void SkyBox::Render(Camera* camera) {
 	glDepthFunc(GL_LEQUAL);
-	skyboxShader->Use();
+	skyShader->Use();
 	
-	GLuint projectionMatrixID = glGetUniformLocation(skyboxShader->Program(), "projectionMatrix");
-	GLuint viewMatrixID = glGetUniformLocation(skyboxShader->Program(), "viewMatrix");
+	GLuint projectionMatrixID = glGetUniformLocation(skyShader->Program(), "projectionMatrix");
+	GLuint viewMatrixID = glGetUniformLocation(skyShader->Program(), "viewMatrix");
 	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, camera->GetProjectionMatrix());
 
 	Matrix3 Clean = Matrix3(camera->GetViewMatrix());
@@ -100,7 +91,7 @@ void SkyBox::Render(Camera* camera) {
 		Clean[0], Clean[1], Clean[2], 0.0f,
 		Clean[3], Clean[4], Clean[5], 0.0f,
 		Clean[6], Clean[7], Clean[8], 0.0f,
-		0.0f, 0.0f, 0.0f, 1.0f);
+		0.0f,		  0.0f,		0.0f, 1.0f);
 
 	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, vemMatrix);
 
@@ -113,23 +104,4 @@ void SkyBox::Render(Camera* camera) {
 	glDepthFunc(GL_LESS);
 }
 
-unsigned int SkyBox::SetUpCubeMap(vector<string> faces_) {
-	unsigned int textureID;
-	glGenTextures(1, &textureID);
-	glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
 
-	for (GLuint i = 0; i < faces_.size(); i++) {
-		SDL_Surface* image = IMG_Load(faces_[i].c_str());
-		glTexImage2D( GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB, image->w, image->h, 0, GL_RGB, GL_UNSIGNED_BYTE, image->pixels);
-		SDL_FreeSurface(image);
-	}
-
-	//Texture filters
-	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-
-	return textureID;
-}

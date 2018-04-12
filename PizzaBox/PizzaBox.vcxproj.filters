@@ -180,7 +180,10 @@
     <ClCompile Include="Tools\Random.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Graphics\SkyBox.cpp">
+    <ClCompile Include="Graphics\SkyComponents\SkyBox.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\SkyComponents\SkyFile.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -371,7 +374,13 @@
     <ClInclude Include="Tools\Random.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Graphics\SkyBox.h">
+    <ClInclude Include="Graphics\SkyComponents\SkyBox.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\SkyComponents\SkyFile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\SkyComponents\Sky.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

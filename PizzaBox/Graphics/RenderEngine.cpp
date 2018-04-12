@@ -7,7 +7,7 @@
 #include "../Graphics/Text/TextRender.h"
 #include "../Graphics/Camera.h"
 #include "../Core/GameManager.h"
-#include "SkyBox.h"
+#include "SkyComponents\SkyBox.h"
 
 using namespace PizzaBox;
 
@@ -72,7 +72,7 @@ void RenderEngine::Render(){
 	std::vector<Camera*> cameras = SceneManager::CurrentScene()->GetComponentsInScene<Camera>();
 	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
 	std::vector<TextRender*> trList = SceneManager::CurrentScene()->GetComponentsInScene<TextRender>();
-	SkyBox* skb = SceneManager::CurrentScene()->sky;
+	Sky* skb = SceneManager::CurrentScene()->sky;
 	//Remove any disabled components since we don't need to do anything with them
 	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
 	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());

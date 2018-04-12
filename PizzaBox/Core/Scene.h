@@ -2,7 +2,7 @@
 #define SCENE_H
 
 #include "../Object/GameObject.h"
-#include "../Graphics/SkyBox.h"
+#include "../Graphics/SkyComponents/Sky.h"
 
 namespace PizzaBox{
 	class Scene{
@@ -75,7 +75,7 @@ namespace PizzaBox{
 		}
 
 		std::vector<GameObject*> gameObjectList;
-		SkyBox* sky;
+		Sky* sky;
 	};
 }
 

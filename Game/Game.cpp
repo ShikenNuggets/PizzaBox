@@ -8,6 +8,7 @@
 #include <Graphics/Texture.h>
 #include <Core/InputManager.h>
 #include <Graphics/Shader.h>
+#include <Graphics\SkyComponents\SkyFile.h>
 
 using namespace GamePackage;
 
@@ -23,7 +24,7 @@ bool Game::Initialize(){
 	PizzaBox::ResourceManager::AddResource("DefaultShader", new PizzaBox::Shader("Resources/Shaders/textureVert.glsl", "Resources/Shaders/textureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
 	PizzaBox::ResourceManager::AddResource("TextShader", new PizzaBox::Shader("Resources/Shaders/fontVert.glsl", "Resources/Shaders/fontFrag.glsl", 1, 0, "vertex"));
 
-	PizzaBox::ResourceManager::AddResource("SkyBoxShader", new PizzaBox::Shader("Resources/Shaders/SkyBoxVert.glsl", "Resources/Shaders/SkyBoxFrag.glsl", 3, 0, "Position"));
+	PizzaBox::ResourceManager::AddResource("SkyBoxShader", new PizzaBox::Shader("Resources/Shaders/SkyBoxVert.glsl", "Resources/Shaders/SkyBoxFrag.glsl", 1, 0, "Position"));
 	
 	//Textures 
 	PizzaBox::ResourceManager::AddResource("DefaultTexture", new PizzaBox::Texture("Resources/Images/DefaultTexture.jpg"));
@@ -31,6 +32,11 @@ bool Game::Initialize(){
 	PizzaBox::ResourceManager::AddResource("EarthTexture", new PizzaBox::Texture("Resources/Images/earthclouds.jpg"));
 	PizzaBox::ResourceManager::AddResource("EyeTexture", new PizzaBox::Texture("Resources/Images/eyeball.jpg"));
 	
+	//skybox file
+	PizzaBox::ResourceManager::AddResource("LakeSkybox", new PizzaBox::SkyFile("cupertin-lake"));
+	PizzaBox::ResourceManager::AddResource("StarsSkybox", new PizzaBox::SkyFile("starfield"));
+	PizzaBox::ResourceManager::AddResource("DarkSkybox", new PizzaBox::SkyFile("darkskies"));
+
 	//Models
 	PizzaBox::ResourceManager::AddResource("SkullModel", new PizzaBox::Model("Resources/Models/skull.obj"));
 	PizzaBox::ResourceManager::AddResource("CubeModel", new PizzaBox::Model("Resources/Models/cube.obj"));

@@ -7,6 +7,7 @@
 #include <Audio/AudioSource.h>
 #include "../Scripts/CharacterController.h"
 #include "../Scripts/TrackballControlled.h"
+#include <Graphics\SkyComponents\SkyBox.h>
 
 using namespace GamePackage;
 
@@ -18,8 +19,8 @@ DefaultScene::~DefaultScene(){
 
 bool DefaultScene::Initialize(){
 	//skybox
-	sky = new PizzaBox::SkyBox();
-	sky->Initialize(1000.f);
+	sky = new PizzaBox::SkyBox("LakeSkybox");
+	sky->Initialize(1000.f,"SkyBoxShader");
 
 	//Create all GameObjects for this scene
 	PizzaBox::GameObject* mainCamera = new PizzaBox::GameObject();
@@ -34,7 +35,7 @@ bool DefaultScene::Initialize(){
 
 	PizzaBox::GameObject* testCube = new PizzaBox::GameObject();
 	gameObjectList.push_back(testCube);
-	testCube->AddComponent(new PizzaBox::MeshRender("CubeModel", "EyeTexture"));
+	testCube->AddComponent(new PizzaBox::MeshRender("SphereModel", "EyeTexture"));
 
 
 	//PizzaBox::GameObject* skull = new PizzaBox::GameObject();
@@ -60,11 +61,11 @@ bool DefaultScene::Initialize(){
 	//	rightEye->GetTransform()->SetRotation(0.0f, -100.0f, 0.0f);
 	//	rightEye->GetTransform()->SetScale(0.35f, 0.35f, 0.3f);
 
-	//PizzaBox::GameObject* floor = new PizzaBox::GameObject();
-	//gameObjectList.push_back(floor);
-	//floor->GetTransform()->SetPosition(0.0f, -10.0f, 0.0f);
-	//floor->GetTransform()->SetScale(32.0f, 0.01f, 32.0f);
-	//floor->AddComponent(new PizzaBox::MeshRender("CubeModel", "EarthTexture"));
+	/*PizzaBox::GameObject* floor = new PizzaBox::GameObject();
+	gameObjectList.push_back(floor);
+	floor->GetTransform()->SetPosition(0.0f, -10.0f, 0.0f);
+	floor->GetTransform()->SetScale(32.0f, 0.01f, 32.0f);
+	floor->AddComponent(new PizzaBox::MeshRender("CubeModel", "EarthTexture"));*/
 	
 	/*for(int i = 0; i < 128; i++){
 		PizzaBox::GameObject* skullLoop = new PizzaBox::GameObject();
