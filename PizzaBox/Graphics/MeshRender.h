@@ -2,32 +2,25 @@
 #define MESH_RENDER_H
 
 #include "../Object/Component.h"
-#include "Shader.h"
-#include "Camera.h"
 #include "Model.h"
-#include "Material.h"
+#include "Materials/MeshMaterial.h"
 
 namespace PizzaBox{
 	class MeshRender : public Component{
 	public:
-		explicit MeshRender(std::string modelName_, std::string textureName_ = "", std::string specularName_ = "");
+		MeshRender(const std::string modelName_, MeshMaterial* material_);
+		MeshRender(const std::string modelName_, const std::string textureName_);
 		~MeshRender();
 
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		void Render(Camera* camera);
-
-		Material* GetMaterial() const;
-		void SetMaterial(Material* material_);
+		void Render(Camera* camera_);
 
 	private:
-		bool hasTexture;
 		std::string modelName;
-		std::string textureName;
-		std::string specularName;
 		Model* model;
-		Material* material;
+		MeshMaterial* material;
 	};
 }
 
