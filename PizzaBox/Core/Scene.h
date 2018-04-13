@@ -7,7 +7,7 @@
 namespace PizzaBox{
 	class Scene{
 	public:
-		Scene() : gameObjectList(std::vector<GameObject*>()){}
+		Scene() : gameObjectList(std::vector<GameObject*>()), sky(nullptr){}
 
 		virtual ~Scene(){
 			//This shouldn't be necessary but in Debug mode we'll do it anyway just to be safe and avoid memory leaks

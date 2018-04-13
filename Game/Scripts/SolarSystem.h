@@ -14,9 +14,7 @@ namespace GamePackage {
 		void OnDestroy() override;
 
 		void ApplyGravity(const float deltaTime_);
-
 	};
-
 }
 
 #endif //!SOLAR_SYSTEM_H
