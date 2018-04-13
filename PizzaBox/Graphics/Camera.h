@@ -24,7 +24,7 @@ namespace PizzaBox{
 		void Reset();
 
 		//Getters
-		Matrix4& GetProjectionMatrix();
+		Matrix4& GetProjectionMatrix() const;
 		Matrix4 GetViewMatrix() const;
 		Matrix4 GetPerspective() const;
 		Matrix4 GetOrthographic() const;
