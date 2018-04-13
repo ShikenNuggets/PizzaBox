@@ -7,6 +7,7 @@
 #include <Audio/AudioSource.h>
 #include "../Scripts/CharacterController.h"
 #include "../Scripts/TrackballControlled.h"
+#include <Graphics\SkyComponents\SkyBox.h>
 
 using namespace GamePackage;
 
@@ -17,10 +18,14 @@ DefaultScene::~DefaultScene(){
 }
 
 bool DefaultScene::Initialize(){
+	//skybox
+	sky = new PizzaBox::SkyBox("LakeSkybox");
+	sky->Initialize(1000.f,"SkyBoxShader");
+
 	//Create all GameObjects for this scene
 	PizzaBox::GameObject* mainCamera = new PizzaBox::GameObject();
 	gameObjectList.push_back(mainCamera);
-	mainCamera->GetTransform()->SetPosition(0.0f, 0.0f, 30.0f);
+	mainCamera->GetTransform()->SetPosition(0.0f, 0.0f, 10.0f);
 	mainCamera->AddComponent(new PizzaBox::Camera());
 	mainCamera->AddComponent(new PizzaBox::AudioListener());
 	mainCamera->GetComponent<PizzaBox::Camera>()->SetRenderMode(PizzaBox::Camera::RenderMode::Perspective);
@@ -80,7 +85,7 @@ bool DefaultScene::Initialize(){
 	gameObjectList.push_back(floor);
 	floor->GetTransform()->SetPosition(0.0f, -10.0f, 0.0f);
 	floor->GetTransform()->SetScale(32.0f, 0.01f, 32.0f);
-	floor->AddComponent(new PizzaBox::MeshRender("CubeModel", "EarthTexture"));
+	floor->AddComponent(new PizzaBox::MeshRender("CubeModel", "EarthTexture"));*/
 	
 	/*for(int i = 0; i < 128; i++){
 		PizzaBox::GameObject* skullLoop = new PizzaBox::GameObject();
@@ -122,4 +127,8 @@ void DefaultScene::Destroy(){
 
 	gameObjectList.clear();
 	gameObjectList.shrink_to_fit();
+
+	sky->Destroy();
+	delete sky;
+	sky = nullptr;
 }

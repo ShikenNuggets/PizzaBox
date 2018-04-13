@@ -30,7 +30,7 @@ void Camera::Reset(){
 	SetRenderMode(renderMode);
 }
 
-Matrix4& Camera::GetProjectionMatrix(){
+Matrix4& Camera::GetProjectionMatrix() const{
 	return projectionMatrix;
 }
 
