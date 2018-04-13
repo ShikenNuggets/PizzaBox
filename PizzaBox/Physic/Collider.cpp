@@ -24,7 +24,7 @@ void Collider::HandleCollision(const Collider* const collider){
 	if (gameObject->GetComponent<Rigidbody>() != nullptr) {
 		gameObject->GetComponent<Rigidbody>()->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
 	}
-	if (collider->gameObject->GetComponent<Rigidbody>() != nullptr) {
+	else if (collider->gameObject->GetComponent<Rigidbody>() != nullptr) {
 		collider->gameObject->GetComponent<Rigidbody>()->SetLinearVelocity(collider->gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
 	}
 }
