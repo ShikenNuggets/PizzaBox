@@ -1,13 +1,17 @@
 #include "DefaultScene.h"
 
-#include <Graphics/Camera.h>
-#include <Graphics/MeshRender.h>
-#include <Physic/Rigidbody.h>
-#include <Audio/AudioListener.h>
-#include <Audio/AudioSource.h>
-#include "../Scripts/CharacterController.h"
-#include "../Scripts/TrackballControlled.h"
-#include <Graphics/SkyComponents/SkyBox.h>
+//Engine includes
+	#include <Graphics/SkyComponents/SkyBox.h>
+	//componets includes
+	#include <Graphics/Camera.h>
+	#include <Graphics/MeshRender.h>
+	#include <Physic/Rigidbody.h>
+	#include <Audio/AudioListener.h>
+	#include <Audio/AudioSource.h>
+	#include "../Scripts/CharacterController.h"
+	#include "../Scripts/TrackballControlled.h"
+	#include <Physic\Collider.h>
+
 
 using namespace GamePackage;
 
@@ -25,18 +29,27 @@ bool DefaultScene::Initialize(){
 	//Create all GameObjects for this scene
 	PizzaBox::GameObject* mainCamera = new PizzaBox::GameObject();
 	gameObjectList.push_back(mainCamera);
-	mainCamera->GetTransform()->SetPosition(0.0f, 0.0f, 10.0f);
+	mainCamera->GetTransform()->SetPosition(0.0f, 0.0f, 20.0f);
 	mainCamera->AddComponent(new PizzaBox::Camera());
 	mainCamera->AddComponent(new PizzaBox::AudioListener());
 	mainCamera->GetComponent<PizzaBox::Camera>()->SetRenderMode(PizzaBox::Camera::RenderMode::Perspective);
 	//mainCamera->AddComponent(new CharacterController());
 	mainCamera->AddComponent(new TrackballControlled());
 
+	PizzaBox::GameObject* cube = new PizzaBox::GameObject();
+	gameObjectList.push_back(cube);
+	cube->GetTransform()->SetPosition(10.0f, 0.0f, -20.0f);
+	cube->AddComponent(new PizzaBox::MeshRender("CubeModel", "DefaultTexture"));
+	cube->AddComponent(new PizzaBox::Collider(cube->GetTransform()->GlobalScale()));
+	cube->AddComponent(new PizzaBox::Rigidbody(1.0f, false));
+	cube->GetComponent<PizzaBox::Rigidbody>()->Impulse(PizzaBox::Vector3(-5.0f, 0.0f, 0.0f));
+
 	PizzaBox::GameObject* skull = new PizzaBox::GameObject();
 	gameObjectList.push_back(skull);
 	skull->GetTransform()->SetPosition(0.0f, 0.0f, -20.0f);
 	skull->AddComponent(new PizzaBox::MeshRender("SkullModel", "SkullTexture"));
 	skull->AddComponent(new PizzaBox::Rigidbody(1.0f, false));
+	skull->AddComponent(new PizzaBox::Collider(skull->GetTransform()->GlobalScale()));
 	skull->AddComponent(new CharacterController());
 	//skull->AddComponent(new TrackballControlled());
 

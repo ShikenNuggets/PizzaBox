@@ -122,8 +122,8 @@ bool Game::Initialize(){
 	PizzaBox::InputManager::AddButton("togglePause", pauseToggle);
 
 	//Add scenes to the SceneManager
-	//PizzaBox::SceneManager::AddScene(new DefaultScene());
-	PizzaBox::SceneManager::AddScene(new SolarScene());
+	PizzaBox::SceneManager::AddScene(new DefaultScene());
+	//PizzaBox::SceneManager::AddScene(new SolarScene());
 
 	//Other things that will happen here (no particular order)
 	//Load configuration files

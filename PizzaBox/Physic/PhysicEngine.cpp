@@ -34,8 +34,8 @@ void PhysicEngine::Update(const float deltaTime_){
 	for(unsigned int i = 0; i < colList.size(); i++){
 		for(unsigned int j = i + 1; j < colList.size(); j++){
 			if(Collider::CheckCollision(colList[i], colList[j])){
-				colList[i]->HandleCollision();
-				colList[j]->HandleCollision();
+				colList[i]->HandleCollision(colList[j]);
+				colList[j]->HandleCollision(colList[i]);
 			}
 		}
 	}

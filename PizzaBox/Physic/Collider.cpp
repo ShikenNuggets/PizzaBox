@@ -1,4 +1,5 @@
 #include "Collider.h"
+#include "Rigidbody.h"
 
 using namespace PizzaBox;
 
@@ -18,8 +19,14 @@ bool Collider::Initialize(GameObject* go_){
 void Collider::Destroy(){
 }
 
-void Collider::HandleCollision(){
+void Collider::HandleCollision(const Collider* const collider){
 	Debug::Log("Collision!");
+	if (gameObject->GetComponent<Rigidbody>() != nullptr) {
+		gameObject->GetComponent<Rigidbody>()->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
+	}
+	if (collider->gameObject->GetComponent<Rigidbody>() != nullptr) {
+		collider->gameObject->GetComponent<Rigidbody>()->SetLinearVelocity(collider->gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
+	}
 }
 
 bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c2_){
