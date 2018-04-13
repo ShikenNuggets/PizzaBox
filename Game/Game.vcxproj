@@ -226,15 +226,17 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Scripts\CharacterController.cpp" />
-    <ClCompile Include="Scripts\Testing.cpp" />
     <ClCompile Include="Scripts\TrackballControlled.cpp" />
+    <ClCompile Include="Scenes\SolarScene.cpp" />
+    <ClCompile Include="Scripts\SolarSystem.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Scenes\DefaultScene.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="Scripts\CharacterController.h" />
-    <ClInclude Include="Scripts\Testing.h" />
     <ClInclude Include="Scripts\TrackballControlled.h" />
+    <ClInclude Include="Scenes\SolarScene.h" />
+    <ClInclude Include="Scripts\SolarSystem.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

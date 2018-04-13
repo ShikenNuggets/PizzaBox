@@ -1,14 +1,17 @@
 #include "CharacterController.h"
 
+#include <Core\Time.h>
 #include <Tools/Debug.h>
 #include <Object/GameObject.h>
 #include <Core/InputManager.h>
 #include <Core/GameManager.h>
+#include <Graphics\MeshRender.h>
 
 using namespace GamePackage;
 
 void CharacterController::OnStart(){
 	Script::OnStart();
+	toggle = false;
 }
 
 void CharacterController::Update(const float deltaTime_){
@@ -17,9 +20,9 @@ void CharacterController::Update(const float deltaTime_){
 	float moveY = PizzaBox::InputManager::GetAxis("Vertical");
 	float moveZ = PizzaBox::InputManager::GetAxis("Depth");
 	
-	gameObject->GetTransform()->Translate(gameObject->GetTransform()->GetRight() * 15.0f * moveX * deltaTime_);
-	gameObject->GetTransform()->Translate(gameObject->GetTransform()->GetUp() * 15.0f * moveY * deltaTime_);
-	gameObject->GetTransform()->Translate(gameObject->GetTransform()->GetForward() * -15.0f * moveZ * deltaTime_);
+	gameObject->GetTransform()->Translate(gameObject->GetTransform()->GetRight() * 15.0f * moveX * PizzaBox::Time::RealDeltaTime());
+	gameObject->GetTransform()->Translate(gameObject->GetTransform()->GetUp() * 15.0f * moveY * PizzaBox::Time::RealDeltaTime());
+	gameObject->GetTransform()->Translate(gameObject->GetTransform()->GetForward() * -15.0f * moveZ * PizzaBox::Time::RealDeltaTime());
 
 	//PizzaBox::Vector3 moveAxis = PizzaBox::Vector3(15.0f * moveX, 15.0f * moveY, 15.0f * moveZ) * deltaTime_;
 	//gameObject->GetTransform()->SetPosition(currentPosition + moveAxis);
@@ -36,7 +39,7 @@ void CharacterController::Update(const float deltaTime_){
 	float rotateX = PizzaBox::InputManager::GetAxis("RotateX");
 	float rotateY = PizzaBox::InputManager::GetAxis("RotateY");
 	float rotateZ = PizzaBox::InputManager::GetAxis("RotateZ");
-	PizzaBox::Euler rotateAxis = PizzaBox::Euler(90.0f * rotateX, 90.0f * rotateY, 90.0f * rotateZ) * deltaTime_;
+	PizzaBox::Euler rotateAxis = PizzaBox::Euler(90.0f * rotateX, 90.0f * rotateY, 90.0f * rotateZ) * PizzaBox::Time::RealDeltaTime();
 	gameObject->GetTransform()->Rotate(rotateAxis);
 
 	//----------------------------------------------------------------------------------//
@@ -61,8 +64,20 @@ void CharacterController::Update(const float deltaTime_){
 		PizzaBox::Debug::Log("Up: " + gameObject->GetTransform()->GetUp().ToString());
 		PizzaBox::Debug::Log("--------------------------------------------");
 	}
+
 	if (PizzaBox::InputManager::GetButtonDown("Exit")) {
 		PizzaBox::GameManager::Stop();
+		ExitProcess(0);				// <-- this will shut down the console as well
+	}
+
+	if (PizzaBox::InputManager::GetButtonDown("togglePause")) {
+		toggle = !toggle;
+
+		if (toggle == true) {
+			PizzaBox::Time::SetTimeScale(0.0f);
+		} else if (toggle == false) {
+			PizzaBox::Time::SetTimeScale(1.0f);
+		}
 	}
 }
 

@@ -55,7 +55,7 @@ void AudioSource::Update(){
 	FMOD_VECTOR _vel;
 	//If this object has a Rigidbody, use the Rigidbody's velocity
 	if(gameObject->GetComponent<Rigidbody>() != nullptr){
-		_vel = gameObject->GetComponent<Rigidbody>()->GetVelocity().ConvertToFMOD();
+		_vel = gameObject->GetComponent<Rigidbody>()->GetLinearVelocity().ConvertToFMOD();
 	//Otherwise just use a zero vector
 	}else{
 		_vel = Vector3(0.0f, 0.0f, 0.0f).ConvertToFMOD();
@@ -123,7 +123,7 @@ FMOD::Channel* AudioSource::Play(FMOD_MODE mode){
 	if(mode == FMOD_3D){
 		position = gameObject->GetTransform()->GetPosition();
 		if(gameObject->GetComponent<Rigidbody>()){
-			velocity = gameObject->GetComponent<Rigidbody>()->GetVelocity();
+			velocity = gameObject->GetComponent<Rigidbody>()->GetLinearVelocity();
 		}
 	}
 
