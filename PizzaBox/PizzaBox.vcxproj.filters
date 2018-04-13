@@ -192,10 +192,13 @@
     <ClCompile Include="Graphics\Materials\UnlitTextureMaterial.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-	<ClCompile Include="Graphics\SkyComponents\SkyBox.cpp">
+    <ClCompile Include="Graphics\SkyComponents\SkyBox.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Graphics\SkyComponents\SkyFile.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Physic\Collider.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -386,7 +389,7 @@
     <ClInclude Include="Tools\Random.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-	<ClInclude Include="Graphics\Materials\BaseMaterial.h">
+    <ClInclude Include="Graphics\Materials\BaseMaterial.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Materials\UnlitColorMaterial.h">
@@ -411,6 +414,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\SkyComponents\Sky.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Physic\Collider.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Physic\AABB.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
