@@ -1,5 +1,5 @@
 #include "Game.h"
-#include "DefaultScene.h"
+#include "Scenes/DefaultScene.h"
 
 #include <Resource/ResourceManager.h>
 #include <Core/SceneManager.h>
@@ -8,6 +8,7 @@
 #include <Graphics/Texture.h>
 #include <Core/InputManager.h>
 #include <Graphics/Shader.h>
+#include <Graphics\SkyComponents\SkyFile.h>
 
 using namespace GamePackage;
 
@@ -25,6 +26,7 @@ bool Game::Initialize(){
 	PizzaBox::ResourceManager::AddResource("UnlitColorShader", new PizzaBox::Shader("Resources/Shaders/unlitColorVert.glsl", "Resources/Shaders/unlitColorFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
 	PizzaBox::ResourceManager::AddResource("ColorShader", new PizzaBox::Shader("Resources/Shaders/colorVert.glsl", "Resources/Shaders/colorFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
 	PizzaBox::ResourceManager::AddResource("UnlitTextureShader", new PizzaBox::Shader("Resources/Shaders/unlitTextureVert.glsl", "Resources/Shaders/unlitTextureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
+	PizzaBox::ResourceManager::AddResource("SkyBoxShader", new PizzaBox::Shader("Resources/Shaders/SkyBoxVert.glsl", "Resources/Shaders/SkyBoxFrag.glsl", 1, 0, "Position"));
 
 	//Textures 
 	PizzaBox::ResourceManager::AddResource("DefaultTexture", new PizzaBox::Texture("Resources/Images/DefaultTexture.jpg"));
@@ -32,6 +34,11 @@ bool Game::Initialize(){
 	PizzaBox::ResourceManager::AddResource("EarthTexture", new PizzaBox::Texture("Resources/Images/earthclouds.jpg"));
 	PizzaBox::ResourceManager::AddResource("EyeTexture", new PizzaBox::Texture("Resources/Images/eyeball.jpg"));
 	
+	//skybox file
+	PizzaBox::ResourceManager::AddResource("LakeSkybox", new PizzaBox::SkyFile("cupertin-lake"));
+	PizzaBox::ResourceManager::AddResource("StarsSkybox", new PizzaBox::SkyFile("starfield"));
+	PizzaBox::ResourceManager::AddResource("DarkSkybox", new PizzaBox::SkyFile("darkskies"));
+
 	//Models
 	PizzaBox::ResourceManager::AddResource("SkullModel", new PizzaBox::Model("Resources/Models/skull.obj"));
 	PizzaBox::ResourceManager::AddResource("CubeModel", new PizzaBox::Model("Resources/Models/cube.obj"));

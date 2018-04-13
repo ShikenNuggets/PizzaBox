@@ -172,9 +172,9 @@
     <ClCompile Include="Core\Window.cpp" />
     <ClCompile Include="Graphics\Camera.cpp" />
     <ClCompile Include="Graphics\Color.cpp" />
-    <ClCompile Include="Graphics\Materials\ColorMaterial.cpp" />
+	<ClCompile Include="Graphics\Materials\ColorMaterial.cpp" />
     <ClCompile Include="Graphics\Material.cpp" />
-    <ClCompile Include="Graphics\Materials\TexturedMaterial.cpp" />
+	<ClCompile Include="Graphics\Materials\TexturedMaterial.cpp" />
     <ClCompile Include="Graphics\Materials\UnlitColorMaterial.cpp" />
     <ClCompile Include="Graphics\Materials\UnlitTextureMaterial.cpp" />
     <ClCompile Include="Graphics\Mesh.cpp" />
@@ -182,6 +182,8 @@
     <ClCompile Include="Graphics\Model.cpp" />
     <ClCompile Include="Graphics\RenderEngine.cpp" />
     <ClCompile Include="Graphics\Shader.cpp" />
+    <ClCompile Include="Graphics\SkyComponents\SkyBox.cpp" />
+    <ClCompile Include="Graphics\SkyComponents\SkyFile.cpp" />
     <ClCompile Include="Graphics\Texture.cpp" />
     <ClCompile Include="Graphics\Text\Font.cpp" />
     <ClCompile Include="Graphics\Text\FontEngine.cpp" />
@@ -236,7 +238,7 @@
     <ClInclude Include="Graphics\Camera.h" />
     <ClInclude Include="Graphics\Color.h" />
     <ClInclude Include="Graphics\Material.h" />
-    <ClInclude Include="Graphics\Materials\BaseMaterial.h" />
+	<ClInclude Include="Graphics\Materials\BaseMaterial.h" />
     <ClInclude Include="Graphics\Materials\ColorMaterial.h" />
     <ClInclude Include="Graphics\Materials\MeshMaterial.h" />
     <ClInclude Include="Graphics\Materials\TexturedMaterial.h" />
@@ -247,6 +249,8 @@
     <ClInclude Include="Graphics\Model.h" />
     <ClInclude Include="Graphics\RenderEngine.h" />
     <ClInclude Include="Graphics\Shader.h" />
+    <ClInclude Include="Graphics\SkyComponents\SkyBox.h" />
+    <ClInclude Include="Graphics\SkyComponents\SkyFile.h" />
     <ClInclude Include="Graphics\Texture.h" />
     <ClInclude Include="Graphics\Text\Font.h" />
     <ClInclude Include="Graphics\Text\FontCharacter.h" />
@@ -285,6 +289,7 @@
     <ClInclude Include="Resource\TinyObjLoader.h" />
     <ClInclude Include="Script\Script.h" />
     <ClInclude Include="Script\ScriptManager.h" />
+    <ClInclude Include="Graphics\SkyComponents\Sky.h" />
     <ClInclude Include="Tools\Debug.h" />
     <ClInclude Include="Tools\Profiler.h" />
     <ClInclude Include="Tools\Random.h" />
