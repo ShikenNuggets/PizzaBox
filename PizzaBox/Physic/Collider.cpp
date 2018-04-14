@@ -1,5 +1,7 @@
 #include "Collider.h"
+
 #include "Rigidbody.h"
+#include "../Script/Script.h"
 
 using namespace PizzaBox;
 
@@ -20,12 +22,16 @@ void Collider::Destroy(){
 }
 
 void Collider::HandleCollision(const Collider* const collider){
-	Debug::Log("Collision!");
-	if (gameObject->GetComponent<Rigidbody>() != nullptr) {
-		gameObject->GetComponent<Rigidbody>()->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
+	//Apply physics effect to Rigidbody if this object has one
+	Rigidbody* rb = gameObject->GetComponent<Rigidbody>();
+	if(rb != nullptr){
+		rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
 	}
-	else if (collider->gameObject->GetComponent<Rigidbody>() != nullptr) {
-		collider->gameObject->GetComponent<Rigidbody>()->SetLinearVelocity(collider->gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
+
+	//Tell any scripts this object has about the collision
+	std::vector<Script*> scripts = gameObject->GetComponents<Script>();
+	for(Script* s : scripts){
+		s->OnCollision(collider->gameObject);
 	}
 }
 
