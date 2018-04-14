@@ -20,10 +20,13 @@ void Script::Destroy(){
 	OnDestroy();
 }
 
+bool Script::HasStarted(){
+	return hasStarted;
+}
+
 void Script::OnStart(){
 	hasStarted = true;
 }
 
-bool Script::HasStarted(){
-	return hasStarted;
+void Script::OnCollision(const GameObject* const other_){
 }
