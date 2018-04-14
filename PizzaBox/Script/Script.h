@@ -20,6 +20,7 @@ namespace PizzaBox{
 		virtual void OnStart();
 		virtual void Update(const float deltaTime_) = 0;
 		virtual void OnDestroy() = 0;
+		virtual void OnCollision(const GameObject* const other_);
 	private:
 		bool hasStarted;
 	};

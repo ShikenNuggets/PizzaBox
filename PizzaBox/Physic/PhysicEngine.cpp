@@ -1,6 +1,9 @@
 #include "PhysicEngine.h"
 
+#include <algorithm>
+
 #include "Rigidbody.h"
+#include "Collider.h"
 #include "../Core/SceneManager.h"
 
 using namespace PizzaBox;
@@ -19,10 +22,21 @@ void PhysicEngine::Update(const float deltaTime_){
 	_ASSERT(deltaTime_ >= 0.0f);
 
 	std::vector<Rigidbody*> rbList = SceneManager::CurrentScene()->GetComponentsInScene<Rigidbody>();
+	std::vector<Collider*> colList = SceneManager::CurrentScene()->GetComponentsInScene<Collider>();
+	//Remove any Rigidbodies and Colliders that are disabled
+	rbList.erase(std::remove_if(rbList.begin(), rbList.end(), [](const Rigidbody* rb){ return !rb->GetEnable(); }), rbList.end());
+	colList.erase(std::remove_if(colList.begin(), colList.end(), [](const Collider* col){ return !col->GetEnable(); }), colList.end());
 
 	for(Rigidbody* rb : rbList){
-		if(rb->GetEnable()){
-			rb->Update(deltaTime_);
+		rb->Update(deltaTime_);
+	}
+
+	for(unsigned int i = 0; i < colList.size(); i++){
+		for(unsigned int j = i + 1; j < colList.size(); j++){
+			if(Collider::CheckCollision(colList[i], colList[j])){
+				colList[i]->HandleCollision(colList[j]);
+				colList[j]->HandleCollision(colList[i]);
+			}
 		}
 	}
 }
