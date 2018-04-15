@@ -198,6 +198,10 @@ void GameManager::RunGameLoop(){
 		//This should be the first thing that happens after updating the timer
 		InputManager::PollInput();
 
+		//Update the current scene
+		//This should be done before any game logic
+		SceneManager::Update();
+
 		//Update Custom Game Logic
 		ScriptManager::Update(Time::DeltaTime());
 

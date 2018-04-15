@@ -1,6 +1,9 @@
 #ifndef SCENE_H
 #define SCENE_H
 
+#include <queue>
+#include <algorithm>
+
 #include "../Object/GameObject.h"
 #include "../Graphics/SkyComponents/Sky.h"
 
@@ -35,6 +38,53 @@ namespace PizzaBox{
 
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
+
+		void Update(){
+			//Create any objects that are set to be created
+			while(!createQueue.empty()){
+				GameObject* go = createQueue.front();
+				createQueue.pop();
+
+				if(go->Initialize() == false){
+					Debug::LogError("Could not create GameObject!", __FILE__, __LINE__);
+					//GameManager::Stop();
+				}
+
+				gameObjectList.push_back(go);
+			}
+
+			//Destroy any objects that are set to be destroyed
+			while(!destroyQueue.empty()){
+				GameObject* go = destroyQueue.front();
+				destroyQueue.pop();
+
+				go->Destroy();
+				delete go;
+				gameObjectList.erase(std::remove(gameObjectList.begin(), gameObjectList.end(), go), gameObjectList.end());
+			}
+		}
+
+		template <class T> T* CreateObject(const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
+			static_assert(std::is_base_of<GameObject, T>::value, "T must inherit from GameObject");
+			return CreateObject<T>(nullptr, pos_, rot_, scale_);
+		}
+
+		template <class T> T* CreateObject(Transform* parent_, const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
+			static_assert(std::is_base_of<GameObject, T>::value, "T must inherit from GameObject");
+
+			T* t = new T();
+			t->GetTransform()->SetParent(parent_);
+			t->GetTransform()->SetPosition(pos_);
+			t->GetTransform()->SetRotation(rot_);
+			t->GetTransform()->SetScale(scale_);
+
+			createQueue.push(t);
+			return t;
+		}
+
+		void DestroyObject(GameObject* go_){
+			destroyQueue.push(go_);
+		}
 
 		template <class T> T* GetComponentInScene(){
 			T* component = nullptr;
@@ -76,6 +126,10 @@ namespace PizzaBox{
 
 		std::vector<GameObject*> gameObjectList;
 		Sky* sky;
+
+	private:
+		std::queue<GameObject*> createQueue;
+		std::queue<GameObject*> destroyQueue;
 	};
 }
 
