@@ -30,6 +30,14 @@ void SceneManager::Destroy(){
 	currentSceneIndex = -1;
 }
 
+void SceneManager::Update(){
+	_ASSERT(currentSceneIndex != -1);
+	_ASSERT(!sceneList.empty());
+	_ASSERT(CurrentScene() != nullptr);
+
+	CurrentScene()->Update();
+}
+
 void SceneManager::AddScene(Scene* newScene_){
 	//Make sure the Scene is a valid pointer
 	_ASSERT(newScene_ != nullptr);
