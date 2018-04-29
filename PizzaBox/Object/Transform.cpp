@@ -128,7 +128,11 @@ void Transform::SetScale(const Vector3& scale_){
 }
 
 void Transform::SetScale(const float x, const float y, const float z){
-	localScale = Vector3(x, y, z);
+	SetScale(Vector3(x, y, z));
+}
+
+void Transform::SetScale(const float s_){
+	SetScale(Vector3(s_, s_, s_));
 }
 
 //void Transform::SetForward(const Vector3& forward_){

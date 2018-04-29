@@ -40,6 +40,7 @@ namespace PizzaBox{
 		void SetRotation(const float x, const float y, const float z);
 		void SetScale(const Vector3& scale_);
 		void SetScale(const float x, const float y, const float z);
+		void SetScale(const float s);
 
 		//We can't adjust the rotation based on the direction vectors (yet)
 		//So I'm just commenting all this out for now
