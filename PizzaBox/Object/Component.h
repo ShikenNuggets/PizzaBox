@@ -14,6 +14,10 @@ namespace PizzaBox{
 			return enabled;
 		}
 
+		GameObject* GetGameObject() const{
+			return gameObject;
+		}
+
 		void SetEnable(const bool enable_){
 			enabled = enable_;
 		}
