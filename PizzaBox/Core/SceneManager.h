@@ -17,6 +17,7 @@ namespace PizzaBox{
 		static bool LoadInitialScene();
 		static bool LoadScene(const unsigned int sceneIndex_);
 		static Scene* CurrentScene();
+		static unsigned int NumScenes();
 
 		static bool TestLoadingAllScenes();
 	private:

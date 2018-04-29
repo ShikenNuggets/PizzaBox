@@ -93,6 +93,10 @@ Scene* SceneManager::CurrentScene(){
 	return sceneList[currentSceneIndex];
 }
 
+unsigned int SceneManager::NumScenes(){
+	return sceneList.size();
+}
+
 bool SceneManager::TestLoadingAllScenes(){
 	//Make sure NO scene is currently loaded
 	//You should only use this BEFORE actually loading any scenes
