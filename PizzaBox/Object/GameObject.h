@@ -124,7 +124,7 @@ namespace PizzaBox{
 			}
 
 			//Remove all nullptrs from the component list
-			std::remove(components.begin(), components.end(), nullptr);
+			components.erase(std::remove(components.begin(), components.end(), nullptr), components.end());
 		}
 
 		template <class T> void RemoveComponents(){
@@ -139,7 +139,7 @@ namespace PizzaBox{
 			}
 
 			//Remove all nullptrs from the component list
-			std::remove(components.begin(), components.end(), nullptr);
+			components.erase(std::remove(components.begin(), components.end(), nullptr), components.end());
 		}
 
 	protected:
