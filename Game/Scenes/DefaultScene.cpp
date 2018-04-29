@@ -23,8 +23,8 @@ DefaultScene::~DefaultScene(){
 
 bool DefaultScene::Initialize(){
 	//Skybox
-	sky = new PizzaBox::SkyBox("LakeSkybox");
-	sky->Initialize(1000.0f, "SkyBoxShader");
+	sky = new PizzaBox::SkyBox("LakeSkybox", "SkyBoxShader", 1000.0f);
+	sky->Initialize();
 
 	//Create all GameObjects for this scene
 	PizzaBox::GameObject* mainCamera = new PizzaBox::GameObject();

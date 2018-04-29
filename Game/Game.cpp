@@ -44,9 +44,9 @@ bool Game::Initialize(){
 	PizzaBox::ResourceManager::AddResource("NeptuneTexture", new PizzaBox::Texture("Resources/Images/Neptune.jpg"));
 	
 	//skybox file
-	PizzaBox::ResourceManager::AddResource("LakeSkybox", new PizzaBox::SkyFile("cupertin-lake"));
-	PizzaBox::ResourceManager::AddResource("StarsSkybox", new PizzaBox::SkyFile("starfield"));
-	PizzaBox::ResourceManager::AddResource("DarkSkybox", new PizzaBox::SkyFile("darkskies"));
+	PizzaBox::ResourceManager::AddResource("LakeSkybox", new PizzaBox::SkyFile("Resources/SkyboxTextures/cupertin-lake"));
+	PizzaBox::ResourceManager::AddResource("StarsSkybox", new PizzaBox::SkyFile("Resources/SkyboxTextures/starfield"));
+	PizzaBox::ResourceManager::AddResource("DarkSkybox", new PizzaBox::SkyFile("Resources/SkyboxTextures/darkskies"));
 
 	//Models
 	PizzaBox::ResourceManager::AddResource("SkullModel", new PizzaBox::Model("Resources/Models/skull.obj"));

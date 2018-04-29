@@ -1,8 +1,9 @@
 #ifndef SKY_FILE_H
 #define SKY_FILE_H
 
+#include <glew.h>
+
 #include "../../Resource/Resource.h"
-#include <vector>
 
 namespace PizzaBox {
 	class SkyFile : public Resource {
@@ -13,9 +14,13 @@ namespace PizzaBox {
 		bool Load() override;
 		void Unload() override;
 
-		unsigned int textureID;
-	private: 
-	};
+		GLuint TextureID() const{
+			return textureID;
+		}
 
+	private:
+		GLuint textureID;
+	};
 }
+
 #endif //!SKY_FILE_H

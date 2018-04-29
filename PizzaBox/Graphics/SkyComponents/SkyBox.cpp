@@ -1,21 +1,28 @@
 #include "SkyBox.h"
-#include <SDL_image.h>
+
 #include "../../Resource/ResourceManager.h"
-#include "SkyFile.h"
 
 using namespace PizzaBox;
 
-SkyBox::SkyBox(string skyboxFile) : Sky() {
-	cubemapTexture = ResourceManager::LoadResource<SkyFile>(skyboxFile)->textureID;
+SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_) : Sky(shaderName_, size_), fileName(skyboxFile_){
 }
 
-SkyBox::~SkyBox() {
-
+SkyBox::~SkyBox(){
 }
 
+bool SkyBox::Initialize(){
+	shader = ResourceManager::LoadResource<Shader>(shaderName);
+	if(shader == nullptr){
+		Debug::LogError("Could not load shader!");
+		return false;
+	}
 
-bool SkyBox::Initialize(float size, string shaderName) {
-	skyShader = ResourceManager::LoadResource<Shader>(shaderName);
+	file = ResourceManager::LoadResource<SkyFile>(fileName);
+	if(file == nullptr){
+		Debug::LogError("Could not load SkyboxResource!");
+		return false;
+	}
+
 	float skyboxVertices[] = {
 		// positions          
 		-size,  size, -size,
@@ -72,18 +79,27 @@ bool SkyBox::Initialize(float size, string shaderName) {
 	return true;
 }
 
-void SkyBox::Destroy() {
+void SkyBox::Destroy(){
 	glDeleteVertexArrays(1, &skyboxVAO);
 	glDeleteBuffers(1, &skyboxVAO);
-}
 
+	if(file != nullptr){
+		ResourceManager::UnloadResource(fileName);
+		file = nullptr;
+	}
+
+	if(shader != nullptr){
+		ResourceManager::UnloadResource(shaderName);
+		shader = nullptr;
+	}
+}
 
 void SkyBox::Render(Camera* camera) {
 	glDepthFunc(GL_LEQUAL);
-	skyShader->Use();
+	shader->Use();
 	
-	GLuint projectionMatrixID = glGetUniformLocation(skyShader->Program(), "projectionMatrix");
-	GLuint viewMatrixID = glGetUniformLocation(skyShader->Program(), "viewMatrix");
+	GLuint projectionMatrixID = glGetUniformLocation(shader->Program(), "projectionMatrix");
+	GLuint viewMatrixID = glGetUniformLocation(shader->Program(), "viewMatrix");
 	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, camera->GetProjectionMatrix());
 
 	Matrix3 Clean = Matrix3(camera->GetViewMatrix());
@@ -97,11 +113,9 @@ void SkyBox::Render(Camera* camera) {
 
 	glBindVertexArray(skyboxVAO);
 	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_CUBE_MAP, cubemapTexture);
+	glBindTexture(GL_TEXTURE_CUBE_MAP, file->TextureID());
 	glDrawArrays(GL_TRIANGLES, 0, 36);
 	glBindVertexArray(0);
 
 	glDepthFunc(GL_LESS);
 }
-
-

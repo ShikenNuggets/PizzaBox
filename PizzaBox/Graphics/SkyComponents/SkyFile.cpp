@@ -1,27 +1,25 @@
 #include "SkyFile.h"
+
+#include <vector>
+
 #include <SDL_image.h>
-#include <glew.h>
 
 using namespace PizzaBox;
 
-
-SkyFile::SkyFile(const std::string fileName_) : Resource(fileName_) {
-
+SkyFile::SkyFile(const std::string fileName_) : Resource(fileName_){
 }
 
-SkyFile::~SkyFile() {
-
+SkyFile::~SkyFile(){
 } 
 
-bool SkyFile::Load() {
-
+bool SkyFile::Load(){
 	std::vector<std::string> faces = {
-		"Resources/SkyboxTextures/" + fileName + "/" + fileName + "_rt.tga",	// right face
-		"Resources/SkyboxTextures/" + fileName + "/" + fileName + "_lf.tga",	// left face
-		"Resources/SkyboxTextures/" + fileName + "/" + fileName + "_up.tga",	// up face
-		"Resources/SkyboxTextures/" + fileName + "/" + fileName + "_dn.tga",	// down face
-		"Resources/SkyboxTextures/" + fileName + "/" + fileName + "_bk.tga",	// back face
-		"Resources/SkyboxTextures/" + fileName + "/" + fileName + "_ft.tga"		// front face
+		fileName + "/right.tga",
+		fileName + "/left.tga",
+		fileName + "/up.tga",
+		fileName + "/down.tga",
+		fileName + "/back.tga",
+		fileName + "/front.tga"
 	};
 
 	glGenTextures(1, &textureID);
@@ -43,6 +41,6 @@ bool SkyFile::Load() {
 	return true;
 }
 
-void SkyFile::Unload() {
-
+void SkyFile::Unload(){
+	glDeleteTextures(1, &textureID);
 }

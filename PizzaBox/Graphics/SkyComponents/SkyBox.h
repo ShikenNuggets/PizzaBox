@@ -2,23 +2,23 @@
 #define SKY_BOX_H
 
 #include "Sky.h"
-#include <vector>
+#include "SkyFile.h"
 
-using namespace std;
-
-namespace PizzaBox {
-	class SkyBox : public Sky {
+namespace PizzaBox{
+	class SkyBox : public Sky{
 	public:
-		SkyBox(string skyboxFile);
+		explicit SkyBox(std::string skyboxFile, std::string shaderName = "SkyBoxShader", float size = 1000.0f);
 		~SkyBox();
 
-		bool Initialize(float size = 1000.0f, string shaderName = "SkyBoxShader") override;
+		bool Initialize() override;
 		void Destroy() override;
 
 		void Render(Camera* camera) override;
 
 	private:
-		unsigned int cubemapTexture, skyboxVAO, skyboxVBO;
+		GLuint skyboxVAO, skyboxVBO;
+		std::string fileName;
+		SkyFile* file;
 	};
 }
 

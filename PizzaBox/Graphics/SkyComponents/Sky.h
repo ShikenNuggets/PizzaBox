@@ -4,19 +4,21 @@
 #include "../Shader.h"
 #include "../Camera.h"
 
-namespace PizzaBox {
-	class Sky {
+namespace PizzaBox{
+	class Sky{
 	public:
-		Sky() {}
-		virtual ~Sky() {}
+		Sky(std::string shaderName_, float size_) : shaderName(shaderName_), size(size_){}
+		virtual ~Sky(){}
 
-		virtual bool Initialize(float size, std::string shaderName) = 0;
+		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
 
-		virtual void Render(Camera* camera) = 0;
+		virtual void Render(Camera* camera_) = 0;
 
 	protected:
-		Shader* skyShader;
+		std::string shaderName;
+		Shader* shader;
+		float size;
 	};
 }
 
