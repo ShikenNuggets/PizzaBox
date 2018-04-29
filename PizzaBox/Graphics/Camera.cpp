@@ -26,7 +26,7 @@ void Camera::Destroy(){
 void Camera::Reset(){
 	float aspect = static_cast<float>(RenderEngine::ScreenSize().x * viewportRect.width) / static_cast<float>(RenderEngine::ScreenSize().y * viewportRect.height);
 	perspective = MatrixMath::Perspective(fieldOfView, aspect, nearPlane, farPlane);
-	orthographic = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f, -100.0f, 100.0f);
+	orthographic = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f / aspect, -100.0f, 100.0f);
 	SetRenderMode(renderMode);
 }
 
