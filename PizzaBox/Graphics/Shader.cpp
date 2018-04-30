@@ -8,9 +8,9 @@
 #include <glew.h>
 
 #include "../Tools/Debug.h"
-#include "../Math/Vector3.h"
+#include "../Math/Vector.h"
 #include "../Graphics/Color.h"
-#include "../Math/Matrix3.h"
+#include "../Math/Matrix.h"
 
 using namespace PizzaBox;
 

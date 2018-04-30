@@ -1,6 +1,6 @@
-#include "Matrix2.h"
+#include "Matrix.h"
 
-#include "VaultMath.h"
+#include "Math.h"
 #include "../Tools/Debug.h"
 
 using namespace PizzaBox;
@@ -69,7 +69,7 @@ Matrix2 Matrix2::operator *(const Matrix2& m_) const{
 }
 
 Matrix2 Matrix2::operator /(const float s) const{
-	if(VaultMath::NearZero(s)){
+	if(Math::NearZero(s)){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!", __FILE__, __LINE__);
 		return Matrix2(0.0f);
 	}

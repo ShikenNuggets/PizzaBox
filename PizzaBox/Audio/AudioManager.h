@@ -5,7 +5,7 @@
 
 #include "AudioResource.h"
 #include "AudioSource.h"
-#include "../Math/Vector3.h"
+#include "../Math/Vector.h"
 
 namespace PizzaBox{
 	class AudioManager{

@@ -1,7 +1,7 @@
 #ifndef PHYSIC_ENGINE_H
 #define PHYSIC_ENGINE_H
 
-#include "../Math/Vector3.h"
+#include "../Math/Vector.h"
 
 namespace PizzaBox{
 	class PhysicsEngine{

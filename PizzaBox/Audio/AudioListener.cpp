@@ -2,7 +2,7 @@
 
 #include "../Object/GameObject.h"
 #include "../Physics/Rigidbody.h"
-#include "../Math/Vector3.h"
+#include "../Math/Vector.h"
 
 using namespace PizzaBox;
 

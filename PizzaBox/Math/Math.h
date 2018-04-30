@@ -1,12 +1,8 @@
-#ifndef VAULT_MATH_H
-#define VAULT_MATH_H
-
-#include "VectorMath.h"
-#include "MatrixMath.h"
-#include "../Tools/Debug.h"
+#ifndef MATH_H
+#define MATH_H
 
 namespace PizzaBox{
-	class VaultMath{
+	class Math{
 	public:
 		static inline constexpr float ConvertToRadians(const float angle_){
 			return angle_ * (PI() / 180.0f);
@@ -33,13 +29,13 @@ namespace PizzaBox{
 		}
 
 		//Delete unwanted compiler-generated constructors, destructors, and assignment operators
-		VaultMath() = delete;
-		VaultMath(const VaultMath&) = delete;
-		VaultMath(VaultMath&&) = delete;
-		VaultMath& operator=(const VaultMath&) = delete;
-		VaultMath& operator=(VaultMath&&) = delete;
-		~VaultMath() = delete;
+		Math() = delete;
+		Math(const Math&) = delete;
+		Math(Math&&) = delete;
+		Math& operator=(const Math&) = delete;
+		Math& operator=(Math&&) = delete;
+		~Math() = delete;
 	};
 }
 
-#endif //!VAULT_MATH_H
+#endif //!MATH_H

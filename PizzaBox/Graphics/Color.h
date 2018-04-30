@@ -1,7 +1,7 @@
 #ifndef COLOR_H
 #define COLOR_H
 
-#include "../Math/Vector4.h"
+#include "../Math/Vector.h"
 
 namespace PizzaBox{
 	struct Color{

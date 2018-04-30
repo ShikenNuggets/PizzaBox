@@ -1,7 +1,7 @@
 #ifndef AABB_H
 #define AABB_H
 
-#include "../Math/Vector3.h"
+#include "../Math/Vector.h"
 
 namespace PizzaBox{
 	struct AABB{

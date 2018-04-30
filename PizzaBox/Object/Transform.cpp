@@ -1,5 +1,5 @@
 #include "Transform.h"
-#include "../Math/Matrix3.h"
+#include "../Math/Matrix.h"
 
 using namespace PizzaBox;
 
@@ -20,13 +20,13 @@ Transform::~Transform(){
 
 Matrix4 Transform::GetTransformation() const{
 	//Translation Matrix
-	Matrix4 positionMatrix = MatrixMath::Translate(localPosition);
+	Matrix4 positionMatrix = Matrix4::Translate(localPosition);
 
 	//Rotation Matrix
 	Matrix4 rotationMatrix = localRotation.ToMatrix4();
 
 	//Scale Matrix
-	Matrix4 scaleMatrix = MatrixMath::Scale(localScale);
+	Matrix4 scaleMatrix = Matrix4::Scale(localScale);
 	
 	if(parent == nullptr){
 		return (positionMatrix * (rotationMatrix * scaleMatrix));

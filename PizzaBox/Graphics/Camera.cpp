@@ -25,8 +25,8 @@ void Camera::Destroy(){
 
 void Camera::Reset(){
 	float aspect = static_cast<float>(RenderEngine::ScreenSize().x * viewportRect.width) / static_cast<float>(RenderEngine::ScreenSize().y * viewportRect.height);
-	perspective = MatrixMath::Perspective(fieldOfView, aspect, nearPlane, farPlane);
-	orthographic = MatrixMath::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f / aspect, -100.0f, 100.0f);
+	perspective = Matrix4::Perspective(fieldOfView, aspect, nearPlane, farPlane);
+	orthographic = Matrix4::Orthographic(-10.0f, 10.0f * aspect, -10.0f, 10.0f / aspect, -100.0f, 100.0f);
 	SetRenderMode(renderMode);
 }
 
@@ -38,10 +38,10 @@ Matrix4 Camera::GetViewMatrix() const{
 	Euler rot = -gameObject->GetTransform()->GlobalRotation();
 
 	Matrix4 viewMatrix = Matrix4::Identity();
-	viewMatrix *= MatrixMath::Rotate(rot.y, Vector3(0.0f, 1.0f, 0.0f));
-	viewMatrix *= MatrixMath::Rotate(rot.x, Vector3(1.0f, 0.0f, 0.0f));
-	viewMatrix *= MatrixMath::Rotate(rot.z, Vector3(0.0f, 0.0f, 1.0f));
-	viewMatrix *= MatrixMath::Translate(-gameObject->GetTransform()->GlobalPosition());
+	viewMatrix *= Matrix4::Rotate(rot.y, Vector3(0.0f, 1.0f, 0.0f));
+	viewMatrix *= Matrix4::Rotate(rot.x, Vector3(1.0f, 0.0f, 0.0f));
+	viewMatrix *= Matrix4::Rotate(rot.z, Vector3(0.0f, 0.0f, 1.0f));
+	viewMatrix *= Matrix4::Translate(-gameObject->GetTransform()->GlobalPosition());
 	return viewMatrix;
 
 	//The old way

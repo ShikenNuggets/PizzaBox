@@ -1,7 +1,9 @@
 #ifndef TRANSFORM_H
 #define TRANSFORM_H
 
-#include "../Math/VaultMath.h"
+#include "../Math/Vector.h"
+#include "../Math/Euler.h"
+#include "../Math/Matrix.h"
 
 namespace PizzaBox{
 	class Transform{
