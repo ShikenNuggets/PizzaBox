@@ -14,7 +14,7 @@ MeshRender::MeshRender(const std::string modelName_, MeshMaterial* material_) : 
 
 MeshRender::MeshRender(const std::string modelName_, const std::string textureName_) : Component(), modelName(modelName_){
 	_ASSERT(!textureName_.empty());
-	material = new TexturedMaterial(textureName_);
+	material = new TexturedMaterial(textureName_, true);
 }
 
 MeshRender::~MeshRender(){

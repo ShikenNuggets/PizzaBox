@@ -7,7 +7,7 @@
 namespace PizzaBox{
 	class ColorMaterial : public MeshMaterial{
 	public:
-		ColorMaterial(const Color color_, const float shiny_ = 32.0f);
+		ColorMaterial(const Color& color_, bool lit_, float shiny_ = 32.0f);
 		virtual ~ColorMaterial() override;
 
 		virtual bool Initialize() override;
