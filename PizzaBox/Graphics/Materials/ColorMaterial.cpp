@@ -49,4 +49,5 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_) const{
 	shader->BindColor("material.color", color);
 
 	shader->BindInt("isLit", lit);
+	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 }

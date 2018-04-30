@@ -72,4 +72,5 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_) cons
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 
 	shader->BindInt("isLit", lit);
+	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 }
