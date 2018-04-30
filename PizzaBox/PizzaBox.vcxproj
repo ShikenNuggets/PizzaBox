@@ -168,12 +168,10 @@
     <ClCompile Include="Core\SceneManager.cpp" />
     <ClCompile Include="Core\ScreenCoordinate.cpp" />
     <ClCompile Include="Core\Time.cpp" />
-    <ClCompile Include="Core\Timer.cpp" />
     <ClCompile Include="Core\Window.cpp" />
     <ClCompile Include="Graphics\Camera.cpp" />
     <ClCompile Include="Graphics\Color.cpp" />
     <ClCompile Include="Graphics\Materials\ColorMaterial.cpp" />
-    <ClCompile Include="Graphics\Material.cpp" />
     <ClCompile Include="Graphics\Materials\TexturedMaterial.cpp" />
     <ClCompile Include="Graphics\Materials\UnlitColorMaterial.cpp" />
     <ClCompile Include="Graphics\Materials\UnlitTextureMaterial.cpp" />
@@ -231,11 +229,9 @@
     <ClInclude Include="Core\SceneManager.h" />
     <ClInclude Include="Core\ScreenCoordinate.h" />
     <ClInclude Include="Core\Time.h" />
-    <ClInclude Include="Core\Timer.h" />
     <ClInclude Include="Core\Window.h" />
     <ClInclude Include="Graphics\Camera.h" />
     <ClInclude Include="Graphics\Color.h" />
-    <ClInclude Include="Graphics\Material.h" />
     <ClInclude Include="Graphics\Materials\BaseMaterial.h" />
     <ClInclude Include="Graphics\Materials\ColorMaterial.h" />
     <ClInclude Include="Graphics\Materials\MeshMaterial.h" />
