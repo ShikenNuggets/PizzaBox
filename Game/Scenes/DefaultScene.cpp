@@ -5,12 +5,12 @@
 	//componets includes
 	#include <Graphics/Camera.h>
 	#include <Graphics/MeshRender.h>
-	#include <Physic/Rigidbody.h>
+	#include <Physics/Rigidbody.h>
 	#include <Audio/AudioListener.h>
 	#include <Audio/AudioSource.h>
 	#include "../Scripts/CharacterController.h"
 	#include "../Scripts/TrackballControlled.h"
-	#include <Physic\Collider.h>
+	#include <Physics/Collider.h>
 
 
 using namespace GamePackage;

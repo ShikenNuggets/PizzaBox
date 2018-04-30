@@ -4,7 +4,7 @@
 #include "../Math/Vector3.h"
 
 namespace PizzaBox{
-	class PhysicEngine{
+	class PhysicsEngine{
 	public:
 		static bool Initialize();
 		static void Destroy();
@@ -15,12 +15,12 @@ namespace PizzaBox{
 		static void SetGravity(const Vector3& vec);
 	private:
 		//Delete unwanted compiler-generated constructors, destructors and assignment operators
-		PhysicEngine() = delete;
-		PhysicEngine(const PhysicEngine&) = delete;
-		PhysicEngine(PhysicEngine&&) = delete;
-		PhysicEngine& operator=(const PhysicEngine&) = delete;
-		PhysicEngine& operator=(PhysicEngine&&) = delete;
-		~PhysicEngine() = delete;
+		PhysicsEngine() = delete;
+		PhysicsEngine(const PhysicsEngine&) = delete;
+		PhysicsEngine(PhysicsEngine&&) = delete;
+		PhysicsEngine& operator=(const PhysicsEngine&) = delete;
+		PhysicsEngine& operator=(PhysicsEngine&&) = delete;
+		~PhysicsEngine() = delete;
 	};
 }
 #endif //!PHYSIC_ENGINE_H

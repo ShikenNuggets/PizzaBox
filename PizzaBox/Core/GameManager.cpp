@@ -93,7 +93,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	}
 
 	//Initialize the Physics Engine
-	if(PhysicEngine::Initialize() == false){
+	if(PhysicsEngine::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "PhysicsEngine could not be initialized!");
 		return false;
 	}
@@ -164,7 +164,7 @@ void GameManager::Destroy(){
 	SceneManager::Destroy();
 	ScriptManager::Destroy();
 	AudioManager::Destroy();
-	PhysicEngine::Destroy();
+	PhysicsEngine::Destroy();
 	InputManager::Destroy();
 	FontEngine::Destroy();
 	RenderEngine::Destroy();
@@ -206,7 +206,7 @@ void GameManager::RunGameLoop(){
 		ScriptManager::Update(Time::DeltaTime());
 
 		//Update all physics objects in the current scene
-		PhysicEngine::Update(Time::DeltaTime());
+		PhysicsEngine::Update(Time::DeltaTime());
 
 		//Update the Audio Engine
 		AudioManager::Update();

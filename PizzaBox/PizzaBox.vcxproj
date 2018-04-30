@@ -210,9 +210,9 @@
     <ClCompile Include="Math\VectorMath.cpp" />
     <ClCompile Include="Object\GameObject.cpp" />
     <ClCompile Include="Object\Transform.cpp" />
-    <ClCompile Include="Physic\Collider.cpp" />
-    <ClCompile Include="Physic\PhysicEngine.cpp" />
-    <ClCompile Include="Physic\Rigidbody.cpp" />
+    <ClCompile Include="Physics\Collider.cpp" />
+    <ClCompile Include="Physics\PhysicsEngine.cpp" />
+    <ClCompile Include="Physics\Rigidbody.cpp" />
     <ClCompile Include="Resource\ObjLoader.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Resource\TinyObjLoader.cpp" />
@@ -282,10 +282,10 @@
     <ClInclude Include="Object\Component.h" />
     <ClInclude Include="Object\GameObject.h" />
     <ClInclude Include="Object\Transform.h" />
-    <ClInclude Include="Physic\AABB.h" />
-    <ClInclude Include="Physic\Collider.h" />
-    <ClInclude Include="Physic\PhysicEngine.h" />
-    <ClInclude Include="Physic\Rigidbody.h" />
+    <ClInclude Include="Physics\AABB.h" />
+    <ClInclude Include="Physics\Collider.h" />
+    <ClInclude Include="Physics\PhysicsEngine.h" />
+    <ClInclude Include="Physics\Rigidbody.h" />
     <ClInclude Include="Resource\ObjLoader.h" />
     <ClInclude Include="Resource\Resource.h" />
     <ClInclude Include="Resource\ResourceManager.h" />

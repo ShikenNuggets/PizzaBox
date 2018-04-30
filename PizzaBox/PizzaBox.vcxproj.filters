@@ -150,12 +150,6 @@
     <ClCompile Include="Object\Transform.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Physic\PhysicEngine.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Physic\Rigidbody.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Resource\ObjLoader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -198,7 +192,13 @@
     <ClCompile Include="Graphics\SkyComponents\SkyFile.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Physic\Collider.cpp">
+    <ClCompile Include="Physics\Collider.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\Rigidbody.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\PhysicsEngine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -356,12 +356,6 @@
     <ClInclude Include="Object\Transform.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Physic\PhysicEngine.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Physic\Rigidbody.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Resource\ObjLoader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -416,10 +410,16 @@
     <ClInclude Include="Graphics\SkyComponents\Sky.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Physic\Collider.h">
+    <ClInclude Include="Physics\AABB.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Physic\AABB.h">
+    <ClInclude Include="Physics\Collider.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\Rigidbody.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\PhysicsEngine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -8,7 +8,7 @@
 #include "SceneManager.h"
 #include "../Resource/ResourceManager.h"
 #include "../Audio/AudioManager.h"
-#include "../Physic/PhysicEngine.h"
+#include "../Physics/PhysicsEngine.h"
 #include "../Script/ScriptManager.h"
 #include "GameInterface.h"
 

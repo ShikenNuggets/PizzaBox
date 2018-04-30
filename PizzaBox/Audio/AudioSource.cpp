@@ -6,7 +6,7 @@
 #include "AudioManager.h"
 #include "../Object/GameObject.h"
 #include "../Tools/Debug.h"
-#include "../Physic/Rigidbody.h"
+#include "../Physics/Rigidbody.h"
 
 using namespace PizzaBox;
 

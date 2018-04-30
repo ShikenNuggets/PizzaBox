@@ -1,6 +1,6 @@
 #include "Rigidbody.h"
 #include "../Math/Euler.h"
-#include "PhysicEngine.h"
+#include "PhysicsEngine.h"
 
 using namespace PizzaBox;
 
@@ -72,10 +72,10 @@ void Rigidbody::LinearMotion(const float deltaTime) {
 	if (useGravity) {
 
 		gameObject->GetTransform()->SetPosition(
-			gameObject->GetTransform()->GetPosition() + linearVelocity * deltaTime + 0.5f * (acceleration + PhysicEngine::gravity) * deltaTime * deltaTime
+			gameObject->GetTransform()->GetPosition() + linearVelocity * deltaTime + 0.5f * (acceleration + PhysicsEngine::gravity) * deltaTime * deltaTime
 		);
 
-		linearVelocity += (acceleration + PhysicEngine::gravity) * deltaTime;
+		linearVelocity += (acceleration + PhysicsEngine::gravity) * deltaTime;
 	}
 	else {
 		gameObject->GetTransform()->SetPosition(
