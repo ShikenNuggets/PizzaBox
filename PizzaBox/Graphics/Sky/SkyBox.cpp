@@ -97,10 +97,6 @@ void SkyBox::Destroy(){
 void SkyBox::Render(Camera* camera) {
 	glDepthFunc(GL_LEQUAL);
 	shader->Use();
-	
-	GLuint projectionMatrixID = glGetUniformLocation(shader->Program(), "projectionMatrix");
-	GLuint viewMatrixID = glGetUniformLocation(shader->Program(), "viewMatrix");
-	glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE, camera->GetProjectionMatrix());
 
 	Matrix3 Clean = Matrix3(camera->GetViewMatrix());
 	Matrix4 vemMatrix = Matrix4(
@@ -109,7 +105,8 @@ void SkyBox::Render(Camera* camera) {
 		Clean[6], Clean[7], Clean[8], 0.0f,
 		0.0f,		  0.0f,		0.0f, 1.0f);
 
-	glUniformMatrix4fv(viewMatrixID, 1, GL_FALSE, vemMatrix);
+	shader->BindMatrix4("projectionMatrix", camera->GetProjectionMatrix());
+	shader->BindMatrix4("viewMatrix", vemMatrix);
 
 	glBindVertexArray(skyboxVAO);
 	glActiveTexture(GL_TEXTURE0);
