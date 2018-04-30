@@ -4,7 +4,7 @@
 #include "../Tools/Debug.h"
 #include "../Graphics/RenderEngine.h"
 #include "../Graphics/Text/FontEngine.h"
-#include "InputManager.h"
+#include "../Input/InputManager.h"
 #include "SceneManager.h"
 #include "../Resource/ResourceManager.h"
 #include "../Audio/AudioManager.h"

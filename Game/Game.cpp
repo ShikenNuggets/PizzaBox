@@ -7,7 +7,7 @@
 #include <Graphics/Model.h>
 #include <Graphics/Text/Font.h>
 #include <Graphics/Texture.h>
-#include <Core/InputManager.h>
+#include <Input/InputManager.h>
 #include <Graphics/Shader.h>
 #include <Graphics\SkyComponents\SkyFile.h>
 

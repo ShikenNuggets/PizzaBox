@@ -3,7 +3,7 @@
 #include <Core\Time.h>
 #include <Tools/Debug.h>
 #include <Object/GameObject.h>
-#include <Core/InputManager.h>
+#include <Input/InputManager.h>
 #include <Core/GameManager.h>
 #include <Graphics\MeshRender.h>
 

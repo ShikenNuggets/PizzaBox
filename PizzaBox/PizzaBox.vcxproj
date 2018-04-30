@@ -164,7 +164,7 @@
     <ClCompile Include="Audio\AudioResource.cpp" />
     <ClCompile Include="Audio\AudioSource.cpp" />
     <ClCompile Include="Core\GameManager.cpp" />
-    <ClCompile Include="Core\InputManager.cpp" />
+    <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Core\SceneManager.cpp" />
     <ClCompile Include="Core\ScreenCoordinate.cpp" />
     <ClCompile Include="Core\Time.cpp" />
@@ -226,7 +226,7 @@
     <ClInclude Include="Audio\AudioSource.h" />
     <ClInclude Include="Core\GameInterface.h" />
     <ClInclude Include="Core\GameManager.h" />
-    <ClInclude Include="Core\InputManager.h" />
+    <ClInclude Include="Input\InputManager.h" />
     <ClInclude Include="Core\Scene.h" />
     <ClInclude Include="Core\SceneManager.h" />
     <ClInclude Include="Core\ScreenCoordinate.h" />
