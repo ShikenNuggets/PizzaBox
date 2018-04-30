@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "Matrix3.h"
+#include "Matrix.h"
 
 namespace PizzaBox{
 	class Quaternion{
@@ -38,6 +38,9 @@ namespace PizzaBox{
 		static Quaternion Rotate(const float angle, const Vector3& axis);
 		static float GetRotationAngle(const Quaternion& q);
 		static Vector3 GetRotationAxis(const Quaternion& q);
+
+		static Quaternion Lerp(const Quaternion& q1, const Quaternion& q2, const float t);
+		static Quaternion Slerp(const Quaternion& q1_, const Quaternion& q2_, const float t);
 
 		Matrix4 ToMatrix4() const;
 		Matrix3 ToMatrix3() const;

@@ -1,6 +1,6 @@
 #include "SolarSystem.h"
 
-#include <Physic/Rigidbody.h>
+#include <Physics/Rigidbody.h>
 #include <Object/GameObject.h>
 
 using namespace GamePackage;

@@ -1,8 +1,9 @@
 #include "Euler.h"
 
-#include "Vector3.h"
-#include "Matrix3.h"
-#include "VaultMath.h"
+#include "Math.h"
+#include "Vector.h"
+#include "Matrix.h"
+#include "../Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -32,7 +33,7 @@ Euler Euler::operator *(const float f) const{
 }
 
 Euler Euler::operator /(const float f) const{
-	if(VaultMath::NearZero(f)){
+	if(Math::NearZero(f)){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero Euler", __FILE__, __LINE__);
 		return Euler(0.0f, 0.0f, 0.0f);
 	}
@@ -65,9 +66,9 @@ Matrix3 Euler::ToMatrix3(const Euler& e){
 }
 
 Matrix4 Euler::ToMatrix4() const{
-	return	MatrixMath::Rotate(z, Vector3(0.0f, 0.0f, 1.0f)) * 
-			MatrixMath::Rotate(x, Vector3(1.0f, 0.0f, 0.0f)) * 
-			MatrixMath::Rotate(y, Vector3(0.0f, 1.0f, 0.0f));
+	return	Matrix4::Rotate(z, Vector3(0.0f, 0.0f, 1.0f)) * 
+			Matrix4::Rotate(x, Vector3(1.0f, 0.0f, 0.0f)) * 
+			Matrix4::Rotate(y, Vector3(0.0f, 1.0f, 0.0f));
 }
 
 Matrix4 Euler::ToMatrix4(const Euler& e){

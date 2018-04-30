@@ -2,7 +2,7 @@
 
 #include <SDL.h>
 
-#include "GameManager.h"
+#include "../Core/GameManager.h"
 
 using namespace PizzaBox;
 

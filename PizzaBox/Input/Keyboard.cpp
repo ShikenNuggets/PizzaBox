@@ -19,7 +19,11 @@ void Keyboard::Reset(){
 }
 
 void Keyboard::AddKeyDown(SDL_Keycode key_){
-	keysDown.insert(key_);
+	//Only add a key that's down if it's not in the Held list
+	//This prevents us from getting key repeat events from Windows
+	if(keysHeld.find(key_) == keysHeld.end()){
+		keysDown.insert(key_);
+	}
 }
 
 void Keyboard::AddKeyUp(SDL_Keycode key_){

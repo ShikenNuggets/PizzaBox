@@ -1,7 +1,8 @@
-#include "Matrix3.h"
+#include "Matrix.h"
 
-#include "VaultMath.h"
+#include "Math.h"
 #include "Euler.h"
+#include "../Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -68,7 +69,7 @@ Matrix3 Matrix3::operator -(const Matrix3& m_) const{
 }
 
 Matrix3 Matrix3::operator *(const float s) const{
-	if(s <= VaultMath::NearZero() && s >= -VaultMath::NearZero()){
+	if(s <= Math::NearZero() && s >= -Math::NearZero()){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!", __FILE__, __LINE__);
 		return Matrix3(0.0f);
 	}
@@ -96,7 +97,7 @@ Matrix3 Matrix3::operator *(const Matrix3& m_) const{
 }
 
 Matrix3 Matrix3::operator /(const float s) const{
-	if(VaultMath::NearZero(s)){
+	if(Math::NearZero(s)){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero matrix!", __FILE__, __LINE__);
 		return Matrix3(0.0f);
 	}
@@ -187,9 +188,9 @@ Euler Matrix3::ToEuler() const{
 	e.y = atan2(-m[2], cos2);
 	e.z = atan2(sin1 * m[6] - cos1 * m[3], cos1 * m[4] - sin1 * m[7]);
 
-	e.x = VaultMath::ConvertToDegrees(e.x);
-	e.y = VaultMath::ConvertToDegrees(e.y);
-	e.z = VaultMath::ConvertToDegrees(e.z);
+	e.x = Math::ConvertToDegrees(e.x);
+	e.y = Math::ConvertToDegrees(e.y);
+	e.z = Math::ConvertToDegrees(e.z);
 	return e;
 }
 

@@ -1,7 +1,7 @@
 #include "TrackballControlled.h"
 
 #include <Graphics/RenderEngine.h>
-#include <Core/InputManager.h>
+#include <Input/InputManager.h>
 #include <Object/GameObject.h>
 
 using namespace GamePackage;

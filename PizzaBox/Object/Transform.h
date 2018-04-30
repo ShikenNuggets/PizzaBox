@@ -1,7 +1,9 @@
 #ifndef TRANSFORM_H
 #define TRANSFORM_H
 
-#include "../Math/VaultMath.h"
+#include "../Math/Vector.h"
+#include "../Math/Euler.h"
+#include "../Math/Matrix.h"
 
 namespace PizzaBox{
 	class Transform{
@@ -40,6 +42,7 @@ namespace PizzaBox{
 		void SetRotation(const float x, const float y, const float z);
 		void SetScale(const Vector3& scale_);
 		void SetScale(const float x, const float y, const float z);
+		void SetScale(const float s);
 
 		//We can't adjust the rotation based on the direction vectors (yet)
 		//So I'm just commenting all this out for now

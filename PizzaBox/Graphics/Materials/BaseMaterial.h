@@ -14,7 +14,8 @@ namespace PizzaBox{
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
 
-		Shader* GetShader(){ return shader; }
+		Shader* GetShader() const{ return shader; }
+		std::string GetShaderName() const{ return shaderName; }
 
 	protected:
 		std::string shaderName;

@@ -7,7 +7,7 @@ using namespace PizzaBox;
 #include "../../Resource/ResourceManager.h"
 #include "../../Tools/Debug.h"
 
-ColorMaterial::ColorMaterial(const Color color_, const float shiny_) : MeshMaterial("ColorShader"), color(color_), shininess(shiny_){
+ColorMaterial::ColorMaterial(const Color& color_, bool lit_, float shiny_) : MeshMaterial("ColorShader", lit_), color(color_), shininess(shiny_){
 }
 
 ColorMaterial::~ColorMaterial(){
@@ -47,4 +47,7 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_) const{
 	//Material
 	shader->BindFloat("material.shininess", shininess);
 	shader->BindColor("material.color", color);
+
+	shader->BindInt("isLit", lit);
+	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 }

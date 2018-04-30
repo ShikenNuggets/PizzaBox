@@ -1,6 +1,6 @@
 #include "Trackball.h"
 
-#include "../Math/VaultMath.h"
+#include "../Math/Math.h"
 
 using namespace PizzaBox;
 
@@ -14,7 +14,7 @@ Trackball::~Trackball(){
 }
 
 void Trackball::SetWindowDimensions(const ScreenCoordinate& windowSize){
-	inverseNDC = MatrixMath::ViewportNDC(windowSize.x, windowSize.y).Inverse();
+	inverseNDC = Matrix4::ViewportNDC(windowSize.x, windowSize.y).Inverse();
 }
 
 void Trackball::OnLeftMouseDown(const ScreenCoordinate& mousePos){
@@ -24,11 +24,11 @@ void Trackball::OnLeftMouseDown(const ScreenCoordinate& mousePos){
 void Trackball::OnMouseMove(const ScreenCoordinate& mousePos){
 	endVector = GetMouseVector(mousePos);
 	const float cosAngle = Vector3::Dot(startVector, endVector);
-	const float angle = VaultMath::ConvertToDegrees(acos(cosAngle));
+	const float angle = Math::ConvertToDegrees(acos(cosAngle));
 	const Vector3 rotAxis = Vector3::Cross(startVector, endVector);
 
-	if((rotAxis.x > VaultMath::NearZero() || rotAxis.x < -VaultMath::NearZero()) && (rotAxis.y > VaultMath::NearZero() || rotAxis.y < -VaultMath::NearZero()) && (rotAxis.z > VaultMath::NearZero() || rotAxis.z < -VaultMath::NearZero())){
-		mouseRotationMatrix = MatrixMath::Rotate(angle, rotAxis);
+	if((rotAxis.x > Math::NearZero() || rotAxis.x < -Math::NearZero()) && (rotAxis.y > Math::NearZero() || rotAxis.y < -Math::NearZero()) && (rotAxis.z > Math::NearZero() || rotAxis.z < -Math::NearZero())){
+		mouseRotationMatrix = Matrix4::Rotate(angle, rotAxis);
 	}
 
 	startVector = endVector;

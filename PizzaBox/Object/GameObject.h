@@ -19,8 +19,23 @@ namespace PizzaBox{
 		void AddChild(GameObject* child_);
 		void AddComponent(Component* component_);
 
-		Transform* GetTransform();
-		GameObject* GetChild(const unsigned int index);
+		Transform* GetTransform() const;
+		GameObject* GetChild(const unsigned int index) const;
+
+		Vector3 GetPosition() const;
+		Vector3 GlobalPosition() const;
+		Euler GetRotation() const;
+		Euler GlobalRotation() const;
+		Vector3 GetScale() const;
+		Vector3 GlobalScale() const;
+
+		void SetPosition(const Vector3& position_);
+		void SetPosition(float x_, float y_, float z_);
+		void SetRotation(const Euler& rotation_);
+		void SetRotation(float x_, float y_, float z_);
+		void SetScale(const Vector3& scale_);
+		void SetScale(float x_, float y_, float z_);
+		void SetScale(float s_);
 
 		template <class T> T* GetComponent(){
 			T* comp = nullptr;
@@ -124,7 +139,7 @@ namespace PizzaBox{
 			}
 
 			//Remove all nullptrs from the component list
-			std::remove(components.begin(), components.end(), nullptr);
+			components.erase(std::remove(components.begin(), components.end(), nullptr), components.end());
 		}
 
 		template <class T> void RemoveComponents(){
@@ -139,7 +154,7 @@ namespace PizzaBox{
 			}
 
 			//Remove all nullptrs from the component list
-			std::remove(components.begin(), components.end(), nullptr);
+			components.erase(std::remove(components.begin(), components.end(), nullptr), components.end());
 		}
 
 	protected:

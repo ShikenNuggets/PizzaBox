@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "../Graphics/Mesh.h"
-#include "../Math/Vector3.h"
+#include "../Math/Vector.h"
 
 namespace PizzaBox{
 	class ObjLoader{

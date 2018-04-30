@@ -4,8 +4,9 @@ in vec4 vVertex;
 in vec4 vNormal;
 in vec2 vTexture;
 
-out vec2 texCoords;
+out vec3 vertPos;
 out vec3 vertNormal;
+out vec2 texCoords;
 out vec3 lightDir;
  
 uniform mat4 projectionMatrix;
@@ -21,5 +22,7 @@ void main(){
 	vec4 eyePos = modelViewMatrix * vVertex; //Create the eye vector
 	lightDir = normalize(lightPos - eyePos.xyz); //Create the light direction 
 
+	vertPos = eyePos.xyz;
+	
 	gl_Position =  projectionMatrix * modelViewMatrix * vVertex;
 }

@@ -1,4 +1,4 @@
-#include "PhysicEngine.h"
+#include "PhysicsEngine.h"
 
 #include <algorithm>
 
@@ -8,16 +8,16 @@
 
 using namespace PizzaBox;
 
-Vector3 PhysicEngine::gravity(0.0f, -9.81f, 0.0f);
+Vector3 PhysicsEngine::gravity(0.0f, -9.81f, 0.0f);
 
-bool PhysicEngine::Initialize(){
+bool PhysicsEngine::Initialize(){
 	return true;
 }
 
-void PhysicEngine::Destroy(){
+void PhysicsEngine::Destroy(){
 }
 
-void PhysicEngine::Update(const float deltaTime_){
+void PhysicsEngine::Update(const float deltaTime_){
 	//Make sure that deltaTime is positive
 	_ASSERT(deltaTime_ >= 0.0f);
 
@@ -41,6 +41,6 @@ void PhysicEngine::Update(const float deltaTime_){
 	}
 }
 
-void PhysicEngine::SetGravity(const Vector3& vec){
+void PhysicsEngine::SetGravity(const Vector3& vec){
 	gravity = vec;
 }

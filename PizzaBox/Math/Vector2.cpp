@@ -1,8 +1,8 @@
 //Vector2.cpp
 //Source code for Vector2 class
-#include "Vector2.h"
+#include "Vector.h"
 
-#include "VaultMath.h"
+#include "Math.h"
 #include "../Tools/Debug.h"
 
 using namespace PizzaBox;
@@ -35,7 +35,7 @@ Vector2 Vector2::operator *(const float s_) const{
 
 //Divide a Vector2 by a scalar and return the result
 Vector2 Vector2::operator /(const float s_) const{
-	if(s_ <= VaultMath::NearZero() && s_ >= -VaultMath::NearZero()){
+	if(s_ <= Math::NearZero() && s_ >= -Math::NearZero()){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector", __FILE__, __LINE__);
 		return Vector2(0.0f, 0.0f);
 	}
@@ -76,7 +76,7 @@ float Vector2::Magnitude(const Vector2& v){
 Vector2 Vector2::Normalized() const{
 	const float magnitude = Magnitude();
 
-	if(VaultMath::NearZero(magnitude)){
+	if(Math::NearZero(magnitude)){
 		Debug::LogWarning("Division by near zero attempted!", __FILE__, __LINE__);
 		return Vector2(0.0f, 0.0f);
 	}
