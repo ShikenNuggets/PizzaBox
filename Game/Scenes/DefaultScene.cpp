@@ -1,7 +1,7 @@
 #include "DefaultScene.h"
 
 //Engine includes
-	#include <Graphics/SkyComponents/SkyBox.h>
+	#include <Graphics/Sky/SkyBox.h>
 	//componets includes
 	#include <Graphics/Camera.h>
 	#include <Graphics/MeshRender.h>

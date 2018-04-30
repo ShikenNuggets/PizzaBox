@@ -2,7 +2,7 @@
 #define SKY_BOX_H
 
 #include "Sky.h"
-#include "SkyFile.h"
+#include "SkyBoxResource.h"
 
 namespace PizzaBox{
 	class SkyBox : public Sky{
@@ -18,7 +18,7 @@ namespace PizzaBox{
 	private:
 		GLuint skyboxVAO, skyboxVBO;
 		std::string fileName;
-		SkyFile* file;
+		SkyBoxResource* file;
 	};
 }
 

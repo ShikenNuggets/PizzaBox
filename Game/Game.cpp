@@ -9,7 +9,7 @@
 #include <Graphics/Texture.h>
 #include <Input/InputManager.h>
 #include <Graphics/Shader.h>
-#include <Graphics\SkyComponents\SkyFile.h>
+#include <Graphics/Sky/SkyBoxResource.h>
 
 using namespace GamePackage;
 
@@ -44,9 +44,9 @@ bool Game::Initialize(){
 	PizzaBox::ResourceManager::AddResource("NeptuneTexture", new PizzaBox::Texture("Resources/Images/Neptune.jpg"));
 	
 	//skybox file
-	PizzaBox::ResourceManager::AddResource("LakeSkybox", new PizzaBox::SkyFile("Resources/SkyboxTextures/cupertin-lake"));
-	PizzaBox::ResourceManager::AddResource("StarsSkybox", new PizzaBox::SkyFile("Resources/SkyboxTextures/starfield"));
-	PizzaBox::ResourceManager::AddResource("DarkSkybox", new PizzaBox::SkyFile("Resources/SkyboxTextures/darkskies"));
+	PizzaBox::ResourceManager::AddResource("LakeSkybox", new PizzaBox::SkyBoxResource("Resources/SkyboxTextures/cupertin-lake"));
+	PizzaBox::ResourceManager::AddResource("StarsSkybox", new PizzaBox::SkyBoxResource("Resources/SkyboxTextures/starfield"));
+	PizzaBox::ResourceManager::AddResource("DarkSkybox", new PizzaBox::SkyBoxResource("Resources/SkyboxTextures/darkskies"));
 
 	//Models
 	PizzaBox::ResourceManager::AddResource("SkullModel", new PizzaBox::Model("Resources/Models/skull.obj"));
