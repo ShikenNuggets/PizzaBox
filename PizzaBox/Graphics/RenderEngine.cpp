@@ -15,39 +15,8 @@ using namespace PizzaBox;
 Window* RenderEngine::window = nullptr;
 ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600);
 GLuint RenderEngine::FBO = 0;
-GLuint RenderEngine::ColorBuffer = 0;
+GLuint RenderEngine::ColorBufferTexture = 0;
 GLuint RenderEngine::DepthBuffer = 0;
-
-//bool RenderEngine::Initialize(const ScreenCoordinate& sc){
-//	screenSize = sc;
-//
-//	//Create and initialize a Window
-//	window = new Window(GameManager::Name(), screenSize);
-//	if(window->Initialize() == false){
-//		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
-//		return false;
-//	}
-//
-//	//Set OpenGL stuff
-//	glFrontFace(GL_CCW);
-//	glCullFace(GL_BACK);
-//	glEnable(GL_CULL_FACE);
-//	glEnable(GL_DEPTH_TEST);
-//	glEnable(GL_DEPTH_CLAMP);
-//	glEnable(GL_TEXTURE_2D);
-//
-//	glEnable(GL_BLEND);
-//	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-//
-//	SetClearColor(Color::Black);
-//	
-//	//Set the clear color to dark gray if we're in the Debug configuration
-//	#ifdef _DEBUG
-//	SetClearColor(Color::DarkGray);
-//	#endif //_DEBUG
-//
-//	return true;
-//}
 
 bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 	screenSize = sc;
@@ -61,16 +30,16 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 
 	//FBO setup
 	glGenFramebuffers(1, &FBO);
-	glGenTextures(1, &ColorBuffer);
+	glGenTextures(1, &ColorBufferTexture);
 	glGenRenderbuffers(1, &DepthBuffer); 
 	glBindFramebuffer(GL_FRAMEBUFFER, FBO);
 
 		//Color Buffer setup
-		glBindTexture(GL_TEXTURE_2D, ColorBuffer);
+		glBindTexture(GL_TEXTURE_2D, ColorBufferTexture);
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, screenSize.x, screenSize.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, ColorBuffer, 0);
+		glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, ColorBufferTexture, 0);
 
 		//Depth Buffer setup
 		glBindRenderbuffer(GL_RENDERBUFFER, DepthBuffer);
@@ -113,6 +82,12 @@ void RenderEngine::Destroy(){
 	glDisable(GL_DEPTH_CLAMP);
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
+
+	//Clean up FBO
+	glDeleteFramebuffers(1, &FBO);
+	glDeleteRenderbuffers(1, &DepthBuffer);
+	glDeleteTextures(1, &ColorBufferTexture);
+	//end of FBO cleanup 
 
 	if(window != nullptr){
 		window->Destroy();
@@ -206,10 +181,7 @@ bool RenderEngine::CheckFBOStatus() {
 		default:
 			Debug::LogError("FrameBuffer failure: " + glGetError() , __FILE__, __LINE__);
 			return false;
-	}
-
-
-
+	} 
 
 	return true;
 }

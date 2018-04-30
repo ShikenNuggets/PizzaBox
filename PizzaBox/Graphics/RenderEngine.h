@@ -27,7 +27,7 @@ namespace PizzaBox{
 
 		static Window* window;
 		static ScreenCoordinate screenSize;
-		static GLuint FBO, ColorBuffer, DepthBuffer;
+		static GLuint FBO, ColorBufferTexture, DepthBuffer;
 
 		static void ClearScreen();
 		static void SetClearColor(Color color);
