@@ -15,6 +15,7 @@ namespace PizzaBox{
 
 		static ScreenCoordinate ScreenSize();
 		static void OnResize(const int, const int);
+		
 	private:
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		RenderEngine() = delete;
@@ -26,9 +27,14 @@ namespace PizzaBox{
 
 		static Window* window;
 		static ScreenCoordinate screenSize;
+		static GLuint FBO, ColorBuffer, DepthBuffer;
 
 		static void ClearScreen();
 		static void SetClearColor(Color color);
+
+		static bool CheckFBOStatus();
+
+		
 	};
 }
 

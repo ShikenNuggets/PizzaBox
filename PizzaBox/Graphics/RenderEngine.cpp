@@ -14,16 +14,72 @@ using namespace PizzaBox;
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
 ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600);
+GLuint RenderEngine::FBO = 0;
+GLuint RenderEngine::ColorBuffer = 0;
+GLuint RenderEngine::DepthBuffer = 0;
 
-bool RenderEngine::Initialize(const ScreenCoordinate& sc){
+//bool RenderEngine::Initialize(const ScreenCoordinate& sc){
+//	screenSize = sc;
+//
+//	//Create and initialize a Window
+//	window = new Window(GameManager::Name(), screenSize);
+//	if(window->Initialize() == false){
+//		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
+//		return false;
+//	}
+//
+//	//Set OpenGL stuff
+//	glFrontFace(GL_CCW);
+//	glCullFace(GL_BACK);
+//	glEnable(GL_CULL_FACE);
+//	glEnable(GL_DEPTH_TEST);
+//	glEnable(GL_DEPTH_CLAMP);
+//	glEnable(GL_TEXTURE_2D);
+//
+//	glEnable(GL_BLEND);
+//	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+//
+//	SetClearColor(Color::Black);
+//	
+//	//Set the clear color to dark gray if we're in the Debug configuration
+//	#ifdef _DEBUG
+//	SetClearColor(Color::DarkGray);
+//	#endif //_DEBUG
+//
+//	return true;
+//}
+
+bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 	screenSize = sc;
 
 	//Create and initialize a Window
 	window = new Window(GameManager::Name(), screenSize);
-	if(window->Initialize() == false){
+	if (window->Initialize() == false) {
 		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
+
+	//FBO setup
+	glGenFramebuffers(1, &FBO);
+	glGenTextures(1, &ColorBuffer);
+	glGenRenderbuffers(1, &DepthBuffer); 
+	glBindFramebuffer(GL_FRAMEBUFFER, FBO);
+
+		//Color Buffer setup
+		glBindTexture(GL_TEXTURE_2D, ColorBuffer);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, screenSize.x, screenSize.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, ColorBuffer, 0);
+
+		//Depth Buffer setup
+		glBindRenderbuffer(GL_RENDERBUFFER, DepthBuffer);
+		glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, screenSize.x, screenSize.y);
+		glFramebufferRenderbuffer(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, DepthBuffer);
+
+		//Check that buffer has setup correctly
+		CheckFBOStatus();
+	//end of FBO setup
 
 	//Set OpenGL stuff
 	glFrontFace(GL_CCW);
@@ -32,16 +88,16 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc){
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_DEPTH_CLAMP);
 	glEnable(GL_TEXTURE_2D);
-
+	
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	SetClearColor(Color::Black);
-	
+
 	//Set the clear color to dark gray if we're in the Debug configuration
-	#ifdef _DEBUG
+#ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
-	#endif //_DEBUG
+#endif //_DEBUG
 
 	return true;
 }
@@ -66,7 +122,11 @@ void RenderEngine::Destroy(){
 }
 
 void RenderEngine::Render(){
+
 	ClearScreen();
+	 
+	glBindTexture(GL_TEXTURE_2D, 0);
+	glBindFramebuffer(GL_FRAMEBUFFER, FBO);
 
 	//Get all cameras and renderable components in the scene
 	std::vector<Camera*> cameras = SceneManager::CurrentScene()->GetComponentsInScene<Camera>();
@@ -78,6 +138,9 @@ void RenderEngine::Render(){
 	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
 	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
 	trList.erase(std::remove_if(trList.begin(), trList.end(), [](const TextRender* tr){ return !tr->GetEnable(); }), trList.end());
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glBindTexture(GL_TEXTURE_2D, ColorBuffer);
 
 	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
@@ -101,6 +164,7 @@ void RenderEngine::Render(){
 			tr->Render(cam);
 		}
 	}
+	
 
 	//Update the window to show the new rendered frame
 	window->UpdateWindow();
@@ -125,4 +189,27 @@ void RenderEngine::ClearScreen(){
 
 void RenderEngine::SetClearColor(Color color){
 	glClearColor(color.r, color.g, color.b, color.a);
+}
+
+bool RenderEngine::CheckFBOStatus() {
+	GLenum status;
+	status = glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER);
+
+	switch (status) {
+		case GL_FRAMEBUFFER_COMPLETE:
+			break;
+
+		case GL_FRAMEBUFFER_UNSUPPORTED:
+			/* choose different formats */
+			break;
+
+		default:
+			Debug::LogError("FrameBuffer failure: " + glGetError() , __FILE__, __LINE__);
+			return false;
+	}
+
+
+
+
+	return true;
 }
