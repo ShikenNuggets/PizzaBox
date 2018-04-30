@@ -7,12 +7,18 @@ using namespace PizzaBox;
 
 std::vector<Scene*> SceneManager::sceneList = std::vector<Scene*>();
 int SceneManager::currentSceneIndex = -1;
+std::queue<unsigned int> SceneManager::sceneLoadQueue = std::queue<unsigned int>();
 
 bool SceneManager::Initialize(){
 	//These probably aren't necessary but it's best to play it safe
 	currentSceneIndex = -1;
 	sceneList.clear();
 	sceneList.shrink_to_fit();
+
+	while(!sceneLoadQueue.empty()){
+		sceneLoadQueue.pop();
+	}
+
 	return true;
 }
 
@@ -25,17 +31,33 @@ void SceneManager::Destroy(){
 		}
 	}
 
+	while(!sceneLoadQueue.empty()){
+		sceneLoadQueue.pop();
+	}
+
 	sceneList.clear();
 	sceneList.shrink_to_fit();
 	currentSceneIndex = -1;
 }
 
-void SceneManager::Update(){
+bool SceneManager::Update(){
 	_ASSERT(currentSceneIndex != -1);
 	_ASSERT(!sceneList.empty());
 	_ASSERT(CurrentScene() != nullptr);
 
+	if(!sceneLoadQueue.empty()){
+		if(ChangeToNewScene() == false){
+			Debug::LogError("Could not load new scene!" __FILE__, __LINE__);
+			return false;
+		}
+
+		while(!sceneLoadQueue.empty()){
+			sceneLoadQueue.pop();
+		}
+	}
+
 	CurrentScene()->Update();
+	return true;
 }
 
 void SceneManager::AddScene(Scene* newScene_){
@@ -60,27 +82,16 @@ bool SceneManager::LoadInitialScene(){
 	return true;
 }
 
-bool SceneManager::LoadScene(const unsigned int sceneIndex_){
+void SceneManager::LoadScene(unsigned int sceneIndex_){
 	//Make sure that a scene is loaded
 	//If you're hitting this assertion, you should be using LoadInitialScene
 	_ASSERT(currentSceneIndex >= 0);
 	//Makes sure that the sceneIndex is valid
 	_ASSERT(sceneIndex_ < sceneList.size());
 	//Redundant, but check that there's at least one scene in the scene list
-	_ASSERT(sceneList.size() > 0);
+	_ASSERT(!sceneList.empty());
 
-	//Unload the current scene
-	sceneList[currentSceneIndex]->Destroy();
-
-	//Set the current scene index and load the current scene
-	currentSceneIndex = sceneIndex_;
-	if(sceneList[currentSceneIndex]->Initialize() == false){
-		Debug::LogError("Scene could not be initialized!", __FILE__, __LINE__);
-		GameManager::Stop();
-		return false;
-	}
-
-	return true;
+	sceneLoadQueue.push(sceneIndex_);
 }
 
 Scene* SceneManager::CurrentScene(){
@@ -110,6 +121,31 @@ bool SceneManager::TestLoadingAllScenes(){
 
 		Debug::Log("Scene " + std::to_string(i) + " initialized successfully", __FILE__, __LINE__);
 		sceneList[i]->Destroy();
+	}
+
+	return true;
+}
+
+bool SceneManager::ChangeToNewScene(){
+	unsigned int newIndex = sceneLoadQueue.front();
+
+	//Make sure that a scene is loaded
+	//If you're hitting this assertion, you should be using LoadInitialScene
+	_ASSERT(currentSceneIndex >= 0);
+	//Makes sure that the sceneIndex is valid
+	_ASSERT(newIndex < sceneList.size());
+	//Redundant, but check that there's at least one scene in the scene list
+	_ASSERT(sceneList.size() > 0);
+
+	//Unload the current scene
+	sceneList[currentSceneIndex]->Destroy();
+
+	//Set the current scene index and load the current scene
+	currentSceneIndex = newIndex;
+	if(sceneList[currentSceneIndex]->Initialize() == false){
+		Debug::LogError("Scene could not be initialized!", __FILE__, __LINE__);
+		GameManager::Stop();
+		return false;
 	}
 
 	return true;
