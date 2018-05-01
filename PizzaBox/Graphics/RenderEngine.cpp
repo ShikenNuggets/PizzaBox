@@ -14,9 +14,10 @@ using namespace PizzaBox;
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
 ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600);
-GLuint RenderEngine::FBO = 0;
-GLuint RenderEngine::ColorBufferTexture = 0;
-GLuint RenderEngine::DepthBuffer = 0;
+HorizontalBlur* RenderEngine::horBlur = nullptr;
+VerticalBlur* RenderEngine::verBlur = nullptr;
+FBO* RenderEngine::fbo = nullptr;
+
 
 bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 	screenSize = sc;
@@ -28,28 +29,12 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 		return false;
 	}
 
-	//FBO setup
-	glGenFramebuffers(1, &FBO);
-	glGenTextures(1, &ColorBufferTexture);
-	glGenRenderbuffers(1, &DepthBuffer); 
-	glBindFramebuffer(GL_FRAMEBUFFER, FBO);
-
-		//Color Buffer setup
-		glBindTexture(GL_TEXTURE_2D, ColorBufferTexture);
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, screenSize.x, screenSize.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, ColorBufferTexture, 0);
-
-		//Depth Buffer setup
-		glBindRenderbuffer(GL_RENDERBUFFER, DepthBuffer);
-		glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, screenSize.x, screenSize.y);
-		glFramebufferRenderbuffer(GL_DRAW_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, DepthBuffer);
-
-		//Check that buffer has setup correctly
-		CheckFBOStatus();
-	//end of FBO setup
-
+	fbo = new FBO();
+	fbo->Initialize(screenSize);
+	
+	verBlur = new VerticalBlur(screenSize);
+	horBlur = new HorizontalBlur(screenSize);
+	
 	//Set OpenGL stuff
 	glFrontFace(GL_CCW);
 	glCullFace(GL_BACK);
@@ -83,13 +68,23 @@ void RenderEngine::Destroy(){
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
 
-	//Clean up FBO
-	glDeleteFramebuffers(1, &FBO);
-	glDeleteRenderbuffers(1, &DepthBuffer);
-	glDeleteTextures(1, &ColorBufferTexture);
-	//end of FBO cleanup 
+	if (fbo != nullptr) {
+		fbo->Destroy();
+		delete fbo;
+		fbo = nullptr;
+	}
 
-	if(window != nullptr){
+	if(verBlur != nullptr){
+		delete verBlur;
+		verBlur = nullptr;
+	}
+
+	if (horBlur != nullptr) {
+		delete horBlur;
+		horBlur = nullptr;
+	}
+
+	if (window != nullptr) {
 		window->Destroy();
 		delete window;
 		window = nullptr;
@@ -100,8 +95,7 @@ void RenderEngine::Render(){
 
 	ClearScreen();
 	 
-	glBindTexture(GL_TEXTURE_2D, 0);
-	glBindFramebuffer(GL_FRAMEBUFFER, FBO);
+	fbo->Render();
 
 	//Get all cameras and renderable components in the scene
 	std::vector<Camera*> cameras = SceneManager::CurrentScene()->GetComponentsInScene<Camera>();
@@ -113,9 +107,6 @@ void RenderEngine::Render(){
 	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
 	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
 	trList.erase(std::remove_if(trList.begin(), trList.end(), [](const TextRender* tr){ return !tr->GetEnable(); }), trList.end());
-
-	glBindFramebuffer(GL_FRAMEBUFFER, 0);
-	glBindTexture(GL_TEXTURE_2D, ColorBuffer);
 
 	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
@@ -140,6 +131,11 @@ void RenderEngine::Render(){
 		}
 	}
 	
+	verBlur->Update(fbo->GetColorTexture());
+	fbo->SetTexture(verBlur->GetTexture());
+
+	horBlur->Update(fbo->GetColorTexture());
+	fbo->SetTexture(horBlur->GetTexture());
 
 	//Update the window to show the new rendered frame
 	window->UpdateWindow();
@@ -166,22 +162,3 @@ void RenderEngine::SetClearColor(Color color){
 	glClearColor(color.r, color.g, color.b, color.a);
 }
 
-bool RenderEngine::CheckFBOStatus() {
-	GLenum status;
-	status = glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER);
-
-	switch (status) {
-		case GL_FRAMEBUFFER_COMPLETE:
-			break;
-
-		case GL_FRAMEBUFFER_UNSUPPORTED:
-			/* choose different formats */
-			break;
-
-		default:
-			Debug::LogError("FrameBuffer failure: " + glGetError() , __FILE__, __LINE__);
-			return false;
-	} 
-
-	return true;
-}

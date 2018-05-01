@@ -3,6 +3,9 @@
 
 #include "../Core/Window.h"
 #include "Color.h"
+#include "Gaussian Blur\HorizontalBlur.h"
+#include "Gaussian Blur\VerticalBlur.h"
+#include "FBO.h"
 
 namespace PizzaBox{ 
 	class RenderEngine{
@@ -27,14 +30,14 @@ namespace PizzaBox{
 
 		static Window* window;
 		static ScreenCoordinate screenSize;
-		static GLuint FBO, ColorBufferTexture, DepthBuffer;
 
 		static void ClearScreen();
 		static void SetClearColor(Color color);
 
-		static bool CheckFBOStatus();
+		static HorizontalBlur* horBlur;
+		static VerticalBlur* verBlur;
 
-		
+		static FBO* fbo;
 	};
 }
 
