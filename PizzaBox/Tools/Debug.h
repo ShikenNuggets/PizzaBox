@@ -6,6 +6,7 @@
 #include <map>
 
 #include "Windows.h"
+#include <glew.h>
 
 #include "../Math/Vector.h"
 #include "../Graphics/Color.h"
@@ -85,6 +86,9 @@ namespace PizzaBox{
 		static double EndProfiling(const std::string profilerName_);
 
 		static void DrawRayCast(const Vector3& point1, const int length = 20, const Color& color = Color(1.0f, 0.0f, 0.0f));
+
+		void APIENTRY GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam);
+
 	private:
 		//Delete unwanted compiler generated constructors, destructor and assignment operators
 		Debug() = delete;

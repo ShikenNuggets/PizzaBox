@@ -1,6 +1,6 @@
 #include "Debug.h"
+
 #include <fstream>
-#include <glew.h>
 #include <SDL.h>
 
 using namespace PizzaBox;
@@ -115,4 +115,78 @@ std::string Debug::GetFileName(const std::string& s) {
 		return(s.substr(i + 1, s.length() - i));
 	}
 	return("");
+}
+
+void APIENTRY Debug::GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam){
+	std::string finalMessage;
+	finalMessage.append("OpenGL ");
+	
+	switch(source){
+		case GL_DEBUG_SOURCE_API:
+			finalMessage.append("API ");
+			break;
+		case GL_DEBUG_SOURCE_WINDOW_SYSTEM:
+			finalMessage.append("Window System ");
+			break;
+		case GL_DEBUG_SOURCE_THIRD_PARTY:
+			finalMessage.append("Third Party ");
+			break;
+		case GL_DEBUG_SOURCE_APPLICATION:
+			finalMessage.append("Application ");
+			break;
+		case GL_DEBUG_SOURCE_OTHER:
+			break;
+		default:
+			break;
+	}
+
+	switch(type){
+		case GL_DEBUG_TYPE_ERROR:
+			finalMessage.append("Error: ");
+			break;
+		case GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR:
+			finalMessage.append("Deprecated Behaviour: ");
+			break;
+		case GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR:
+			finalMessage.append("Undefined Behaviour: ");
+			break;
+		case GL_DEBUG_TYPE_PORTABILITY:
+			finalMessage.append("Portability: ");
+			break;
+		case GL_DEBUG_TYPE_PERFORMANCE:
+			finalMessage.append("Performance: ");
+			break;
+		case GL_DEBUG_TYPE_MARKER:
+			finalMessage.append("Marker: ");
+			break;
+		case GL_DEBUG_TYPE_PUSH_GROUP:
+			finalMessage.append("Push Group: ");
+			break;
+		case GL_DEBUG_TYPE_POP_GROUP:
+			finalMessage.append("Push Group: ");
+			break;
+		case GL_DEBUG_TYPE_OTHER:
+			//Intentional Fallthrough
+		default:
+			finalMessage.append("Other: ");
+			break;
+	}
+
+	finalMessage.append(message);
+	finalMessage.append("!");
+
+	switch(severity){
+		case GL_DEBUG_SEVERITY_HIGH:
+			Debug::LogError(finalMessage);
+			break;
+		case GL_DEBUG_SEVERITY_MEDIUM:
+			Debug::LogWarning(finalMessage);
+			break;
+		case GL_DEBUG_SEVERITY_LOW:
+			Debug::LogWarning(finalMessage);
+			break;
+		case GL_DEBUG_SEVERITY_NOTIFICATION:
+			Debug::Log(finalMessage);
+			break;
+	}
 }
