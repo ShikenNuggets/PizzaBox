@@ -17,6 +17,8 @@ namespace PizzaBox {
 
 		void Render(Camera* camera) override;
 
+		
+
 	private:
 		unsigned int cubemapTexture, skyboxVAO, skyboxVBO;
 	};
