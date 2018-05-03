@@ -25,6 +25,18 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc){
 		return false;
 	}
 
+	#ifdef _DEBUG
+	if(glDebugMessageCallback){
+		//Setup our debug callback if debug messages are available
+		glEnable(GL_DEBUG_OUTPUT);
+		glDebugMessageCallback((GLDEBUGPROC)Debug::GLDebugCallback, nullptr);
+		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, true);
+		Debug::Log("Registered OpenGL Debug Callback function", __FILE__, __LINE__);
+	}else{
+		Debug::LogWarning("Could not setup OpenGL Debug Callback");
+	}
+	#endif //_DEBUG
+
 	//Set OpenGL stuff
 	glFrontFace(GL_CCW);
 	glCullFace(GL_BACK);
@@ -35,10 +47,6 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc){
 
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-	#ifdef _DEBUG
-	glEnable(GL_DEBUG_OUTPUT);
-	#endif //_DEBUG
 
 	SetClearColor(Color::Black);
 	

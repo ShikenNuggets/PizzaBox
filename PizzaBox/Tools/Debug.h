@@ -87,7 +87,7 @@ namespace PizzaBox{
 
 		static void DrawRayCast(const Vector3& point1, const int length = 20, const Color& color = Color(1.0f, 0.0f, 0.0f));
 
-		void APIENTRY GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam);
+		static void APIENTRY GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam);
 
 	private:
 		//Delete unwanted compiler generated constructors, destructor and assignment operators
