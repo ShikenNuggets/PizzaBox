@@ -152,24 +152,24 @@ Matrix3 Matrix3::Transpose(const Matrix3& m_){
 }
 
 Matrix3 Matrix3::Inverse() const{
-	Matrix3 inverse = Matrix3::Identity();
-	//Calculate the Matrix of Minors
-	//1, 3, 5 and 7 are negated to create the Matrix of Cofactors
-	inverse[0] = ((m[4] * m[8]) - (m[7] * m[5]));
-	inverse[1] = -((m[3] * m[8]) - (m[6] * m[5]));
-	inverse[2] = ((m[3] * m[7]) - (m[6] * m[4]));
-	inverse[3] = -((m[1] * m[8]) - (m[7] * m[2]));
-	inverse[4] = ((m[0] * m[8]) - (m[6] * m[2]));
-	inverse[5] = -((m[0] * m[7]) - (m[6] * m[1]));
-	inverse[6] = ((m[1] * m[5]) - (m[4] * m[2]));
-	inverse[7] = -((m[0] * m[5]) - (m[3] * m[2]));
-	inverse[8] = ((m[0] * m[4]) - (m[3] * m[1]));
-	//Adjugate
-	inverse = inverse.Transpose();
-	//Calculate the determinant
-	float determinant = inverse[0] - (-inverse[1]) + inverse[2];
+	double det = m[0] * (m[4] * m[8] - m[7] * m[5]) -
+		m[1] * (m[3] * m[8] - m[5] * m[6]) +
+		m[2] * (m[3] * m[7] - m[4] * m[6]);
 
-	inverse /= determinant;
+	double invdet = 1 / det;
+
+	Matrix3 inverse = Matrix3::Identity();
+
+	inverse[0] = (m[4] * m[8] - m[7] * m[5]) * invdet;
+	inverse[1] = (m[2] * m[7] - m[3] * m[8]) * invdet;
+	inverse[2] = (m[1] * m[5] - m[6] * m[4]) * invdet;
+	inverse[3] = (m[5] * m[6] - m[3] * m[8]) * invdet;
+	inverse[4] = (m[0] * m[8] - m[2] * m[6]) * invdet;
+	inverse[5] = (m[3] * m[2] - m[0] * m[5]) * invdet;
+	inverse[6] = (m[3] * m[7] - m[6] * m[4]) * invdet;
+	inverse[7] = (m[6] * m[1] - m[0] * m[7]) * invdet;
+	inverse[8] = (m[0] * m[4] - m[3] * m[3]) * invdet;
+
 	return inverse;
 }
 
