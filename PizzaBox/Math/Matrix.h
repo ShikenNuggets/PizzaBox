@@ -42,6 +42,9 @@ namespace PizzaBox{
 		Matrix2 Inverse() const;
 		static Matrix2 Inverse(const Matrix2& m_);
 
+		Matrix3 ToMatrix3();
+		Matrix4 ToMatrix4();
+
 	private:
 		float m[4];
 	};
@@ -87,6 +90,9 @@ namespace PizzaBox{
 
 		Euler ToEuler() const;
 		static Euler ToEuler(const Matrix3& m_);
+
+		Matrix2 ToMatrix2();
+		Matrix4 ToMatrix4();
 
 	private:
 		float m[9];
@@ -148,6 +154,8 @@ namespace PizzaBox{
 		Euler ToEuler() const;
 		Euler ToEuler(const Matrix4& m_);
 
+		Matrix2 ToMatrix2();
+		Matrix3 ToMatrix3();
 	private:
 		float m[16];
 	};

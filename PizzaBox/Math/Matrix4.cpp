@@ -377,3 +377,32 @@ Euler Matrix4::ToEuler() const{
 Euler Matrix4::ToEuler(const Matrix4& m_){
 	return m_.ToEuler();
 }
+
+Matrix2 Matrix4::ToMatrix2() {
+	Matrix2 m_;
+	m_.Identity();
+
+	m_[0] = m[0];
+	m_[1] = m[1];
+	m_[2] = m[3];
+	m_[3] = m[4];
+
+	return m_;
+}
+
+Matrix3 Matrix4::ToMatrix3() {
+	Matrix3 m_;
+	m_.Identity();
+
+	m_[0] = m[0];
+	m_[1] = m[1];
+	m_[2] = m[2];
+	m_[3] = m[4];
+	m_[4] = m[5];
+	m_[5] = m[6];
+	m_[6] = m[8];
+	m_[7] = m[9];
+	m_[8] = m[10];
+
+	return m_;
+}
