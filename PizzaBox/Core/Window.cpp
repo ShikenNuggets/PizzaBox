@@ -82,6 +82,10 @@ void Window::SetGLAttributes(){
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 	//Set up the depth buffer
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 32);
+
+	#ifdef _DEBUG
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);
+	#endif //_DEBUG
 }
 void Window::SetWindowSize(const int width_, const int height_) {
 	size.x = width_;
