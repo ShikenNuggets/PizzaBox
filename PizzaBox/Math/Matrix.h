@@ -45,6 +45,7 @@ namespace PizzaBox{
 		Matrix3 ToMatrix3();
 		Matrix4 ToMatrix4();
 
+		std::string ToString();
 	private:
 		float m[4];
 	};
@@ -94,6 +95,7 @@ namespace PizzaBox{
 		Matrix2 ToMatrix2();
 		Matrix4 ToMatrix4();
 
+		std::string ToString();
 	private:
 		float m[9];
 	};
@@ -156,6 +158,8 @@ namespace PizzaBox{
 
 		Matrix2 ToMatrix2();
 		Matrix3 ToMatrix3();
+
+		std::string ToString();
 	private:
 		float m[16];
 	};

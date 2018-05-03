@@ -151,3 +151,12 @@ Matrix4 Matrix2::ToMatrix4() {
 
 	return m_;
 }
+
+std::string Matrix2::ToString() {
+	std::string mString;
+
+	mString =	std::to_string(m[0]) + ", " + std::to_string(m[2]) + ",\n" +
+				std::to_string(m[1]) + ", " + std::to_string(m[3]);
+
+	return mString;
+}

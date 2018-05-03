@@ -226,3 +226,14 @@ Matrix4 Matrix3::ToMatrix4() {
 
 	return m_;
 }
+
+
+std::string Matrix3::ToString() {
+	std::string mString;
+
+	mString =	std::to_string(m[0]) + ", " + std::to_string(m[3]) + ", " + std::to_string(m[6]) + ",\n" +
+				std::to_string(m[1]) + ", " + std::to_string(m[4]) + ", " + std::to_string(m[7]) + ",\n" +
+				std::to_string(m[2]) + ", " + std::to_string(m[5]) + ", " + std::to_string(m[8]);
+
+	return mString;
+}
