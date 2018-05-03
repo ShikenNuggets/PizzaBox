@@ -4,15 +4,16 @@
 #include <iostream>
 #include <string>
 #include <map>
+
+#include "Windows.h"
+
 #include "../Math/Vector.h"
 #include "../Graphics/Color.h"
-#include "Windows.h"
 #include "Profiler.h"
 
 namespace PizzaBox{
 	class Debug{
 	public:
-		static const HANDLE hConsole;
 		static bool Initialize();
 		static void Destroy();
 
@@ -59,14 +60,6 @@ namespace PizzaBox{
 				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
-		static inline void LogWarning(const std::string warning, const int color) {
-			#ifdef _DEBUG
-				SetConsoleTextAttribute(hConsole, color);
-				std::cout << "Warning: " << warning << std::endl;
-				WriteLogFile("Warning: " + warning);
-				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-			#endif //_DEBUG
-		}
 
 		static inline void LogError(const std::string error, const std::string file, const int line){
 			#ifdef _DEBUG
@@ -85,28 +78,6 @@ namespace PizzaBox{
 				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
-		static inline void LogError(const std::string error, const int color) {
-			#ifdef _DEBUG
-				SetConsoleTextAttribute(hConsole, color);
-				std::cout << "Error: " << error << std::endl;
-				WriteLogFile("Error: " + error);
-				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-			#endif //_DEBUG
-		}
-
-		static inline void LogDeath(const std::string warning, const std::string file, int line) {
-			#ifdef _DEBUG
-			std::string fileName = GetFileName(file);
-			std::string logs = warning + ", File: " + fileName + ", Line: " + std::to_string(line);
-
-			for(unsigned int i = 0; i < logs.length() && i < 255; i++){
-				SetConsoleTextAttribute(hConsole, i % 8);
-				std::cout << logs.at(i);
-			}
-			printf("\n");
-			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-			#endif //_DEBUG
-		}
 
 		static void DisplayFatalErrorMessage(const std::string title, const std::string message_);
 
@@ -123,6 +94,7 @@ namespace PizzaBox{
 		Debug& operator=(Debug&&) = delete;
 		~Debug() = delete;
 
+		static const HANDLE hConsole;
 		static std::map<const std::string, Profiler*> profilers;
 
 		static void WriteLogFile(const std::string& message, const std::string file, const int line);

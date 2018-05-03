@@ -10,7 +10,6 @@ const HANDLE Debug::hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 
 bool Debug::Initialize(){
 #ifdef _DEBUG
-	
 	std::ofstream logFile;
 	logFile.open("log.txt");
 
@@ -52,22 +51,20 @@ void Debug::DisplayFatalErrorMessage(const std::string title, const std::string 
 
 void Debug::WriteLogFile(const std::string& message, const std::string file, const int line){
 #ifdef _DEBUG
-	std::ofstream logFile;
-	logFile.open("log.txt", std::ofstream::app);
+	std::string newMessage = message;
+	newMessage.append("\t\t\t || File:  " + file);
+	newMessage.append(", Line: " + line);
 
-	if(logFile.is_open()){
-		logFile << message << "\t\t\t || File:  " << file << ", Line: " << line << std::endl;
-	}
-
-	logFile.close();
+	WriteLogFile(newMessage);
 #endif
 }
-void Debug::WriteLogFile(const std::string& message) {
+
+void Debug::WriteLogFile(const std::string& message){
 #ifdef _DEBUG
 	std::ofstream logFile;
 	logFile.open("log.txt", std::ofstream::app);
 
-	if (logFile.is_open()) {
+	if(logFile.is_open()){
 		logFile << message << std::endl;
 	}
 
@@ -107,13 +104,14 @@ void Debug::DrawRayCast(const Vector3& point1, const int length, const Color& co
 }
 
 std::string Debug::GetFileName(const std::string& s) {
-
 	char sep = '/';
+
 #ifdef _WIN32
 	sep = '\\';
 #endif
+
 	size_t i = s.rfind(sep, s.length());
-	if (i != std::string::npos) {
+	if(i != std::string::npos){
 		return(s.substr(i + 1, s.length() - i));
 	}
 	return("");
