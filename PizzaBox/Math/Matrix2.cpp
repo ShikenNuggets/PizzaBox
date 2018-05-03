@@ -22,6 +22,14 @@ Matrix2::Matrix2(const float fillValue){
 	}
 }
 
+Matrix2::Matrix2(Matrix3 m_) {
+	*this = m_.ToMatrix2();
+}
+
+Matrix2::Matrix2(Matrix4 m_) {
+	*this = m_.ToMatrix2();
+}
+
 Matrix2::~Matrix2(){
 }
 

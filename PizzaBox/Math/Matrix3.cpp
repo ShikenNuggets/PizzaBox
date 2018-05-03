@@ -30,6 +30,14 @@ Matrix3::Matrix3(const Matrix4& m_){
 	this->m[6] = m_[8]; this->m[7] = m_[9]; this->m[8] = m_[10];
 }
 
+Matrix3::Matrix3(Matrix2 m_) {
+	*this = m_.ToMatrix3();
+}
+
+Matrix3::Matrix3(Matrix4 m_) {
+	*this = m_.ToMatrix3();
+}
+
 Matrix3::~Matrix3(){
 }
 

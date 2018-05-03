@@ -27,6 +27,14 @@ Matrix4::Matrix4(const float fillValue){
 	}
 }
 
+Matrix4::Matrix4(Matrix2 m_) {
+	*this = m_.ToMatrix4();
+}
+
+Matrix4::Matrix4(Matrix3 m_) {
+	*this = m_.ToMatrix4();
+}
+
 Matrix4::~Matrix4(){
 }
 
