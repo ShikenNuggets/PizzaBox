@@ -3,6 +3,7 @@
 #include <cmath>
 #include <iostream>
 
+#include "Euler.h"
 #include "Math.h"
 
 using namespace PizzaBox;
@@ -166,4 +167,8 @@ Matrix3 Quaternion::ToMatrix3() const{
 
 std::string Quaternion::ToString() const{
 	return std::string(std::to_string(w) + ", (" + std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(z) + ")");
+}
+
+Euler Quaternion::ToEuler() {
+	return this->ToMatrix4().ToEuler(); 
 }

@@ -4,6 +4,7 @@
 #include "Vector.h"
 #include "Matrix.h"
 #include "../Tools/Debug.h"
+#include "Quaternion.h"
 
 using namespace PizzaBox;
 
@@ -85,4 +86,8 @@ Euler::operator const float* () const{
 
 Euler::operator float* (){
 	return static_cast<float*>(&x);
+}
+
+Quaternion Euler::ToQuaternion() {
+	return this->ToMatrix4().ToQuaternion();
 }

@@ -2,6 +2,7 @@
 
 #include "Math.h"
 #include "Euler.h"
+#include "Quaternion.h"
 #include "Matrix.h"
 #include "../Tools/Debug.h"
 
@@ -430,4 +431,48 @@ std::string Matrix4::ToString() {
 				std::to_string(m[3]) + ", " + std::to_string(m[7]) + ", " + std::to_string(m[11]) + ", " + std::to_string(m[15]);
 
 	return mString;
+}
+
+Quaternion Matrix4::ToQuaternion() {
+	Quaternion q;
+	float trace = m[0] + m[5] + m[10] + 1;
+	
+	if (trace > 0) {
+		float s = 0.f / sqrt(trace);
+		
+		q.w = 0.25 / s;
+		q.x = (m[9] - m[6]) * s;
+		q.y = (m[2] - m[8]) * s;
+		q.z = (m[4] - m[1]) * s;
+	}
+	else if (trace <= 0) {
+		if (m[0] > m[5] && m[0] > m[10]) {
+			float S = sqrt(1.0 + m[0] - m[5] - m[10]) * 2;
+
+			q.w = (m[6] + m[9]) / S;
+			q.x = 0.5 / S;
+			q.y = (m[1] + m[4]) / S;
+			q.z = (m[2] + m[8]) / S; 
+		}
+
+		else if (m[5] > m[0] && m[5] > m[10]) {
+			float S = sqrt(1.0 + m[5] - m[0] - m[10]) * 2;
+
+			q.w = (m[2] + m[8]) / S;
+			q.x = (m[1] + m[4]) / S;
+			q.y = 0.5 / S;
+			q.z = (m[6] + m[9]) / S;
+		}
+		else if (m[10] > m[0] && m[10] > m[5]) {
+			float S = sqrt(1.0 + m[10] - m[0] - m[5]) * 2;
+
+			q.w = (m[1] + m[4]) / S;
+			q.x = (m[2] + m[8]) / S;
+			q.y = (m[6] + m[9]) / S;
+			q.z = 0.5 / S;
+		}
+	}
+
+
+	return q;
 }

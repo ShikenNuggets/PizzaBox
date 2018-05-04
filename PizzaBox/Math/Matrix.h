@@ -165,6 +165,8 @@ namespace PizzaBox{
 		Matrix3 ToMatrix3();
 
 		std::string ToString();
+
+		Quaternion ToQuaternion();
 	private:
 		float m[16];
 	};
