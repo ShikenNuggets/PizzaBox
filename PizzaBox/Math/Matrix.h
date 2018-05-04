@@ -17,8 +17,8 @@ namespace PizzaBox{
 		Matrix2();
 		Matrix2(const float x1, const float x2, const float y1, const float y2);
 		explicit Matrix2(const float fillValue);
-		explicit Matrix2(Matrix3 m_);
-		explicit Matrix2(Matrix4 m_);
+		explicit Matrix2(const Matrix3& m_);
+		explicit Matrix2(const Matrix4& m_);
 		~Matrix2();
 
 		const float operator [](const int i) const; //This allows us to get elements
@@ -63,9 +63,8 @@ namespace PizzaBox{
 			const float y1, const float y2, const float y3,
 			const float z1, const float z2, const float z3);
 		explicit Matrix3(const float fillValue);
-		explicit Matrix3(Matrix2 m_);
-		explicit Matrix3(Matrix4 m_);
-		Matrix3(const Matrix4& m_);
+		explicit Matrix3(const Matrix2& m_);
+		explicit Matrix3(const Matrix4& m_);
 		~Matrix3();
 
 		Matrix3& operator =(const Matrix4& m_);
@@ -117,8 +116,8 @@ namespace PizzaBox{
 			const float z1, const float z2, const float z3, const float z4,
 			const float w1, const float w2, const float w3, const float w4);
 		explicit Matrix4(const float fillValue);
-		explicit Matrix4(Matrix2 m_);
-		explicit Matrix4(Matrix3 m_);
+		explicit Matrix4(const Matrix2& m_);
+		explicit Matrix4(const Matrix3& m_);
 		~Matrix4();
 
 		const float operator [](const int i) const; //This allows us to get elements

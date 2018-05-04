@@ -27,12 +27,18 @@ Matrix4::Matrix4(const float fillValue){
 	}
 }
 
-Matrix4::Matrix4(Matrix2 m_) {
-	*this = m_.ToMatrix4();
+Matrix4::Matrix4(const Matrix2& m_) {
+	this->m[0] = m_[0]; this->m[4] = m_[2]; this->m[8] = 0.0f; this->m[12] = 0.0f;
+	this->m[1] = m_[1]; this->m[5] = m_[3]; this->m[9] = 0.0f; this->m[13] = 0.0f;
+	this->m[2] = 0.0f;  this->m[6] = 0.0f;	this->m[10] = 1.0f; this->m[14] = 0.0f;
+	this->m[3] = 0.0f;  this->m[7] = 0.0f;	this->m[11] = 0.0f; this->m[15] = 1.0f;
 }
 
-Matrix4::Matrix4(Matrix3 m_) {
-	*this = m_.ToMatrix4();
+Matrix4::Matrix4(const Matrix3& m_) {
+	this->m[0] = m_[0]; this->m[4] = m_[3];		this->m[8] = m_[6];  this->m[12] = 0.0f;
+	this->m[1] = m_[1]; this->m[5] = m_[4];		this->m[9] = m_[7];  this->m[13] = 0.0f;
+	this->m[2] = m_[2];  this->m[6] = m_[5];	this->m[10] = m_[8]; this->m[14] = 0.0f;
+	this->m[3] = 0.0f;  this->m[7] = 0.0f;		this->m[11] = 0.0f;  this->m[15] = 1.0f;
 }
 
 Matrix4::~Matrix4(){
