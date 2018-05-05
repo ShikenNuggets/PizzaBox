@@ -5,13 +5,13 @@
 using namespace PizzaBox;
 
 //Initialize all variables
-Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_) : name(name_), size(width_, height_), window(nullptr), glContext(){
+Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_, bool fullscreen_) : name(name_), size(width_, height_), isFullscreen(fullscreen_), window(nullptr), glContext(){
 	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(width_ != 0);
 	_ASSERT(height_ != 0);
 }
 
-Window::Window(const std::string name_, const ScreenCoordinate& sc) : name(name_), size(sc), window(nullptr), glContext(){
+Window::Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_) : name(name_), size(sc), isFullscreen(fullscreen_), window(nullptr), glContext(){
 	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(sc.x != 0);
 	_ASSERT(sc.y != 0);
@@ -26,6 +26,11 @@ bool Window::Initialize(){
 	if(SDL_Init(SDL_INIT_EVERYTHING) > 0){
 		Debug::LogError("SDL could not be initialized! SDL Error: " + std::string(SDL_GetError()), __FILE__, __LINE__);
 		return false;
+	}
+
+	Uint32 windowFlag = SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
+	if(isFullscreen){
+		windowFlag |= SDL_WINDOW_FULLSCREEN;
 	}
 
 	//Create SDL Window
