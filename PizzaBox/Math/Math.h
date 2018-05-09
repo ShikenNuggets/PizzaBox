@@ -4,6 +4,10 @@
 namespace PizzaBox{
 	class Math{
 	public:
+		static inline constexpr float PI() {
+			return 3.141592653589793238f;
+		};
+
 		static inline constexpr float ConvertToRadians(const float angle_){
 			return angle_ * (PI() / 180.0f);
 		}
@@ -12,15 +16,30 @@ namespace PizzaBox{
 			return angle_ * (180.0f / PI());
 		}
 
-		inline static constexpr float PI(){
-			return 3.141592653589793238f;
-		};
+		static inline float Pow(float base, int exponent) {
+			float number = base;
+			if (exponent < 0) {
+				for (int i = 1; i < exponent; i++) {
+					number /= number;
+				}
+			}
+			else if (exponent > 0) {
+				for (int i = 1; i < exponent; i++) {
+					number *= number;
+				}
+			}
+			else {
+				number = 1;
+			}
+			
+			return number;
+		}
 
-		inline static constexpr float NearZero(){
+		static inline constexpr float NearZero(){
 			return 1e-7f;
 		};
 
-		inline static constexpr bool NearZero(const float s){
+		static inline constexpr bool NearZero(const float s){
 			if(s <= NearZero() && s >= -NearZero()){
 				return true;
 			}else{

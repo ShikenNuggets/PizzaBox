@@ -24,7 +24,14 @@ Matrix3::Matrix3(const float fillValue){
 	}
 }
 
-Matrix3::Matrix3(const Matrix4& m_){
+
+Matrix3::Matrix3(const Matrix2& m_) {
+	this->m[0] = m_[0]; this->m[1] = m_[1]; this->m[2] = 0.0f;
+	this->m[3] = m_[2]; this->m[4] = m_[3]; this->m[5] = 0.0f;
+	this->m[6] = 0.0f;  this->m[7] = 0.0f;	this->m[8] = 1.0f;
+}
+
+Matrix3::Matrix3(const Matrix4& m_) {
 	this->m[0] = m_[0]; this->m[1] = m_[1]; this->m[2] = m_[2];
 	this->m[3] = m_[4]; this->m[4] = m_[5]; this->m[5] = m_[6];
 	this->m[6] = m_[8]; this->m[7] = m_[9]; this->m[8] = m_[10];
@@ -152,24 +159,24 @@ Matrix3 Matrix3::Transpose(const Matrix3& m_){
 }
 
 Matrix3 Matrix3::Inverse() const{
-	Matrix3 inverse = Matrix3::Identity();
-	//Calculate the Matrix of Minors
-	//1, 3, 5 and 7 are negated to create the Matrix of Cofactors
-	inverse[0] = ((m[4] * m[8]) - (m[7] * m[5]));
-	inverse[1] = -((m[3] * m[8]) - (m[6] * m[5]));
-	inverse[2] = ((m[3] * m[7]) - (m[6] * m[4]));
-	inverse[3] = -((m[1] * m[8]) - (m[7] * m[2]));
-	inverse[4] = ((m[0] * m[8]) - (m[6] * m[2]));
-	inverse[5] = -((m[0] * m[7]) - (m[6] * m[1]));
-	inverse[6] = ((m[1] * m[5]) - (m[4] * m[2]));
-	inverse[7] = -((m[0] * m[5]) - (m[3] * m[2]));
-	inverse[8] = ((m[0] * m[4]) - (m[3] * m[1]));
-	//Adjugate
-	inverse = inverse.Transpose();
-	//Calculate the determinant
-	float determinant = inverse[0] - (-inverse[1]) + inverse[2];
+	double det = m[0] * (m[4] * m[8] - m[7] * m[5]) -
+		m[1] * (m[3] * m[8] - m[5] * m[6]) +
+		m[2] * (m[3] * m[7] - m[4] * m[6]);
 
-	inverse /= determinant;
+	double invdet = 1 / det;
+
+	Matrix3 inverse = Matrix3::Identity();
+
+	inverse[0] = (m[4] * m[8] - m[7] * m[5]) * invdet;
+	inverse[1] = (m[2] * m[7] - m[3] * m[8]) * invdet;
+	inverse[2] = (m[1] * m[5] - m[6] * m[4]) * invdet;
+	inverse[3] = (m[5] * m[6] - m[3] * m[8]) * invdet;
+	inverse[4] = (m[0] * m[8] - m[2] * m[6]) * invdet;
+	inverse[5] = (m[3] * m[2] - m[0] * m[5]) * invdet;
+	inverse[6] = (m[3] * m[7] - m[6] * m[4]) * invdet;
+	inverse[7] = (m[6] * m[1] - m[0] * m[7]) * invdet;
+	inverse[8] = (m[0] * m[4] - m[3] * m[3]) * invdet;
+
 	return inverse;
 }
 
@@ -196,4 +203,44 @@ Euler Matrix3::ToEuler() const{
 
 Euler Matrix3::ToEuler(const Matrix3& m_){
 	return m_.ToEuler();
+}
+
+Matrix2 Matrix3::ToMatrix2() {
+	Matrix2 m_;
+	m_.Identity();
+
+	m_[0] = m[0];
+	m_[1] = m[1];
+	m_[2] = m[3];
+	m_[3] = m[4];
+
+	return m_;
+}
+
+Matrix4 Matrix3::ToMatrix4() {
+	Matrix4 m_;
+	m_.Identity();
+
+	m_[0] = m[0];
+	m_[1] = m[1];
+	m_[2] = m[2];
+	m_[4] = m[3];
+	m_[5] = m[4];
+	m_[6] = m[5];
+	m_[8] = m[6];
+	m_[9] = m[7];
+	m_[10] = m[8];
+
+	return m_;
+}
+
+
+std::string Matrix3::ToString() {
+	std::string mString;
+
+	mString =	std::to_string(m[0]) + ", " + std::to_string(m[3]) + ", " + std::to_string(m[6]) + ",\n" +
+				std::to_string(m[1]) + ", " + std::to_string(m[4]) + ", " + std::to_string(m[7]) + ",\n" +
+				std::to_string(m[2]) + ", " + std::to_string(m[5]) + ", " + std::to_string(m[8]);
+
+	return mString;
 }

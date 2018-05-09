@@ -22,6 +22,17 @@ Matrix2::Matrix2(const float fillValue){
 	}
 }
 
+Matrix2::Matrix2(const Matrix3& m_) {
+	this->m[0] = m_[0]; this->m[2] = m_[3];
+	this->m[1] = m_[1]; this->m[3] = m_[4];
+	
+}
+
+Matrix2::Matrix2(const Matrix4& m_) {
+	this->m[0] = m_[0]; this->m[2] = m_[4];
+	this->m[1] = m_[1]; this->m[3] = m_[5];
+}
+
 Matrix2::~Matrix2(){
 }
 
@@ -126,4 +137,37 @@ Matrix2 Matrix2::Inverse() const{
 
 Matrix2 Matrix2::Inverse(const Matrix2& m_){
 	return m_.Inverse();
+}
+
+Matrix3 Matrix2::ToMatrix3() {
+	Matrix3 m_;
+	m_.Identity();
+
+	m_[0] = m[0];
+	m_[1] = m[1];
+	m_[3] = m[2];
+	m_[4] = m[3];
+	
+	return m_;
+}
+
+Matrix4 Matrix2::ToMatrix4() {
+	Matrix4 m_;
+	m_.Identity();
+
+	m_[0] = m[0];
+	m_[1] = m[1];
+	m_[4] = m[2];
+	m_[5] = m[3];
+
+	return m_;
+}
+
+std::string Matrix2::ToString() {
+	std::string mString;
+
+	mString =	std::to_string(m[0]) + ", " + std::to_string(m[2]) + ",\n" +
+				std::to_string(m[1]) + ", " + std::to_string(m[3]);
+
+	return mString;
 }
