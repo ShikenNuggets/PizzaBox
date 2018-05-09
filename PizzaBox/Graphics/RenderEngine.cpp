@@ -131,6 +131,14 @@ void RenderEngine::OnResize(const int w_, const int h_){
 	}
 }
 
+bool RenderEngine::GetWindowFullscreen(){
+	return window->IsFullscreen();
+}
+
+void RenderEngine::SetWindowFullscreen(bool fullscreen_){
+	window->SetFullscreen(fullscreen_);
+}
+
 void RenderEngine::ClearScreen(){
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }

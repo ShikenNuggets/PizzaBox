@@ -15,6 +15,8 @@ namespace PizzaBox{
 
 		static ScreenCoordinate ScreenSize();
 		static void OnResize(const int, const int);
+		static bool GetWindowFullscreen();
+		static void SetWindowFullscreen(bool fullscreen_);
 	private:
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		RenderEngine() = delete;
