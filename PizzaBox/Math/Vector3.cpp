@@ -1,10 +1,12 @@
 //Vector3.cpp
 //Source code for Vector3 class
-#include "Vector3.h"
-#include "VaultMath.h"
+#include "Vector.h"
+#include "Math.h"
 #include <iostream>
 
 #include "../Tools/Debug.h"
+#include "Plane.h"
+#include "Sphere.h"
 
 //We're in the PizzaBox namespace so it's safe to include this
 using namespace PizzaBox;
@@ -48,7 +50,7 @@ Vector3 Vector3::operator *(const float s_) const{
 //Divide this Vector by a scalar and return the result
 //Modified: 2017-07-03 || Tested: Never
 Vector3 Vector3::operator /(const float s_) const{
-	if(s_ <= VaultMath::NearZero() && s_ >= -VaultMath::NearZero()){
+	if(s_ <= Math::NearZero() && s_ >= -Math::NearZero()){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector", __FILE__, __LINE__);
 		return Vector3(0.0f, 0.0f, 0.0f);
 	}
@@ -99,7 +101,7 @@ float Vector3::Magnitude(const Vector3& v_){
 Vector3 Vector3::Normalized() const{
 	const float magnitude = Magnitude();
 
-	if(VaultMath::NearZero(magnitude)){
+	if(Math::NearZero(magnitude)){
 		Debug::LogWarning("Division by near zero attempted!", __FILE__, __LINE__);
 		return Vector3(0.0f, 0.0f, 0.0f);
 	}
@@ -113,6 +115,30 @@ void Vector3::Normalize(){
 
 Vector3 Vector3::Normalized(const Vector3& v_){
 	return v_.Normalized();
+}
+
+Vector3 Vector3::Rotate(const Vector3& n, const float theta, const Vector3& v){
+	return v * cos(theta) + Vector3::Dot(v, n) * n * (1.0f - cos(theta)) + Vector3::Cross(n, v) * sin(theta);
+}
+
+Vector3 Vector3::Reflect(const Vector3& v, const Vector3& n){
+	return ((2.0f * Vector3::Dot(v, n)) * n - v);
+}
+
+Vector3 Vector3::Reflect(const Vector3& v, const Plane& n){
+	return ((2.0f * Vector3::Dot(v, n.point)) * n.point - v);
+}
+
+float Vector3::Distance(const Vector3& a, const Vector3& b){
+	return Vector3::Magnitude(a - b);
+}
+
+float Vector3::Distance(const Vector3& v, const Plane& p){
+	return Vector3::Dot(v, p.point) - p.d;
+}
+
+float Vector3::Distance(const Sphere& s, const Plane& p){
+	return Distance(s.point, p.point) - s.radius;
 }
 
 std::string Vector3::ToString() {

@@ -1,8 +1,8 @@
 #include "AudioListener.h"
 
 #include "../Object/GameObject.h"
-#include "../Physic/Rigidbody.h"
-#include "../Math/Vector3.h"
+#include "../Physics/Rigidbody.h"
+#include "../Math/Vector.h"
 
 using namespace PizzaBox;
 

@@ -5,7 +5,7 @@
 #include <algorithm>
 
 #include "../Object/GameObject.h"
-#include "../Graphics/SkyComponents/Sky.h"
+#include "../Graphics/Sky/Sky.h"
 
 namespace PizzaBox{
 	class Scene{

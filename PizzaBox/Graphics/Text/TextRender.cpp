@@ -2,7 +2,7 @@
 
 #include "../../Resource/ResourceManager.h"
 #include "FontEngine.h"
-#include "../../Math/MatrixMath.h"
+#include "../../Math/Matrix.h"
 #include "../RenderEngine.h"
 
 using namespace PizzaBox;
@@ -90,7 +90,7 @@ void TextRender::Render(Camera* camera_){
 
 	//This really isn't the best solution but it works for now
 	ScreenCoordinate ss = RenderEngine::ScreenSize();
-	Matrix4 projection = MatrixMath::Orthographic(0.0f, static_cast<float>(ss.x), 0.0f, static_cast<float>(ss.y));
+	Matrix4 projection = Matrix4::Orthographic(0.0f, static_cast<float>(ss.x), 0.0f, static_cast<float>(ss.y));
 	glUniformMatrix4fv(glGetUniformLocation(textShader->Program(), "projection"), 1, GL_FALSE, projection);
 
 	glActiveTexture(GL_TEXTURE0);

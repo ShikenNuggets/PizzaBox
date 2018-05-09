@@ -87,12 +87,75 @@ void GameObject::AddComponent(Component* component_){
 	}
 }
 
-GameObject* GameObject::GetChild(const unsigned int index){
+Transform* GameObject::GetTransform() const{
+	return transform;
+}
+
+GameObject* GameObject::GetChild(const unsigned int index) const{
 	_ASSERT(index < children.size());
 
 	return children[index];
 }
 
-Transform* GameObject::GetTransform(){
-	return transform;
+Vector3 GameObject::GetPosition() const{
+	_ASSERT(GetTransform() != nullptr);
+	return GetTransform()->GetPosition();
+}
+
+Vector3 GameObject::GlobalPosition() const{
+	_ASSERT(GetTransform() != nullptr);
+	return GetTransform()->GlobalPosition();
+}
+
+Euler GameObject::GetRotation() const{
+	_ASSERT(GetTransform() != nullptr);
+	return GetTransform()->GetRotation();
+}
+
+Euler GameObject::GlobalRotation() const{
+	_ASSERT(GetTransform() != nullptr);
+	return GetTransform()->GlobalRotation();
+}
+
+Vector3 GameObject::GetScale() const{
+	_ASSERT(GetTransform() != nullptr);
+	return GetTransform()->GetScale();
+}
+
+Vector3 GameObject::GlobalScale() const{
+	_ASSERT(GetTransform() != nullptr);
+	return GetTransform()->GlobalScale();
+}
+
+void GameObject::SetPosition(const Vector3& position_){
+	_ASSERT(GetTransform() != nullptr);
+	transform->SetPosition(position_);
+}
+
+void GameObject::SetPosition(float x_, float y_, float z_){
+	SetPosition(Vector3(x_, y_, z_));
+}
+
+void GameObject::SetRotation(const Euler& rotation_){
+	_ASSERT(GetTransform() != nullptr);
+	transform->SetRotation(rotation_);
+}
+
+void GameObject::SetRotation(float x_, float y_, float z_){
+	SetRotation(Euler(x_, y_, z_));
+}
+
+void GameObject::SetScale(const Vector3& scale_){
+	_ASSERT(GetTransform() != nullptr);
+	transform->SetScale(scale_);
+}
+
+void GameObject::SetScale(float x_, float y_, float z_){
+	_ASSERT(GetTransform() != nullptr);
+	SetScale(Vector3(x_, y_, z_));
+}
+
+void GameObject::SetScale(float s_){
+	_ASSERT(GetTransform() != nullptr);
+	SetScale(Vector3(s_, s_, s_));
 }

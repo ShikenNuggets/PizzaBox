@@ -2,7 +2,7 @@
 #define	TRACKBALL_H
 
 #include "../Core/Window.h"
-#include "../Math/MatrixMath.h"
+#include "../Math/Matrix.h"
 
 namespace PizzaBox{
 	class Trackball{

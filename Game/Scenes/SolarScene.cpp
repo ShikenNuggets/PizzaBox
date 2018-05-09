@@ -7,7 +7,7 @@
 	#include <Graphics/Camera.h>
 	#include <Graphics/MeshRender.h>
 	#include <Graphics\Text\TextRender.h>
-	#include <Physic/Rigidbody.h>
+	#include <Physics/Rigidbody.h>
 
 //scripts includes
 #include "../Scripts/CharacterController.h"

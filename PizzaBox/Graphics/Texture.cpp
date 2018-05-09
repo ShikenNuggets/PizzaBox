@@ -45,8 +45,7 @@ bool Texture::Load(){
 }
 
 void Texture::Unload(){
-	//Pretty sure we don't actually need to do anything here
-	//TODO - make sure we don't actually need to do anything here
+	glDeleteTextures(1, &textureID);
 }
 
 GLuint Texture::TextureID(){

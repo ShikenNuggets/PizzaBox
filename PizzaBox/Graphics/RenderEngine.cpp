@@ -7,7 +7,7 @@
 #include "../Graphics/Text/TextRender.h"
 #include "../Graphics/Camera.h"
 #include "../Core/GameManager.h"
-#include "SkyComponents\SkyBox.h"
+#include "Sky/SkyBox.h"
 
 using namespace PizzaBox;
 

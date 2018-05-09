@@ -1,6 +1,6 @@
 #include "Button.h"
 
-#include "../Core/InputManager.h"
+#include "InputManager.h"
 
 using namespace PizzaBox;
 
