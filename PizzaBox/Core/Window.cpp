@@ -1,17 +1,18 @@
 #include "Window.h"
 
 #include "../Tools/Debug.h"
+#include "GameManager.h"
 
 using namespace PizzaBox;
 
 //Initialize all variables
-Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_) : name(name_), size(width_, height_), window(nullptr), glContext(){
+Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_, bool fullscreen_) : name(name_), size(width_, height_), isFullscreen(fullscreen_), window(nullptr), glContext(){
 	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(width_ != 0);
 	_ASSERT(height_ != 0);
 }
 
-Window::Window(const std::string name_, const ScreenCoordinate& sc) : name(name_), size(sc), window(nullptr), glContext(){
+Window::Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_) : name(name_), size(sc), isFullscreen(fullscreen_), window(nullptr), glContext(){
 	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(sc.x != 0);
 	_ASSERT(sc.y != 0);
@@ -28,8 +29,13 @@ bool Window::Initialize(){
 		return false;
 	}
 
+	Uint32 windowFlag = SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
+	if(isFullscreen){
+		windowFlag |= SDL_WINDOW_FULLSCREEN;
+	}
+
 	//Create SDL Window
-	window = SDL_CreateWindow(name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, size.x, size.y, SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+	window = SDL_CreateWindow(name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, size.x, size.y, windowFlag);
 	if(window == nullptr){
 		Debug::LogError("Window could not be created! SDL Error: " + std::string(SDL_GetError()), __FILE__, __LINE__);
 		return false;
@@ -82,11 +88,17 @@ void Window::SetGLAttributes(){
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 	//Set up the depth buffer
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 32);
+
+	#ifdef _DEBUG
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);
+	#endif //_DEBUG
 }
+
 void Window::SetWindowSize(const int width_, const int height_) {
 	size.x = width_;
 	size.y = height_;
 }
+
 SDL_Window* Window::GetWindow() const{
 	return window;
 }
@@ -101,4 +113,23 @@ unsigned int Window::GetHeight() const{
 
 ScreenCoordinate Window::GetSize() const{
 	return size;
+}
+
+bool Window::IsFullscreen() const{
+	return isFullscreen;
+}
+
+void Window::SetFullscreen(bool fullscreen_){
+	if(isFullscreen == fullscreen_){
+		return;
+	}
+
+	isFullscreen = fullscreen_;
+
+	Uint32 windowFlag = 0;
+	if(isFullscreen){
+		windowFlag = SDL_WINDOW_FULLSCREEN;
+	}
+
+	SDL_SetWindowFullscreen(window, windowFlag);
 }

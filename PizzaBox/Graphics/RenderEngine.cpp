@@ -23,18 +23,33 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 	screenSize = sc;
 
 	//Create and initialize a Window
-	window = new Window(GameManager::Name(), screenSize);
-	if (window->Initialize() == false) {
+	window = new Window(GameManager::Name(), screenSize, false);
+	if(window->Initialize() == false){
 		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
 
 	fbo = new FBO();
-	fbo->Initialize(screenSize);
+	if(fbo->Initialize(screenSize) == false){
+		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
 	
 	verBlur = new VerticalBlur(screenSize);
 	horBlur = new HorizontalBlur(screenSize);
-	
+
+	#ifdef _DEBUG
+	if(glDebugMessageCallback){
+		//Setup our debug callback if debug messages are available
+		glEnable(GL_DEBUG_OUTPUT);
+		glDebugMessageCallback((GLDEBUGPROC)Debug::GLDebugCallback, nullptr);
+		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, true);
+		Debug::Log("Registered OpenGL Debug Callback function", __FILE__, __LINE__);
+	}else{
+		Debug::LogWarning("Could not setup OpenGL Debug Callback");
+	}
+	#endif //_DEBUG
+
 	//Set OpenGL stuff
 	glFrontFace(GL_CCW);
 	glCullFace(GL_BACK);
@@ -131,11 +146,11 @@ void RenderEngine::Render(){
 		}
 	}
 	
-	verBlur->Update(fbo->GetColorTexture());
-	fbo->SetTexture(verBlur->GetTexture());
+	//verBlur->Update(fbo->GetColorTexture());
+	//fbo->SetTexture(verBlur->GetTexture());
 
-	horBlur->Update(fbo->GetColorTexture());
-	fbo->SetTexture(horBlur->GetTexture());
+	//horBlur->Update(fbo->GetColorTexture());
+	//fbo->SetTexture(horBlur->GetTexture());
 
 	//Update the window to show the new rendered frame
 	window->UpdateWindow();
@@ -152,6 +167,14 @@ void RenderEngine::OnResize(const int w_, const int h_){
 	for(Camera* cam : SceneManager::CurrentScene()->GetComponentsInScene<Camera>()){
 		cam->Reset();
 	}
+}
+
+bool RenderEngine::GetWindowFullscreen(){
+	return window->IsFullscreen();
+}
+
+void RenderEngine::SetWindowFullscreen(bool fullscreen_){
+	window->SetFullscreen(fullscreen_);
 }
 
 void RenderEngine::ClearScreen(){

@@ -11,8 +11,8 @@
 namespace PizzaBox{
 	class Window {
 	public:
-		explicit Window(const std::string name_ = "PizzaBox Engine", const unsigned int width_ = 800, const unsigned int height_ = 600);
-		Window(const std::string name_, const ScreenCoordinate& sc);
+		explicit Window(const std::string name_ = "PizzaBox Engine", const unsigned int width_ = 800, const unsigned int height_ = 600, bool fullscreen_ = false);
+		Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_ = false);
 		~Window();
 
 		bool Initialize();
@@ -24,9 +24,13 @@ namespace PizzaBox{
 		unsigned int GetWidth() const;
 		unsigned int GetHeight() const;
 		ScreenCoordinate GetSize() const;
+		bool IsFullscreen() const;
+		void SetFullscreen(bool fullscreen_);
+
 	private:
 		std::string name;
 		ScreenCoordinate size;
+		bool isFullscreen;
 
 		SDL_Window* window;
 		SDL_GLContext glContext;

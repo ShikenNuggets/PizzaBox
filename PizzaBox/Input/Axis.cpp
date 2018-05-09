@@ -1,6 +1,6 @@
 #include "Axis.h"
 
-#include "../Core/InputManager.h"
+#include "InputManager.h"
 #include "../Graphics/RenderEngine.h"
 #include "../Tools/Debug.h"
 

@@ -47,7 +47,7 @@ bool SceneManager::Update(){
 
 	if(!sceneLoadQueue.empty()){
 		if(ChangeToNewScene() == false){
-			Debug::LogError("Could not load new scene!" __FILE__, __LINE__);
+			Debug::LogError("Could not load new scene!", __FILE__, __LINE__);
 			return false;
 		}
 
