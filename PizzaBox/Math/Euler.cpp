@@ -90,22 +90,32 @@ Euler::operator float* (){
 
 Quaternion Euler::ToQuaternion() {
 	float heading = Math::ConvertToRadians(y);
-	float attitude = Math::ConvertToRadians(z);
-	float bank = Math::ConvertToRadians(x);
+	float attitude = Math::ConvertToRadians(x);
+	float bank = Math::ConvertToRadians(z);
 
-	float c1 = cos(heading / 2);
-	float s1 = sin(heading / 2);
+	float c1 = cos(heading	/ 2);
+	float s1 = sin(heading	/ 2);
 	float c2 = cos(attitude / 2);
 	float s2 = sin(attitude / 2);
-	float c3 = cos(bank / 2);
-	float s3 = sin(bank / 2);
+	float c3 = cos(bank		/ 2);
+	float s3 = sin(bank		/ 2);
 	float c1c2 = c1 * c2;
 	float s1s2 = s1 * s2;
 
-	float Qw = c1c2 * c3 - s1s2 * s3;
-	float Qx = c1c2 * s3 + s1s2 * c3;
-	float Qy = s1 * c2*c3 + c1 * s2*s3;
-	float Qz = c1 * s2*c3 - s1 * c2*s3;
-	
+	float Qw, Qx, Qy, Qz;
+
+	if (y > 0) {
+		Qw = c1c2 * c3 - s1s2 * s3;
+		Qx = c1c2 * s3 + s1s2 * c3;
+		Qy = s1 * c2 * c3 - c1 * s2 * s3;
+		Qz = c1 * s2 * c3 + s1 * c2 * s3;
+	}
+	else {
+		Qw = c1c2 * c3 - s1s2 * s3;
+		Qx = c1c2 * s3 + s1s2 * c3;
+		Qy = s1 * c2 * c3 - c1 * s2 * s3;
+		Qz = c1 * s2 * c3 - s1 * c2 * s3;
+	}
+
 	return Quaternion(Qw, Qx, Qy, Qz);
 }
