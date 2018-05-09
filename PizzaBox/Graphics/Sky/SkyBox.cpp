@@ -1,6 +1,10 @@
 #include "SkyBox.h"
 
+#include <SDL_image.h>
+
 #include "../../Resource/ResourceManager.h"
+#include "../../Core/Time.h"
+#include "../../Math/Matrix.h"
 
 using namespace PizzaBox;
 
@@ -97,16 +101,22 @@ void SkyBox::Destroy(){
 void SkyBox::Render(Camera* camera) {
 	glDepthFunc(GL_LEQUAL);
 	shader->Use();
-
+	 
 	Matrix3 Clean = Matrix3(camera->GetViewMatrix());
-	Matrix4 vemMatrix = Matrix4(
+	Matrix4 viewMatrix = Matrix4(
 		Clean[0], Clean[1], Clean[2], 0.0f,
 		Clean[3], Clean[4], Clean[5], 0.0f,
 		Clean[6], Clean[7], Clean[8], 0.0f,
 		0.0f,		  0.0f,		0.0f, 1.0f);
 
+	//handles rotation
+	rotation += rotateSpeed * Time::DeltaTime();
+	viewMatrix *= Matrix4::Rotate(rotation, Vector3(0.0f, 1.0f, 0.0f));
+	//end of rotation
+
 	shader->BindMatrix4("projectionMatrix", camera->GetProjectionMatrix());
-	shader->BindMatrix4("viewMatrix", vemMatrix);
+	shader->BindMatrix4("viewMatrix", viewMatrix);
+	
 
 	glBindVertexArray(skyboxVAO);
 	glActiveTexture(GL_TEXTURE0);

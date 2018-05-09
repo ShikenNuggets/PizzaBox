@@ -15,10 +15,20 @@ namespace PizzaBox{
 
 		void Render(Camera* camera) override;
 
+		inline void EnableRotation(bool rotates_, float speed_ = 1.0f){
+			if (!rotates_){
+				speed_ = 0.0f;
+			}else{
+				rotateSpeed = speed_;
+			}
+		}
+
 	private:
 		GLuint skyboxVAO, skyboxVBO;
 		std::string fileName;
 		SkyBoxResource* file;
+		float rotation;
+		float rotateSpeed;
 	};
 }
 

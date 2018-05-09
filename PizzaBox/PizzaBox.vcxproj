@@ -169,6 +169,7 @@
     <ClCompile Include="Core\ScreenCoordinate.cpp" />
     <ClCompile Include="Core\Time.cpp" />
     <ClCompile Include="Core\Window.cpp" />
+    <ClCompile Include="Graphics\FBO.cpp" />
     <ClCompile Include="Graphics\Camera.cpp" />
     <ClCompile Include="Graphics\Color.cpp" />
     <ClCompile Include="Graphics\Materials\ColorMaterial.cpp" />
@@ -185,6 +186,7 @@
     <ClCompile Include="Graphics\Text\FontEngine.cpp" />
     <ClCompile Include="Graphics\Text\TextRender.cpp" />
     <ClCompile Include="Graphics\ViewportRect.cpp" />
+    <ClCompile Include="Graphics\Gaussian Blur\HorizontalBlur.cpp" />
     <ClCompile Include="Input\Axis.cpp" />
     <ClCompile Include="Input\Button.cpp" />
     <ClCompile Include="Input\Gamepad.cpp" />
@@ -214,6 +216,7 @@
     <ClCompile Include="Tools\Debug.cpp" />
     <ClCompile Include="Tools\Profiler.cpp" />
     <ClCompile Include="Tools\Random.cpp" />
+    <ClCompile Include="Graphics\Gaussian Blur\VerticalBlur.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -228,6 +231,7 @@
     <ClInclude Include="Core\ScreenCoordinate.h" />
     <ClInclude Include="Core\Time.h" />
     <ClInclude Include="Core\Window.h" />
+    <ClInclude Include="Graphics\FBO.h" />
     <ClInclude Include="Graphics\Camera.h" />
     <ClInclude Include="Graphics\Color.h" />
     <ClInclude Include="Graphics\Materials\BaseMaterial.h" />
@@ -248,6 +252,7 @@
     <ClInclude Include="Graphics\Text\TextRender.h" />
     <ClInclude Include="Graphics\Vertex.h" />
     <ClInclude Include="Graphics\ViewportRect.h" />
+    <ClInclude Include="Graphics\Gaussian Blur\HorizontalBlur.h" />
     <ClInclude Include="Input\Axis.h" />
     <ClInclude Include="Input\Button.h" />
     <ClInclude Include="Input\Gamepad.h" />
@@ -278,6 +283,7 @@
     <ClInclude Include="Tools\Debug.h" />
     <ClInclude Include="Tools\Profiler.h" />
     <ClInclude Include="Tools\Random.h" />
+    <ClInclude Include="Graphics\Gaussian Blur\VerticalBlur.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

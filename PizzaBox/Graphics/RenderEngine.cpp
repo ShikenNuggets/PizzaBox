@@ -14,17 +14,27 @@ using namespace PizzaBox;
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
 ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600);
+HorizontalBlur* RenderEngine::horBlur = nullptr;
+VerticalBlur* RenderEngine::verBlur = nullptr;
+FBO* RenderEngine::fbo = nullptr;
 
-bool RenderEngine::Initialize(const ScreenCoordinate& sc){
+
+bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 	screenSize = sc;
 
 	//Create and initialize a Window
 	window = new Window(GameManager::Name(), screenSize);
-	if(window->Initialize() == false){
+	if (window->Initialize() == false) {
 		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
 
+	fbo = new FBO();
+	fbo->Initialize(screenSize);
+	
+	verBlur = new VerticalBlur(screenSize);
+	horBlur = new HorizontalBlur(screenSize);
+	
 	//Set OpenGL stuff
 	glFrontFace(GL_CCW);
 	glCullFace(GL_BACK);
@@ -32,16 +42,16 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc){
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_DEPTH_CLAMP);
 	glEnable(GL_TEXTURE_2D);
-
+	
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	SetClearColor(Color::Black);
-	
+
 	//Set the clear color to dark gray if we're in the Debug configuration
-	#ifdef _DEBUG
+#ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
-	#endif //_DEBUG
+#endif //_DEBUG
 
 	return true;
 }
@@ -58,7 +68,23 @@ void RenderEngine::Destroy(){
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
 
-	if(window != nullptr){
+	if (fbo != nullptr) {
+		fbo->Destroy();
+		delete fbo;
+		fbo = nullptr;
+	}
+
+	if(verBlur != nullptr){
+		delete verBlur;
+		verBlur = nullptr;
+	}
+
+	if (horBlur != nullptr) {
+		delete horBlur;
+		horBlur = nullptr;
+	}
+
+	if (window != nullptr) {
 		window->Destroy();
 		delete window;
 		window = nullptr;
@@ -66,7 +92,10 @@ void RenderEngine::Destroy(){
 }
 
 void RenderEngine::Render(){
+
 	ClearScreen();
+	 
+	fbo->Render();
 
 	//Get all cameras and renderable components in the scene
 	std::vector<Camera*> cameras = SceneManager::CurrentScene()->GetComponentsInScene<Camera>();
@@ -101,6 +130,12 @@ void RenderEngine::Render(){
 			tr->Render(cam);
 		}
 	}
+	
+	verBlur->Update(fbo->GetColorTexture());
+	fbo->SetTexture(verBlur->GetTexture());
+
+	horBlur->Update(fbo->GetColorTexture());
+	fbo->SetTexture(horBlur->GetTexture());
 
 	//Update the window to show the new rendered frame
 	window->UpdateWindow();
@@ -126,3 +161,4 @@ void RenderEngine::ClearScreen(){
 void RenderEngine::SetClearColor(Color color){
 	glClearColor(color.r, color.g, color.b, color.a);
 }
+

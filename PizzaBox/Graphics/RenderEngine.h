@@ -3,6 +3,9 @@
 
 #include "../Core/Window.h"
 #include "Color.h"
+#include "Gaussian Blur\HorizontalBlur.h"
+#include "Gaussian Blur\VerticalBlur.h"
+#include "FBO.h"
 
 namespace PizzaBox{ 
 	class RenderEngine{
@@ -15,6 +18,7 @@ namespace PizzaBox{
 
 		static ScreenCoordinate ScreenSize();
 		static void OnResize(const int, const int);
+		
 	private:
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		RenderEngine() = delete;
@@ -29,6 +33,11 @@ namespace PizzaBox{
 
 		static void ClearScreen();
 		static void SetClearColor(Color color);
+
+		static HorizontalBlur* horBlur;
+		static VerticalBlur* verBlur;
+
+		static FBO* fbo;
 	};
 }
 
