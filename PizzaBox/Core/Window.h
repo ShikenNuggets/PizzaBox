@@ -24,6 +24,9 @@ namespace PizzaBox{
 		unsigned int GetWidth() const;
 		unsigned int GetHeight() const;
 		ScreenCoordinate GetSize() const;
+		bool IsFullscreen() const;
+		void SetFullscreen(bool fullscreen_);
+
 	private:
 		std::string name;
 		ScreenCoordinate size;
