@@ -2,6 +2,7 @@
 
 #include "Math.h"
 #include "Euler.h"
+#include "Quaternion.h"
 #include "Matrix.h"
 #include "../Tools/Debug.h"
 
@@ -25,6 +26,20 @@ Matrix4::Matrix4(const float fillValue){
 	for(unsigned int i = 0; i < 16; i++){
 		m[i] = fillValue;
 	}
+}
+
+Matrix4::Matrix4(const Matrix2& m_) {
+	this->m[0] = m_[0]; this->m[4] = m_[2]; this->m[8] = 0.0f; this->m[12] = 0.0f;
+	this->m[1] = m_[1]; this->m[5] = m_[3]; this->m[9] = 0.0f; this->m[13] = 0.0f;
+	this->m[2] = 0.0f;  this->m[6] = 0.0f;	this->m[10] = 1.0f; this->m[14] = 0.0f;
+	this->m[3] = 0.0f;  this->m[7] = 0.0f;	this->m[11] = 0.0f; this->m[15] = 1.0f;
+}
+
+Matrix4::Matrix4(const Matrix3& m_) {
+	this->m[0] = m_[0]; this->m[4] = m_[3];		this->m[8] = m_[6];  this->m[12] = 0.0f;
+	this->m[1] = m_[1]; this->m[5] = m_[4];		this->m[9] = m_[7];  this->m[13] = 0.0f;
+	this->m[2] = m_[2];  this->m[6] = m_[5];	this->m[10] = m_[8]; this->m[14] = 0.0f;
+	this->m[3] = 0.0f;  this->m[7] = 0.0f;		this->m[11] = 0.0f;  this->m[15] = 1.0f;
 }
 
 Matrix4::~Matrix4(){
@@ -376,4 +391,88 @@ Euler Matrix4::ToEuler() const{
 
 Euler Matrix4::ToEuler(const Matrix4& m_){
 	return m_.ToEuler();
+}
+
+Matrix2 Matrix4::ToMatrix2() {
+	Matrix2 m_;
+	m_.Identity();
+
+	m_[0] = m[0];
+	m_[1] = m[1];
+	m_[2] = m[3];
+	m_[3] = m[4];
+
+	return m_;
+}
+
+Matrix3 Matrix4::ToMatrix3() {
+	Matrix3 m_;
+	m_.Identity();
+
+	m_[0] = m[0];
+	m_[1] = m[1];
+	m_[2] = m[2];
+	m_[3] = m[4];
+	m_[4] = m[5];
+	m_[5] = m[6];
+	m_[6] = m[8];
+	m_[7] = m[9];
+	m_[8] = m[10];
+
+	return m_;
+}
+
+std::string Matrix4::ToString() {
+	std::string mString;
+
+	mString =	std::to_string(m[0]) + ", " + std::to_string(m[4]) + ", " + std::to_string(m[8]) + ", " + std::to_string(m[12]) + ",\n" +
+				std::to_string(m[1]) + ", " + std::to_string(m[5]) + ", " + std::to_string(m[9]) + ", " + std::to_string(m[13]) + ",\n" +
+				std::to_string(m[2]) + ", " + std::to_string(m[6]) + ", " + std::to_string(m[10]) + ", " + std::to_string(m[14]) + ",\n" + 
+				std::to_string(m[3]) + ", " + std::to_string(m[7]) + ", " + std::to_string(m[11]) + ", " + std::to_string(m[15]);
+
+	return mString;
+}
+
+Quaternion Matrix4::ToQuaternion() {
+	Quaternion q;
+	float trace = m[0] + m[5] + m[10];
+	
+	if (trace > 0) {
+		float s = 0.f / sqrt(trace + 1);
+		
+		q.w = 0.25 / s;
+		q.x = (m[6] - m[9]) * s;
+		q.y = (m[8] - m[2]) * s;
+		q.z = (m[1] - m[4]) * s;
+	}
+	else if (trace <= 0) {
+		if (m[0] > m[5] && m[0] > m[10]) {
+			float S = sqrt(1.0 + m[0] - m[5] - m[10]) * 2;
+
+			q.w = (m[6] - m[9]) / S;
+			q.x = 0.25f * S;
+			q.y = (m[4] + m[1]) / S;
+			q.z = (m[8] + m[2]) / S; 
+		}
+
+		else if (m[5] > m[0] && m[5] > m[10]) {
+			float S = sqrt(1.0 + m[5] - m[0] - m[10]) * 2;
+
+			q.w = (m[2] - m[8]) / S;
+			q.x = (m[1] + m[4]) / S;
+			q.y = 0.25f * S;
+			q.z = (m[9] + m[6]) / S;
+		}
+		else if (m[10] > m[0] && m[10] > m[5]) {
+			float S = sqrt(1.0 + m[10] - m[0] - m[5]) * 2;
+
+			q.w = (m[4] - m[1]) / S;
+			q.x = (m[8] + m[2]) / S;
+			q.y = (m[6] + m[9]) / S;
+			q.z = 0.25f * S;
+		}
+	}
+
+
+	return q;
 }

@@ -45,6 +45,8 @@ namespace PizzaBox{
 		Matrix4 ToMatrix4() const;
 		Matrix3 ToMatrix3() const;
 		std::string ToString() const;
+
+		class Euler ToEuler();
 	};
 }
 

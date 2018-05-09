@@ -3,6 +3,7 @@
 #include <cmath>
 #include <iostream>
 
+#include "Euler.h"
 #include "Math.h"
 
 using namespace PizzaBox;
@@ -130,33 +131,24 @@ Quaternion Quaternion::Slerp(const Quaternion& q1_, const Quaternion& q2_, const
 }
 
 Matrix4 Quaternion::ToMatrix4() const{
-	const float xx = x * x;
-	const float xy = x * y;
-	const float xz = x * z;
-	const float xw = x * w;
+	//squared w,x,y,z
+	float qw = w * w;
+	float qx = x * x;
+	float qy = y * y;
+	float qz = z * z;
 
-	const float yy = y * y;
-	const float yz = y * z;
-	const float yw = y * w;
+	Matrix4 mat = mat.Identity();
+	mat[0] = 1 - 2 * qy - 2 * qz;
+	mat[4] = 2 * x * y - 2 * z * w ;
+	mat[8] = 2 * x * z + 2 * y * w;
 
-	const float zz = z * z;
-	const float zw = z * w;
+	mat[1] = 2 * x * y + 2 * z * w;
+	mat[5] = 1 - 2 * qx - 2 * qz;
+	mat[9] = 2 * y * z  - 2 * x * w;
 
-	Matrix4 mat;
-	mat[0] = 1 - 2 * (yy + zz);
-	mat[1] = 2 * (xy - zw);
-	mat[2] = 2 * (xz + yw);
-
-	mat[4] = 2 * (xy + zw);
-	mat[5] = 1 - 2 * (xx + zz);
-	mat[6] = 2 * (yz - xw);
-
-	mat[8] = 2 * (xz - yw);
-	mat[9] = 2 * (yz + xw);
-	mat[10] = 1 - 2 * (xx + yy);
-
-	mat[3] = mat[7] = mat[11] = mat[12] = mat[13] = mat[14] = 0;
-	mat[15] = 1;
+	mat[2] = 2 * x * z - 2 * y * w;
+	mat[6] = 2 * y * z + 2 * x * w;
+	mat[10] = 1 - 2 * qx - 2 * qy;
 	return mat;
 }
 
@@ -166,4 +158,32 @@ Matrix3 Quaternion::ToMatrix3() const{
 
 std::string Quaternion::ToString() const{
 	return std::string(std::to_string(w) + ", (" + std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(z) + ")");
+}
+
+Euler Quaternion::ToEuler() {
+	float heading, attitude, bank;
+
+	double sqw = w * w;
+	double sqx = x * x;
+	double sqy = y * y;
+	double sqz = z * z;
+	double unit = sqx + sqy + sqz + sqw; // if normalised is one, otherwise is correction factor
+	double test = x * y + z * w;
+
+	if (test > 0.499 * unit) { // singularity at north pole
+		heading = 2 * atan2(x, w);
+		attitude = Math::PI() / 2;
+		bank = 0;
+		return Euler(Math::ConvertToDegrees(bank), Math::ConvertToDegrees(heading), Math::ConvertToDegrees(attitude));
+	}
+	if (test < -0.499*unit) { // singularity at south pole
+		heading = -2 * atan2(x, w);
+		attitude = -Math::PI() / 2;
+		bank = 0;
+		return Euler(Math::ConvertToDegrees(bank), Math::ConvertToDegrees(heading), Math::ConvertToDegrees(attitude));
+	}
+	heading = atan2(2 * y * w - 2 * x * z, sqx - sqy - sqz + sqw);
+	attitude = asin(2 * test / unit);
+	bank = atan2(2 * x * w - 2 * y * z, -sqx + sqy - sqz + sqw);
+	return Euler(Math::ConvertToDegrees(bank), Math::ConvertToDegrees(heading), Math::ConvertToDegrees(attitude));\
 }

@@ -37,6 +37,8 @@ namespace PizzaBox{
 
 		operator const float* () const;
 		operator float* ();
+
+		class Quaternion ToQuaternion();
 	};
 }
 
