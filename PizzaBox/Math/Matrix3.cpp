@@ -185,20 +185,23 @@ Matrix3 Matrix3::Inverse(const Matrix3& m_){
 }
 
 Euler Matrix3::ToEuler() const{
-	Euler e;
-	e.x = atan2(m[5], m[8]);
+	float heading;
+	float attitude = asin(m[1]);
+	float bank;
 
-	float cos1 = cos(e.x);
-	float cos2 = sqrt((m[0] * m[0]) + (m[1] * m[1]));
-	float sin1 = sin(e.x);
+	if(m[1] >= 0.99f){
+		heading = atan2(m[6], m[8]);
+		bank = 0;
+	}else if(m[1] <= -0.99f){
+		heading = atan2(m[6], m[8]);
+		bank = 0;
+	}else{
+		heading = atan2(-m[2], m[0]);
+		attitude = asin(m[1]);
+		bank = atan2(-m[7], m[4]);
+	}
 
-	e.y = atan2(-m[2], cos2);
-	e.z = atan2(sin1 * m[6] - cos1 * m[3], cos1 * m[4] - sin1 * m[7]);
-
-	e.x = Math::ConvertToDegrees(e.x);
-	e.y = Math::ConvertToDegrees(e.y);
-	e.z = Math::ConvertToDegrees(e.z);
-	return e;
+	return Euler(Math::ConvertToDegrees(bank), Math::ConvertToDegrees(heading), Math::ConvertToDegrees(attitude));
 }
 
 Euler Matrix3::ToEuler(const Matrix3& m_){

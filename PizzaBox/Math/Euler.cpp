@@ -67,9 +67,9 @@ Matrix3 Euler::ToMatrix3(const Euler& e){
 }
 
 Matrix4 Euler::ToMatrix4() const{
-	return	Matrix4::Rotate(z, Vector3(0.0f, 0.0f, 1.0f)) * 
-			Matrix4::Rotate(x, Vector3(1.0f, 0.0f, 0.0f)) * 
-			Matrix4::Rotate(y, Vector3(0.0f, 1.0f, 0.0f));
+	return	Matrix4::Rotate(y, Vector3(0.0f, 1.0f, 0.0f)) *
+			Matrix4::Rotate(z, Vector3(0.0f, 0.0f, 1.0f)) * 
+			Matrix4::Rotate(x, Vector3(1.0f, 0.0f, 0.0f));
 }
 
 Matrix4 Euler::ToMatrix4(const Euler& e){
