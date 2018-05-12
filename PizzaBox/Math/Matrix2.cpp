@@ -139,7 +139,7 @@ Matrix2 Matrix2::Inverse(const Matrix2& m_){
 	return m_.Inverse();
 }
 
-Matrix3 Matrix2::ToMatrix3() {
+Matrix3 Matrix2::ToMatrix3() const{
 	Matrix3 m_;
 	m_.Identity();
 
@@ -151,7 +151,11 @@ Matrix3 Matrix2::ToMatrix3() {
 	return m_;
 }
 
-Matrix4 Matrix2::ToMatrix4() {
+Matrix3 Matrix2::ToMatrix3(const Matrix2& m_){
+	return m_.ToMatrix3();
+}
+
+Matrix4 Matrix2::ToMatrix4() const{
 	Matrix4 m_;
 	m_.Identity();
 
@@ -163,7 +167,11 @@ Matrix4 Matrix2::ToMatrix4() {
 	return m_;
 }
 
-std::string Matrix2::ToString() {
+Matrix4 Matrix2::ToMatrix4(const Matrix2& m_){
+	return m_.ToMatrix4();
+}
+
+std::string Matrix2::ToString() const{
 	std::string mString;
 
 	mString =	std::to_string(m[0]) + ", " + std::to_string(m[2]) + ",\n" +

@@ -45,10 +45,12 @@ namespace PizzaBox{
 		Matrix2 Inverse() const;
 		static Matrix2 Inverse(const Matrix2& m_);
 
-		Matrix3 ToMatrix3();
-		Matrix4 ToMatrix4();
+		Matrix3 ToMatrix3() const;
+		static Matrix3 ToMatrix3(const Matrix2& m_);
+		Matrix4 ToMatrix4() const;
+		static Matrix4 ToMatrix4(const Matrix2& m_);
 
-		std::string ToString();
+		std::string ToString() const;
 	private:
 		float m[4];
 	};
@@ -93,15 +95,16 @@ namespace PizzaBox{
 		Matrix3 Inverse() const;
 		static Matrix3 Inverse(const Matrix3& m_);
 
+		Matrix2 ToMatrix2() const;
+		static Matrix2 ToMatrix2(const Matrix3& m_);
+		Matrix4 ToMatrix4() const;
+		static Matrix4 ToMatrix4(const Matrix3& m_);
 		Euler ToEuler() const;
 		static Euler ToEuler(const Matrix3& m_);
-
-		Matrix2 ToMatrix2();
-		Matrix4 ToMatrix4();
 		Quaternion ToQuaternion() const;
 		static Quaternion ToQuaternion(const Matrix3& m_);
 
-		std::string ToString();
+		std::string ToString() const;
 	private:
 		float m[9];
 	};
@@ -161,15 +164,16 @@ namespace PizzaBox{
 		static Matrix4 Perspective(const float fov_, const float aspect_, const float nearPlane_, const float farPlane_);
 		static Matrix4 ViewportNDC(const int w, const int h);
 
+		Matrix2 ToMatrix2() const;
+		static Matrix2 ToMatrix2(const Matrix4& m_);
+		Matrix3 ToMatrix3() const;
+		static Matrix3 ToMatrix3(const Matrix4& m_);
 		Euler ToEuler() const;
-		Euler ToEuler(const Matrix4& m_);
+		static Euler ToEuler(const Matrix4& m_);
+		Quaternion ToQuaternion() const;
+		static Quaternion ToQuaternion(const Matrix4& m_);
 
-		Matrix2 ToMatrix2();
-		Matrix3 ToMatrix3();
-
-		std::string ToString();
-
-		Quaternion ToQuaternion();
+		std::string ToString() const;
 	private:
 		float m[16];
 	};

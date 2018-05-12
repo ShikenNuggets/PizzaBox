@@ -62,8 +62,8 @@ Matrix3 Euler::ToMatrix3() const{
 	return Matrix3(this->ToMatrix4());
 }
 
-Matrix3 Euler::ToMatrix3(const Euler& e){
-	return Matrix3(e.ToMatrix4());
+Matrix3 Euler::ToMatrix3(const Euler& e_){
+	return Matrix3(e_.ToMatrix4());
 }
 
 Matrix4 Euler::ToMatrix4() const{
@@ -72,23 +72,11 @@ Matrix4 Euler::ToMatrix4() const{
 			Matrix4::Rotate(x, Vector3(1.0f, 0.0f, 0.0f));
 }
 
-Matrix4 Euler::ToMatrix4(const Euler& e){
-	return e.ToMatrix4();
+Matrix4 Euler::ToMatrix4(const Euler& e_){
+	return e_.ToMatrix4();
 }
 
-std::string Euler::ToString(){
-	return std::string(std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(z));
-}
-
-Euler::operator const float* () const{
-	return static_cast<const float*>(&x);
-}
-
-Euler::operator float* (){
-	return static_cast<float*>(&x);
-}
-
-Quaternion Euler::ToQuaternion() {
+Quaternion Euler::ToQuaternion() const{
 	float bank = Math::ConvertToRadians(x);
 	float heading = Math::ConvertToRadians(y);
 	float attitude = Math::ConvertToRadians(z);
@@ -107,4 +95,20 @@ Quaternion Euler::ToQuaternion() {
 	float z = c1 * s2 * c3 - s1 * c2 * s3;
 
 	return Quaternion(w, x, y, z).Normalized();
+}
+
+Quaternion Euler::ToQuaternion(const Euler& e_){
+	return e_.ToQuaternion();
+}
+
+std::string Euler::ToString() const{
+	return std::string(std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(z));
+}
+
+Euler::operator const float* () const{
+	return static_cast<const float*>(&x);
+}
+
+Euler::operator float* (){
+	return static_cast<float*>(&x);
 }

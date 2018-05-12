@@ -164,11 +164,11 @@ Matrix3 Matrix3::Transpose(const Matrix3& m_){
 }
 
 Matrix3 Matrix3::Inverse() const{
-	double det = m[0] * (m[4] * m[8] - m[7] * m[5]) -
+	float det = m[0] * (m[4] * m[8] - m[7] * m[5]) -
 		m[1] * (m[3] * m[8] - m[5] * m[6]) +
 		m[2] * (m[3] * m[7] - m[4] * m[6]);
 
-	double invdet = 1 / det;
+	float invdet = 1 / det;
 
 	Matrix3 inverse = Matrix3::Identity();
 
@@ -187,6 +187,43 @@ Matrix3 Matrix3::Inverse() const{
 
 Matrix3 Matrix3::Inverse(const Matrix3& m_){
 	return m_.Inverse();
+}
+
+Matrix2 Matrix3::ToMatrix2() const{
+	Matrix2 m_;
+	m_.Identity();
+
+	m_[0] = m[0];
+	m_[1] = m[1];
+	m_[2] = m[3];
+	m_[3] = m[4];
+
+	return m_;
+}
+
+Matrix2 Matrix3::ToMatrix2(const Matrix3& m_){
+	return m_.ToMatrix2();
+}
+
+Matrix4 Matrix3::ToMatrix4() const{
+	Matrix4 m_;
+	m_.Identity();
+
+	m_[0] = m[0];
+	m_[1] = m[1];
+	m_[2] = m[2];
+	m_[4] = m[3];
+	m_[5] = m[4];
+	m_[6] = m[5];
+	m_[8] = m[6];
+	m_[9] = m[7];
+	m_[10] = m[8];
+
+	return m_;
+}
+
+Matrix4 Matrix3::ToMatrix4(const Matrix3& m_){
+	return m_.ToMatrix4();
 }
 
 Euler Matrix3::ToEuler() const{
@@ -211,35 +248,6 @@ Euler Matrix3::ToEuler() const{
 
 Euler Matrix3::ToEuler(const Matrix3& m_){
 	return m_.ToEuler();
-}
-
-Matrix2 Matrix3::ToMatrix2() {
-	Matrix2 m_;
-	m_.Identity();
-
-	m_[0] = m[0];
-	m_[1] = m[1];
-	m_[2] = m[3];
-	m_[3] = m[4];
-
-	return m_;
-}
-
-Matrix4 Matrix3::ToMatrix4() {
-	Matrix4 m_;
-	m_.Identity();
-
-	m_[0] = m[0];
-	m_[1] = m[1];
-	m_[2] = m[2];
-	m_[4] = m[3];
-	m_[5] = m[4];
-	m_[6] = m[5];
-	m_[8] = m[6];
-	m_[9] = m[7];
-	m_[10] = m[8];
-
-	return m_;
 }
 
 Quaternion Matrix3::ToQuaternion() const{
@@ -274,7 +282,11 @@ Quaternion Matrix3::ToQuaternion() const{
 	return Quaternion(qw, qx, qy, qz).Normalized();
 }
 
-std::string Matrix3::ToString() {
+Quaternion Matrix3::ToQuaternion(const Matrix3& m_){
+	return m_.ToQuaternion();
+}
+
+std::string Matrix3::ToString() const{
 	std::string mString;
 
 	mString =	std::to_string(m[0]) + ", " + std::to_string(m[3]) + ", " + std::to_string(m[6]) + ",\n" +

@@ -385,15 +385,7 @@ Matrix4 Matrix4::ViewportNDC(const int w, const int h){
 	return m;
 }
 
-Euler Matrix4::ToEuler() const{
-	return Matrix3::ToEuler(Matrix3(*this));
-}
-
-Euler Matrix4::ToEuler(const Matrix4& m_){
-	return m_.ToEuler();
-}
-
-Matrix2 Matrix4::ToMatrix2() {
+Matrix2 Matrix4::ToMatrix2() const{
 	Matrix2 m_;
 	m_.Identity();
 
@@ -405,7 +397,11 @@ Matrix2 Matrix4::ToMatrix2() {
 	return m_;
 }
 
-Matrix3 Matrix4::ToMatrix3() {
+Matrix2 Matrix4::ToMatrix2(const Matrix4& m_){
+	return m_.ToMatrix2();
+}
+
+Matrix3 Matrix4::ToMatrix3() const{
 	Matrix3 m_;
 	m_.Identity();
 
@@ -422,7 +418,27 @@ Matrix3 Matrix4::ToMatrix3() {
 	return m_;
 }
 
-std::string Matrix4::ToString() {
+Matrix3 Matrix4::ToMatrix3(const Matrix4& m_){
+	return m_.ToMatrix3();
+}
+
+Euler Matrix4::ToEuler() const{
+	return Matrix3::ToEuler(Matrix3(*this));
+}
+
+Euler Matrix4::ToEuler(const Matrix4& m_){
+	return m_.ToEuler();
+}
+
+Quaternion Matrix4::ToQuaternion() const{
+	return this->ToMatrix3().ToQuaternion();
+}
+
+Quaternion Matrix4::ToQuaternion(const Matrix4& m_){
+	return m_.ToMatrix3().ToQuaternion();
+}
+
+std::string Matrix4::ToString() const{
 	std::string mString;
 
 	mString =	std::to_string(m[0]) + ", " + std::to_string(m[4]) + ", " + std::to_string(m[8]) + ", " + std::to_string(m[12]) + ",\n" +
@@ -431,8 +447,4 @@ std::string Matrix4::ToString() {
 				std::to_string(m[3]) + ", " + std::to_string(m[7]) + ", " + std::to_string(m[11]) + ", " + std::to_string(m[15]);
 
 	return mString;
-}
-
-Quaternion Matrix4::ToQuaternion(){
-	return this->ToMatrix3().ToQuaternion();
 }
