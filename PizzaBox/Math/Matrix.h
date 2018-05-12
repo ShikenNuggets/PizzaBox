@@ -8,6 +8,7 @@ namespace PizzaBox{
 	class Matrix2;
 	class Matrix3;
 	class Matrix4;
+	struct Quaternion;
 
 	//Column Major Order
 	//[0][2]
@@ -97,6 +98,8 @@ namespace PizzaBox{
 
 		Matrix2 ToMatrix2();
 		Matrix4 ToMatrix4();
+		Quaternion ToQuaternion() const;
+		static Quaternion ToQuaternion(const Matrix3& m_);
 
 		std::string ToString();
 	private:

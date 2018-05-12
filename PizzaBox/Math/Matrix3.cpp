@@ -1,8 +1,13 @@
 #include "Matrix.h"
 
+#include <algorithm>
+
 #include "Math.h"
 #include "Euler.h"
+#include "Quaternion.h"
 #include "../Tools/Debug.h"
+
+#undef max //Stupid macros are stupid
 
 using namespace PizzaBox;
 
@@ -237,6 +242,37 @@ Matrix4 Matrix3::ToMatrix4() {
 	return m_;
 }
 
+Quaternion Matrix3::ToQuaternion() const{
+	float qw;
+	float qx;
+	float qy;
+	float qz;
+
+	qw = sqrt(std::max(0.0f, 1.0f + m[0] + m[4] + m[8])) / 2.0f;
+	qx = sqrt(std::max(0.0f, 1.0f + m[0] - m[4] - m[8])) / 2.0f;
+	qy = sqrt(std::max(0.0f, 1.0f - m[0] + m[4] - m[8])) / 2.0f;
+	qz = sqrt(std::max(0.0f, 1.0f - m[0] - m[4] + m[8])) / 2.0f;
+
+	if(m[5] - m[7] != 0.0f){
+		qx = copysign(qx, m[5] - m[7]);
+	}else{
+		qx = 0.0f;
+	}
+
+	if(m[6] - m[2] != 0.0f){
+		qy = copysign(qy, m[6] - m[2]);
+	}else{
+		qy = 0.0f;
+	}
+
+	if(m[1] - m[3] != 0.0f){
+		qz = copysign(qz, m[1] - m[3]);
+	}else{
+		qz = 0.0f;
+	}
+
+	return Quaternion(qw, qx, qy, qz).Normalized();
+}
 
 std::string Matrix3::ToString() {
 	std::string mString;
