@@ -11,7 +11,6 @@ namespace PizzaBox {
 		~HorizontalBlur();
 
 		void Update(int texture);
-		int GetTexture();
 	private:
 		Shader *horizontalShader;
 		FBO* horizontalfbo;

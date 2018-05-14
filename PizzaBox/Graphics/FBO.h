@@ -16,8 +16,8 @@ namespace PizzaBox {
 		void Destroy();
 
 		void Render();
-		int GetColorTexture();
-		void SetTexture(int texute);
+		
+		unsigned int GetColorTexture();
 	private:
 		
 		GLuint fbo, ColorBufferTexture, DepthBuffer;

@@ -10,6 +10,8 @@ VerticalBlur::VerticalBlur(ScreenCoordinate& sc) {
 	verticalfbo->Initialize(sc);
 
 	verticalShader->BindFloat("targetHeight", verticalfbo->screenSize.y);
+
+	glActiveTexture(GL_TEXTURE1);
 }
 
 
@@ -24,20 +26,13 @@ VerticalBlur::~VerticalBlur() {
 		verticalfbo = nullptr;
 	}
 }
-int VerticalBlur::GetTexture() {
-	return verticalfbo->GetColorTexture();
-}
 
 void VerticalBlur::Update(int texture) {
 	glBindTexture(GL_TEXTURE_2D, texture);
 
-	verticalfbo->SetTexture(texture);
-
 	verticalShader->Use();
 
-	//verticalShader->BindFloat("targetHeight", verticalfbo->screenSize.y);
-	verticalShader->BindTexture(GL_TEXTURE0, texture);
+	verticalShader->BindTexture(GL_TEXTURE1, texture);
 
-	verticalfbo->Render();
-
+	verticalfbo->Render(); 
 }

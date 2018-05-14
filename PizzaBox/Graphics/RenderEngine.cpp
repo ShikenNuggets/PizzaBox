@@ -137,6 +137,10 @@ void RenderEngine::Render(){
 			mr->Render(cam);
 		}
 
+		verBlur->Update(fbo->GetColorTexture());
+
+		horBlur->Update(fbo->GetColorTexture());
+
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera
 		glClear(GL_DEPTH_BUFFER_BIT);
@@ -146,11 +150,8 @@ void RenderEngine::Render(){
 		}
 	}
 	
-	//verBlur->Update(fbo->GetColorTexture());
-	//fbo->SetTexture(verBlur->GetTexture());
-
-	//horBlur->Update(fbo->GetColorTexture());
-	//fbo->SetTexture(horBlur->GetTexture());
+	
+	
 
 	//Update the window to show the new rendered frame
 	window->UpdateWindow();
