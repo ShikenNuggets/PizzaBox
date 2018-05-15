@@ -131,8 +131,16 @@ Matrix2 Matrix2::Transpose(const Matrix2& m_){
 }
 
 Matrix2 Matrix2::Inverse() const{
-	return Matrix2(	m[3], -m[1],
-					-m[2], m[0]);
+	float det = m[0] * m[3] - m[2] * m[1];
+	if(Math::NearZero(det)){
+		Debug::LogWarning("Determinant was zero or near zero! Returning identity matrix!");
+		return Matrix2::Identity();
+	}
+
+	float invdet = 1.0f / det;
+
+	return Matrix2(	m[3] * invdet, -m[1] * invdet,
+		-m[2] * invdet, m[0] * invdet);
 }
 
 Matrix2 Matrix2::Inverse(const Matrix2& m_){

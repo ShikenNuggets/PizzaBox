@@ -169,7 +169,7 @@ Matrix3 Matrix3::Inverse() const{
 				m[2] * (m[3] * m[7] - m[4] * m[6]);
 
 	if(Math::NearZero(det)){
-		//Debug::LogWarning("Determinant was zero or near zero! Returning identity matrix!");
+		Debug::LogWarning("Determinant was zero or near zero! Returning identity matrix!");
 		return Matrix3::Identity();
 	}
 
