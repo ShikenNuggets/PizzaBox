@@ -164,23 +164,28 @@ Matrix3 Matrix3::Transpose(const Matrix3& m_){
 }
 
 Matrix3 Matrix3::Inverse() const{
-	float det = m[0] * (m[4] * m[8] - m[7] * m[5]) -
-		m[1] * (m[3] * m[8] - m[5] * m[6]) +
-		m[2] * (m[3] * m[7] - m[4] * m[6]);
+	float det =	m[0] * (m[4] * m[8] - m[7] * m[5]) -
+				m[1] * (m[3] * m[8] - m[5] * m[6]) +
+				m[2] * (m[3] * m[7] - m[4] * m[6]);
 
-	float invdet = 1 / det;
+	if(Math::NearZero(det)){
+		//Debug::LogWarning("Determinant was zero or near zero! Returning identity matrix!");
+		return Matrix3::Identity();
+	}
+
+	float invdet = 1.0f / det;
 
 	Matrix3 inverse = Matrix3::Identity();
 
 	inverse[0] = (m[4] * m[8] - m[7] * m[5]) * invdet;
-	inverse[1] = (m[2] * m[7] - m[3] * m[8]) * invdet;
-	inverse[2] = (m[1] * m[5] - m[6] * m[4]) * invdet;
+	inverse[1] = (m[2] * m[7] - m[1] * m[8]) * invdet;
+	inverse[2] = (m[1] * m[5] - m[2] * m[4]) * invdet;
 	inverse[3] = (m[5] * m[6] - m[3] * m[8]) * invdet;
 	inverse[4] = (m[0] * m[8] - m[2] * m[6]) * invdet;
 	inverse[5] = (m[3] * m[2] - m[0] * m[5]) * invdet;
 	inverse[6] = (m[3] * m[7] - m[6] * m[4]) * invdet;
 	inverse[7] = (m[6] * m[1] - m[0] * m[7]) * invdet;
-	inverse[8] = (m[0] * m[4] - m[3] * m[3]) * invdet;
+	inverse[8] = (m[0] * m[4] - m[3] * m[1]) * invdet;
 
 	return inverse;
 }
