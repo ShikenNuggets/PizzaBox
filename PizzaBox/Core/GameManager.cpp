@@ -1,6 +1,7 @@
 #include "GameManager.h"
 
 #include "Time.h"
+#include "Config.h"
 
 using namespace PizzaBox;
 
@@ -65,6 +66,12 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	//Initialize the Debug system
 	if(Debug::Initialize() == false){
 		std::cout << "Error: Debug System could not be initialized!" << std::endl;
+		return false;
+	}
+
+	//Initialize the Configu system
+	if(Config::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "Config System could not be initialized!");
 		return false;
 	}
 
@@ -169,6 +176,7 @@ void GameManager::Destroy(){
 	FontEngine::Destroy();
 	RenderEngine::Destroy();
 	ResourceManager::Destroy();
+	Config::Destroy();
 	Debug::Destroy();
 
 	//The engine is no longer initialized, so we set this to false so that nobody can try to run the engine
