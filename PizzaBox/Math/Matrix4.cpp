@@ -197,6 +197,11 @@ Matrix4 Matrix4::Inverse() const{
 
 	float determinant = m[0] * inverseM[0] + m[1] * inverseM[4] + m[2] * inverseM[8] + m[3] * inverseM[12];
 
+	if(Math::NearZero(determinant)){
+		Debug::LogWarning("Determinant was zero or near zero! Returning identity matrix!");
+		return Matrix4::Identity();
+	}
+
 	inverseM /= determinant;
 
 	return inverseM;
