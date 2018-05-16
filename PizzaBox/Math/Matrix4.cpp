@@ -197,6 +197,11 @@ Matrix4 Matrix4::Inverse() const{
 
 	float determinant = m[0] * inverseM[0] + m[1] * inverseM[4] + m[2] * inverseM[8] + m[3] * inverseM[12];
 
+	if(Math::NearZero(determinant)){
+		Debug::LogWarning("Determinant was zero or near zero! Returning identity matrix!");
+		return Matrix4::Identity();
+	}
+
 	inverseM /= determinant;
 
 	return inverseM;
@@ -385,15 +390,7 @@ Matrix4 Matrix4::ViewportNDC(const int w, const int h){
 	return m;
 }
 
-Euler Matrix4::ToEuler() const{
-	return Matrix3::ToEuler(Matrix3(*this));
-}
-
-Euler Matrix4::ToEuler(const Matrix4& m_){
-	return m_.ToEuler();
-}
-
-Matrix2 Matrix4::ToMatrix2() {
+Matrix2 Matrix4::ToMatrix2() const{
 	Matrix2 m_;
 	m_.Identity();
 
@@ -405,7 +402,11 @@ Matrix2 Matrix4::ToMatrix2() {
 	return m_;
 }
 
-Matrix3 Matrix4::ToMatrix3() {
+Matrix2 Matrix4::ToMatrix2(const Matrix4& m_){
+	return m_.ToMatrix2();
+}
+
+Matrix3 Matrix4::ToMatrix3() const{
 	Matrix3 m_;
 	m_.Identity();
 
@@ -422,7 +423,27 @@ Matrix3 Matrix4::ToMatrix3() {
 	return m_;
 }
 
-std::string Matrix4::ToString() {
+Matrix3 Matrix4::ToMatrix3(const Matrix4& m_){
+	return m_.ToMatrix3();
+}
+
+Euler Matrix4::ToEuler() const{
+	return Matrix3::ToEuler(Matrix3(*this));
+}
+
+Euler Matrix4::ToEuler(const Matrix4& m_){
+	return m_.ToEuler();
+}
+
+Quaternion Matrix4::ToQuaternion() const{
+	return this->ToMatrix3().ToQuaternion();
+}
+
+Quaternion Matrix4::ToQuaternion(const Matrix4& m_){
+	return m_.ToMatrix3().ToQuaternion();
+}
+
+std::string Matrix4::ToString() const{
 	std::string mString;
 
 	mString =	std::to_string(m[0]) + ", " + std::to_string(m[4]) + ", " + std::to_string(m[8]) + ", " + std::to_string(m[12]) + ",\n" +
@@ -431,48 +452,4 @@ std::string Matrix4::ToString() {
 				std::to_string(m[3]) + ", " + std::to_string(m[7]) + ", " + std::to_string(m[11]) + ", " + std::to_string(m[15]);
 
 	return mString;
-}
-
-Quaternion Matrix4::ToQuaternion() {
-	Quaternion q;
-	float trace = m[0] + m[5] + m[10];
-	
-	if (trace > 0) {
-		float s = 0.f / sqrt(trace + 1);
-		
-		q.w = 0.25 / s;
-		q.x = (m[6] - m[9]) * s;
-		q.y = (m[8] - m[2]) * s;
-		q.z = (m[1] - m[4]) * s;
-	}
-	else if (trace <= 0) {
-		if (m[0] > m[5] && m[0] > m[10]) {
-			float S = sqrt(1.0 + m[0] - m[5] - m[10]) * 2;
-
-			q.w = (m[6] - m[9]) / S;
-			q.x = 0.25f * S;
-			q.y = (m[4] + m[1]) / S;
-			q.z = (m[8] + m[2]) / S; 
-		}
-
-		else if (m[5] > m[0] && m[5] > m[10]) {
-			float S = sqrt(1.0 + m[5] - m[0] - m[10]) * 2;
-
-			q.w = (m[2] - m[8]) / S;
-			q.x = (m[1] + m[4]) / S;
-			q.y = 0.25f * S;
-			q.z = (m[9] + m[6]) / S;
-		}
-		else if (m[10] > m[0] && m[10] > m[5]) {
-			float S = sqrt(1.0 + m[10] - m[0] - m[5]) * 2;
-
-			q.w = (m[4] - m[1]) / S;
-			q.x = (m[8] + m[2]) / S;
-			q.y = (m[6] + m[9]) / S;
-			q.z = 0.25f * S;
-		}
-	}
-
-
-	return q;
 }

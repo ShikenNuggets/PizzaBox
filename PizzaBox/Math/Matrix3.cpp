@@ -1,8 +1,13 @@
 #include "Matrix.h"
 
+#include <algorithm>
+
 #include "Math.h"
 #include "Euler.h"
+#include "Quaternion.h"
 #include "../Tools/Debug.h"
+
+#undef max //Stupid macros are stupid
 
 using namespace PizzaBox;
 
@@ -159,23 +164,28 @@ Matrix3 Matrix3::Transpose(const Matrix3& m_){
 }
 
 Matrix3 Matrix3::Inverse() const{
-	double det = m[0] * (m[4] * m[8] - m[7] * m[5]) -
-		m[1] * (m[3] * m[8] - m[5] * m[6]) +
-		m[2] * (m[3] * m[7] - m[4] * m[6]);
+	float det =	m[0] * (m[4] * m[8] - m[7] * m[5]) -
+				m[1] * (m[3] * m[8] - m[5] * m[6]) +
+				m[2] * (m[3] * m[7] - m[4] * m[6]);
 
-	double invdet = 1 / det;
+	if(Math::NearZero(det)){
+		Debug::LogWarning("Determinant was zero or near zero! Returning identity matrix!");
+		return Matrix3::Identity();
+	}
+
+	float invdet = 1.0f / det;
 
 	Matrix3 inverse = Matrix3::Identity();
 
 	inverse[0] = (m[4] * m[8] - m[7] * m[5]) * invdet;
-	inverse[1] = (m[2] * m[7] - m[3] * m[8]) * invdet;
-	inverse[2] = (m[1] * m[5] - m[6] * m[4]) * invdet;
+	inverse[1] = (m[2] * m[7] - m[1] * m[8]) * invdet;
+	inverse[2] = (m[1] * m[5] - m[2] * m[4]) * invdet;
 	inverse[3] = (m[5] * m[6] - m[3] * m[8]) * invdet;
 	inverse[4] = (m[0] * m[8] - m[2] * m[6]) * invdet;
 	inverse[5] = (m[3] * m[2] - m[0] * m[5]) * invdet;
 	inverse[6] = (m[3] * m[7] - m[6] * m[4]) * invdet;
 	inverse[7] = (m[6] * m[1] - m[0] * m[7]) * invdet;
-	inverse[8] = (m[0] * m[4] - m[3] * m[3]) * invdet;
+	inverse[8] = (m[0] * m[4] - m[3] * m[1]) * invdet;
 
 	return inverse;
 }
@@ -184,28 +194,7 @@ Matrix3 Matrix3::Inverse(const Matrix3& m_){
 	return m_.Inverse();
 }
 
-Euler Matrix3::ToEuler() const{
-	Euler e;
-	e.x = atan2(m[5], m[8]);
-
-	float cos1 = cos(e.x);
-	float cos2 = sqrt((m[0] * m[0]) + (m[1] * m[1]));
-	float sin1 = sin(e.x);
-
-	e.y = atan2(-m[2], cos2);
-	e.z = atan2(sin1 * m[6] - cos1 * m[3], cos1 * m[4] - sin1 * m[7]);
-
-	e.x = Math::ConvertToDegrees(e.x);
-	e.y = Math::ConvertToDegrees(e.y);
-	e.z = Math::ConvertToDegrees(e.z);
-	return e;
-}
-
-Euler Matrix3::ToEuler(const Matrix3& m_){
-	return m_.ToEuler();
-}
-
-Matrix2 Matrix3::ToMatrix2() {
+Matrix2 Matrix3::ToMatrix2() const{
 	Matrix2 m_;
 	m_.Identity();
 
@@ -217,7 +206,11 @@ Matrix2 Matrix3::ToMatrix2() {
 	return m_;
 }
 
-Matrix4 Matrix3::ToMatrix4() {
+Matrix2 Matrix3::ToMatrix2(const Matrix3& m_){
+	return m_.ToMatrix2();
+}
+
+Matrix4 Matrix3::ToMatrix4() const{
 	Matrix4 m_;
 	m_.Identity();
 
@@ -234,8 +227,71 @@ Matrix4 Matrix3::ToMatrix4() {
 	return m_;
 }
 
+Matrix4 Matrix3::ToMatrix4(const Matrix3& m_){
+	return m_.ToMatrix4();
+}
 
-std::string Matrix3::ToString() {
+Euler Matrix3::ToEuler() const{
+	float heading;
+	float attitude = asin(m[1]);
+	float bank;
+
+	if(m[1] >= 0.99f){
+		heading = atan2(m[6], m[8]);
+		bank = 0;
+	}else if(m[1] <= -0.99f){
+		heading = atan2(m[6], m[8]);
+		bank = 0;
+	}else{
+		heading = atan2(-m[2], m[0]);
+		attitude = asin(m[1]);
+		bank = atan2(-m[7], m[4]);
+	}
+
+	return Euler(Math::ConvertToDegrees(bank), Math::ConvertToDegrees(heading), Math::ConvertToDegrees(attitude));
+}
+
+Euler Matrix3::ToEuler(const Matrix3& m_){
+	return m_.ToEuler();
+}
+
+Quaternion Matrix3::ToQuaternion() const{
+	float qw;
+	float qx;
+	float qy;
+	float qz;
+
+	qw = sqrt(std::max(0.0f, 1.0f + m[0] + m[4] + m[8])) / 2.0f;
+	qx = sqrt(std::max(0.0f, 1.0f + m[0] - m[4] - m[8])) / 2.0f;
+	qy = sqrt(std::max(0.0f, 1.0f - m[0] + m[4] - m[8])) / 2.0f;
+	qz = sqrt(std::max(0.0f, 1.0f - m[0] - m[4] + m[8])) / 2.0f;
+
+	if(m[5] - m[7] != 0.0f){
+		qx = copysign(qx, m[5] - m[7]);
+	}else{
+		qx = 0.0f;
+	}
+
+	if(m[6] - m[2] != 0.0f){
+		qy = copysign(qy, m[6] - m[2]);
+	}else{
+		qy = 0.0f;
+	}
+
+	if(m[1] - m[3] != 0.0f){
+		qz = copysign(qz, m[1] - m[3]);
+	}else{
+		qz = 0.0f;
+	}
+
+	return Quaternion(qw, qx, qy, qz).Normalized();
+}
+
+Quaternion Matrix3::ToQuaternion(const Matrix3& m_){
+	return m_.ToQuaternion();
+}
+
+std::string Matrix3::ToString() const{
 	std::string mString;
 
 	mString =	std::to_string(m[0]) + ", " + std::to_string(m[3]) + ", " + std::to_string(m[6]) + ",\n" +

@@ -62,21 +62,46 @@ Matrix3 Euler::ToMatrix3() const{
 	return Matrix3(this->ToMatrix4());
 }
 
-Matrix3 Euler::ToMatrix3(const Euler& e){
-	return Matrix3(e.ToMatrix4());
+Matrix3 Euler::ToMatrix3(const Euler& e_){
+	return Matrix3(e_.ToMatrix4());
 }
 
 Matrix4 Euler::ToMatrix4() const{
-	return	Matrix4::Rotate(z, Vector3(0.0f, 0.0f, 1.0f)) * 
-			Matrix4::Rotate(x, Vector3(1.0f, 0.0f, 0.0f)) * 
-			Matrix4::Rotate(y, Vector3(0.0f, 1.0f, 0.0f));
+	return	Matrix4::Rotate(y, Vector3(0.0f, 1.0f, 0.0f)) *
+			Matrix4::Rotate(z, Vector3(0.0f, 0.0f, 1.0f)) * 
+			Matrix4::Rotate(x, Vector3(1.0f, 0.0f, 0.0f));
 }
 
-Matrix4 Euler::ToMatrix4(const Euler& e){
-	return e.ToMatrix4();
+Matrix4 Euler::ToMatrix4(const Euler& e_){
+	return e_.ToMatrix4();
 }
 
-std::string Euler::ToString(){
+Quaternion Euler::ToQuaternion() const{
+	float bank = Math::ConvertToRadians(x);
+	float heading = Math::ConvertToRadians(y);
+	float attitude = Math::ConvertToRadians(z);
+
+	float c1 = cos(heading / 2.0f);
+	float c2 = cos(attitude / 2.0f);
+	float c3 = cos(bank / 2.0f);
+
+	float s1 = sin(heading / 2.0f);
+	float s2 = sin(attitude / 2.0f);
+	float s3 = sin(bank / 2.0f);
+
+	float w = c1 * c2 * c3 - s1 * s2 * s3;
+	float x = s1 * s2 * c3 + c1 * c2 * s3;
+	float y = s1 * c2 * c3 + c1 * s2 * s3;
+	float z = c1 * s2 * c3 - s1 * c2 * s3;
+
+	return Quaternion(w, x, y, z).Normalized();
+}
+
+Quaternion Euler::ToQuaternion(const Euler& e_){
+	return e_.ToQuaternion();
+}
+
+std::string Euler::ToString() const{
 	return std::string(std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(z));
 }
 
@@ -86,26 +111,4 @@ Euler::operator const float* () const{
 
 Euler::operator float* (){
 	return static_cast<float*>(&x);
-}
-
-Quaternion Euler::ToQuaternion() {
-	float heading = Math::ConvertToRadians(y);
-	float attitude = Math::ConvertToRadians(z);
-	float bank = Math::ConvertToRadians(x);
-
-	float c1 = cos(heading / 2);
-	float s1 = sin(heading / 2);
-	float c2 = cos(attitude / 2);
-	float s2 = sin(attitude / 2);
-	float c3 = cos(bank / 2);
-	float s3 = sin(bank / 2);
-	float c1c2 = c1 * c2;
-	float s1s2 = s1 * s2;
-
-	float Qw = c1c2 * c3 - s1s2 * s3;
-	float Qx = c1c2 * s3 + s1s2 * c3;
-	float Qy = s1 * c2*c3 + c1 * s2*s3;
-	float Qz = c1 * s2*c3 - s1 * c2*s3;
-	
-	return Quaternion(Qw, Qx, Qy, Qz);
 }

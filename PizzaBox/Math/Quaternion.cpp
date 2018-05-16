@@ -130,6 +130,14 @@ Quaternion Quaternion::Slerp(const Quaternion& q1_, const Quaternion& q2_, const
 	return qA + qB;
 }
 
+Matrix3 Quaternion::ToMatrix3() const{
+	return Matrix3(ToMatrix4());
+}
+
+Matrix3 Quaternion::ToMatrix3(const Quaternion& q_){
+	return q_.ToMatrix3();
+}
+
 Matrix4 Quaternion::ToMatrix4() const{
 	//squared w,x,y,z
 	float qw = w * w;
@@ -152,38 +160,42 @@ Matrix4 Quaternion::ToMatrix4() const{
 	return mat;
 }
 
-Matrix3 Quaternion::ToMatrix3() const{
-	return Matrix3(ToMatrix4());
+Matrix4 Quaternion::ToMatrix4(const Quaternion& q_){
+	return q_.ToMatrix4();
+}
+
+Euler Quaternion::ToEuler() const{
+	float heading, attitude, bank;
+
+	float sqw = w * w;
+	float sqx = x * x;
+	float sqy = y * y;
+	float sqz = z * z;
+	float unit = sqx + sqy + sqz + sqw; // if normalised is one, otherwise is correction factor
+	float test = x * y + z * w;
+
+	if (test > 0.499f * unit) { // singularity at north pole
+		heading = 2.0f * atan2(x, w);
+		attitude = Math::PI() / 2.0f;
+		bank = 0.0f;
+		return Euler(Math::ConvertToDegrees(bank), Math::ConvertToDegrees(heading), Math::ConvertToDegrees(attitude));
+	}
+	if (test < -0.499f * unit) { // singularity at south pole
+		heading = -2.0f * atan2(x, w);
+		attitude = -Math::PI() / 2.0f;
+		bank = 0.0f;
+		return Euler(Math::ConvertToDegrees(bank), Math::ConvertToDegrees(heading), Math::ConvertToDegrees(attitude));
+	}
+	heading = atan2(2.0f * y * w - 2.0f * x * z, sqx - sqy - sqz + sqw);
+	attitude = asin(2.0f * test / unit);
+	bank = atan2(2.0f * x * w - 2.0f * y * z, -sqx + sqy - sqz + sqw);
+	return Euler(Math::ConvertToDegrees(bank), Math::ConvertToDegrees(heading), Math::ConvertToDegrees(attitude));\
+}
+
+Euler Quaternion::ToEuler(const Quaternion& q_){
+	return q_.ToEuler();
 }
 
 std::string Quaternion::ToString() const{
 	return std::string(std::to_string(w) + ", (" + std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(z) + ")");
-}
-
-Euler Quaternion::ToEuler() {
-	float heading, attitude, bank;
-
-	double sqw = w * w;
-	double sqx = x * x;
-	double sqy = y * y;
-	double sqz = z * z;
-	double unit = sqx + sqy + sqz + sqw; // if normalised is one, otherwise is correction factor
-	double test = x * y + z * w;
-
-	if (test > 0.499 * unit) { // singularity at north pole
-		heading = 2 * atan2(x, w);
-		attitude = Math::PI() / 2;
-		bank = 0;
-		return Euler(Math::ConvertToDegrees(bank), Math::ConvertToDegrees(heading), Math::ConvertToDegrees(attitude));
-	}
-	if (test < -0.499*unit) { // singularity at south pole
-		heading = -2 * atan2(x, w);
-		attitude = -Math::PI() / 2;
-		bank = 0;
-		return Euler(Math::ConvertToDegrees(bank), Math::ConvertToDegrees(heading), Math::ConvertToDegrees(attitude));
-	}
-	heading = atan2(2 * y * w - 2 * x * z, sqx - sqy - sqz + sqw);
-	attitude = asin(2 * test / unit);
-	bank = atan2(2 * x * w - 2 * y * z, -sqx + sqy - sqz + sqw);
-	return Euler(Math::ConvertToDegrees(bank), Math::ConvertToDegrees(heading), Math::ConvertToDegrees(attitude));\
 }

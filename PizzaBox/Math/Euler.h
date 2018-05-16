@@ -8,6 +8,7 @@ namespace PizzaBox{
 	struct Vector3;
 	class Matrix3;
 	class Matrix4;
+	struct Quaternion;
 
 	struct Euler{
 		float x;
@@ -29,16 +30,16 @@ namespace PizzaBox{
 		void operator /=(const float f);
 
 		Matrix3 ToMatrix3() const;
-		static Matrix3 ToMatrix3(const Euler& e);
+		static Matrix3 ToMatrix3(const Euler& e_);
 		Matrix4 ToMatrix4() const;
-		static Matrix4 ToMatrix4(const Euler& e);
+		static Matrix4 ToMatrix4(const Euler& e_);
+		Quaternion ToQuaternion() const;
+		static Quaternion ToQuaternion(const Euler& e_);
 
-		std::string ToString();
+		std::string ToString() const;
 
 		operator const float* () const;
 		operator float* ();
-
-		class Quaternion ToQuaternion();
 	};
 }
 

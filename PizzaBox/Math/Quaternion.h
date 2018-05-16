@@ -6,8 +6,10 @@
 #include "Matrix.h"
 
 namespace PizzaBox{
-	class Quaternion{
-	public:
+	//Forward Declarations
+	struct Euler;
+
+	struct Quaternion{
 		float w;
 		float x;
 		float y;
@@ -42,11 +44,14 @@ namespace PizzaBox{
 		static Quaternion Lerp(const Quaternion& q1, const Quaternion& q2, const float t);
 		static Quaternion Slerp(const Quaternion& q1_, const Quaternion& q2_, const float t);
 
-		Matrix4 ToMatrix4() const;
 		Matrix3 ToMatrix3() const;
-		std::string ToString() const;
+		static Matrix3 ToMatrix3(const Quaternion& q_);
+		Matrix4 ToMatrix4() const;
+		static Matrix4 ToMatrix4(const Quaternion& q_);
+		Euler ToEuler() const;
+		static Euler ToEuler(const Quaternion& q_);
 
-		class Euler ToEuler();
+		std::string ToString() const;
 	};
 }
 
