@@ -17,7 +17,7 @@ ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600);
 //HorizontalBlur* RenderEngine::horBlur = nullptr;
 //VerticalBlur* RenderEngine::verBlur = nullptr;
 FBO* RenderEngine::MSfbo = nullptr;
-FBO* RenderEngine::fbo = nullptr;
+FBO* RenderEngine::fbo = nullptr; 
 
 
 bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
@@ -42,28 +42,7 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 		Debug::LogWarning("Could not setup OpenGL Debug Callback");
 	}
 #endif //_DEBUG
-	 
-	MSfbo = new FBO(screenSize);
-	MSfbo->frameBuffer			= MSfbo->CreateFrameBuffer();
-	MSfbo->ColorBufferTexture	= MSfbo->CreateMultisampledColorTextureAttachment();
-	MSfbo->DepthBuffer			= MSfbo->CreateMultisampledDepthBufferAttachment();
-	if (MSfbo->CheckFBOStatus() == false) {
-		Debug::LogError("Multi sampling FBO could not be initialized!", __FILE__, __LINE__);
-		return false;
-	}
-
-	fbo = new FBO(screenSize);
-	fbo->frameBuffer			= fbo->CreateFrameBuffer();
-	fbo->ColorBufferTexture		= fbo->CreateTextureAttachment();
-	fbo->DepthBuffer			= fbo->CreateDepthBufferAttachment();
-	if (fbo->CheckFBOStatus() == false) {
-		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
-		return false;
-	}
-
-	//verBlur = new VerticalBlur(screenSize);
-	//horBlur = new HorizontalBlur(screenSize);
-
+	  
 	#ifdef _DEBUG
 	if(glDebugMessageCallback){
 		//Setup our debug callback if debug messages are available
@@ -86,6 +65,28 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 	glEnable(GL_MULTISAMPLE);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	/*MSfbo = new FBO(screenSize);
+	MSfbo->frameBuffer = MSfbo->CreateFrameBuffer();
+	MSfbo->ColorTexture = MSfbo->CreateMultisampledColorTextureAttachment();
+	MSfbo->DepthBuffer = MSfbo->CreateMultisampledDepthBufferAttachment();
+	if (MSfbo->CheckFBOStatus() == false) {
+		Debug::LogError("Multi sampling FBO could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+	MSfbo->UnBindFrameBuffer();*/
+	//post FBO
+	fbo = new FBO(screenSize);
+	fbo->frameBuffer = fbo->CreateFrameBuffer();
+	fbo->ColorTexture = fbo->CreateColorTextureAttachment();
+	fbo->DepthBuffer = fbo->CreateDepthBufferAttachment();
+	if (fbo->CheckFBOStatus() == false) {
+		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+	fbo->UnBindFrameBuffer();
+	//verBlur = new VerticalBlur(screenSize);
+	//horBlur = new HorizontalBlur(screenSize);
 
 	SetClearColor(Color::Black);
 
@@ -139,15 +140,9 @@ void RenderEngine::Destroy(){
 	}
 }
 
-void RenderEngine::Render(){
-	MSfbo->MSRender();
-
+void RenderEngine::Render(){  
 	ClearScreen();
 
-	MSfbo->BlitzFBO(fbo); 
-
-	glClear(GL_COLOR_BUFFER_BIT);
-	
 	fbo->Render();
 
 	//Get all cameras and renderable components in the scene
@@ -160,11 +155,11 @@ void RenderEngine::Render(){
 	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
 	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
 	trList.erase(std::remove_if(trList.begin(), trList.end(), [](const TextRender* tr){ return !tr->GetEnable(); }), trList.end());
-
+	 
 	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
 		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height));
-
+		
 		//Render the sky background if there is one
 		if(sky != nullptr){
 			sky->Render(cam);
@@ -176,20 +171,26 @@ void RenderEngine::Render(){
 		} 
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera
+
 		glClear(GL_DEPTH_BUFFER_BIT);
 		//Loop through all TextRender components in the scene and render them if they're enabled
 		for(TextRender* tr : trList){
 			tr->Render(cam);
 		}
-	}
-	//verBlur->Update(fbo->GetTexture());
+		
+	} 
+	fbo->UnBindFrameBuffer();
 
-	//horBlur->Update(fbo->GetTexture());
-
-	
+	fbo->ResolveToScreen();
+	//print out the id of the frame buffer being used
+	/*GLint result;
+	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &result);
+	std::cout << "FrameBuffer being used: " << result << std::endl;*/
 
 	//Update the window to show the new rendered frame
 	window->UpdateWindow();
+
+	
 }
 
 ScreenCoordinate RenderEngine::ScreenSize(){
@@ -204,7 +205,7 @@ void RenderEngine::OnResize(const int w_, const int h_){
 		cam->Reset();
 	}
 
-	MSfbo->UpdateScreenSize(screenSize);
+	//MSfbo->UpdateScreenSize(screenSize);
 	fbo->UpdateScreenSize(screenSize);
 
 	//Update Ver and Hor FBO screen sizes

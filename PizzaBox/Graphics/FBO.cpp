@@ -3,7 +3,7 @@
 
 using namespace PizzaBox;
 
-FBO::FBO(const ScreenCoordinate& sc) : screenSize(sc){
+FBO::FBO(const ScreenCoordinate& sc) : screenSize(sc), frameBuffer(0), ColorBuffer(0), DepthBuffer(0), ColorTexture(0), DepthTexture(0) {
 
 }
  
@@ -13,34 +13,34 @@ FBO::~FBO() {
  
 void FBO::Destroy() {
 	glDeleteFramebuffers(1, &frameBuffer);
-	glDeleteTextures(1, &ColorBufferTexture);
+	glDeleteTextures(1, &ColorTexture);
+	glDeleteTextures(1, &DepthTexture);
 	glDeleteRenderbuffers(1, &DepthBuffer);
+	glDeleteRenderbuffers(1, &ColorBuffer);
 }
 
 void FBO::Render() {
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glBindFramebuffer(GL_FRAMEBUFFER, frameBuffer);
-
-	UnBindFrameBuffer();
-	glBindTexture(GL_TEXTURE_2D, ColorBufferTexture);
+	 
+	glBindTexture(GL_TEXTURE_2D, ColorTexture);
+	
 }
 
-void FBO::MSRender() {
-	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, 0);
+void FBO::BindMultiSampledBuffer() {
 	glBindFramebuffer(GL_FRAMEBUFFER, frameBuffer);
-
-	UnBindFrameBuffer();
-	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, ColorBufferTexture);
 }
 
-unsigned int FBO::CreateFrameBuffer() {
+unsigned int FBO::CreateFrameBuffer()  {
 	unsigned int frameBufferz;
 	glGenFramebuffers(1, &frameBufferz);						//generate name for frame buffer 
 	glBindFramebuffer(GL_FRAMEBUFFER, frameBufferz);			//create the framebuffer
+	glDrawBuffer(GL_COLOR_ATTACHMENT0);
 	return frameBufferz;
 }
 
-unsigned int FBO::CreateTextureAttachment() {
+//Creates a texture and sets it as the colour buffer attachment
+unsigned int FBO::CreateColorTextureAttachment() {
 	unsigned int texture;
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
@@ -57,47 +57,63 @@ unsigned int FBO::CreateDepthTextureAttachment() {
 	unsigned int texture;
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32, screenSize.x, screenSize.y, 0, GL_DEPTH_COMPONENT, GL_FLOAT, 0);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, screenSize.x, screenSize.y, 0, GL_DEPTH_COMPONENT, GL_FLOAT, 0);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glFramebufferTexture(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, texture, 0);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, texture, 0);
 	return texture;
 }
 
+unsigned int FBO::CreateMultisampledColorTextureAttachment() {
+	unsigned int textureMultiSampled;
+	glGenTextures(1, &textureMultiSampled);
+	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, textureMultiSampled);
+	glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, 4, GL_RGB, screenSize.x, screenSize.y, GL_TRUE);
+	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, 0);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D_MULTISAMPLE, textureMultiSampled, 0);
+	return textureMultiSampled;
+}
+
+//Create a Depth buffer and attaches it to the frame buffer
 unsigned int FBO::CreateDepthBufferAttachment() {
 	unsigned int depthBuffer;
 	glGenRenderbuffers(1, &depthBuffer);
 	glBindRenderbuffer(GL_RENDERBUFFER, depthBuffer);
-	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, screenSize.x, screenSize.y);
+	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, screenSize.x, screenSize.y);
 	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthBuffer);
 	return depthBuffer;
 }
 
 unsigned int FBO::CreateMultisampledDepthBufferAttachment() {
-	unsigned int depthBuffer;
-	glGenRenderbuffers(1, &depthBuffer);
-	glBindRenderbuffer(GL_RENDERBUFFER, depthBuffer);
+	unsigned int DepthBufferMultiSampled;
+	glGenRenderbuffers(1, &DepthBufferMultiSampled);
+	glBindRenderbuffer(GL_RENDERBUFFER, DepthBufferMultiSampled);
 	glRenderbufferStorageMultisample(GL_RENDERBUFFER, 4, GL_DEPTH24_STENCIL8, screenSize.x, screenSize.y);
-	glBindRenderbuffer(GL_RENDERBUFFER, 0);
-	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depthBuffer);
-	return depthBuffer;
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, DepthBufferMultiSampled);
+	return DepthBufferMultiSampled;
 }
 
-unsigned int FBO::CreateMultisampledColorTextureAttachment() {
-	unsigned int textureColorBufferMultiSampled;
-	glGenTextures(1, &textureColorBufferMultiSampled);
-	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, textureColorBufferMultiSampled);
-	glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, 4, GL_RGB, screenSize.x, screenSize.y, GL_TRUE);
-	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, 0);
-	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D_MULTISAMPLE, textureColorBufferMultiSampled, 0);
-	return textureColorBufferMultiSampled;
+unsigned int FBO::CreateMultisampledColorBufferAttachment() {
+	unsigned int ColorBufferMultiSampled;
+	glGenRenderbuffers(1, &ColorBufferMultiSampled);
+	glBindRenderbuffer(GL_RENDERBUFFER, ColorBufferMultiSampled);
+	glRenderbufferStorageMultisample(GL_RENDERBUFFER, 4, GL_RGBA8, screenSize.x, screenSize.y);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, ColorBufferMultiSampled);
+	return ColorBufferMultiSampled;
 }
 
-void FBO::BlitzFBO(FBO* mul) {
-	glBindFramebuffer(GL_READ_FRAMEBUFFER, frameBuffer);
+void FBO::ResolveToFBO(FBO* mul) {
 	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mul->frameBuffer);
-	glBlitFramebuffer(0, 0, screenSize.x, screenSize.y, 0, 0, screenSize.x, screenSize.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+	//glBindFramebuffer(GL_READ_FRAMEBUFFER, frameBuffer); 
+	glBlitFramebuffer(0, 0, screenSize.x, screenSize.y, 0, 0, screenSize.x, screenSize.y, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT, GL_NEAREST);
 	UnBindFrameBuffer();
+}
+ 
+void FBO::ResolveToScreen() {	
+	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);					//this would be the same as unbinding the buffer
+	glBindFramebuffer(GL_READ_FRAMEBUFFER, frameBuffer); 
+	glBlitFramebuffer(0, 0, screenSize.x, screenSize.y, 0, 0, screenSize.x, screenSize.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+	
 }
 
 void FBO::UnBindFrameBuffer() {
@@ -108,8 +124,12 @@ void FBO::UpdateScreenSize(const ScreenCoordinate& sc) {
 	screenSize = sc;
 }
 
-unsigned int FBO::GetTexture() {
-	return ColorBufferTexture;
+unsigned int FBO::GetColorTexture() {
+	return ColorTexture;
+}
+
+unsigned int FBO::GetDepthTexture() {
+	return DepthTexture;
 }
 
 bool FBO::CheckFBOStatus() {

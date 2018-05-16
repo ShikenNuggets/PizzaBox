@@ -8,7 +8,7 @@ namespace PizzaBox {
 	class FBO {
 	public:
 		ScreenCoordinate screenSize;
-		GLuint frameBuffer, ColorBufferTexture, DepthBuffer;
+		GLuint frameBuffer, ColorBuffer, DepthBuffer, ColorTexture, DepthTexture;
 
 		FBO(const ScreenCoordinate& sc);
 		~FBO();
@@ -16,24 +16,28 @@ namespace PizzaBox {
 		void Destroy();
 
 		void Render();
-		void MSRender();
-		
+		void BindMultiSampledBuffer();
+
+		//Create the FBO
 		unsigned int CreateFrameBuffer();
-
-		unsigned int CreateTextureAttachment();
-
+		//Create a texture
+		unsigned int CreateColorTextureAttachment(); 
 		unsigned int CreateDepthTextureAttachment();
-		unsigned int CreateDepthBufferAttachment();
-
-		unsigned int CreateMultisampledDepthBufferAttachment();
 		unsigned int CreateMultisampledColorTextureAttachment();
+		//Create a render buffer
+		unsigned int CreateDepthBufferAttachment();
+		//Create multi-sampled Buffers
+		unsigned int CreateMultisampledDepthBufferAttachment();
+		unsigned int CreateMultisampledColorBufferAttachment();
 
-		void BlitzFBO(FBO* mul);
+		void ResolveToFBO(FBO* mul);
+		void ResolveToScreen();
 		void UnBindFrameBuffer();
 
 		void UpdateScreenSize(const ScreenCoordinate& sc);
 
-		unsigned int GetTexture();
+		unsigned int GetColorTexture();
+		unsigned int GetDepthTexture();
 
 		bool CheckFBOStatus();
 	private: 
