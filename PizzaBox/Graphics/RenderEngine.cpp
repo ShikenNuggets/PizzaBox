@@ -14,8 +14,9 @@ using namespace PizzaBox;
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
 ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600);
-HorizontalBlur* RenderEngine::horBlur = nullptr;
-VerticalBlur* RenderEngine::verBlur = nullptr;
+//HorizontalBlur* RenderEngine::horBlur = nullptr;
+//VerticalBlur* RenderEngine::verBlur = nullptr;
+FBO* RenderEngine::MSfbo = nullptr;
 FBO* RenderEngine::fbo = nullptr;
 
 
@@ -29,14 +30,39 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 		return false;
 	}
 
-	fbo = new FBO();
-	if(fbo->Initialize(screenSize) == false){
+#ifdef _DEBUG
+	if (glDebugMessageCallback) {
+		//Setup our debug callback if debug messages are available
+		glEnable(GL_DEBUG_OUTPUT);
+		glDebugMessageCallback((GLDEBUGPROC)Debug::GLDebugCallback, nullptr);
+		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, true);
+		Debug::Log("Registered OpenGL Debug Callback function", __FILE__, __LINE__);
+	}
+	else {
+		Debug::LogWarning("Could not setup OpenGL Debug Callback");
+	}
+#endif //_DEBUG
+	 
+	MSfbo = new FBO(screenSize);
+	MSfbo->frameBuffer			= MSfbo->CreateFrameBuffer();
+	MSfbo->ColorBufferTexture	= MSfbo->CreateMultisampledColorTextureAttachment();
+	MSfbo->DepthBuffer			= MSfbo->CreateMultisampledDepthBufferAttachment();
+	if (MSfbo->CheckFBOStatus() == false) {
+		Debug::LogError("Multi sampling FBO could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+
+	fbo = new FBO(screenSize);
+	fbo->frameBuffer			= fbo->CreateFrameBuffer();
+	fbo->ColorBufferTexture		= fbo->CreateTextureAttachment();
+	fbo->DepthBuffer			= fbo->CreateDepthBufferAttachment();
+	if (fbo->CheckFBOStatus() == false) {
 		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
-	
-	verBlur = new VerticalBlur(screenSize);
-	horBlur = new HorizontalBlur(screenSize);
+
+	//verBlur = new VerticalBlur(screenSize);
+	//horBlur = new HorizontalBlur(screenSize);
 
 	#ifdef _DEBUG
 	if(glDebugMessageCallback){
@@ -57,7 +83,7 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_DEPTH_CLAMP);
 	glEnable(GL_TEXTURE_2D);
-	
+	glEnable(GL_MULTISAMPLE);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -82,6 +108,13 @@ void RenderEngine::Destroy(){
 	glDisable(GL_DEPTH_CLAMP);
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
+	glDisable(GL_MULTISAMPLE);
+
+	if (MSfbo != nullptr) {
+		MSfbo->Destroy();
+		delete MSfbo;
+		MSfbo = nullptr;
+	} 
 
 	if (fbo != nullptr) {
 		fbo->Destroy();
@@ -89,15 +122,15 @@ void RenderEngine::Destroy(){
 		fbo = nullptr;
 	}
 
-	if(verBlur != nullptr){
-		delete verBlur;
-		verBlur = nullptr;
-	}
+	//if(verBlur != nullptr){
+	//	delete verBlur;
+	//	verBlur = nullptr;
+	//}
 
-	if (horBlur != nullptr) {
-		delete horBlur;
-		horBlur = nullptr;
-	}
+	//if (horBlur != nullptr) {
+	//	delete horBlur;
+	//	horBlur = nullptr;
+	//}
 
 	if (window != nullptr) {
 		window->Destroy();
@@ -107,9 +140,14 @@ void RenderEngine::Destroy(){
 }
 
 void RenderEngine::Render(){
+	MSfbo->MSRender();
 
 	ClearScreen();
-	 
+
+	MSfbo->BlitzFBO(fbo); 
+
+	glClear(GL_COLOR_BUFFER_BIT);
+	
 	fbo->Render();
 
 	//Get all cameras and renderable components in the scene
@@ -135,12 +173,7 @@ void RenderEngine::Render(){
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){
 			mr->Render(cam);
-		}
-
-		verBlur->Update(fbo->GetColorTexture());
-
-		horBlur->Update(fbo->GetColorTexture());
-
+		} 
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera
 		glClear(GL_DEPTH_BUFFER_BIT);
@@ -149,8 +182,10 @@ void RenderEngine::Render(){
 			tr->Render(cam);
 		}
 	}
-	
-	
+	//verBlur->Update(fbo->GetTexture());
+
+	//horBlur->Update(fbo->GetTexture());
+
 	
 
 	//Update the window to show the new rendered frame
@@ -168,6 +203,12 @@ void RenderEngine::OnResize(const int w_, const int h_){
 	for(Camera* cam : SceneManager::CurrentScene()->GetComponentsInScene<Camera>()){
 		cam->Reset();
 	}
+
+	MSfbo->UpdateScreenSize(screenSize);
+	fbo->UpdateScreenSize(screenSize);
+
+	//Update Ver and Hor FBO screen sizes
+	//....
 }
 
 bool RenderEngine::GetWindowFullscreen(){

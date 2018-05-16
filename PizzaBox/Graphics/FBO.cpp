@@ -3,100 +3,152 @@
 
 using namespace PizzaBox;
 
-FBO::FBO() {
+FBO::FBO(const ScreenCoordinate& sc) : screenSize(sc){
 
 }
-
-
+ 
 FBO::~FBO() {
-
-}
-
-bool FBO::Initialize(const ScreenCoordinate& sc) {
-	glEnable(GL_MULTISAMPLE);
-	screenSize = sc;
-
-	int msaa = 10;
-
-	//FBO setup
-	glGenFramebuffers(1, &fbo);
-
-	//Color Buffer setup
-	glGenTextures(1, &ColorBufferTexture);
-	glBindTexture(GL_TEXTURE_2D, ColorBufferTexture);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, screenSize.x, screenSize.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
-
-	//Depth Buffer setup
-	glGenRenderbuffers(1, &DepthBuffer);
-	glBindRenderbuffer(GL_RENDERBUFFER, DepthBuffer);
-	glRenderbufferStorageMultisample(GL_RENDERBUFFER, msaa, GL_DEPTH_COMPONENT, screenSize.x, screenSize.y);
-
-	// attach colorbuffer image to FBO
-	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, ColorBufferTexture, 0);
-	// attach depthbuffer image to FBO
-	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, DepthBuffer);
-
-
-	//Check that buffer has setup correctly
-	CheckFBOStatus();
 	
-
-	return true;
-} 
-
+}
+ 
 void FBO::Destroy() {
-	glDeleteFramebuffers(1, &fbo);
+	glDeleteFramebuffers(1, &frameBuffer);
 	glDeleteTextures(1, &ColorBufferTexture);
 	glDeleteRenderbuffers(1, &DepthBuffer);
 }
 
 void FBO::Render() {
 	glBindTexture(GL_TEXTURE_2D, 0);
-	glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+	glBindFramebuffer(GL_FRAMEBUFFER, frameBuffer);
 
-	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	UnBindFrameBuffer();
 	glBindTexture(GL_TEXTURE_2D, ColorBufferTexture);
 }
 
+void FBO::MSRender() {
+	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, 0);
+	glBindFramebuffer(GL_FRAMEBUFFER, frameBuffer);
+
+	UnBindFrameBuffer();
+	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, ColorBufferTexture);
+}
+
+unsigned int FBO::CreateFrameBuffer() {
+	unsigned int frameBufferz;
+	glGenFramebuffers(1, &frameBufferz);						//generate name for frame buffer 
+	glBindFramebuffer(GL_FRAMEBUFFER, frameBufferz);			//create the framebuffer
+	return frameBufferz;
+}
+
+unsigned int FBO::CreateTextureAttachment() {
+	unsigned int texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, screenSize.x, screenSize.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 , GL_TEXTURE_2D, texture, 0);
+	return texture;
+}
+
+unsigned int FBO::CreateDepthTextureAttachment() {
+	unsigned int texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32, screenSize.x, screenSize.y, 0, GL_DEPTH_COMPONENT, GL_FLOAT, 0);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glFramebufferTexture(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, texture, 0);
+	return texture;
+}
+
+unsigned int FBO::CreateDepthBufferAttachment() {
+	unsigned int depthBuffer;
+	glGenRenderbuffers(1, &depthBuffer);
+	glBindRenderbuffer(GL_RENDERBUFFER, depthBuffer);
+	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, screenSize.x, screenSize.y);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthBuffer);
+	return depthBuffer;
+}
+
+unsigned int FBO::CreateMultisampledDepthBufferAttachment() {
+	unsigned int depthBuffer;
+	glGenRenderbuffers(1, &depthBuffer);
+	glBindRenderbuffer(GL_RENDERBUFFER, depthBuffer);
+	glRenderbufferStorageMultisample(GL_RENDERBUFFER, 4, GL_DEPTH24_STENCIL8, screenSize.x, screenSize.y);
+	glBindRenderbuffer(GL_RENDERBUFFER, 0);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depthBuffer);
+	return depthBuffer;
+}
+
+unsigned int FBO::CreateMultisampledColorTextureAttachment() {
+	unsigned int textureColorBufferMultiSampled;
+	glGenTextures(1, &textureColorBufferMultiSampled);
+	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, textureColorBufferMultiSampled);
+	glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, 4, GL_RGB, screenSize.x, screenSize.y, GL_TRUE);
+	glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, 0);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D_MULTISAMPLE, textureColorBufferMultiSampled, 0);
+	return textureColorBufferMultiSampled;
+}
+
+void FBO::BlitzFBO(FBO* mul) {
+	glBindFramebuffer(GL_READ_FRAMEBUFFER, frameBuffer);
+	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mul->frameBuffer);
+	glBlitFramebuffer(0, 0, screenSize.x, screenSize.y, 0, 0, screenSize.x, screenSize.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+	UnBindFrameBuffer();
+}
+
+void FBO::UnBindFrameBuffer() {
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void FBO::UpdateScreenSize(const ScreenCoordinate& sc) {
+	screenSize = sc;
+}
+
+unsigned int FBO::GetTexture() {
+	return ColorBufferTexture;
+}
 
 bool FBO::CheckFBOStatus() {
 	GLenum status;
-	status = glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER);
-
+	status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
 	switch (status) {
-	case GL_FRAMEBUFFER_COMPLETE:
-		break;
-	case GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT:
-		Debug::LogError("Framebuffer incomplete: Attachment is NOT complete. ", __FILE__, __LINE__);
-		return false;
-	case GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT:
-		Debug::LogError("Framebuffer incomplete: No image is attached to FBO.", __FILE__, __LINE__);
-		return false;
-	case GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER:
-		Debug::LogError("Framebuffer incomplete: Draw buffer.", __FILE__, __LINE__);
-		return false;
-
-	case GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER:
-		Debug::LogError("Framebuffer incomplete: Read buffer.", __FILE__, __LINE__);
-		return false;
-
-	case GL_FRAMEBUFFER_INCOMPLETE_MULTISAMPLE:
-		Debug::LogError("Framebuffer incomplete: Multisample.", __FILE__, __LINE__);
-		return false;
-	case GL_FRAMEBUFFER_UNSUPPORTED:
-		Debug::LogError("Framebuffer incomplete: Unsupported by FBO implementation.", __FILE__, __LINE__);
-		return false;
-	default:
-		Debug::LogError("Framebuffer incomplete: Unknown error: " + glGetError(), __FILE__, __LINE__);
-		return false;
-	}
-
+		case GL_FRAMEBUFFER_COMPLETE:
+			break;
+		case GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT:
+			Debug::LogError("Framebuffer incomplete: Attachment is NOT complete. ", __FILE__, __LINE__);
+			return false;
+		case GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT:
+			Debug::LogError("Framebuffer incomplete: No image is attached to FBO.", __FILE__, __LINE__);
+			return false;
+		case GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER:
+			Debug::LogError("Framebuffer incomplete: Draw buffer.", __FILE__, __LINE__);
+			return false; 
+		case GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER:
+			Debug::LogError("Framebuffer incomplete: Read buffer.", __FILE__, __LINE__);
+			return false; 
+		case GL_FRAMEBUFFER_INCOMPLETE_MULTISAMPLE:
+			Debug::LogError("Framebuffer incomplete: Multisample.", __FILE__, __LINE__);
+			return false;
+		case GL_FRAMEBUFFER_UNSUPPORTED:
+			Debug::LogError("Framebuffer incomplete: Unsupported by FBO implementation.", __FILE__, __LINE__);
+			return false;
+		case GL_FRAMEBUFFER_INCOMPLETE_LAYER_TARGETS:
+			Debug::LogError("Framebuffer incomplete: GL_FRAMEBUFFER_INCOMPLETE_LAYER_TARGETS", __FILE__, __LINE__);
+			return false;
+		case GL_FRAMEBUFFER_UNDEFINED:
+			Debug::LogError("Framebuffer incomplete: GL_FRAMEBUFFER_UNDEFINED", __FILE__, __LINE__);
+			return false;
+		case GL_INVALID_ENUM:
+			Debug::LogError("Framebuffer incomplete: GL_INVALID_ENUM ", __FILE__, __LINE__);
+			return false;
+		default:
+			Debug::LogError("Framebuffer incomplete: Unknown error: ", __FILE__, __LINE__);
+			return false;
+	} 
 	return true;
 }
-unsigned int FBO::GetColorTexture() {
-	return ColorBufferTexture;
-}
+

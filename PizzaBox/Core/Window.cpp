@@ -88,6 +88,9 @@ void Window::SetGLAttributes(){
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 	//Set up the depth buffer
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 32);
+	//Sets up for Multi sampling/ Anti Aliasing 
+	SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
+	SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 4);
 
 	#ifdef _DEBUG
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_DEBUG_FLAG);

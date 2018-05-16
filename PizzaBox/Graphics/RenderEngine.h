@@ -3,8 +3,8 @@
 
 #include "../Core/Window.h"
 #include "Color.h"
-#include "Gaussian Blur/HorizontalBlur.h"
-#include "Gaussian Blur/VerticalBlur.h"
+//#include "Gaussian Blur/HorizontalBlur.h"
+//#include "Gaussian Blur/VerticalBlur.h"
 #include "FBO.h"
 
 namespace PizzaBox{ 
@@ -35,10 +35,11 @@ namespace PizzaBox{
 		static void ClearScreen();
 		static void SetClearColor(Color color);
 
-		static HorizontalBlur* horBlur;
-		static VerticalBlur* verBlur;
+		//static HorizontalBlur* horBlur;
+		//static VerticalBlur* verBlur;
 
-		static FBO* fbo;
+		static FBO* MSfbo;	//Multisampling FBO
+		static FBO* fbo;	//Post-Processing FBO
 	};
 }
 
