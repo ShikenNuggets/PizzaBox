@@ -9,6 +9,7 @@ using namespace PizzaBox;
 //Initialize static variables here
 unsigned int Time::frameRate = 0;
 float Time::timeScale = 1.0f;
+unsigned int Time::startTime = 0;
 unsigned int Time::prevTicks = 0;
 unsigned int Time::currTicks = 0;
 
@@ -21,8 +22,9 @@ void Time::Destroy(){
 }
 
 void Time::Start(){
-	prevTicks = SDL_GetTicks();
-	currTicks = SDL_GetTicks();
+	startTime = SDL_GetTicks();
+	prevTicks = startTime;
+	currTicks = startTime;
 }
 
 float Time::DeltaTime(){
@@ -62,6 +64,10 @@ void Time::SetFrameRate(const unsigned int target){
 
 void Time::SetTimeScale(const float scale){
 	timeScale = scale;
+}
+
+float Time::TimeSinceStartup(){
+	return static_cast<float>(SDL_GetTicks() - startTime) / 1000.0f;
 }
 
 unsigned int Time::GetSleepTime(){
