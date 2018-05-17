@@ -21,10 +21,8 @@ void FBO::Destroy() {
 
 void FBO::Render() {
 	glBindTexture(GL_TEXTURE_2D, 0);
-	glBindFramebuffer(GL_FRAMEBUFFER, frameBuffer);
-	 
-	glBindTexture(GL_TEXTURE_2D, ColorTexture);
-	
+	glBindFramebuffer(GL_FRAMEBUFFER, frameBuffer); 
+	glBindTexture(GL_TEXTURE_2D, ColorTexture); 
 }
 
 void FBO::BindMultiSampledBuffer() {
@@ -35,7 +33,7 @@ unsigned int FBO::CreateFrameBuffer()  {
 	unsigned int frameBufferz;
 	glGenFramebuffers(1, &frameBufferz);						//generate name for frame buffer 
 	glBindFramebuffer(GL_FRAMEBUFFER, frameBufferz);			//create the framebuffer
-	glDrawBuffer(GL_COLOR_ATTACHMENT0);
+	//glDrawBuffer(GL_COLOR_ATTACHMENT0);
 	return frameBufferz;
 }
 
@@ -46,9 +44,9 @@ unsigned int FBO::CreateColorTextureAttachment() {
 	glBindTexture(GL_TEXTURE_2D, texture);
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, screenSize.x, screenSize.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 , GL_TEXTURE_2D, texture, 0);
 	return texture;
 }
@@ -80,6 +78,7 @@ unsigned int FBO::CreateDepthBufferAttachment() {
 	glGenRenderbuffers(1, &depthBuffer);
 	glBindRenderbuffer(GL_RENDERBUFFER, depthBuffer);
 	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, screenSize.x, screenSize.y);
+	glBindRenderbuffer(GL_RENDERBUFFER, 0);
 	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthBuffer);
 	return depthBuffer;
 }
@@ -89,6 +88,7 @@ unsigned int FBO::CreateMultisampledDepthBufferAttachment() {
 	glGenRenderbuffers(1, &DepthBufferMultiSampled);
 	glBindRenderbuffer(GL_RENDERBUFFER, DepthBufferMultiSampled);
 	glRenderbufferStorageMultisample(GL_RENDERBUFFER, 4, GL_DEPTH24_STENCIL8, screenSize.x, screenSize.y);
+	glBindRenderbuffer(GL_RENDERBUFFER, 0);
 	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, DepthBufferMultiSampled);
 	return DepthBufferMultiSampled;
 }
@@ -98,11 +98,13 @@ unsigned int FBO::CreateMultisampledColorBufferAttachment() {
 	glGenRenderbuffers(1, &ColorBufferMultiSampled);
 	glBindRenderbuffer(GL_RENDERBUFFER, ColorBufferMultiSampled);
 	glRenderbufferStorageMultisample(GL_RENDERBUFFER, 4, GL_RGBA8, screenSize.x, screenSize.y);
+	glBindRenderbuffer(GL_RENDERBUFFER, 0);
 	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, ColorBufferMultiSampled);
 	return ColorBufferMultiSampled;
 }
 
 void FBO::ResolveToFBO(FBO* mul) {
+	//Here mul should be the framebuffer that the texture is attach to that is not multisampled
 	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mul->frameBuffer);
 	//glBindFramebuffer(GL_READ_FRAMEBUFFER, frameBuffer); 
 	glBlitFramebuffer(0, 0, screenSize.x, screenSize.y, 0, 0, screenSize.x, screenSize.y, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT, GL_NEAREST);
@@ -112,8 +114,7 @@ void FBO::ResolveToFBO(FBO* mul) {
 void FBO::ResolveToScreen() {	
 	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);					//this would be the same as unbinding the buffer
 	glBindFramebuffer(GL_READ_FRAMEBUFFER, frameBuffer); 
-	glBlitFramebuffer(0, 0, screenSize.x, screenSize.y, 0, 0, screenSize.x, screenSize.y, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-	
+	glBlitFramebuffer(0, 0, screenSize.x, screenSize.y, 0, 0, screenSize.x, screenSize.y, GL_COLOR_BUFFER_BIT, GL_NEAREST); 
 }
 
 void FBO::UnBindFrameBuffer() {

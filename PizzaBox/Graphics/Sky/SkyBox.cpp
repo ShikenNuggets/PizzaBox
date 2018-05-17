@@ -119,7 +119,7 @@ void SkyBox::Render(Camera* camera) {
 	
 
 	glBindVertexArray(skyboxVAO);
-	glActiveTexture(GL_TEXTURE0);
+	//glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_CUBE_MAP, file->TextureID());
 	glDrawArrays(GL_TRIANGLES, 0, 36);
 	glBindVertexArray(0);
