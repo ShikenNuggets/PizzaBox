@@ -117,8 +117,8 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
-	//Initialize the TimerSubsystems
-	if (Time::Initialize(60) == false) {
+	//Initialize the Time System
+	if(Time::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "Timer subsystems could not be initialized!");
 		return false;
 	}

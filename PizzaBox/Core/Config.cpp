@@ -48,6 +48,7 @@ void Config::SetDefaults(){
 	AddConfig("WindowX", 800);
 	AddConfig("WindowY", 600);
 	AddConfig("Fullscreen", false);
+	AddConfig("TargetFPS", 60);
 }
 
 void Config::ReadINI(){

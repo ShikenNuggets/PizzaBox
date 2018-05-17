@@ -1,5 +1,9 @@
 #include "Time.h"
 
+#include "SDL.h"
+
+#include "Config.h"
+
 using namespace PizzaBox;
 
 //Initialize static variables here
@@ -8,8 +12,8 @@ float Time::timeScale = 1.0f;
 unsigned int Time::prevTicks = 0;
 unsigned int Time::currTicks = 0;
 
-bool Time::Initialize(unsigned int fps = 0){
-	frameRate = fps;
+bool Time::Initialize(){
+	frameRate = Config::GetInt("TargetFPS");
 	return true;
 }
 
