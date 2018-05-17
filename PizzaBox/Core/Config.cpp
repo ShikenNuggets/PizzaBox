@@ -174,10 +174,10 @@ void Config::SetInt(std::string config_, int value_){
 void Config::SetBool(std::string config_, bool value_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
 	//Try to find a config with this name in the map
-	auto search = ints.find(config_);
+	auto search = bools.find(config_);
 
 	//This assertion will trigger if the config we're trying to set doesn't exist
-	_ASSERT(search != ints.end());
+	_ASSERT(search != bools.end());
 
 	//Set the value of this config
 	search->second.value = value_;
@@ -189,10 +189,10 @@ void Config::SetBool(std::string config_, bool value_){
 void Config::SetFloat(std::string config_, float value_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
 	//Try to find a config with this name in the map
-	auto search = ints.find(config_);
+	auto search = floats.find(config_);
 
 	//This assertion will trigger if the config we're trying to set doesn't exist
-	_ASSERT(search != ints.end());
+	_ASSERT(search != floats.end());
 
 	//Set the value of this config
 	search->second.value = value_;
