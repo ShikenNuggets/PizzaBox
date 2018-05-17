@@ -8,6 +8,7 @@
 #include "../Graphics/Camera.h"
 #include "../Core/GameManager.h"
 #include "Sky/SkyBox.h"
+#include "../Core/Config.h"
 
 using namespace PizzaBox;
 
@@ -18,12 +19,11 @@ HorizontalBlur* RenderEngine::horBlur = nullptr;
 VerticalBlur* RenderEngine::verBlur = nullptr;
 FBO* RenderEngine::fbo = nullptr;
 
-
-bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
-	screenSize = sc;
+bool RenderEngine::Initialize(){
+	screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
 
 	//Create and initialize a Window
-	window = new Window(GameManager::Name(), screenSize, false);
+	window = new Window(GameManager::Name(), screenSize, Config::GetBool("Fullscreen"));
 	if(window->Initialize() == false){
 		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
 		return false;
@@ -71,10 +71,6 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 	return true;
 }
 
-bool RenderEngine::Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_){
-	return Initialize(ScreenCoordinate(screenWidth_, screenHeight_));
-}
-
 void RenderEngine::Destroy(){
 	//I'm not sure if or how many of these disables are necessary
 	glDisable(GL_BLEND);
@@ -83,7 +79,7 @@ void RenderEngine::Destroy(){
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
 
-	if (fbo != nullptr) {
+	if(fbo != nullptr){
 		fbo->Destroy();
 		delete fbo;
 		fbo = nullptr;
@@ -94,12 +90,12 @@ void RenderEngine::Destroy(){
 		verBlur = nullptr;
 	}
 
-	if (horBlur != nullptr) {
+	if(horBlur != nullptr){
 		delete horBlur;
 		horBlur = nullptr;
 	}
 
-	if (window != nullptr) {
+	if(window != nullptr){
 		window->Destroy();
 		delete window;
 		window = nullptr;
@@ -107,7 +103,6 @@ void RenderEngine::Destroy(){
 }
 
 void RenderEngine::Render(){
-
 	ClearScreen();
 	 
 	fbo->Render();
@@ -167,6 +162,9 @@ void RenderEngine::OnResize(const int w_, const int h_){
 	for(Camera* cam : SceneManager::CurrentScene()->GetComponentsInScene<Camera>()){
 		cam->Reset();
 	}
+
+	Config::SetInt("WindowX", screenSize.x);
+	Config::SetInt("WindowY", screenSize.y);
 }
 
 bool RenderEngine::GetWindowFullscreen(){
@@ -175,6 +173,8 @@ bool RenderEngine::GetWindowFullscreen(){
 
 void RenderEngine::SetWindowFullscreen(bool fullscreen_){
 	window->SetFullscreen(fullscreen_);
+
+	Config::SetBool("Fullscreen", fullscreen_);
 }
 
 void RenderEngine::ClearScreen(){
@@ -184,4 +184,3 @@ void RenderEngine::ClearScreen(){
 void RenderEngine::SetClearColor(Color color){
 	glClearColor(color.r, color.g, color.b, color.a);
 }
-

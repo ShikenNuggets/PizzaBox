@@ -1,6 +1,7 @@
 #include "GameManager.h"
 
 #include "Time.h"
+#include "Config.h"
 
 using namespace PizzaBox;
 
@@ -68,14 +69,20 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
+	//Initialize the Configu system
+	if(Config::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "Config System could not be initialized!");
+		return false;
+	}
+
 	//Initialize the ResourceManager
 	if(ResourceManager::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "ResourceManager could not be initialized!");
 		return false;
 	}
 
-	//Initialize the RenderEngine (pass in width and height for the Window)
-	if(RenderEngine::Initialize(800, 600) == false){
+	//Initialize the RenderEngine
+	if(RenderEngine::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "RenderEngine could not be initialized!");
 		return false;
 	}
@@ -110,8 +117,8 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
-	//Initialize the TimerSubsystems
-	if (Time::Initialize(60) == false) {
+	//Initialize the Time System
+	if(Time::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "Timer subsystems could not be initialized!");
 		return false;
 	}
@@ -169,6 +176,7 @@ void GameManager::Destroy(){
 	FontEngine::Destroy();
 	RenderEngine::Destroy();
 	ResourceManager::Destroy();
+	Config::Destroy();
 	Debug::Destroy();
 
 	//The engine is no longer initialized, so we set this to false so that nobody can try to run the engine
