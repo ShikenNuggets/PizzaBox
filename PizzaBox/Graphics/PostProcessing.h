@@ -11,13 +11,13 @@ namespace PizzaBox {
 		static void Destroy();
 
 		static void DoPostProcessing(unsigned int texture);
+		static void CreateQuad();
 
 		static Shader* screenShader;
 	private:
 		static void Start();
 		static void End();
-		
-		
+		 
 		static std::string shadName;
 		static unsigned int quadVAO, quadVBO;
 		//Delete unwanted compiler generated constructors, destructors and assignment operators

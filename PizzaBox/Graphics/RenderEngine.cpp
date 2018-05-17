@@ -65,7 +65,6 @@ bool RenderEngine::Initialize(const ScreenCoordinate& sc) {
 	fbo = new FBO(screenSize);
 	fbo->frameBuffer		= fbo->CreateFrameBuffer();
 	fbo->ColorTexture		= fbo->CreateColorTextureAttachment();
-	//fbo->DepthBuffer		= fbo->CreateDepthBufferAttachment();
 	if (fbo->CheckFBOStatus() == false) {
 		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
 		return false;
@@ -182,12 +181,12 @@ void RenderEngine::OnResize(const int w_, const int h_){
 	screenSize = ScreenCoordinate(w_, h_);
 	window->SetWindowSize(w_, h_);
 
-	for(Camera* cam : SceneManager::CurrentScene()->GetComponentsInScene<Camera>()){
-		cam->Reset();
-	}
-
 	MSfbo->UpdateScreenSize(screenSize);
 	fbo->UpdateScreenSize(screenSize);
+
+	for(Camera* cam : SceneManager::CurrentScene()->GetComponentsInScene<Camera>()){
+		cam->Reset();
+	} 
 }
 
 bool RenderEngine::GetWindowFullscreen(){

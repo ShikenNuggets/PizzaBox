@@ -11,25 +11,7 @@ Shader* PostProcessing::screenShader = nullptr;
 std::string PostProcessing::shadName = "";
 
 void PostProcessing::Initialize(std::string shaderName) {
-	// vertex attributes for a quad that fills the entire screen in Normalized Device Coordinates.
-	float quadVertices[] = {
-	  // positions      // texCoords
-		-1.0f,  1.0f,	  0.0f, 1.0f,
-		-1.0f, -1.0f,	  0.0f, 0.0f,
-		 1.0f, -1.0f,	  1.0f, 0.0f, 
-		-1.0f,  1.0f,     0.0f, 1.0f,
-		 1.0f, -1.0f,     1.0f, 0.0f,
-		 1.0f,  1.0f,     1.0f, 1.0f };
-	
-	glGenVertexArrays(1, &quadVAO);
-	glGenBuffers(1, &quadVBO);
-	glBindVertexArray(quadVAO);
-	glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), &quadVertices, GL_STATIC_DRAW);
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(1);
-	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+	CreateQuad();
 	 
 	shadName = shaderName;
 	screenShader = ResourceManager::LoadResource<Shader>(shadName);
@@ -41,12 +23,6 @@ void PostProcessing::Initialize(std::string shaderName) {
 }
 
 void PostProcessing::Destroy() {
-	ResourceManager::UnloadResource(shadName);
-	if (screenShader != nullptr) {
-		screenShader->Unload();
-		delete screenShader;
-		screenShader = nullptr;
-	}
 	glDeleteVertexArrays(1, &quadVAO);
 	glDeleteBuffers(1, &quadVBO);
 } 
@@ -74,3 +50,24 @@ void PostProcessing::End() {
 	glBindVertexArray(0);
 }
 
+void PostProcessing::CreateQuad() {
+	// vertex attributes for a quad that fills the entire screen in Normalized Device Coordinates.
+	float quadVertices[] = {
+		// positions      // texCoords
+		-1.0f,  1.0f,	  0.0f, 1.0f,
+		-1.0f, -1.0f,	  0.0f, 0.0f,
+		1.0f, -1.0f,	  1.0f, 0.0f,
+		-1.0f,  1.0f,     0.0f, 1.0f,
+		1.0f, -1.0f,     1.0f, 0.0f,
+		1.0f,  1.0f,     1.0f, 1.0f };
+
+	glGenVertexArrays(1, &quadVAO);
+	glGenBuffers(1, &quadVBO);
+	glBindVertexArray(quadVAO);
+	glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), &quadVertices, GL_STATIC_DRAW);
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+}
