@@ -81,8 +81,8 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
-	//Initialize the RenderEngine (pass in width and height for the Window)
-	if(RenderEngine::Initialize(800, 600) == false){
+	//Initialize the RenderEngine
+	if(RenderEngine::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "RenderEngine could not be initialized!");
 		return false;
 	}

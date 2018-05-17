@@ -10,8 +10,7 @@
 namespace PizzaBox{ 
 	class RenderEngine{
 	public:
-		static bool Initialize(const ScreenCoordinate& sc);
-		static bool Initialize(const unsigned int screenWidth_, const unsigned int screenHeight_);
+		static bool Initialize();
 		static void Destroy();
 
 		static void Render();
