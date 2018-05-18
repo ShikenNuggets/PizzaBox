@@ -120,11 +120,7 @@ void FBO::ResolveToScreen() {
 void FBO::UnBindFrameBuffer() {
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
-
-void FBO::UpdateScreenSize(const ScreenCoordinate& sc) {
-	screenSize = sc;
-}
-
+ 
 unsigned int FBO::GetColorTexture() {
 	return ColorTexture;
 }

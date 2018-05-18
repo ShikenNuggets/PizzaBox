@@ -33,9 +33,7 @@ namespace PizzaBox {
 		void ResolveToFBO(FBO* mul);
 		void ResolveToScreen();
 		void UnBindFrameBuffer();
-
-		void UpdateScreenSize(const ScreenCoordinate& sc);
-
+		  
 		unsigned int GetColorTexture();
 		unsigned int GetDepthTexture();
 

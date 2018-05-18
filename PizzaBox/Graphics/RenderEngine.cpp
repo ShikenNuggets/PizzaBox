@@ -181,8 +181,32 @@ void RenderEngine::OnResize(const int w_, const int h_){
 	screenSize = ScreenCoordinate(w_, h_);
 	window->SetWindowSize(w_, h_);
 
-	MSfbo->UpdateScreenSize(screenSize);
-	fbo->UpdateScreenSize(screenSize);
+	if (MSfbo != nullptr) {
+		MSfbo->Destroy();
+		delete MSfbo;
+		MSfbo = nullptr;
+	}
+	MSfbo = new FBO(screenSize);
+	MSfbo->frameBuffer = MSfbo->CreateFrameBuffer();
+	MSfbo->ColorTexture = MSfbo->CreateMultisampledColorTextureAttachment();
+	MSfbo->DepthBuffer = MSfbo->CreateMultisampledDepthBufferAttachment();
+	if (MSfbo->CheckFBOStatus() == false) {
+		Debug::LogError("Multi sampling FBO could not be initialized!", __FILE__, __LINE__);
+	}
+	MSfbo->UnBindFrameBuffer();
+
+	if (fbo != nullptr) {
+		fbo->Destroy();
+		delete fbo;
+		fbo = nullptr;
+	} 
+	fbo = new FBO(screenSize);
+	fbo->frameBuffer = fbo->CreateFrameBuffer();
+	fbo->ColorTexture = fbo->CreateColorTextureAttachment();
+	if (fbo->CheckFBOStatus() == false) {
+		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
+	}
+	fbo->UnBindFrameBuffer();
 
 	for(Camera* cam : SceneManager::CurrentScene()->GetComponentsInScene<Camera>()){
 		cam->Reset();
