@@ -189,6 +189,9 @@
     <ClCompile Include="Graphics\FBO.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+	<ClCompile Include="Core\Config.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Graphics\PostProcessing.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -387,6 +390,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\FBO.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+	<ClInclude Include="Core\Config.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\PostProcessing.h">

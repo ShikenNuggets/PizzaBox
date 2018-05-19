@@ -19,13 +19,13 @@ namespace PizzaBox{
 		static inline float Pow(float base, int exponent) {
 			float number = base;
 			if (exponent < 0) {
-				for (int i = 1; i < exponent; i++) {
-					number /= number;
+				for (int i = 0; i >= exponent; i--) {
+					number /= base;
 				}
 			}
 			else if (exponent > 0) {
 				for (int i = 1; i < exponent; i++) {
-					number *= number;
+					number *= base;
 				}
 			}
 			else {

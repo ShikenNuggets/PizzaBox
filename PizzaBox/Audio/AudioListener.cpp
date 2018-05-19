@@ -48,7 +48,7 @@ FMOD_VECTOR AudioListener::Forward(){
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
 	//Convert the forward vector to an FMOD vector so that FMOD can use it
-	return gameObject->GetTransform()->GetForward().ConvertToFMOD();
+	return (-gameObject->GetTransform()->GetForward()).ConvertToFMOD();
 }
 
 FMOD_VECTOR AudioListener::Up(){

@@ -131,15 +131,23 @@ Matrix2 Matrix2::Transpose(const Matrix2& m_){
 }
 
 Matrix2 Matrix2::Inverse() const{
-	return Matrix2(	m[3], -m[1],
-					-m[2], m[0]);
+	float det = m[0] * m[3] - m[2] * m[1];
+	if(Math::NearZero(det)){
+		Debug::LogWarning("Determinant was zero or near zero! Returning identity matrix!");
+		return Matrix2::Identity();
+	}
+
+	float invdet = 1.0f / det;
+
+	return Matrix2(	m[3] * invdet, -m[1] * invdet,
+		-m[2] * invdet, m[0] * invdet);
 }
 
 Matrix2 Matrix2::Inverse(const Matrix2& m_){
 	return m_.Inverse();
 }
 
-Matrix3 Matrix2::ToMatrix3() {
+Matrix3 Matrix2::ToMatrix3() const{
 	Matrix3 m_;
 	m_.Identity();
 
@@ -151,7 +159,11 @@ Matrix3 Matrix2::ToMatrix3() {
 	return m_;
 }
 
-Matrix4 Matrix2::ToMatrix4() {
+Matrix3 Matrix2::ToMatrix3(const Matrix2& m_){
+	return m_.ToMatrix3();
+}
+
+Matrix4 Matrix2::ToMatrix4() const{
 	Matrix4 m_;
 	m_.Identity();
 
@@ -163,7 +175,11 @@ Matrix4 Matrix2::ToMatrix4() {
 	return m_;
 }
 
-std::string Matrix2::ToString() {
+Matrix4 Matrix2::ToMatrix4(const Matrix2& m_){
+	return m_.ToMatrix4();
+}
+
+std::string Matrix2::ToString() const{
 	std::string mString;
 
 	mString =	std::to_string(m[0]) + ", " + std::to_string(m[2]) + ",\n" +

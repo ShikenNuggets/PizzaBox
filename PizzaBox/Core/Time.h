@@ -1,11 +1,10 @@
-#ifndef TIMER_SUBSYSTEMS_H
-#define TIMER_SUBSYSTEMS_H
+#ifndef TIME_H
+#define TIME_H
 
-#include "SDL.h"
-namespace PizzaBox {
-	class Time {
+namespace PizzaBox{
+	class Time{
 	public:
-		static bool Initialize(const unsigned int fps);
+		static bool Initialize();
 		static void Destroy();
 
 		static void Start();
@@ -15,6 +14,8 @@ namespace PizzaBox {
 		static void Delay();
 		static void SetFrameRate(const unsigned int fps);
 		static void SetTimeScale(const float scale);
+
+		static float TimeSinceStartup();
 
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		Time() = delete;
@@ -27,10 +28,12 @@ namespace PizzaBox {
 	private:
 		static unsigned int frameRate;
 		static float timeScale;
+		static unsigned int startTime;
 		static unsigned int prevTicks;
 		static unsigned int currTicks;
 
 		static unsigned int GetSleepTime();
 	};
 }
-#endif //!TIMER_SUBSYSTEMS_H
+
+#endif //!TIME_H
