@@ -10,16 +10,18 @@ unsigned int PostProcessing::quadVBO = 0;
 Shader* PostProcessing::screenShader = nullptr;
 std::string PostProcessing::shadName = "";
 
-void PostProcessing::Initialize(std::string shaderName) {
+bool PostProcessing::Initialize(std::string shaderName) {
 	CreateQuad();
 	 
 	shadName = shaderName;
 	screenShader = ResourceManager::LoadResource<Shader>(shadName);
 	if (screenShader == nullptr) {
 		Debug::LogError("Screen Shader did not load");
+		return false;
 	}
 	screenShader->Use();
 	screenShader->BindInt("screenTexture", 0);
+	return true;
 }
 
 void PostProcessing::Destroy() {
@@ -32,8 +34,8 @@ void PostProcessing::DoPostProcessing(unsigned int texture) {
 	Start();
 
 	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, texture);
-	glDrawArrays(GL_TRIANGLES, 0, 6);
+	glBindTexture(GL_TEXTURE_2D, texture); 
+	glDrawArrays(GL_TRIANGLES, 0, 6);				//glDrawArrays(mode, first, vertex count);
 
 	End();
 } 
