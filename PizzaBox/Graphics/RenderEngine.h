@@ -2,9 +2,7 @@
 #define RENDER_ENGINE_H
 
 #include "../Core/Window.h"
-#include "Color.h"
-#include "Gaussian Blur/HorizontalBlur.h"
-#include "Gaussian Blur/VerticalBlur.h"
+#include "Color.h" 
 #include "FBO.h"
 
 namespace PizzaBox{ 
@@ -29,15 +27,13 @@ namespace PizzaBox{
 		~RenderEngine() = delete;
 
 		static Window* window;
-		static ScreenCoordinate screenSize;
+		static ScreenCoordinate screenSize; 
 
 		static void ClearScreen();
 		static void SetClearColor(Color color);
-
-		static HorizontalBlur* horBlur;
-		static VerticalBlur* verBlur;
-
-		static FBO* fbo;
+		 
+		static FBO* MSfbo;	//Multisampling FBO
+		static FBO* fbo;	//Post-Processing FBO
 	};
 }
 

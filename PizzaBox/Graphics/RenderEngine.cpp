@@ -9,15 +9,15 @@
 #include "../Core/GameManager.h"
 #include "Sky/SkyBox.h"
 #include "../Core/Config.h"
+#include "PostProcessing.h"
 
 using namespace PizzaBox;
 
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
-ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600);
-HorizontalBlur* RenderEngine::horBlur = nullptr;
-VerticalBlur* RenderEngine::verBlur = nullptr;
-FBO* RenderEngine::fbo = nullptr;
+ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600); 
+FBO* RenderEngine::MSfbo = nullptr;
+FBO* RenderEngine::fbo = nullptr; 
 
 bool RenderEngine::Initialize(){
 	screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
@@ -29,26 +29,17 @@ bool RenderEngine::Initialize(){
 		return false;
 	}
 
-	fbo = new FBO();
-	if(fbo->Initialize(screenSize) == false){
-		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
-		return false;
-	}
-	
-	verBlur = new VerticalBlur(screenSize);
-	horBlur = new HorizontalBlur(screenSize);
-
-	#ifdef _DEBUG
-	if(glDebugMessageCallback){
+#ifdef _DEBUG
+	if (glDebugMessageCallback) {
 		//Setup our debug callback if debug messages are available
 		glEnable(GL_DEBUG_OUTPUT);
 		glDebugMessageCallback((GLDEBUGPROC)Debug::GLDebugCallback, nullptr);
 		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, true);
 		Debug::Log("Registered OpenGL Debug Callback function", __FILE__, __LINE__);
-	}else{
+	} else {
 		Debug::LogWarning("Could not setup OpenGL Debug Callback");
 	}
-	#endif //_DEBUG
+#endif //_DEBUG
 
 	//Set OpenGL stuff
 	glFrontFace(GL_CCW);
@@ -57,17 +48,38 @@ bool RenderEngine::Initialize(){
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_DEPTH_CLAMP);
 	glEnable(GL_TEXTURE_2D);
-	
+	glEnable(GL_MULTISAMPLE);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	MSfbo = new FBO(screenSize);
+	MSfbo->frameBuffer		= MSfbo->CreateFrameBuffer();
+	MSfbo->ColorTexture		= MSfbo->CreateMultisampledColorTextureAttachment();
+	MSfbo->DepthBuffer		= MSfbo->CreateMultisampledDepthBufferAttachment();
+	if (MSfbo->CheckFBOStatus() == false) {
+		Debug::LogError("Multi sampling FBO could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+	MSfbo->UnBindFrameBuffer();
+	//post FBO
+	fbo = new FBO(screenSize);
+	fbo->frameBuffer		= fbo->CreateFrameBuffer();
+	fbo->ColorTexture		= fbo->CreateColorTextureAttachment();
+	if (fbo->CheckFBOStatus() == false) {
+		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+	fbo->UnBindFrameBuffer();
+
+	ResourceManager::AddResource("ScreenShader", new Shader("Resources/Shaders/ScreenShaderVert.glsl", "Resources/Shaders/ScreenShaderFrag.glsl", 2, 0, "position", 1, "vTexture"));
+	PostProcessing::Initialize("ScreenShader");
 
 	SetClearColor(Color::Black);
 
 	//Set the clear color to dark gray if we're in the Debug configuration
 #ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
-#endif //_DEBUG
-
+#endif //_DEBUG 
 	return true;
 }
 
@@ -78,6 +90,13 @@ void RenderEngine::Destroy(){
 	glDisable(GL_DEPTH_CLAMP);
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
+	glDisable(GL_MULTISAMPLE);
+
+	if (MSfbo != nullptr) {
+		MSfbo->Destroy();
+		delete MSfbo;
+		MSfbo = nullptr;
+	} 
 
 	if(fbo != nullptr){
 		fbo->Destroy();
@@ -85,15 +104,7 @@ void RenderEngine::Destroy(){
 		fbo = nullptr;
 	}
 
-	if(verBlur != nullptr){
-		delete verBlur;
-		verBlur = nullptr;
-	}
-
-	if(horBlur != nullptr){
-		delete horBlur;
-		horBlur = nullptr;
-	}
+	PostProcessing::Destroy();
 
 	if(window != nullptr){
 		window->Destroy();
@@ -102,10 +113,12 @@ void RenderEngine::Destroy(){
 	}
 }
 
-void RenderEngine::Render(){
+void RenderEngine::Render(){  
 	ClearScreen();
-	 
-	fbo->Render();
+
+	MSfbo->BindMultiSampledBuffer();
+
+	ClearScreen();
 
 	//Get all cameras and renderable components in the scene
 	std::vector<Camera*> cameras = SceneManager::CurrentScene()->GetComponentsInScene<Camera>();
@@ -117,11 +130,11 @@ void RenderEngine::Render(){
 	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
 	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
 	trList.erase(std::remove_if(trList.begin(), trList.end(), [](const TextRender* tr){ return !tr->GetEnable(); }), trList.end());
-
+	 
 	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
 		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height));
-
+		
 		//Render the sky background if there is one
 		if(sky != nullptr){
 			sky->Render(cam);
@@ -130,25 +143,30 @@ void RenderEngine::Render(){
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){
 			mr->Render(cam);
-		}
-
+		} 
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera
+
 		glClear(GL_DEPTH_BUFFER_BIT);
 		//Loop through all TextRender components in the scene and render them if they're enabled
 		for(TextRender* tr : trList){
 			tr->Render(cam);
 		}
-	}
+		
+	} 
+	MSfbo->ResolveToFBO(fbo);
 	
-	//verBlur->Update(fbo->GetColorTexture());
-	//fbo->SetTexture(verBlur->GetTexture());
+	glClear(GL_COLOR_BUFFER_BIT);
 
-	//horBlur->Update(fbo->GetColorTexture());
-	//fbo->SetTexture(horBlur->GetTexture());
+	PostProcessing::DoPostProcessing(fbo->GetColorTexture());
+
+	//print out the id of the frame buffer being used
+	/*GLint result;
+	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &result);
+	std::cout << "FrameBuffer being used: " << result << std::endl;*/
 
 	//Update the window to show the new rendered frame
-	window->UpdateWindow();
+	window->UpdateWindow(); 
 }
 
 ScreenCoordinate RenderEngine::ScreenSize(){
@@ -158,6 +176,33 @@ ScreenCoordinate RenderEngine::ScreenSize(){
 void RenderEngine::OnResize(const int w_, const int h_){
 	screenSize = ScreenCoordinate(w_, h_);
 	window->SetWindowSize(w_, h_);
+
+	if (MSfbo != nullptr) {
+		MSfbo->Destroy();
+		delete MSfbo;
+		MSfbo = nullptr;
+	}
+	MSfbo = new FBO(screenSize);
+	MSfbo->frameBuffer = MSfbo->CreateFrameBuffer();
+	MSfbo->ColorTexture = MSfbo->CreateMultisampledColorTextureAttachment();
+	MSfbo->DepthBuffer = MSfbo->CreateMultisampledDepthBufferAttachment();
+	if (MSfbo->CheckFBOStatus() == false) {
+		Debug::LogError("Multi sampling FBO could not be initialized!", __FILE__, __LINE__);
+	}
+	MSfbo->UnBindFrameBuffer();
+
+	if (fbo != nullptr) {
+		fbo->Destroy();
+		delete fbo;
+		fbo = nullptr;
+	} 
+	fbo = new FBO(screenSize);
+	fbo->frameBuffer = fbo->CreateFrameBuffer();
+	fbo->ColorTexture = fbo->CreateColorTextureAttachment();
+	if (fbo->CheckFBOStatus() == false) {
+		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
+	}
+	fbo->UnBindFrameBuffer();
 
 	for(Camera* cam : SceneManager::CurrentScene()->GetComponentsInScene<Camera>()){
 		cam->Reset();

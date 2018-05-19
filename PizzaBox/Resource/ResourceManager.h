@@ -2,7 +2,7 @@
 #define RESOURCE_MANAGER_H
 
 #include <map>
-
+#include"../Tools/Debug.h"
 #include "Resource.h"
 
 namespace PizzaBox{
