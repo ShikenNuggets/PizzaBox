@@ -8,11 +8,18 @@ using namespace PizzaBox;
 unsigned int PostProcessing::quadVAO = 0;
 unsigned int PostProcessing::quadVBO = 0;
 Shader* PostProcessing::screenShader = nullptr;
+HorizontalBlur*	PostProcessing::hor = nullptr;
+VerticalBlur*	PostProcessing::ver = nullptr;
 std::string PostProcessing::shadName = "";
 
 bool PostProcessing::Initialize(std::string shaderName) {
 	CreateQuad();
-	 
+
+	hor = new HorizontalBlur();
+	hor->Initialize();
+	ver = new VerticalBlur();
+	ver->Initialize();
+
 	shadName = shaderName;
 	screenShader = ResourceManager::LoadResource<Shader>(shadName);
 	if (screenShader == nullptr) {
@@ -21,6 +28,8 @@ bool PostProcessing::Initialize(std::string shaderName) {
 	}
 	screenShader->Use();
 	screenShader->BindInt("screenTexture", 0);
+
+
 	return true;
 }
 
@@ -33,8 +42,12 @@ void PostProcessing::DoPostProcessing(unsigned int texture) {
 	screenShader->Use(); 
 	Start();
 
-	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, texture); 
+	//hor->Update(texture);
+
+	ver->Update(texture);
+
+
+	screenShader->BindTexture(GL_TEXTURE0, texture);
 	glDrawArrays(GL_TRIANGLES, 0, 6);				//glDrawArrays(mode, first, vertex count);
 
 	End();

@@ -2,6 +2,8 @@
 #define POST_PROCESSING_H
  
 #include "Shader.h"
+#include "Gaussian Blur\VerticalBlur.h"
+#include "Gaussian Blur\HorizontalBlur.h"
 
 namespace PizzaBox {
 	class PostProcessing {
@@ -14,10 +16,13 @@ namespace PizzaBox {
 		static Shader* screenShader;
 		static std::string shadName;
 		static unsigned int quadVAO, quadVBO;
+		static HorizontalBlur*	hor;
+		static VerticalBlur*	ver;
 
 		static void Start();
 		static void End(); 
 		static void CreateQuad();
+
 		 
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		PostProcessing() = delete;

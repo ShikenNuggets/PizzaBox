@@ -7,13 +7,14 @@
 namespace PizzaBox {
 	class HorizontalBlur {
 	public:
-		HorizontalBlur(ScreenCoordinate& sc);
+		HorizontalBlur();
 		~HorizontalBlur();
 
-		void Update(int texture);
+		bool Initialize();
+
+		void Update(unsigned int texture); 
 	private:
-		Shader *horizontalShader;
-		FBO* horizontalfbo;
+		Shader *horizontalShader; 
 	};
 }
 #endif //!HORIZONTAL_BLUR_H
