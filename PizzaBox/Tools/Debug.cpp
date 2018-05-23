@@ -46,7 +46,7 @@ void Debug::WriteLogFile(const std::string& message, const std::string file, con
 #ifdef _DEBUG
 	std::string newMessage = message;
 	newMessage.append("\t\t\t || File:  " + file);
-	newMessage.append(", Line: " + line);
+	newMessage.append(", Line: " + std::to_string(line));
 
 	WriteLogFile(newMessage);
 #endif
