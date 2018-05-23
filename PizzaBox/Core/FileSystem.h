@@ -1,0 +1,24 @@
+#ifndef FILE_SYSTEM_H
+#define FILE_SYSTEM_H
+
+#include <vector>
+#include <string>
+
+namespace PizzaBox{
+	class FileSystem{
+	public:
+		enum class WriteType{
+			append,
+			clear,
+			overwrite
+		};
+
+		static bool Initialize();
+		static void Destroy();
+
+		static std::vector<std::string> ReadFile(std::string file_);
+		static void WriteToFile(std::string file_, std::string content_, WriteType type_ = WriteType::append);
+	};
+}
+
+#endif FILE_SYSTEM_H
