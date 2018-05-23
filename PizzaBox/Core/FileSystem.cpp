@@ -39,10 +39,10 @@ void FileSystem::WriteToFile(std::string file_, std::string content_, WriteType 
 
 	switch(type_){
 		case PizzaBox::FileSystem::WriteType::append:
-			filestream.open(file_, std::ios::out, std::ios::app);
+			filestream.open(file_, std::ios::out | std::ios_base::app);
 			break;
 		case PizzaBox::FileSystem::WriteType::clear:
-			filestream.open(file_, std::ios::out, std::ios::trunc);
+			filestream.open(file_, std::ios::out | std::ios_base::trunc);
 			break;
 		case PizzaBox::FileSystem::WriteType::overwrite:
 			filestream.open(file_, std::ios::out);
@@ -87,10 +87,10 @@ void FileSystem::WriteRecords(std::string file_, std::map<std::string, std::stri
 
 	switch(type_){
 		case PizzaBox::FileSystem::WriteType::append:
-			filestream.open(file_, std::ios::out, std::ios::app);
+			filestream.open(file_, std::ios::out | std::ios::app);
 			break;
 		case PizzaBox::FileSystem::WriteType::clear:
-			filestream.open(file_, std::ios::out, std::ios::trunc);
+			filestream.open(file_, std::ios::out | std::ios::trunc);
 			break;
 		case PizzaBox::FileSystem::WriteType::overwrite:
 			filestream.open(file_, std::ios::out);
@@ -105,7 +105,7 @@ void FileSystem::WriteRecords(std::string file_, std::map<std::string, std::stri
 	}
 
 	for(const auto& value : records_){
-		filestream << value.second;
+		filestream << value.first << "=" << value.second << std::endl;
 	}
 
 	filestream.close();

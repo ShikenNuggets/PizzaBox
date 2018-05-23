@@ -3,6 +3,8 @@
 #include <fstream>
 #include <SDL.h>
 
+#include "../Core/FileSystem.h"
+
 using namespace PizzaBox;
 
 std::map<const std::string, Profiler*> Debug::profilers = std::map<const std::string, Profiler*>();
@@ -10,16 +12,7 @@ const HANDLE Debug::hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 
 bool Debug::Initialize(){
 #ifdef _DEBUG
-	std::ofstream logFile;
-	logFile.open("log.txt");
-
-	if(logFile.is_open()){
-		logFile << "PizzaBox Engine - Log" << std::endl << std::endl;
-	}else{
-		std::cout << "Warning: Log file could not be opened. Logs may not be outputted to it correctly." << std::endl;
-	}
-
-	logFile.close();
+	FileSystem::WriteToFile("log.txt", "PizzaBox Engine - Log\n", FileSystem::WriteType::clear);
 #endif //_DEBUG
 
 	return true;
@@ -61,14 +54,7 @@ void Debug::WriteLogFile(const std::string& message, const std::string file, con
 
 void Debug::WriteLogFile(const std::string& message){
 #ifdef _DEBUG
-	std::ofstream logFile;
-	logFile.open("log.txt", std::ofstream::app);
-
-	if(logFile.is_open()){
-		logFile << message << std::endl;
-	}
-
-	logFile.close();
+	FileSystem::WriteToFile("log.txt", message + "\n", FileSystem::WriteType::append);
 #endif
 }
 

@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "../Tools/Debug.h"
+#include "FileSystem.h"
 
 using namespace PizzaBox;
 
@@ -52,66 +53,41 @@ void Config::SetDefaults(){
 }
 
 void Config::ReadINI(){
-	//Open the file for reading only
-	std::fstream configFile;
-	configFile.open("config.ini", std::ios::in);
-
-	if(!configFile.is_open()){
-		//This will happen if we can't read the file
-		Debug::LogError("Could not open config.ini file for reading! Configuration changes will not loaded!", __FILE__, __LINE__);
-		return;
-	}
-
-	std::string line;
-	while(std::getline(configFile, line)){
-		//Use '=' as a delimeter to get the key and the value from this line
-		std::string key = line.substr(0, line.find('='));
-		std::string value = line.substr(line.find('=') + 1, line.back());
-
+	std::map<std::string, std::string> records = FileSystem::ReadRecords("config.ini");
+	for(const auto& value : records){
 		//If we find the key in ints then convert the value we found to an int and set it
-		if(ints.find(key) != ints.end()){
-			ints.find(key)->second.value = stoi(value);
+		if(ints.find(value.first) != ints.end()){
+			ints.find(value.first)->second.value = stoi(value.second);
 		}
 
 		//If we find the key in bools then convert the value we found to an int and set it
-		if(bools.find(key) != bools.end()){
-			bools.find(key)->second.value = stoi(value);
+		if(bools.find(value.first) != bools.end()){
+			bools.find(value.first)->second.value = stoi(value.second);
 		}
 
 		//If we find the key in floats then convert the value we found to an int and set it
-		if(floats.find(key) != floats.end()){
-			floats.find(key)->second.value = stof(value);
+		if(floats.find(value.first) != floats.end()){
+			floats.find(value.first)->second.value = stof(value.second);
 		}
 	}
-
-	//Close the file when we're done
-	configFile.close();
 }
 
 void Config::WriteINI(){
-	//Open the file for writing
-	std::fstream configFile;
-	configFile.open("config.ini", std::ios::out);
-
-	if(!configFile.is_open()){
-		//This will happen if we can't open the INI file
-		Debug::LogError("Could not open config.ini for writing!", __FILE__, __LINE__);
-		return;
-	}
+	std::map<std::string, std::string> records;
 
 	for(auto const& i : ints){
-		configFile << i.first << '=' << i.second.value << std::endl;
+		records.insert(std::make_pair(i.first, std::to_string(i.second.value)));
 	}
 
 	for(auto const& b : bools){
-		configFile << b.first << '=' << b.second.value << std::endl;
+		records.insert(std::make_pair(b.first, std::to_string(b.second.value)));
 	}
 
 	for(auto const& f : floats){
-		configFile << f.first << '=' << f.second.value << std::endl;
+		records.insert(std::make_pair(f.first, std::to_string(f.second.value)));
 	}
 
-	configFile.close();
+	FileSystem::WriteRecords("config.ini", records, FileSystem::WriteType::clear);
 }
 
 int Config::GetInt(std::string config_){
