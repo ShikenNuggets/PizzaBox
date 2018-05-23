@@ -53,7 +53,8 @@ void Config::SetDefaults(){
 }
 
 void Config::ReadINI(){
-	std::map<std::string, std::string> records = FileSystem::ReadRecords("config.ini");
+	std::map<std::string, std::string> records;
+	FileSystem::ReadRecords("config.ini", records);
 	for(const auto& value : records){
 		//If we find the key in ints then convert the value we found to an int and set it
 		if(ints.find(value.first) != ints.end()){
