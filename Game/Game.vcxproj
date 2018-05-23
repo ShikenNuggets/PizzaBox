@@ -73,21 +73,25 @@
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
     <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.5\lib\x86;$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86;$(SolutionDir)SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)SDK\freetype\win32;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
     <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.5\lib\x86;$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86;$(SolutionDir)SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)SDK\freetype\win32;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
     <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.5\lib\x64;$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64;$(SolutionDir)SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)SDK\freetype\win64;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
     <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.5\lib\x64;$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64;$(SolutionDir)SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)SDK\freetype\win64;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -99,7 +103,7 @@
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
-      <AdditionalDependencies>$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform)\PizzaBox.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;freetype271.lib;freetype271MT.lib;fmodL_vc.lib;fmodstudioL_vc.lib;PizzaBox.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
@@ -130,7 +134,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
-      <AdditionalDependencies>$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform)\PizzaBox.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;freetype271.lib;freetype271MT.lib;fmodL64_vc.lib;fmodstudioL64_vc.lib;PizzaBox.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
@@ -165,7 +169,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <SubSystem>Windows</SubSystem>
-      <AdditionalDependencies>$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform)\PizzaBox.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;freetype271.lib;freetype271MT.lib;fmod_vc.lib;fmodstudio_vc.lib;PizzaBox.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
@@ -200,7 +204,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <SubSystem>Windows</SubSystem>
-      <AdditionalDependencies>$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform)\PizzaBox.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2test.lib;SDL2_image.lib;glew32.lib;glew32s.lib;opengl32.lib;freetype271.lib;freetype271MT.lib;fmod64_vc.lib;fmodstudio64_vc.lib;PizzaBox.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
