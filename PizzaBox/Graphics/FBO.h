@@ -15,8 +15,7 @@ namespace PizzaBox {
 
 		void Destroy();
 
-		void Render();
-		void BindMultiSampledBuffer();
+		void BindFrameBuffer(); 
 
 		//Create the FBO
 		unsigned int CreateFrameBuffer();

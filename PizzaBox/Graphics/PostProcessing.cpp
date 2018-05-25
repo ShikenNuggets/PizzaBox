@@ -9,16 +9,19 @@ unsigned int PostProcessing::quadVAO = 0;
 unsigned int PostProcessing::quadVBO = 0;
 Shader* PostProcessing::screenShader = nullptr;
 HorizontalBlur*	PostProcessing::hor = nullptr;
-VerticalBlur*	PostProcessing::ver = nullptr;
+VerticalBlur*	PostProcessing::ver = nullptr; 
 std::string PostProcessing::shadName = "";
 
 bool PostProcessing::Initialize(std::string shaderName) {
 	CreateQuad();
 
-	hor = new HorizontalBlur();
+	ResourceManager::AddResource("VerticalShader", new Shader("Resources/Shaders/VerticalBlurVert.glsl", "Resources/Shaders/blurFrag.glsl", 1, 0, "position"));
+	ResourceManager::AddResource("HorizontalShader", new Shader("Resources/Shaders/horizontalBlurVert.glsl", "Resources/Shaders/blurFrag.glsl", 1, 0, "position"));
+
+	hor = new HorizontalBlur("HorizontalShader");
 	hor->Initialize();
-	ver = new VerticalBlur();
-	ver->Initialize();
+	ver = new VerticalBlur("VerticalShader");
+	ver->Initialize(); 
 
 	shadName = shaderName;
 	screenShader = ResourceManager::LoadResource<Shader>(shadName);
@@ -38,18 +41,14 @@ void PostProcessing::Destroy() {
 	glDeleteBuffers(1, &quadVBO);
 } 
 
-void PostProcessing::DoPostProcessing(unsigned int texture) {
-	screenShader->Use(); 
+void PostProcessing::DoPostProcessing(unsigned int texture) { 
 	Start();
-
-	//hor->Update(texture);
-
-	ver->Update(texture);
-
-
-	screenShader->BindTexture(GL_TEXTURE0, texture);
-	glDrawArrays(GL_TRIANGLES, 0, 6);				//glDrawArrays(mode, first, vertex count);
-
+	
+	hor->Update(texture, 2); 
+	ver->Update(hor->GetTexture(), 2);
+	screenShader->BindTexture(GL_TEXTURE0, ver->GetTexture());
+	//screenShader->BindTexture(GL_TEXTURE0, texture);
+	 
 	End();
 } 
 
@@ -57,9 +56,12 @@ void PostProcessing::Start() {
 	glBindVertexArray(quadVAO);
 	glEnableVertexAttribArray(0);
 	glDisable(GL_DEPTH_TEST);
+	screenShader->Use();
 }
 
 void PostProcessing::End() {
+	glDrawArrays(GL_TRIANGLES, 0, 6);				//glDrawArrays(mode, first, vertex count);
+	//glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 	glEnable(GL_DEPTH_TEST);
 	glDisableVertexAttribArray(0);
 	glBindVertexArray(0);

@@ -19,15 +19,10 @@ void FBO::Destroy() {
 	glDeleteRenderbuffers(1, &ColorBuffer);
 }
 
-void FBO::Render() {
-	glBindTexture(GL_TEXTURE_2D, 0);
-	glBindFramebuffer(GL_FRAMEBUFFER, frameBuffer); 
-	glBindTexture(GL_TEXTURE_2D, ColorTexture); 
+void FBO::BindFrameBuffer() {
+	glBindFramebuffer(GL_FRAMEBUFFER, frameBuffer);  
 }
-
-void FBO::BindMultiSampledBuffer() {
-	glBindFramebuffer(GL_FRAMEBUFFER, frameBuffer);
-}
+ 
 
 unsigned int FBO::CreateFrameBuffer()  {
 	unsigned int frameBufferz;

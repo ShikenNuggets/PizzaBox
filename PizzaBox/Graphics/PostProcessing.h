@@ -17,7 +17,7 @@ namespace PizzaBox {
 		static std::string shadName;
 		static unsigned int quadVAO, quadVBO;
 		static HorizontalBlur*	hor;
-		static VerticalBlur*	ver;
+		static VerticalBlur*	ver; 
 
 		static void Start();
 		static void End(); 

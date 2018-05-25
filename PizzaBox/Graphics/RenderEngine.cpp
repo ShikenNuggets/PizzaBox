@@ -116,7 +116,7 @@ void RenderEngine::Destroy(){
 void RenderEngine::Render(){  
 	ClearScreen();
 
-	MSfbo->BindMultiSampledBuffer();
+	MSfbo->BindFrameBuffer();
 
 	ClearScreen();
 
