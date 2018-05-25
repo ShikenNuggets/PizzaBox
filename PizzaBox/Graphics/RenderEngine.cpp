@@ -208,6 +208,8 @@ void RenderEngine::OnResize(const int w_, const int h_){
 		cam->Reset();
 	}
 
+	PostProcessing::configResize();
+
 	Config::SetInt("WindowX", screenSize.x);
 	Config::SetInt("WindowY", screenSize.y);
 }

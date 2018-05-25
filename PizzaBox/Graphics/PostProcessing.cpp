@@ -10,6 +10,8 @@ unsigned int PostProcessing::quadVBO = 0;
 Shader* PostProcessing::screenShader = nullptr;
 HorizontalBlur*	PostProcessing::hor = nullptr;
 VerticalBlur*	PostProcessing::ver = nullptr; 
+HorizontalBlur*	PostProcessing::hor2 = nullptr;
+VerticalBlur*	PostProcessing::ver2 = nullptr;
 std::string PostProcessing::shadName = "";
 
 bool PostProcessing::Initialize(std::string shaderName) {
@@ -18,11 +20,8 @@ bool PostProcessing::Initialize(std::string shaderName) {
 	ResourceManager::AddResource("VerticalShader", new Shader("Resources/Shaders/VerticalBlurVert.glsl", "Resources/Shaders/blurFrag.glsl", 1, 0, "position"));
 	ResourceManager::AddResource("HorizontalShader", new Shader("Resources/Shaders/horizontalBlurVert.glsl", "Resources/Shaders/blurFrag.glsl", 1, 0, "position"));
 
-	hor = new HorizontalBlur("HorizontalShader");
-	hor->Initialize();
-	ver = new VerticalBlur("VerticalShader");
-	ver->Initialize(); 
-
+	configResize();
+	 
 	shadName = shaderName;
 	screenShader = ResourceManager::LoadResource<Shader>(shadName);
 	if (screenShader == nullptr) {
@@ -41,12 +40,31 @@ void PostProcessing::Destroy() {
 	glDeleteBuffers(1, &quadVBO);
 } 
 
+void PostProcessing::configResize() {
+	hor = new HorizontalBlur("HorizontalShader");
+	hor->Initialize();
+	ver = new VerticalBlur("VerticalShader");
+	ver->Initialize();
+
+	hor2 = new HorizontalBlur("HorizontalShader");
+	hor2->Initialize();
+	ver2 = new VerticalBlur("VerticalShader");
+	ver2->Initialize();
+}
+
 void PostProcessing::DoPostProcessing(unsigned int texture) { 
 	Start();
 	
+	//post processing effect
 	hor->Update(texture, 2); 
 	ver->Update(hor->GetTexture(), 2);
-	screenShader->BindTexture(GL_TEXTURE0, ver->GetTexture());
+
+	hor2->Update(ver->GetTexture(), 8);
+	ver2->Update(hor2->GetTexture(), 8);
+
+	screenShader->BindTexture(GL_TEXTURE0, ver2->GetTexture());
+
+	//Regular screen
 	//screenShader->BindTexture(GL_TEXTURE0, texture);
 	 
 	End();

@@ -12,12 +12,14 @@ namespace PizzaBox {
 		static void Destroy();
 
 		static void DoPostProcessing(unsigned int texture); 
+
+		static void configResize();
 	private:
 		static Shader* screenShader;
 		static std::string shadName;
 		static unsigned int quadVAO, quadVBO;
-		static HorizontalBlur*	hor;
-		static VerticalBlur*	ver; 
+		static HorizontalBlur*	hor, *hor2;
+		static VerticalBlur*	ver, *ver2; 
 
 		static void Start();
 		static void End(); 
