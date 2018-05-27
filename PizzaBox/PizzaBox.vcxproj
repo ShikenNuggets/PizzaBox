@@ -213,6 +213,7 @@
     <ClCompile Include="Graphics\PostProcessing.cpp" />
     <ClCompile Include="Resource\ObjLoader.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
+    <ClCompile Include="Resource\ResourceParser.cpp" />
     <ClCompile Include="Resource\TinyObjLoader.cpp" />
     <ClCompile Include="Script\Script.cpp" />
     <ClCompile Include="Script\ScriptManager.cpp" />
@@ -282,6 +283,7 @@
     <ClInclude Include="Resource\ObjLoader.h" />
     <ClInclude Include="Resource\Resource.h" />
     <ClInclude Include="Resource\ResourceManager.h" />
+    <ClInclude Include="Resource\ResourceParser.h" />
     <ClInclude Include="Resource\TinyObjLoader.h" />
     <ClInclude Include="Script\Script.h" />
     <ClInclude Include="Script\ScriptManager.h" />
