@@ -65,7 +65,7 @@ void FileSystem::ReadRecords(std::string file_, std::map<std::string, std::map<s
 	filestream.open(file_, std::ios::in);
 
 	if(!filestream.is_open()){
-		Debug::LogError("Could not open " + file_ + " for writing!", __FILE__, __LINE__);
+		Debug::LogError("Could not open " + file_ + " for reading!", __FILE__, __LINE__);
 		return;
 	}
 
