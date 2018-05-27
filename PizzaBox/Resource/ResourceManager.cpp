@@ -2,12 +2,24 @@
 
 #include <iostream>
 
+#include "ResourceParser.h"
+
 using namespace PizzaBox;
 
 //Initialize Static Variables Here
 std::map<const std::string, ResourceProfile*> ResourceManager::resources = std::map<const std::string, ResourceProfile*>();
 
 bool ResourceManager::Initialize(){
+	if(ResourceParser::ParseEngineResources() == false){
+		Debug::LogError("Could not parse engine resources!", __FILE__, __LINE__);
+		return false;
+	}
+
+	if(ResourceParser::ParseGameResources() == false){
+		Debug::LogError("Could not parse game resources!", __FILE__, __LINE__);
+		return false;
+	}
+
 	return true;
 }
 

@@ -15,7 +15,7 @@ using namespace PizzaBox;
 
 bool ResourceParser::ParseEngineResources(){
 	std::map<std::string, std::map<std::string, std::string>> gameResources;
-	FileSystem::ReadRecords("GameResources.ini", gameResources);
+	FileSystem::ReadRecords("Resources/EngineResources.ini", gameResources);
 
 	for(const auto& entry : gameResources){
 		auto argSearch = entry.second.find(entry.first + "Args");
@@ -52,11 +52,11 @@ bool ResourceParser::ParseEngineResources(){
 
 bool ResourceParser::ParseGameResources(){
 	std::map<std::string, std::map<std::string, std::string>> gameResources;
-	FileSystem::ReadRecords("GameResources.ini", gameResources);
+	FileSystem::ReadRecords("Resources/GameResources.ini", gameResources);
 
 	for(const auto& entry : gameResources){
 		for(const auto& resource : entry.second){
-			if(entry.first == "Texture"){
+			if(entry.first == "Textures"){
 				ResourceManager::AddResource(resource.first, new Texture(resource.second));
 			}else if(entry.first == "Skyboxes"){
 				ResourceManager::AddResource(resource.first, new SkyBoxResource(resource.second));
