@@ -101,5 +101,8 @@ std::map<char, FontCharacter> FontEngine::LoadFont(const std::string fontPath_){
 	//Clear out the font face since we don't need it anymore
 	FT_Done_Face(fontFace);
 
+	//Reset byte alignment to initial value
+	glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+
 	return characters;
 }
