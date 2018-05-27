@@ -1,15 +1,9 @@
 #include "Game.h"
-#include "Scenes\DefaultScene.h"
-#include "Scenes\SolarScene.h"
+#include "Scenes/DefaultScene.h"
+#include "Scenes/SolarScene.h"
 
-#include <Resource/ResourceManager.h>
 #include <Core/SceneManager.h>
-#include <Graphics/Model.h>
-#include <Graphics/Text/Font.h>
-#include <Graphics/Texture.h>
 #include <Input/InputManager.h>
-#include <Graphics/Shader.h>
-#include <Graphics/Sky/SkyBoxResource.h>
 
 using namespace GamePackage;
 
