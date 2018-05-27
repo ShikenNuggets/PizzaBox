@@ -60,7 +60,7 @@ void FileSystem::WriteToFile(std::string file_, std::string content_, WriteType 
 	filestream.close();
 }
 
-void FileSystem::ReadRecords(std::string file_, std::map<std::string, std::string>& records_){
+void FileSystem::ReadRecords(std::string file_, std::map<std::string, std::map<std::string, std::string>>& records_){
 	std::fstream filestream;
 	filestream.open(file_, std::ios::in);
 
@@ -69,16 +69,29 @@ void FileSystem::ReadRecords(std::string file_, std::map<std::string, std::strin
 		return;
 	}
 
+	std::string currentSectionName = "";
 	std::string line;
 	while(std::getline(filestream, line)){
-		//Use '=' as a delimeter to get the key and the value from this line
-		std::string key = line.substr(0, line.find('='));
-		std::string value = line.substr(line.find('=') + 1, line.back());
-		records_.insert(std::make_pair(key, value));
+		if(line.size() >= 1 && line.at(0) == '['){
+			unsigned int first = line.find('[');
+			unsigned int last = line.find_last_of(']');
+			currentSectionName = line.substr(first, last-first);
+			records_.insert(std::make_pair(currentSectionName, std::map<std::string, std::string>()));
+		}else if(line.size() >= 1){
+			//Use '=' as a delimeter to get the key and the value from this line
+			std::string key = line.substr(0, line.find('='));
+			std::string value = line.substr(line.find('=') + 1, line.back());
+
+			for(auto& val : records_){
+				if(val.first == currentSectionName){
+					val.second.insert(std::make_pair(key, value));
+				}
+			}
+		}
 	}
 }
 
-void FileSystem::WriteRecords(std::string file_, const std::map<std::string, std::string>& records_, WriteType type_){
+void FileSystem::WriteRecords(std::string file_, const std::map<std::string, std::map<std::string, std::string>>& records_, WriteType type_){
 	std::fstream filestream;
 
 	switch(type_){
@@ -100,8 +113,18 @@ void FileSystem::WriteRecords(std::string file_, const std::map<std::string, std
 		return;
 	}
 
+	bool firstLine = true;
 	for(const auto& value : records_){
-		filestream << value.first << "=" << value.second << std::endl;
+		if(!firstLine){
+			filestream << std::endl << std::endl;
+		}else{
+			firstLine = false;
+		}
+
+		filestream << "[" << value.first << "]";
+		for(const auto& innerValue : value.second){
+			filestream << std::endl << innerValue.first << "=" << innerValue.second;
+		}
 	}
 
 	filestream.close();

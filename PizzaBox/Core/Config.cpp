@@ -42,11 +42,12 @@ void Config::Destroy(){
 
 void Config::SetDefaults(){
 	CreateConfigFile("UserConfig.ini");
+	CreateConfigSection("UserConfig.ini", "SystemSettings");
 
-	AddConfig("UserConfig.ini", "WindowX", 800);
-	AddConfig("UserConfig.ini", "WindowY", 600);
-	AddConfig("UserConfig.ini", "Fullscreen", false);
-	AddConfig("UserConfig.ini", "TargetFPS", 60);
+	AddConfig("UserConfig.ini", "SystemSettings", "WindowX", 800);
+	AddConfig("UserConfig.ini", "SystemSettings", "WindowY", 600);
+	AddConfig("UserConfig.ini", "SystemSettings", "Fullscreen", false);
+	AddConfig("UserConfig.ini", "SystemSettings", "TargetFPS", 60);
 }
 
 void Config::ReadINI(std::string file_){
@@ -61,54 +62,87 @@ void Config::ReadINI(std::string file_){
 
 	_ASSERT(file != nullptr);
 
-	std::map<std::string, std::string> records;
+	std::map<std::string, std::map<std::string, std::string>> records;
 	FileSystem::ReadRecords(file_, records);
 
-	for(const auto& value : records){
-		//If we find the key in ints then convert the value we found to an int and set it
-		if(file->ints.find(value.first) != file->ints.end()){
-			file->ints.find(value.first)->second = stoi(value.second);
-		}
+	for(auto& section : file->sections){
+		for(const auto& value : records){
+			if(section.first == value.first){
+				for(const auto& innerValue : value.second){
+					//If we find the key in ints then convert the value we found to an int and set it
+					if(section.second.ints.find(value.first) != section.second.ints.end()){
+						section.second.ints.find(value.first)->second = stoi(innerValue.second);
+					}
 
-		//If we find the key in bools then convert the value we found to an int and set it
-		if(file->bools.find(value.first) != file->bools.end()){
-			file->bools.find(value.first)->second = stoi(value.second);
-		}
+					//If we find the key in bools then convert the value we found to an int and set it
+					if(section.second.bools.find(value.first) != section.second.bools.end()){
+						section.second.bools.find(value.first)->second = stoi(innerValue.second);
+					}
 
-		//If we find the key in floats then convert the value we found to an int and set it
-		if(file->floats.find(value.first) != file->floats.end()){
-			file->floats.find(value.first)->second = stof(value.second);
-		}
+					//If we find the key in floats then convert the value we found to an int and set it
+					if(section.second.floats.find(value.first) != section.second.floats.end()){
+						section.second.floats.find(value.first)->second = stof(innerValue.second);
+					}
 
-		//If we find the key in strings then set it
-		if(file->strings.find(value.first) != file->strings.end()){
-			file->strings.find(value.first)->second = value.second;
+					//If we find the key in strings then set it
+					if(section.second.strings.find(value.first) != section.second.strings.end()){
+						section.second.strings.find(value.first)->second = innerValue.second;
+					}
+				}
+			}
 		}
 	}
 }
 
 void Config::WriteINI(std::string file_){
 	for(ConfigFile& file : files){
-		std::map<std::string, std::string> records;
-
-		for(auto const& i : file.ints){
-			records.insert(std::make_pair(i.first, std::to_string(i.second)));
+		if(file.fileName != file_){
+			continue;
 		}
 
-		for(auto const& b : file.bools){
-			records.insert(std::make_pair(b.first, std::to_string(b.second)));
-		}
+		std::map<std::string, std::map<std::string, std::string>> records;
 
-		for(auto const& f : file.floats){
-			records.insert(std::make_pair(f.first, std::to_string(f.second)));
-		}
+		for(auto& section : file.sections){
+			records.insert(std::make_pair(section.first, std::map<std::string, std::string>()));
 
-		for(auto const& s : file.strings){
-			records.insert(std::make_pair(s.first, s.second));
+			for(auto const& i : section.second.ints){
+				for(auto& v : records){
+					if(v.first == section.first){
+						v.second.insert(std::make_pair(i.first, std::to_string(i.second)));
+					}
+				}
+			}
+
+			for(auto const& b : section.second.bools){
+				for(auto& v : records){
+					if(v.first == section.first){
+						v.second.insert(std::make_pair(b.first, std::to_string(b.second)));
+					}
+				}
+			}
+
+			for(auto const& f : section.second.floats){
+				for(auto& v : records){
+					if(v.first == section.first){
+						v.second.insert(std::make_pair(f.first, std::to_string(f.second)));
+					}
+				}
+			}
+
+			for(auto const& s : section.second.strings){
+				for(auto& v : records){
+					if(v.first == section.first){
+						v.second.insert(std::make_pair(s.first, s.second));
+					}
+				}
+			}
 		}
 
 		FileSystem::WriteRecords(file.fileName, records, FileSystem::WriteType::clear);
+		return;
 	}
+
+	Debug::LogError("Attempted to write an invalid config file!");
 }
 
 int Config::GetInt(std::string config_){
@@ -116,9 +150,11 @@ int Config::GetInt(std::string config_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
 
 	for(ConfigFile& file : files){
-		auto search = file.ints.find(config_);
-		if(search != file.ints.end()){
-			return search->second;
+		for(auto& section : file.sections){
+			auto search = section.second.ints.find(config_);
+			if(search != section.second.ints.end()){
+				return search->second;
+			}
 		}
 	}
 
@@ -132,9 +168,11 @@ bool Config::GetBool(std::string config_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
 
 	for(ConfigFile& file : files){
-		auto search = file.bools.find(config_);
-		if(search != file.bools.end()){
-			return search->second;
+		for(auto& section : file.sections){
+			auto search = section.second.bools.find(config_);
+			if(search != section.second.bools.end()){
+				return search->second;
+			}
 		}
 	}
 
@@ -148,9 +186,11 @@ float Config::GetFloat(std::string config_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
 
 	for(ConfigFile& file : files){
-		auto search = file.floats.find(config_);
-		if(search != file.floats.end()){
-			return search->second;
+		for(auto& section : file.sections){
+			auto search = section.second.floats.find(config_);
+			if(search != section.second.floats.end()){
+				return search->second;
+			}
 		}
 	}
 
@@ -164,9 +204,11 @@ std::string Config::GetString(std::string config_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
 
 	for(ConfigFile& file : files){
-		auto search = file.strings.find(config_);
-		if(search != file.strings.end()){
-			return search->second;
+		for(auto& section : file.sections){
+			auto search = section.second.strings.find(config_);
+			if(search != section.second.strings.end()){
+				return search->second;
+			}
 		}
 	}
 
@@ -179,11 +221,13 @@ void Config::SetInt(std::string config_, int value_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
 
 	for(ConfigFile& file : files){
-		auto search = file.ints.find(config_);
-		if(search != file.ints.end()){
-			search->second = value_;
-			WriteINI(file.fileName);
-			return;
+		for(auto& section : file.sections){
+			auto search = section.second.ints.find(config_);
+			if(search != section.second.ints.end()){
+				search->second = value_;
+				WriteINI(file.fileName);
+				return;
+			}
 		}
 	}
 
@@ -195,11 +239,13 @@ void Config::SetBool(std::string config_, bool value_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
 
 	for(ConfigFile& file : files){
-		auto search = file.bools.find(config_);
-		if(search != file.bools.end()){
-			search->second = value_;
-			WriteINI(file.fileName);
-			return;
+		for(auto& section : file.sections){
+			auto search = section.second.bools.find(config_);
+			if(search != section.second.bools.end()){
+				search->second = value_;
+				WriteINI(file.fileName);
+				return;
+			}
 		}
 	}
 
@@ -211,11 +257,13 @@ void Config::SetFloat(std::string config_, float value_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
 
 	for(ConfigFile& file : files){
-		auto search = file.floats.find(config_);
-		if(search != file.floats.end()){
-			search->second = value_;
-			WriteINI(file.fileName);
-			return;
+		for(auto& section : file.sections){
+			auto search = section.second.floats.find(config_);
+			if(search != section.second.floats.end()){
+				search->second = value_;
+				WriteINI(file.fileName);
+				return;
+			}
 		}
 	}
 
@@ -227,11 +275,13 @@ void Config::SetString(std::string config_, std::string value_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
 
 	for(ConfigFile& file : files){
-		auto search = file.strings.find(config_);
-		if(search != file.strings.end()){
-			search->second = value_;
-			WriteINI(file.fileName);
-			return;
+		for(auto& section : file.sections){
+			auto search = section.second.strings.find(config_);
+			if(search != section.second.strings.end()){
+				search->second = value_;
+				WriteINI(file.fileName);
+				return;
+			}
 		}
 	}
 
@@ -243,38 +293,66 @@ void Config::CreateConfigFile(std::string file_){
 	files.push_back(ConfigFile(file_));
 }
 
-void Config::AddConfig(std::string file_, std::string key_, int value_){
+void Config::CreateConfigSection(std::string file_, std::string section_){
 	for(ConfigFile& file : files){
 		if(file.fileName == file_){
-			std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
-			file.ints.emplace(key_, value_);
+			file.sections.emplace(section_, ConfigSection());
 		}
 	}
 }
 
-void Config::AddConfig(std::string file_, std::string key_, bool value_){
+void Config::AddConfig(std::string file_, std::string section_, std::string key_, int value_){
 	for(ConfigFile& file : files){
 		if(file.fileName == file_){
-			std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
-			file.bools.emplace(key_, value_);
+			for(auto& section : file.sections){
+				if(section.first == section_){
+					std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
+					section.second.ints.emplace(key_, value_);
+					return;
+				}
+			}
 		}
 	}
 }
 
-void Config::AddConfig(std::string file_, std::string key_, float value_){
+void Config::AddConfig(std::string file_, std::string section_, std::string key_, bool value_){
 	for(ConfigFile& file : files){
 		if(file.fileName == file_){
-			std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
-			file.floats.emplace(key_, value_);
+			for(auto& section : file.sections){
+				if(section.first == section_){
+					std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
+					section.second.bools.emplace(key_, value_);
+					return;
+				}
+			}
 		}
 	}
 }
 
-void Config::AddConfig(std::string file_, std::string key_, std::string value_){
+void Config::AddConfig(std::string file_, std::string section_, std::string key_, float value_){
 	for(ConfigFile& file : files){
 		if(file.fileName == file_){
-			std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
-			file.strings.emplace(key_, value_);
+			for(auto& section : file.sections){
+				if(section.first == section_){
+					std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
+					section.second.floats.emplace(key_, value_);
+					return;
+				}
+			}
+		}
+	}
+}
+
+void Config::AddConfig(std::string file_, std::string section_, std::string key_, std::string value_){
+	for(ConfigFile& file : files){
+		if(file.fileName == file_){
+			for(auto& section : file.sections){
+				if(section.first == section_){
+					std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
+					section.second.strings.emplace(key_, value_);
+					return;
+				}
+			}
 		}
 	}
 }

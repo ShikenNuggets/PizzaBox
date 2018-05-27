@@ -6,15 +6,19 @@
 #include <map>
 
 namespace PizzaBox{
+	struct ConfigSection{
+		std::map<std::string, int> ints;
+		std::map<std::string, bool> bools;
+		std::map<std::string, float> floats;
+		std::map<std::string, std::string> strings;
+	};
+
 	struct ConfigFile{
 		ConfigFile(std::string fileName_) : fileName(fileName_){}
 		~ConfigFile(){}
 
 		std::string fileName;
-		std::map<std::string, int> ints;
-		std::map<std::string, bool> bools;
-		std::map<std::string, float> floats;
-		std::map<std::string, std::string> strings;
+		std::map<std::string, ConfigSection> sections;
 	};
 
 	class Config{
@@ -39,10 +43,11 @@ namespace PizzaBox{
 		static void WriteINI(std::string file_);
 
 		static void CreateConfigFile(std::string file_);
-		static void AddConfig(std::string file_, std::string key_, int value_);
-		static void AddConfig(std::string file_, std::string key_, bool value_);
-		static void AddConfig(std::string file_, std::string key_, float value_);
-		static void AddConfig(std::string file_, std::string key_, std::string value_);
+		static void CreateConfigSection(std::string file_, std::string section);
+		static void AddConfig(std::string file_, std::string section_, std::string key_, int value_);
+		static void AddConfig(std::string file_, std::string section_, std::string key_, bool value_);
+		static void AddConfig(std::string file_, std::string section_, std::string key_, float value_);
+		static void AddConfig(std::string file_, std::string section_, std::string key_, std::string value_);
 	};
 }
 
