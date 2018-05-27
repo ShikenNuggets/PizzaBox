@@ -9,186 +9,272 @@
 
 using namespace PizzaBox;
 
-std::map<std::string, ConfigSetting<int>> Config::ints;
-std::map<std::string, ConfigSetting<bool>> Config::bools;
-std::map<std::string, ConfigSetting<float>> Config::floats;
+std::vector<ConfigFile> Config::files = std::vector<ConfigFile>();
 
 bool Config::Initialize(){
 	//Create all necessary config options and set default values for them
 	SetDefaults();
 
-	std::fstream configFile;
-	configFile.open("config.ini", std::ios::in || std::ios::out);
+	for(ConfigFile& file : files){
+		std::fstream configFile;
+		configFile.open(file.fileName, std::ios::in || std::ios::out);
 
-	if(configFile.is_open()){
-		//If the file was opened succesfully then we know that the file exists
-		configFile.close();
-		//Read the settings from the INI file
-		ReadINI();
-		//Rewrite the INI file just in case
-		WriteINI();
-	}else{
-		configFile.close();
-		//If the file doesn't exist then rewrite it
-		WriteINI();
+		if(configFile.is_open()){
+			//If the file was opened succesfully then we know that the file exists
+			configFile.close();
+			//Read the settings from the INI file
+			ReadINI(file.fileName);
+			//Rewrite the INI file just in case
+			WriteINI(file.fileName);
+		}else{
+			configFile.close();
+			//If the file doesn't exist then rewrite it
+			WriteINI(file.fileName);
+		}
 	}
 
 	return true;
 }
 
 void Config::Destroy(){
-	ints.clear();
-	bools.clear();
-	floats.clear();
+	files.clear();
 }
 
 void Config::SetDefaults(){
-	_ASSERT(ints.empty());
-	_ASSERT(bools.empty());
-	_ASSERT(floats.empty());
-	AddConfig("WindowX", 800);
-	AddConfig("WindowY", 600);
-	AddConfig("Fullscreen", false);
-	AddConfig("TargetFPS", 60);
+	CreateConfigFile("UserConfig.ini");
+
+	AddConfig("UserConfig.ini", "WindowX", 800);
+	AddConfig("UserConfig.ini", "WindowY", 600);
+	AddConfig("UserConfig.ini", "Fullscreen", false);
+	AddConfig("UserConfig.ini", "TargetFPS", 60);
 }
 
-void Config::ReadINI(){
+void Config::ReadINI(std::string file_){
+	ConfigFile* file = nullptr;
+
+	for(ConfigFile& cf : files){
+		if(cf.fileName == file_){
+			file = &cf;
+			break;
+		}
+	}
+
+	_ASSERT(file != nullptr);
+
 	std::map<std::string, std::string> records;
-	FileSystem::ReadRecords("config.ini", records);
+	FileSystem::ReadRecords(file_, records);
+
 	for(const auto& value : records){
 		//If we find the key in ints then convert the value we found to an int and set it
-		if(ints.find(value.first) != ints.end()){
-			ints.find(value.first)->second.value = stoi(value.second);
+		if(file->ints.find(value.first) != file->ints.end()){
+			file->ints.find(value.first)->second = stoi(value.second);
 		}
 
 		//If we find the key in bools then convert the value we found to an int and set it
-		if(bools.find(value.first) != bools.end()){
-			bools.find(value.first)->second.value = stoi(value.second);
+		if(file->bools.find(value.first) != file->bools.end()){
+			file->bools.find(value.first)->second = stoi(value.second);
 		}
 
 		//If we find the key in floats then convert the value we found to an int and set it
-		if(floats.find(value.first) != floats.end()){
-			floats.find(value.first)->second.value = stof(value.second);
+		if(file->floats.find(value.first) != file->floats.end()){
+			file->floats.find(value.first)->second = stof(value.second);
+		}
+
+		//If we find the key in strings then set it
+		if(file->strings.find(value.first) != file->strings.end()){
+			file->strings.find(value.first)->second = value.second;
 		}
 	}
 }
 
-void Config::WriteINI(){
-	std::map<std::string, std::string> records;
+void Config::WriteINI(std::string file_){
+	for(ConfigFile& file : files){
+		std::map<std::string, std::string> records;
 
-	for(auto const& i : ints){
-		records.insert(std::make_pair(i.first, std::to_string(i.second.value)));
+		for(auto const& i : file.ints){
+			records.insert(std::make_pair(i.first, std::to_string(i.second)));
+		}
+
+		for(auto const& b : file.bools){
+			records.insert(std::make_pair(b.first, std::to_string(b.second)));
+		}
+
+		for(auto const& f : file.floats){
+			records.insert(std::make_pair(f.first, std::to_string(f.second)));
+		}
+
+		for(auto const& s : file.strings){
+			records.insert(std::make_pair(s.first, s.second));
+		}
+
+		FileSystem::WriteRecords(file.fileName, records, FileSystem::WriteType::clear);
 	}
-
-	for(auto const& b : bools){
-		records.insert(std::make_pair(b.first, std::to_string(b.second.value)));
-	}
-
-	for(auto const& f : floats){
-		records.insert(std::make_pair(f.first, std::to_string(f.second.value)));
-	}
-
-	FileSystem::WriteRecords("config.ini", records, FileSystem::WriteType::clear);
 }
 
 int Config::GetInt(std::string config_){
 	//Converts the key to lowercase so that searching is not case sensitive
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
-	auto search = ints.find(config_);
 
-	if(search == ints.end()){
-		//This will happen if you search for a key that doesn't exist
-		Debug::LogError("Attempted to access a config setting that hasn't been set up!", __FILE__, __LINE__);
-		return 0;
+	for(ConfigFile& file : files){
+		auto search = file.ints.find(config_);
+		if(search != file.ints.end()){
+			return search->second;
+		}
 	}
 
-	return search->second.value;
+	//This will happen if you search for a key that doesn't exist
+	Debug::LogError("Attempted to access a config setting that doesn't exist!", __FILE__, __LINE__);
+	return 0;
 }
 
 bool Config::GetBool(std::string config_){
 	//Converts the key to lowercase so that searching is not case sensitive
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
-	auto search = bools.find(config_);
 
-	if(search == bools.end()){
-		//This will happen if you search for a key that doesn't exist
-		Debug::LogError("Attempted to access a config setting that hasn't been set up!", __FILE__, __LINE__);
-		return false;
+	for(ConfigFile& file : files){
+		auto search = file.bools.find(config_);
+		if(search != file.bools.end()){
+			return search->second;
+		}
 	}
 
-	return search->second.value;
+	//This will happen if you search for a key that doesn't exist
+	Debug::LogError("Attempted to access a config setting that doesn't exist!", __FILE__, __LINE__);
+	return false;
 }
 
 float Config::GetFloat(std::string config_){
 	//Converts the key to lowercase so that searching is not case sensitive
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
-	auto search = floats.find(config_);
 
-	if(search == floats.end()){
-		//This will happen if you search for a key that doesn't exist
-		Debug::LogError("Attempted to access a config setting that hasn't been set up!", __FILE__, __LINE__);
-		return false;
+	for(ConfigFile& file : files){
+		auto search = file.floats.find(config_);
+		if(search != file.floats.end()){
+			return search->second;
+		}
 	}
 
-	return search->second.value;
+	//This will happen if you search for a key that doesn't exist
+	Debug::LogError("Attempted to access a config setting that doesn't exist!", __FILE__, __LINE__);
+	return 0.0f;
+}
+
+std::string Config::GetString(std::string config_){
+	//Converts the key to lowercase so that searching is not case sensitive
+	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+
+	for(ConfigFile& file : files){
+		auto search = file.strings.find(config_);
+		if(search != file.strings.end()){
+			return search->second;
+		}
+	}
+
+	//This will happen if you search for a key that doesn't exist
+	Debug::LogError("Attempted to access a config setting that doesn't exist!", __FILE__, __LINE__);
+	return "";
 }
 
 void Config::SetInt(std::string config_, int value_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
-	//Try to find a config with this name in the map
-	auto search = ints.find(config_);
 
-	//This assertion will trigger if the config we're trying to set doesn't exist
-	_ASSERT(search != ints.end());
+	for(ConfigFile& file : files){
+		auto search = file.ints.find(config_);
+		if(search != file.ints.end()){
+			search->second = value_;
+			WriteINI(file.fileName);
+			return;
+		}
+	}
 
-	//Set the value of this config
-	search->second.value = value_;
-
-	//Write changes to the INI file
-	WriteINI();
+	//This will happen if you search for a key that doesn't exist
+	Debug::LogError("Attempted to set a config setting that doesn't exist!", __FILE__, __LINE__);
 }
 
 void Config::SetBool(std::string config_, bool value_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
-	//Try to find a config with this name in the map
-	auto search = bools.find(config_);
 
-	//This assertion will trigger if the config we're trying to set doesn't exist
-	_ASSERT(search != bools.end());
+	for(ConfigFile& file : files){
+		auto search = file.bools.find(config_);
+		if(search != file.bools.end()){
+			search->second = value_;
+			WriteINI(file.fileName);
+			return;
+		}
+	}
 
-	//Set the value of this config
-	search->second.value = value_;
-
-	//Write changes to the INI file
-	WriteINI();
+	//This will happen if you search for a key that doesn't exist
+	Debug::LogError("Attempted to set a config setting that doesn't exist!", __FILE__, __LINE__);
 }
 
 void Config::SetFloat(std::string config_, float value_){
 	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
-	//Try to find a config with this name in the map
-	auto search = floats.find(config_);
 
-	//This assertion will trigger if the config we're trying to set doesn't exist
-	_ASSERT(search != floats.end());
+	for(ConfigFile& file : files){
+		auto search = file.floats.find(config_);
+		if(search != file.floats.end()){
+			search->second = value_;
+			WriteINI(file.fileName);
+			return;
+		}
+	}
 
-	//Set the value of this config
-	search->second.value = value_;
-
-	//Write changes to the INI file
-	WriteINI();
+	//This will happen if you search for a key that doesn't exist
+	Debug::LogError("Attempted to set a config setting that doesn't exist!", __FILE__, __LINE__);
 }
 
-void Config::AddConfig(std::string key_, int value_){
-	std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
-	ints.emplace(key_, ConfigSetting<int>(value_));
+void Config::SetString(std::string config_, std::string value_){
+	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+
+	for(ConfigFile& file : files){
+		auto search = file.strings.find(config_);
+		if(search != file.strings.end()){
+			search->second = value_;
+			WriteINI(file.fileName);
+			return;
+		}
+	}
+
+	//This will happen if you search for a key that doesn't exist
+	Debug::LogError("Attempted to set a config setting that doesn't exist!", __FILE__, __LINE__);
 }
 
-void Config::AddConfig(std::string key_, bool value_){
-	std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
-	bools.emplace(key_, ConfigSetting<bool>(value_));
+void Config::CreateConfigFile(std::string file_){
+	files.push_back(ConfigFile(file_));
 }
 
-void Config::AddConfig(std::string key_, float value_){
-	std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
-	floats.emplace(key_, ConfigSetting<float>(value_));
+void Config::AddConfig(std::string file_, std::string key_, int value_){
+	for(ConfigFile& file : files){
+		if(file.fileName == file_){
+			std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
+			file.ints.emplace(key_, value_);
+		}
+	}
+}
+
+void Config::AddConfig(std::string file_, std::string key_, bool value_){
+	for(ConfigFile& file : files){
+		if(file.fileName == file_){
+			std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
+			file.bools.emplace(key_, value_);
+		}
+	}
+}
+
+void Config::AddConfig(std::string file_, std::string key_, float value_){
+	for(ConfigFile& file : files){
+		if(file.fileName == file_){
+			std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
+			file.floats.emplace(key_, value_);
+		}
+	}
+}
+
+void Config::AddConfig(std::string file_, std::string key_, std::string value_){
+	for(ConfigFile& file : files){
+		if(file.fileName == file_){
+			std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
+			file.strings.emplace(key_, value_);
+		}
+	}
 }

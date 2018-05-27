@@ -2,14 +2,19 @@
 #define CONFIG_H
 
 #include <string>
+#include <vector>
 #include <map>
 
 namespace PizzaBox{
-	template <class T>
-	struct ConfigSetting{
-		ConfigSetting(T value_) : value(value_){}
+	struct ConfigFile{
+		ConfigFile(std::string fileName_) : fileName(fileName_){}
+		~ConfigFile(){}
 
-		T value;
+		std::string fileName;
+		std::map<std::string, int> ints;
+		std::map<std::string, bool> bools;
+		std::map<std::string, float> floats;
+		std::map<std::string, std::string> strings;
 	};
 
 	class Config{
@@ -20,22 +25,24 @@ namespace PizzaBox{
 		static int GetInt(std::string config_);
 		static bool GetBool(std::string config_);
 		static float GetFloat(std::string config_);
+		static std::string GetString(std::string config_);
 		static void SetInt(std::string config_, int value_);
 		static void SetBool(std::string config_, bool value_);
 		static void SetFloat(std::string config_, float value_);
+		static void SetString(std::string config_, std::string value_);
 
 	private:
-		static std::map<std::string, ConfigSetting<int>> ints;
-		static std::map<std::string, ConfigSetting<bool>> bools;
-		static std::map<std::string, ConfigSetting<float>> floats;
+		static std::vector<ConfigFile> files;
 
 		static void SetDefaults();
-		static void ReadINI();
-		static void WriteINI();
+		static void ReadINI(std::string file_);
+		static void WriteINI(std::string file_);
 
-		static void AddConfig(std::string key_, int value_);
-		static void AddConfig(std::string key_, bool value_);
-		static void AddConfig(std::string key_, float value_);
+		static void CreateConfigFile(std::string file_);
+		static void AddConfig(std::string file_, std::string key_, int value_);
+		static void AddConfig(std::string file_, std::string key_, bool value_);
+		static void AddConfig(std::string file_, std::string key_, float value_);
+		static void AddConfig(std::string file_, std::string key_, std::string value_);
 	};
 }
 
