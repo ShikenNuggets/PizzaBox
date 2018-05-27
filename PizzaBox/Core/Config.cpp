@@ -70,23 +70,23 @@ void Config::ReadINI(std::string file_){
 			if(section.first == value.first){
 				for(const auto& innerValue : value.second){
 					//If we find the key in ints then convert the value we found to an int and set it
-					if(section.second.ints.find(value.first) != section.second.ints.end()){
-						section.second.ints.find(value.first)->second = stoi(innerValue.second);
+					if(section.second.ints.find(innerValue.first) != section.second.ints.end()){
+						section.second.ints.find(innerValue.first)->second = stoi(innerValue.second);
 					}
 
 					//If we find the key in bools then convert the value we found to an int and set it
-					if(section.second.bools.find(value.first) != section.second.bools.end()){
-						section.second.bools.find(value.first)->second = stoi(innerValue.second);
+					if(section.second.bools.find(innerValue.first) != section.second.bools.end()){
+						section.second.bools.find(innerValue.first)->second = stoi(innerValue.second);
 					}
 
 					//If we find the key in floats then convert the value we found to an int and set it
-					if(section.second.floats.find(value.first) != section.second.floats.end()){
-						section.second.floats.find(value.first)->second = stof(innerValue.second);
+					if(section.second.floats.find(innerValue.first) != section.second.floats.end()){
+						section.second.floats.find(innerValue.first)->second = stof(innerValue.second);
 					}
 
 					//If we find the key in strings then set it
-					if(section.second.strings.find(value.first) != section.second.strings.end()){
-						section.second.strings.find(value.first)->second = innerValue.second;
+					if(section.second.strings.find(innerValue.first) != section.second.strings.end()){
+						section.second.strings.find(innerValue.first)->second = innerValue.second;
 					}
 				}
 			}
