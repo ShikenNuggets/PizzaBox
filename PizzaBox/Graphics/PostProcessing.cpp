@@ -19,8 +19,6 @@ bool PostProcessing::Initialize(std::string shaderName) {
 
 	ResourceManager::AddResource("VerticalShader", new Shader("Resources/Shaders/VerticalBlurVert.glsl", "Resources/Shaders/blurFrag.glsl", 1, 0, "position"));
 	ResourceManager::AddResource("HorizontalShader", new Shader("Resources/Shaders/horizontalBlurVert.glsl", "Resources/Shaders/blurFrag.glsl", 1, 0, "position"));
-
-	configResize();
 	 
 	shadName = shaderName;
 	screenShader = ResourceManager::LoadResource<Shader>(shadName);
@@ -31,16 +29,6 @@ bool PostProcessing::Initialize(std::string shaderName) {
 	screenShader->Use();
 	screenShader->BindInt("screenTexture", 0);
 
-
-	return true;
-}
-
-void PostProcessing::Destroy() {
-	glDeleteVertexArrays(1, &quadVAO);
-	glDeleteBuffers(1, &quadVBO);
-} 
-
-void PostProcessing::configResize() {
 	hor = new HorizontalBlur("HorizontalShader");
 	hor->Initialize();
 	ver = new VerticalBlur("VerticalShader");
@@ -50,6 +38,41 @@ void PostProcessing::configResize() {
 	hor2->Initialize();
 	ver2 = new VerticalBlur("VerticalShader");
 	ver2->Initialize();
+
+	return true;
+}
+
+void PostProcessing::Destroy() {
+	if (hor != nullptr) {
+		hor->Destroy();
+		delete hor;
+		hor = nullptr;
+	}
+	if (ver != nullptr) {
+		ver->Destroy();
+		delete ver;
+		ver = nullptr;
+	}
+	if (hor2 != nullptr) {
+		hor2->Destroy();
+		delete hor2;
+		hor2 = nullptr;
+	}
+	if (ver2 != nullptr) {
+		ver2->Destroy();
+		delete ver2;
+		ver2 = nullptr;
+	} 
+	glDeleteVertexArrays(1, &quadVAO);
+	glDeleteBuffers(1, &quadVBO);
+} 
+
+void PostProcessing::configResize() {  
+	hor->ScreenSizeUpdate();
+	ver->ScreenSizeUpdate();
+
+	hor2->ScreenSizeUpdate();
+	ver2->ScreenSizeUpdate();
 }
 
 void PostProcessing::DoPostProcessing(unsigned int texture) { 
@@ -78,8 +101,7 @@ void PostProcessing::Start() {
 }
 
 void PostProcessing::End() {
-	glDrawArrays(GL_TRIANGLES, 0, 6);				//glDrawArrays(mode, first, vertex count);
-	//glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+	glDrawArrays(GL_TRIANGLES, 0, 6); 
 	glEnable(GL_DEPTH_TEST);
 	glDisableVertexAttribArray(0);
 	glBindVertexArray(0);

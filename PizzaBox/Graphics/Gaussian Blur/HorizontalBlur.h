@@ -11,17 +11,15 @@ namespace PizzaBox {
 		~HorizontalBlur();
 
 		bool Initialize();
+		void Destroy();
 
 		void Update(unsigned int texture, int blurStrength);
 		unsigned int GetTexture(); 
-	private:
-		unsigned int quadVAO, quadVBO;
+		void ScreenSizeUpdate();
+	private: 
 		Shader *horizontalShader; 
-		FBO* fbo;	
-
-		void Start();
-		void End();
-		void CreateQuad();
+		FBO* fbo;	 
+		std::string shaderName;
 	};
 }
 #endif //!HORIZONTAL_BLUR_H

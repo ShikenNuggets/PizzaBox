@@ -6,14 +6,16 @@
 
 using namespace PizzaBox;
 
-HorizontalBlur::HorizontalBlur(std::string shaderName) { 
-	horizontalShader = ResourceManager::LoadResource<Shader>(shaderName);
+HorizontalBlur::HorizontalBlur(std::string shader) {  
+	shaderName = shader;
 }
  
 HorizontalBlur::~HorizontalBlur() {  
+	
 }
 
 bool HorizontalBlur::Initialize() { 
+	horizontalShader = ResourceManager::LoadResource<Shader>(shaderName);
 	if (horizontalShader == nullptr) {
 		Debug::LogError("Horizontal Shader did not load");
 		return false;
@@ -30,6 +32,14 @@ bool HorizontalBlur::Initialize() {
 	return true;
 }
 
+void HorizontalBlur::Destroy() {  
+	if (fbo != nullptr) {
+		fbo->Destroy();
+		delete fbo;
+		fbo = nullptr;
+	}
+}
+
 void HorizontalBlur::Update(unsigned int texture, int blurStrength) { 
 	horizontalShader->Use(); 
 	horizontalShader->BindFloat("targetWidth", RenderEngine::ScreenSize().x / blurStrength);
@@ -43,3 +53,19 @@ void HorizontalBlur::Update(unsigned int texture, int blurStrength) {
 unsigned int HorizontalBlur::GetTexture() {
 	return fbo->GetColorTexture();
 } 
+
+void HorizontalBlur::ScreenSizeUpdate() { 
+	if (fbo != nullptr) {
+		fbo->Destroy();
+		delete fbo;
+		fbo = nullptr;
+	}
+	fbo = new FBO(RenderEngine::ScreenSize());
+	fbo->frameBuffer = fbo->CreateFrameBuffer();
+	fbo->ColorTexture = fbo->CreateColorTextureAttachment();
+	fbo->DepthBuffer = fbo->CreateDepthBufferAttachment();
+	if (fbo->CheckFBOStatus() == false) {
+		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
+	}
+	fbo->UnBindFrameBuffer();
+}

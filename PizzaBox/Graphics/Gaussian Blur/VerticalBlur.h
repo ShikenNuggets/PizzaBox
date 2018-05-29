@@ -11,12 +11,15 @@ namespace PizzaBox {
 		~VerticalBlur();
 
 		bool Initialize();
+		void Destroy();
 
 		void Update(unsigned int texture, int blurStrength);
 		unsigned int GetTexture(); 
+		void ScreenSizeUpdate();
 	private: 
 		Shader *verticalShader; 
 		FBO* fbo;	 
+		std::string shaderName;
 	}; 
 } 
 #endif //!VERTICAL_BLUR_H
