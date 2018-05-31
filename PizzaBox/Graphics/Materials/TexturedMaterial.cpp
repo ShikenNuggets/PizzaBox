@@ -49,6 +49,11 @@ void TexturedMaterial::Destroy(){
 		ResourceManager::UnloadResource(specularMapName);
 		specularMap = nullptr;
 	}
+
+	if(shader != nullptr){
+		ResourceManager::UnloadResource(shaderName);
+		shader == nullptr;
+	}
 }
 
 void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_) const{

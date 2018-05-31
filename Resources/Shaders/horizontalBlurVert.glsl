@@ -13,7 +13,7 @@ void main(void){
 	float pixelSize = 1.0 / targetWidth;
 	
 
-	for(int i = -5l i <= 5k i++){
+	for(int i = -5; i <= 5; i++){
 		blurTextureCoords[i+5] = centerTexCoords + vec2(pixelSize * i, 0.0);
 	}
 }
