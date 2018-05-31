@@ -3,7 +3,8 @@
 
 #include "../Core/Window.h"
 #include "Color.h" 
-#include "FBO.h"
+#include "FBO/MultisampleFBO.h"
+#include "FBO/MainFBO.h"
 
 namespace PizzaBox{ 
 	class RenderEngine{
@@ -32,8 +33,8 @@ namespace PizzaBox{
 		static void ClearScreen();
 		static void SetClearColor(Color color);
 		 
-		static FBO* MSfbo;	//Multisampling FBO
-		static FBO* fbo;	//Post-Processing FBO
+		static MultisampleFBO* MSfbo;	//Multisampling FBO
+		static MainFBO* fbo;	//Post-Processing FBO
 	};
 }
 
