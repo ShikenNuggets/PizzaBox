@@ -104,16 +104,16 @@ void PostProcessing::DoPostProcessing(GLuint texture_){
 	Start();
 	
 	//post processing effect
-	horizontalBlur1->Update(Blur::Mode::horizontal, texture_, 2); 
-	verticalBlur1->Update(Blur::Mode::vertical, horizontalBlur1->GetTexture(), 2);
+	//horizontalBlur1->Update(Blur::Mode::horizontal, texture_, 2); 
+	//verticalBlur1->Update(Blur::Mode::vertical, horizontalBlur1->GetTexture(), 2);
 
-	horizontalBlur2->Update(Blur::Mode::horizontal, verticalBlur1->GetTexture(), 8);
-	verticalBlur2->Update(Blur::Mode::vertical, horizontalBlur2->GetTexture(), 8);
+	//horizontalBlur2->Update(Blur::Mode::horizontal, verticalBlur1->GetTexture(), 8);
+	//verticalBlur2->Update(Blur::Mode::vertical, horizontalBlur2->GetTexture(), 8);
 
-	screenShader->BindTexture(GL_TEXTURE0, verticalBlur2->GetTexture());
+	//screenShader->BindTexture(GL_TEXTURE0, verticalBlur2->GetTexture());
 
 	//Regular screen
-	//screenShader->BindTexture(GL_TEXTURE0, texture_);
+	screenShader->BindTexture(GL_TEXTURE0, texture_);
 	 
 	End();
 } 
