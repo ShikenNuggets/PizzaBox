@@ -25,9 +25,9 @@ void SolarSystem::ApplyGravity(const float deltaTime_) {
 	double Distance, F;
 	double G = 6.67408e-11;			//Gravitational constant
 
-	for (int i = 0; i < planets.size(); i++) {
+	for (unsigned int i = 0; i < planets.size(); i++) {
 		oldAccel = PizzaBox::Vector3();
-		for (int j = 0; j < planets.size(); j++) {
+		for (unsigned int j = 0; j < planets.size(); j++) {
 			if (i == j) {
 				continue;
 			}
@@ -37,11 +37,11 @@ void SolarSystem::ApplyGravity(const float deltaTime_) {
 
 			if (Distance > 1 || Distance < 0) {
 				//Normailized vector
-				Nv = Direction / Distance;	
+				Nv = Direction / static_cast<float>(Distance);	
 				//Fgravity	
 				F = (G * planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass() * planets[j]->GetComponent<PizzaBox::Rigidbody>()->GetMass()) / (Distance * Distance);
 				//Fg = Force of gravity
-				Fg = Nv * F;
+				Fg = Nv * static_cast<float>(F);
 				oldAccel += Fg / planets[i]->GetComponent<PizzaBox::Rigidbody>()->GetMass() / 10000000;
 				
 			}// end of if Distance

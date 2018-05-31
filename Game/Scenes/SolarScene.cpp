@@ -99,7 +99,7 @@ bool SolarScene::Initialize() {
 	PizzaBox::GameObject* earth = new PizzaBox::GameObject();
 	gameObjectList.push_back(earth);
 	solarController->GetComponent<SolarSystem>()->planets.push_back(earth);
-	earth->AddComponent(new PizzaBox::Rigidbody(5.972e+14, false));
+	earth->AddComponent(new PizzaBox::Rigidbody(5.972e+14f, false));
 	earth->GetTransform()->SetPosition(PizzaBox::Vector3(14.96f, 0.0f, 0.0f));
 	earth->GetComponent<PizzaBox::Rigidbody>()->AngularImpulse(PizzaBox::Vector3(0.0f, 50.0f, 0.0f));
 	earth->GetComponent<PizzaBox::Rigidbody>()->SetLinearVelocity(earth->GetTransform()->GetForward() * 0.2592f * Inner_Planets);

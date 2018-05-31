@@ -73,8 +73,8 @@ void FileSystem::ReadRecords(std::string file_, std::map<std::string, std::map<s
 	std::string line;
 	while(std::getline(filestream, line)){
 		if(line.size() >= 1 && line.at(0) == '['){
-			unsigned int first = line.find('[') + 1;
-			unsigned int last = line.find_last_of(']');
+			auto first = line.find('[') + 1;
+			auto last = line.find_last_of(']');
 			currentSectionName = line.substr(first, last - first);
 			records_.insert(std::make_pair(currentSectionName, std::map<std::string, std::string>()));
 		}else if(line.size() >= 1){

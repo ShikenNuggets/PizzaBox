@@ -89,9 +89,8 @@ void Shader::ReadCompileAttach(const std::string vsFilename, const std::string f
 		glGetShaderiv(vertShader, GL_COMPILE_STATUS, &status);
 		if(status == 0){
 			GLsizei errorLogSize = 0;
-			GLsizei titleLength;
 			std::string errorLog = "VERT:\n";
-			titleLength = errorLog.length();
+			auto titleLength = errorLog.length();
 			glGetShaderiv(vertShader, GL_INFO_LOG_LENGTH, &errorLogSize);
 			errorLog.resize(titleLength + errorLogSize);
 			glGetShaderInfoLog(vertShader, errorLogSize, &errorLogSize, &errorLog[titleLength]);
@@ -103,9 +102,8 @@ void Shader::ReadCompileAttach(const std::string vsFilename, const std::string f
 		glGetShaderiv(fragShader, GL_COMPILE_STATUS, &status);
 		if(status == 0){
 			GLsizei errorLogSize = 0;
-			GLsizei titleLength;
 			std::string errorLog = "FRAG:\n";
-			titleLength = errorLog.length();
+			auto titleLength = errorLog.length();
 			glGetShaderiv(fragShader, GL_INFO_LOG_LENGTH, &errorLogSize);
 			errorLog.resize(titleLength + errorLogSize);
 			glGetShaderInfoLog(fragShader, errorLogSize, &errorLogSize, &errorLog[titleLength]);
