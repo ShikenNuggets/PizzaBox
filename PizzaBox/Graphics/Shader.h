@@ -19,6 +19,7 @@ namespace PizzaBox{
 	class Shader : public Resource{
 	public:
 		Shader(const std::string vsFilename, const std::string fsFilename, int numAttributes, ...);
+		Shader(std::string vertexPath_, std::string fragPath_, std::vector<std::string>& args_);
 		~Shader();
 
 		bool Load() override;
@@ -49,8 +50,8 @@ namespace PizzaBox{
 
 		std::string fragmentFileName;
 
-		std::vector<int> indexList;
-		std::vector<char*> names;
+		std::vector<unsigned int> indexList;
+		std::vector<std::string> names;
 
 		unsigned int texturesBound;
 
