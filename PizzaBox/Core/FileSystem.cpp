@@ -80,7 +80,7 @@ void FileSystem::ReadRecords(std::string file_, std::map<std::string, std::map<s
 		}else if(line.size() >= 1){
 			//Use '=' as a delimeter to get the key and the value from this line
 			std::string key = line.substr(0, line.find('='));
-			std::string value = line.substr(line.find('=') + 1, line.back());
+			std::string value = line.substr(line.find('=') + 1);
 
 			for(auto& val : records_){
 				if(val.first == currentSectionName){
