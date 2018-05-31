@@ -52,7 +52,7 @@ void TexturedMaterial::Destroy(){
 
 	if(shader != nullptr){
 		ResourceManager::UnloadResource(shaderName);
-		shader == nullptr;
+		shader = nullptr;
 	}
 }
 

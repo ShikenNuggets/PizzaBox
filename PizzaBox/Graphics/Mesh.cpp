@@ -56,7 +56,7 @@ void Mesh::Render() const{
 	//Bind the VAO that you want to use for drawing
 	glBindVertexArray(VAO);
 	//Render the array stored in the bound VAO
-	glDrawArrays(GL_TRIANGLES, 0, vertexList.size());
+	glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(vertexList.size()));
 	//Clear the vertex array for future use
 	glBindVertexArray(0);
 }

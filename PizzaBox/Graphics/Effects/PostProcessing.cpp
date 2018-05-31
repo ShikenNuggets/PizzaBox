@@ -85,7 +85,7 @@ void PostProcessing::Destroy(){
 
 	if(screenShader != nullptr){
 		ResourceManager::UnloadResource(shaderName);
-		screenShader == nullptr;
+		screenShader = nullptr;
 	}
 
 	glDeleteVertexArrays(1, &quadVAO);

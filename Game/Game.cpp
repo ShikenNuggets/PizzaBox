@@ -1,15 +1,9 @@
 #include "Game.h"
-#include "Scenes\DefaultScene.h"
-#include "Scenes\SolarScene.h"
+#include "Scenes/DefaultScene.h"
+#include "Scenes/SolarScene.h"
 
-#include <Resource/ResourceManager.h>
 #include <Core/SceneManager.h>
-#include <Graphics/Model.h>
-#include <Graphics/Text/Font.h>
-#include <Graphics/Texture.h>
 #include <Input/InputManager.h>
-#include <Graphics/Shader.h>
-#include <Graphics/Sky/SkyBoxResource.h>
 
 using namespace GamePackage;
 
@@ -20,41 +14,6 @@ Game::~Game(){
 }
 
 bool Game::Initialize(){
-	//Add resources to the ResourceManager
-	//Shaders
-	PizzaBox::ResourceManager::AddResource("DefaultShader", new PizzaBox::Shader("Resources/Shaders/textureVert.glsl", "Resources/Shaders/textureFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
-	PizzaBox::ResourceManager::AddResource("TextShader", new PizzaBox::Shader("Resources/Shaders/fontVert.glsl", "Resources/Shaders/fontFrag.glsl", 1, 0, "vertex"));
-	PizzaBox::ResourceManager::AddResource("ColorShader", new PizzaBox::Shader("Resources/Shaders/colorVert.glsl", "Resources/Shaders/colorFrag.glsl", 3, 0, "vVertex", 1, "vNormal", 2, "vTexture"));
-	PizzaBox::ResourceManager::AddResource("SkyBoxShader", new PizzaBox::Shader("Resources/Shaders/SkyBoxVert.glsl", "Resources/Shaders/SkyBoxFrag.glsl", 1, 0, "Position"));
-
-	//Textures 
-	PizzaBox::ResourceManager::AddResource("DefaultTexture", new PizzaBox::Texture("Resources/Images/DefaultTexture.jpg"));
-	PizzaBox::ResourceManager::AddResource("SkullTexture", new PizzaBox::Texture("Resources/Images/skull_texture.jpg"));
-	PizzaBox::ResourceManager::AddResource("EarthTexture", new PizzaBox::Texture("Resources/Images/earthclouds.jpg"));
-	PizzaBox::ResourceManager::AddResource("EyeTexture", new PizzaBox::Texture("Resources/Images/eyeball.jpg"));
-
-	PizzaBox::ResourceManager::AddResource("SunTexture", new PizzaBox::Texture("Resources/Images/Sun.jpg"));
-	PizzaBox::ResourceManager::AddResource("MercuryTexture", new PizzaBox::Texture("Resources/Images/Mercury.jpg"));
-	PizzaBox::ResourceManager::AddResource("VenusTexture", new PizzaBox::Texture("Resources/Images/Venus.jpg"));
-	PizzaBox::ResourceManager::AddResource("MarsTexture", new PizzaBox::Texture("Resources/Images/Mars.jpg"));
-	PizzaBox::ResourceManager::AddResource("JupiterTexture", new PizzaBox::Texture("Resources/Images/Jupiter.jpg"));
-	PizzaBox::ResourceManager::AddResource("SaturnTexture", new PizzaBox::Texture("Resources/Images/Saturn.jpg"));
-	PizzaBox::ResourceManager::AddResource("UranusTexture", new PizzaBox::Texture("Resources/Images/Uranus.jpg"));
-	PizzaBox::ResourceManager::AddResource("NeptuneTexture", new PizzaBox::Texture("Resources/Images/Neptune.jpg"));
-	
-	//skybox file
-	PizzaBox::ResourceManager::AddResource("LakeSkybox", new PizzaBox::SkyBoxResource("Resources/SkyboxTextures/cupertin-lake"));
-	PizzaBox::ResourceManager::AddResource("StarsSkybox", new PizzaBox::SkyBoxResource("Resources/SkyboxTextures/starfield"));
-	PizzaBox::ResourceManager::AddResource("DarkSkybox", new PizzaBox::SkyBoxResource("Resources/SkyboxTextures/darkskies"));
-
-	//Models
-	PizzaBox::ResourceManager::AddResource("SkullModel", new PizzaBox::Model("Resources/Models/skull.obj"));
-	PizzaBox::ResourceManager::AddResource("CubeModel", new PizzaBox::Model("Resources/Models/cube.obj"));
-	PizzaBox::ResourceManager::AddResource("SphereModel", new PizzaBox::Model("Resources/Models/sphere.obj"));
-
-	//Fonts
-	PizzaBox::ResourceManager::AddResource("ArialFont", new PizzaBox::Font("Resources/Fonts/arial.ttf"));
-
 	//Inputs
 	PizzaBox::Axis* horizontal = new PizzaBox::Axis();
 	horizontal->SetKeyInput(SDLK_d, SDLK_a);
@@ -123,9 +82,6 @@ bool Game::Initialize(){
 	//Add scenes to the SceneManager
 	PizzaBox::SceneManager::AddScene(new DefaultScene());
 	//PizzaBox::SceneManager::AddScene(new SolarScene());
-
-	//Other things that will happen here (no particular order)
-	//Load configuration files
 
 	return true;
 }

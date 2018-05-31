@@ -105,7 +105,7 @@ Scene* SceneManager::CurrentScene(){
 }
 
 unsigned int SceneManager::NumScenes(){
-	return sceneList.size();
+	return static_cast<unsigned int>(sceneList.size());
 }
 
 bool SceneManager::TestLoadingAllScenes(){

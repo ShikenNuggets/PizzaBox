@@ -39,7 +39,7 @@ void Blur::Destroy(){
 
 	if(shader != nullptr){
 		ResourceManager::UnloadResource(shaderName);
-		shader == nullptr;
+		shader = nullptr;
 	}
 }
 
@@ -47,9 +47,9 @@ void Blur::Update(Mode mode_, GLuint texture_, int blurStrength_){
 	shader->Use();
 
 	if(mode_ == Mode::horizontal){
-		shader->BindFloat("targetWidth", RenderEngine::ScreenSize().x / blurStrength_);
+		shader->BindFloat("targetWidth", static_cast<float>(RenderEngine::ScreenSize().x) / static_cast<float>(blurStrength_));
 	}else if(mode_ == Mode::vertical){
-		shader->BindFloat("targetHeight", RenderEngine::ScreenSize().y / blurStrength_);
+		shader->BindFloat("targetHeight", static_cast<float>(RenderEngine::ScreenSize().y) / static_cast<float>(blurStrength_));
 	}
 
 	shader->BindTexture(GL_TEXTURE0, texture_);

@@ -17,7 +17,7 @@ using namespace PizzaBox;
 //Vertex and Fragment Shader filenames, then the number of attributes (in pairs)
 //The pair consists of an index and a name
 Shader::Shader(const std::string vsFilename, const std::string fsFilename, int numAttributes, ...) : Resource(vsFilename), fragmentFileName(fsFilename),
-	indexList(std::vector<int>()), names(std::vector<char*>()), texturesBound(0){
+	indexList(std::vector<unsigned int>()), names(std::vector<std::string>()), texturesBound(0){
 	va_list args;
 	va_start(args, numAttributes);
 
@@ -29,11 +29,19 @@ Shader::Shader(const std::string vsFilename, const std::string fsFilename, int n
 	va_end(args);
 }
 
+Shader::Shader(const std::string vsFilename, const std::string fsFilename, std::vector<std::string>& args) : Resource(vsFilename), fragmentFileName(fsFilename),
+indexList(std::vector<unsigned int>()), names(std::vector<std::string>()), texturesBound(0){
+	for(unsigned int i = 0; i < args.size(); i++){
+		indexList.push_back(i);
+		names.push_back(args[i]);
+	}
+}
+
 bool Shader::Load(){
 	ReadCompileAttach(fileName, fragmentFileName);
 
 	for(unsigned int i = 0; i < indexList.size(); i++){
-		glBindAttribLocation(shader, indexList[i], names[i]);
+		glBindAttribLocation(shader, indexList[i], names[i].c_str());
 	}
 
 	Link();
@@ -81,9 +89,8 @@ void Shader::ReadCompileAttach(const std::string vsFilename, const std::string f
 		glGetShaderiv(vertShader, GL_COMPILE_STATUS, &status);
 		if(status == 0){
 			GLsizei errorLogSize = 0;
-			GLsizei titleLength;
 			std::string errorLog = "VERT:\n";
-			titleLength = errorLog.length();
+			auto titleLength = errorLog.length();
 			glGetShaderiv(vertShader, GL_INFO_LOG_LENGTH, &errorLogSize);
 			errorLog.resize(titleLength + errorLogSize);
 			glGetShaderInfoLog(vertShader, errorLogSize, &errorLogSize, &errorLog[titleLength]);
@@ -95,9 +102,8 @@ void Shader::ReadCompileAttach(const std::string vsFilename, const std::string f
 		glGetShaderiv(fragShader, GL_COMPILE_STATUS, &status);
 		if(status == 0){
 			GLsizei errorLogSize = 0;
-			GLsizei titleLength;
 			std::string errorLog = "FRAG:\n";
-			titleLength = errorLog.length();
+			auto titleLength = errorLog.length();
 			glGetShaderiv(fragShader, GL_INFO_LOG_LENGTH, &errorLogSize);
 			errorLog.resize(titleLength + errorLogSize);
 			glGetShaderInfoLog(fragShader, errorLogSize, &errorLogSize, &errorLog[titleLength]);
