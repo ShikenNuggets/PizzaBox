@@ -9,15 +9,15 @@
 #include "../Core/GameManager.h"
 #include "Sky/SkyBox.h"
 #include "../Core/Config.h"
-#include "PostProcessing.h"
+#include "Effects/PostProcessing.h"
 
 using namespace PizzaBox;
 
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
 ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600); 
-FBO* RenderEngine::MSfbo = nullptr;
-FBO* RenderEngine::fbo = nullptr; 
+MultisampleFBO* RenderEngine::MSfbo = nullptr;
+MainFBO* RenderEngine::fbo = nullptr; 
 
 bool RenderEngine::Initialize(){
 	screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
@@ -52,24 +52,17 @@ bool RenderEngine::Initialize(){
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-	MSfbo = new FBO(screenSize);
-	MSfbo->frameBuffer		= MSfbo->CreateFrameBuffer();
-	MSfbo->ColorTexture		= MSfbo->CreateMultisampledColorTextureAttachment();
-	MSfbo->DepthBuffer		= MSfbo->CreateMultisampledDepthBufferAttachment();
-	if (MSfbo->CheckFBOStatus() == false) {
-		Debug::LogError("Multi sampling FBO could not be initialized!", __FILE__, __LINE__);
+	MSfbo = new MultisampleFBO(screenSize);
+	if(MSfbo->Initialize() == false){
+		Debug::LogError("Multisample FBO could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
-	MSfbo->UnBindFrameBuffer();
-	//post FBO
-	fbo = new FBO(screenSize);
-	fbo->frameBuffer		= fbo->CreateFrameBuffer();
-	fbo->ColorTexture		= fbo->CreateColorTextureAttachment();
-	if (fbo->CheckFBOStatus() == false) {
+
+	fbo = new MainFBO(screenSize);
+	if(fbo->Initialize() == false){
 		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
-	fbo->UnBindFrameBuffer();
 
 	ResourceManager::AddResource("ScreenShader", new Shader("Resources/Shaders/ScreenShaderVert.glsl", "Resources/Shaders/ScreenShaderFrag.glsl", 2, 0, "position", 1, "vTexture"));
 	PostProcessing::Initialize("ScreenShader");
@@ -116,7 +109,7 @@ void RenderEngine::Destroy(){
 void RenderEngine::Render(){  
 	ClearScreen();
 
-	MSfbo->BindMultiSampledBuffer();
+	MSfbo->Bind();
 
 	ClearScreen();
 
@@ -177,36 +170,31 @@ void RenderEngine::OnResize(const int w_, const int h_){
 	screenSize = ScreenCoordinate(w_, h_);
 	window->SetWindowSize(w_, h_);
 
-	if (MSfbo != nullptr) {
+	if(MSfbo != nullptr){
 		MSfbo->Destroy();
 		delete MSfbo;
 		MSfbo = nullptr;
 	}
-	MSfbo = new FBO(screenSize);
-	MSfbo->frameBuffer = MSfbo->CreateFrameBuffer();
-	MSfbo->ColorTexture = MSfbo->CreateMultisampledColorTextureAttachment();
-	MSfbo->DepthBuffer = MSfbo->CreateMultisampledDepthBufferAttachment();
-	if (MSfbo->CheckFBOStatus() == false) {
+	MSfbo = new MultisampleFBO(screenSize);
+	if(MSfbo->Initialize() == false){
 		Debug::LogError("Multi sampling FBO could not be initialized!", __FILE__, __LINE__);
 	}
-	MSfbo->UnBindFrameBuffer();
 
-	if (fbo != nullptr) {
+	if(fbo != nullptr){
 		fbo->Destroy();
 		delete fbo;
 		fbo = nullptr;
 	} 
-	fbo = new FBO(screenSize);
-	fbo->frameBuffer = fbo->CreateFrameBuffer();
-	fbo->ColorTexture = fbo->CreateColorTextureAttachment();
-	if (fbo->CheckFBOStatus() == false) {
+	fbo = new MainFBO(screenSize);
+	if(fbo->Initialize() == false){
 		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
 	}
-	fbo->UnBindFrameBuffer();
 
 	for(Camera* cam : SceneManager::CurrentScene()->GetComponentsInScene<Camera>()){
 		cam->Reset();
 	}
+
+	PostProcessing::OnResize();
 
 	Config::SetInt("WindowX", screenSize.x);
 	Config::SetInt("WindowY", screenSize.y);

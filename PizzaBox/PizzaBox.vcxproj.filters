@@ -180,19 +180,25 @@
     <ClCompile Include="Graphics\Sky\SkyBoxResource.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Graphics\Gaussian Blur\HorizontalBlur.cpp">
+    <ClCompile Include="Core\Config.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Graphics\Gaussian Blur\VerticalBlur.cpp">
+    <ClCompile Include="Graphics\FBO\MultisampleFBO.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Graphics\FBO.cpp">
+    <ClCompile Include="Graphics\FBO\MainFBO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+	<ClCompile Include="Graphics\FBO\BlurFBO.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Core\Config.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Graphics\PostProcessing.cpp">
+    <ClCompile Include="Graphics\Effects\PostProcessing.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Effects\Blur.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Core\FileSystem.cpp">
@@ -389,19 +395,28 @@
     <ClInclude Include="Graphics\Sky\SkyBoxResource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Graphics\Gaussian Blur\HorizontalBlur.h">
+    <ClInclude Include="Core\Config.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Graphics\Gaussian Blur\VerticalBlur.h">
+    <ClInclude Include="Graphics\FBO\BaseFBO.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Graphics\FBO.h">
+    <ClInclude Include="Graphics\FBO\MultisampleFBO.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\FBO\MainFBO.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\FBO\BlurFBO.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+	<ClInclude Include="Graphics\Effects\PostProcessing.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Core\Config.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Graphics\PostProcessing.h">
+    <ClInclude Include="Graphics\Effects\Blur.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Core\FileSystem.h">
