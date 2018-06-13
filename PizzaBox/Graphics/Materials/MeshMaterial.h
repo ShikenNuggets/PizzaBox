@@ -2,7 +2,7 @@
 #define MESH_MATERIAL_H
 
 #include "BaseMaterial.h"
-
+#include "../Lighting/LightSource.h"
 #include "../Camera.h"
 
 namespace PizzaBox{
@@ -14,7 +14,7 @@ namespace PizzaBox{
 		virtual bool Initialize() override = 0;
 		virtual void Destroy() override = 0;
 
-		virtual void Render(const Camera* camera_, const Matrix4& model_) const = 0;
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector <LightSource*>& lightList) const = 0;
 
 		bool IsLit() const{ return lit; }
 		void SetIsLit(bool lit_){ lit = lit_; }

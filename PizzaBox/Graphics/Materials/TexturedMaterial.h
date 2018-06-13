@@ -13,7 +13,7 @@ namespace PizzaBox{
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
 
-		virtual void Render(const Camera* camera_, const Matrix4& model_) const;
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector <LightSource*>& lightList) const;
 
 		Texture* GetDiffuseMap(){ return diffuseMap; }
 		Texture* GetSpecularMap(){ return specularMap; }

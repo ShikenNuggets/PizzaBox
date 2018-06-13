@@ -10,6 +10,7 @@
 #include "Sky/SkyBox.h"
 #include "../Core/Config.h"
 #include "Effects/PostProcessing.h"
+#include "Lighting/LightSource.h"
 
 using namespace PizzaBox;
 
@@ -117,13 +118,16 @@ void RenderEngine::Render(){
 	std::vector<Camera*> cameras = SceneManager::CurrentScene()->GetComponentsInScene<Camera>();
 	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
 	std::vector<TextRender*> trList = SceneManager::CurrentScene()->GetComponentsInScene<TextRender>();
+	//Get all lighting components in the scene
+	std::vector<LightSource*> lightingList = SceneManager::CurrentScene()->GetComponentsInScene<LightSource>();
 	Sky* sky = SceneManager::CurrentScene()->sky;
 
 	//Remove any disabled components since we don't need to do anything with them
 	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
 	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
 	trList.erase(std::remove_if(trList.begin(), trList.end(), [](const TextRender* tr){ return !tr->GetEnable(); }), trList.end());
-	 
+	lightingList.erase(std::remove_if(lightingList.begin(), lightingList.end(), [](const LightSource* ls) { return !ls->GetEnable(); }), lightingList.end());
+	
 	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
 		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height));
@@ -135,7 +139,7 @@ void RenderEngine::Render(){
 
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){
-			mr->Render(cam);
+			mr->Render(cam, lightingList);
 		} 
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera

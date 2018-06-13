@@ -56,7 +56,7 @@ void TexturedMaterial::Destroy(){
 	}
 }
 
-void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_) const{
+void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector <LightSource*>& lightList) const{
 	shader->Use();
 
 	shader->BindMatrix4("projectionMatrix", camera_->GetProjectionMatrix());
@@ -65,10 +65,11 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_) cons
 	shader->BindMatrix3("normalMatrix", Matrix3(model_));
 	
 	//Light
-	shader->BindVector3("light.position", Vector3(0.0f, 15.0f, 20.0f));
-	shader->BindColor("light.ambient", Color(0.3f, 0.3f, 0.3f));
-	shader->BindColor("light.diffuse", Color(0.8f, 0.8f, 0.8f));
-	shader->BindColor("light.specular", Color(1.0f, 1.0f, 1.0f));
+	int lightCounter = 0;
+	for (LightSource* light : lightList) {
+		light->HandleLight(shader, lightCounter);
+		lightCounter++;
+	}
 
 	//Material
 	shader->BindFloat("material.shininess", shininess);

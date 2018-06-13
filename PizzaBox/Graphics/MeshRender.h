@@ -15,7 +15,7 @@ namespace PizzaBox{
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		void Render(Camera* camera_);
+		void Render(Camera* camera_, const std::vector <LightSource*>& lightList);
 
 	private:
 		std::string modelName;
