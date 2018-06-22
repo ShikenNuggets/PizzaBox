@@ -66,7 +66,7 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	
 	//Light
 	int lightCounter = 0;
-	for (LightSource* light : lightList) {
+	for (LightSource* light : lightList) { 
 		light->HandleLight(shader, lightCounter);
 		lightCounter++;
 	}

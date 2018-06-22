@@ -51,21 +51,20 @@ void LightSource::SetPointFloats(float constant_, float linear_, float quadratic
 
 void LightSource::HandleLight(Shader* shader, int id) {
 	shader->Use();
+	shader->BindVector3("lightPos", gameObject->GlobalPosition());
 	if (lightType == LightType::Directional) {
-		shader->BindVector3(("directionalLights[" + std::to_string(id) + "].position").c_str(), gameObject->GlobalPosition());
-
+		shader->BindVector3(("directionalLights[" + std::to_string(id) + "].direction").c_str(), Vector3(-0.2f, -1.0f, -0.3f));
 		shader->BindVector3(("directionalLights[" + std::to_string(id) + "].ambient").c_str(), ambient);
 		shader->BindVector3(("directionalLights[" + std::to_string(id) + "].diffuse").c_str(), diffuse);
 		shader->BindVector3(("directionalLights[" + std::to_string(id) + "].specular").c_str(), specular);
 	}
 	else if (lightType == LightType::Point) {
-		shader->BindVector3(("pointLights[" + std::to_string(id) + "].position").c_str(), gameObject->GlobalPosition());
-
-		shader->BindVector3(("pointLights[" + std::to_string(id) + "].ambient").c_str(), ambient);
-		shader->BindVector3(("pointLights[" + std::to_string(id) + "].diffuse").c_str(), diffuse);
-		shader->BindVector3(("pointLights[" + std::to_string(id) + "].specular").c_str(), specular);
-		shader->BindFloat(("pointLights[" + std::to_string(id) + "].constant").c_str(), constant);
-		shader->BindFloat(("pointLights[" + std::to_string(id) + "].linear").c_str(), linear);
-		shader->BindFloat(("pointLights[" + std::to_string(id) + "].quadratic").c_str(), quadratic);
+		shader->BindVector3( ("pointLights[" + std::to_string(id) + "].position").c_str(), gameObject->GlobalPosition()); 
+		shader->BindVector3( ("pointLights[" + std::to_string(id) + "].ambient").c_str(), ambient);
+		shader->BindVector3( ("pointLights[" + std::to_string(id) + "].diffuse").c_str(), diffuse);
+		shader->BindVector3( ("pointLights[" + std::to_string(id) + "].specular").c_str(), specular);
+		shader->BindFloat(   ("pointLights[" + std::to_string(id) + "].constant").c_str(), constant);
+		shader->BindFloat(   ("pointLights[" + std::to_string(id) + "].linear").c_str(), linear);
+		shader->BindFloat(   ("pointLights[" + std::to_string(id) + "].quadratic").c_str(), quadratic);
 	}
 }

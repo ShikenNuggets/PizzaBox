@@ -11,6 +11,7 @@
 	#include "../Scripts/CharacterController.h"
 	#include "../Scripts/TrackballControlled.h"
 	#include <Physics/Collider.h>
+	#include <Graphics\Lighting\LightSource.h>
 
 
 using namespace GamePackage;
@@ -42,6 +43,10 @@ bool DefaultScene::Initialize(){
 	cube->AddComponent(new PizzaBox::MeshRender("CubeModel", "DefaultTexture"));
 	cube->AddComponent(new PizzaBox::Collider(cube->GetTransform()->GlobalScale()));
 	cube->AddComponent(new PizzaBox::Rigidbody(1.0f, false));
+
+	cube->AddComponent(new PizzaBox::LightSource(PizzaBox::LightType::Directional));
+	cube->GetComponent<PizzaBox::LightSource>()->SetParameters(PizzaBox::Vector3(0.3f, 0.3f, 0.3f), PizzaBox::Vector3(0.8f, 0.8f, 0.8f), PizzaBox::Vector3(1.0f, 1.0f, 1.0f));
+	 
 	cube->GetComponent<PizzaBox::Rigidbody>()->Impulse(PizzaBox::Vector3(-5.0f, 0.0f, 0.0f));
 
 	PizzaBox::GameObject* cubeRight = new PizzaBox::GameObject();

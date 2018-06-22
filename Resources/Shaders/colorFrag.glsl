@@ -14,7 +14,7 @@ struct PointLight{
     float quadratic; 
 };
 struct DirectionalLight{
-	vec3 position;
+	vec3 direction;
     vec4 ambient;
     vec4 diffuse;
     vec4 specular;
@@ -38,22 +38,21 @@ vec3 CalculateDirectionalLighting(DirectionalLight directionalLight, vec3 viewDi
 vec3 CalculatePointLighting(PointLight pointLight,vec3 fragPos, vec3 viewDir,vec3 normal);
 
 void main(){
-	if(isLit){
-		//Ambient Lighting
-		vec4 ambient = light.ambient * material.color;
-
-		//Diffuse Lighting
-		vec3 norm = normalize(vertNormal);
-		float diff = max(dot(vertNormal, lightDir), 0.0);
-		vec4 diffuse = light.diffuse * diff * material.color;
-
-		//Specular Lighting, Blinn-Phong Style
+	if(isLit){ 
+		vec3 norm = normalize(vertNormal); 
 		vec3 viewDir = normalize(viewPos - vertPos);
-		vec3 halfwayDir = normalize(lightDir + viewDir);
-        float spec = pow(max(dot(vertNormal, halfwayDir), 0.0), material.shininess);
-		vec4 specular = light.specular * spec * material.color;
+		
+		vec4 result;
+		
+		for(int i = 0; i < 32; i++){
+			result += CalculatePointLighting(pointLights[i], vertPos, viewDir, norm); 
+		}
+		
+		for(int j = 0; j < 32; j++){
+			result += CalculateDirectionalLighting(directionalLights[j], viewDir, norm);
+		}
 
-		fragColor = ambient + diffuse + specular;
+		fragColor = vec4(result, 1.0);
 	}else{
 		fragColor = material.color;
 	}
