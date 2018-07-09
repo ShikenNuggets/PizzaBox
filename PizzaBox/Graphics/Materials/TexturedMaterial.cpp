@@ -70,7 +70,11 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 		light->HandleLight(shader, lightCounter);
 		lightCounter++;
 	}
-
+	//shader->BindVector3("directionalLights[0].direction", Vector3(0.0f, 15.0f, 20.0f));
+	//shader->BindColor("directionalLights[0].ambient", Color(0.3f, 0.3f, 0.3f));
+	//shader->BindColor("directionalLights[0].diffuse", Color(0.8f, 0.8f, 0.8f));
+	//shader->BindColor("directionalLights[0].specular", Color(1.0f, 1.0f, 1.0f));
+	 
 	//Material
 	shader->BindFloat("material.shininess", shininess);
 	//Texture

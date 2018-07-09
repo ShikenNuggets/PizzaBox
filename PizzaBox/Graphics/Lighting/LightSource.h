@@ -20,15 +20,15 @@ namespace PizzaBox {
 			bool Initialize(GameObject* go_) override;
 			void Destroy() override;
 				
-			void SetParameters(Vector3 ambient_, Vector3 diffuse_, Vector3 specular_);
+			void SetParameters(Color ambient_, Color diffuse_, Color specular_);
 			void SetPointFloats(float constant_, float linear_, float quadratic_);
 			void HandleLight(class Shader* shader, int id);
 		private:
 			LightType lightType;
 			//Later changed to colors when figured out how to
-			Vector3 ambient;
-			Vector3 diffuse;
-			Vector3 specular;
+			Color ambient;
+			Color diffuse;
+			Color specular;
 			//Point Light
 			float constant;
 			float linear;
