@@ -2,37 +2,24 @@
 #define LIGHT_SOURCE_H
 
 #include "../../Object/Component.h"
+#include "../../Object/GameObject.h"
 #include "../../Math/Vector.h"
 #include "../Color.h"
 
 namespace PizzaBox {
-	enum class LightType {
-		Directional,
-		Point,
-		Spot 
-	};
-
 	class LightSource : public Component {
 		public:
-			LightSource(const LightType lightType_);
-			~LightSource();
+			LightSource(float intensity_, Color lightColor_) :Component(), intensity(intensity_), lightColor(lightColor_), ambient(Color(0.3f, 0.3f, 0.3f)), diffuse(Color(0.8f, 0.8f, 0.8f)), specular(Color(1.0f, 1.0f, 1.0f)) {}
+			virtual ~LightSource() {}
 				
-			bool Initialize(GameObject* go_) override;
-			void Destroy() override;
+			virtual bool Initialize(GameObject* go_) = 0;
+			virtual void Destroy() = 0;
 				
-			void SetParameters(Color ambient_, Color diffuse_, Color specular_);
-			void SetPointFloats(float constant_, float linear_, float quadratic_);
-			void HandleLight(class Shader* shader, int id);
-		private:
-			LightType lightType;
-			//Later changed to colors when figured out how to
-			Color ambient;
-			Color diffuse;
-			Color specular;
-			//Point Light
-			float constant;
-			float linear;
-			float quadratic; 
+			virtual void HandleLight(class Shader* shader, int id) = 0;
+		protected:  
+			Color ambient, diffuse, specular; 
+			float intensity;
+			Color lightColor;
 	}; 
 }
 #endif // !LIGHT_SOURCE_H

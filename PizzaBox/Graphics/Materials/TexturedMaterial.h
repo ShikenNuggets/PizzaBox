@@ -7,13 +7,13 @@
 namespace PizzaBox{
 	class TexturedMaterial : public MeshMaterial{
 	public:
-		TexturedMaterial(const std::string diffMap_, bool lit_, const std::string specMap_ = "", const float shiny_ = 32.0f);
+		TexturedMaterial(const std::string diffMap_, const std::string specMap_ = "", const float shiny_ = 32.0f);
 		virtual ~TexturedMaterial() override;
 
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
 
-		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector <LightSource*>& lightList) const;
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight) const;
 
 		Texture* GetDiffuseMap(){ return diffuseMap; }
 		Texture* GetSpecularMap(){ return specularMap; }
