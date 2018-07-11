@@ -113,7 +113,7 @@ vec4 CalculatePointLighting(PointLight light,vec3 fragPos, vec3 viewDir,vec3 nor
     ambient  *= attenuation;
     diffuse  *= attenuation;
     specular *= attenuation;
-    return (ambient + diffuse + specular);
+    return (ambient + diffuse + specular) * light.lightColor;
 }
 //Cacualte Directional Lights
 vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 normal){
@@ -127,7 +127,7 @@ vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 nor
     vec4 ambient  = light.ambient  *        material.color;
     vec4 diffuse  = light.diffuse  * diff * material.color;
     vec4 specular = light.specular * spec * material.color;
-    return (ambient + diffuse + specular);
+    return (ambient + diffuse + specular) * light.lightColor;
 }
 //Cacualte Spot Lights
 vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 normal){
@@ -151,5 +151,5 @@ vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 norm
     ambient  *= attenuation * intensity;
     diffuse  *= attenuation * intensity;
     specular *= attenuation * intensity;
-    return (ambient + diffuse + specular);
+    return (ambient + diffuse + specular) * light.lightColor;
 }

@@ -14,7 +14,10 @@ struct PointLight{
 	
 	float constant;
     float linear;
-    float quadratic; 
+    float quadratic;
+	//--------------------
+	float lightIntensity;
+	vec4 lightColor;	
 };
 struct DirectionalLight{
 	vec3 direction;
@@ -22,6 +25,9 @@ struct DirectionalLight{
     vec4 ambient;
     vec4 diffuse;
     vec4 specular;
+	//--------------------
+	float lightIntensity;
+	vec4 lightColor;
 };
 struct SpotLight{
 	vec3 position;
@@ -36,6 +42,9 @@ struct SpotLight{
     float quadratic;
 	float cutOff;
 	float outerCutOff;
+	//--------------------
+	float lightIntensity;
+	vec4 lightColor;
 };
 
 in vec3 vertPos;
@@ -96,16 +105,16 @@ vec4 CalculatePointLighting(PointLight light, vec3 fragPos, vec3 viewDir, vec3 n
     vec3 reflectDir = reflect(-lightDir, normal);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
 	// attenuation
-    float distance    = length(light.position - fragPos);
+    float distance    = length(light.position - fragPos); 
     float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));    
 	// combine results
     vec4 ambient  = light.ambient  *          vec4(texture(material.diffuseMap, texCoords));
     vec4 diffuse  = light.diffuse  *  diff *  vec4(texture(material.diffuseMap, texCoords));
     vec4 specular = light.specular *  spec  *  vec4(texture(material.specularMap, texCoords));
-    ambient  *= attenuation;
-    diffuse  *= attenuation;
-    specular *= attenuation;
-    return (ambient + diffuse + specular);
+    ambient  *= attenuation * light.lightIntensity;	 
+    diffuse  *= attenuation * light.lightIntensity;	 
+    specular *= attenuation * light.lightIntensity;	 
+    return (ambient + diffuse + specular) * light.lightColor ;
 }
 
 //Cacualte Directional Lights
@@ -117,10 +126,10 @@ vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 nor
     vec3 reflectDir = reflect(-lightDir, normal);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
 	// combine results
-    vec4 ambient  = light.ambient * 		vec4(texture(material.diffuseMap, texCoords));
-    vec4 diffuse  = light.diffuse * diff *  vec4(texture(material.diffuseMap, texCoords));
-    vec4 specular = light.specular * spec * vec4(texture(material.specularMap, texCoords));
-    return (ambient + diffuse + specular); 
+    vec4 ambient  = light.ambient  * 		 vec4(texture(material.diffuseMap, texCoords));
+    vec4 diffuse  = light.diffuse  * diff *  vec4(texture(material.diffuseMap, texCoords));
+    vec4 specular = light.specular * spec *  vec4(texture(material.specularMap, texCoords));
+    return (ambient + diffuse + specular) * light.lightColor ; 
 }
 
 //Cacualte Spot Lights
@@ -132,7 +141,7 @@ vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 norm
     vec3 reflectDir = reflect(-lightDir, normal);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
     // attenuation
-    float distance = length(light.position - fragPos);
+    float distance = length(light.position - fragPos); 
     float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));    
     // spotlight intensity
     float theta = dot(lightDir, normalize(-light.direction)); 
@@ -142,9 +151,9 @@ vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 norm
     vec4 ambient  = light.ambient  *          vec4(texture(material.diffuseMap, texCoords));
     vec4 diffuse  = light.diffuse  * diff *   vec4(texture(material.diffuseMap, texCoords));
     vec4 specular = light.specular * spec *   vec4(texture(material.specularMap, texCoords));
-    ambient  *= attenuation * intensity;
-    diffuse  *= attenuation * intensity;
-    specular *= attenuation * intensity;
-    return (ambient + diffuse + specular);
+    ambient  *= attenuation * intensity * light.lightIntensity;
+    diffuse  *= attenuation * intensity * light.lightIntensity;
+    specular *= attenuation * intensity * light.lightIntensity;
+    return (ambient + diffuse + specular) * light.lightColor ;
 }
  
