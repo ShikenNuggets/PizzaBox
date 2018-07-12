@@ -189,7 +189,7 @@
     <ClCompile Include="Graphics\FBO\MainFBO.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-	<ClCompile Include="Graphics\FBO\BlurFBO.cpp">
+    <ClCompile Include="Graphics\FBO\BlurFBO.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Core\Config.cpp">
@@ -205,6 +205,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Resource\ResourceParser.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Sky\MergeSkyBox.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -410,7 +413,7 @@
     <ClInclude Include="Graphics\FBO\BlurFBO.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-	<ClInclude Include="Graphics\Effects\PostProcessing.h">
+    <ClInclude Include="Graphics\Effects\PostProcessing.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Core\Config.h">
@@ -423,6 +426,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Resource\ResourceParser.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\Sky\MergeSkyBox.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

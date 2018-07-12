@@ -5,7 +5,7 @@
 #include "SkyBoxResource.h"
 
 namespace PizzaBox{
-	class SkyBox : public Sky{
+	class SkyBox : public Sky {
 	public:
 		explicit SkyBox(std::string skyboxFile, std::string shaderName = "SkyBoxShader", float size = 1000.0f);
 		~SkyBox();
@@ -16,9 +16,9 @@ namespace PizzaBox{
 		void Render(Camera* camera) override;
 
 		inline void EnableRotation(bool rotates_, float speed_ = 1.0f){
-			if (!rotates_){
-				speed_ = 0.0f;
-			}else{
+			if (rotates_ == false){
+				rotateSpeed = 0.0f;
+			} else {	//If rotates_ == ture
 				rotateSpeed = speed_;
 			}
 		}
