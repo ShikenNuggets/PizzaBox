@@ -18,7 +18,7 @@ bool ResourceManager::Initialize(){
 	if(ResourceParser::ParseGameResources() == false){
 		Debug::LogError("Could not parse game resources!", __FILE__, __LINE__);
 		return false;
-	}
+	} 
 
 	return true;
 }

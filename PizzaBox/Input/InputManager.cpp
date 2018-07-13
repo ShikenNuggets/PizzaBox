@@ -3,6 +3,7 @@
 #include <SDL.h>
 
 #include "../Core/GameManager.h"
+#include "../Resource/ResourceParser.h"
 
 using namespace PizzaBox;
 
@@ -20,6 +21,11 @@ bool InputManager::Initialize(){
 	_ASSERT(gamepads.empty());
 	_ASSERT(buttons.empty());
 	_ASSERT(axes.empty());
+
+	if (ResourceParser::ParseInputBinds() == false) {
+		Debug::LogError("Could not parse bound inputs!", __FILE__, __LINE__);
+		return false;
+	}
 
 	keyboard = new Keyboard();
 	mouse = new Mouse();

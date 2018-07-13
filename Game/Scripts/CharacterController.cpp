@@ -70,7 +70,7 @@ void CharacterController::Update(const float deltaTime_){
 		ExitProcess(0);				// <-- this will shut down the console as well
 	}
 
-	if (PizzaBox::InputManager::GetButtonDown("togglePause")) {
+	if (PizzaBox::InputManager::GetButtonDown("PauseToggle")) {
 		toggle = !toggle;
 
 		if (toggle == true) {
