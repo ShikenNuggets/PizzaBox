@@ -29,6 +29,9 @@ bool RenderEngine::Initialize(){
 		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
+	//print out the graphic card being used!
+	std::string GraphicCard = reinterpret_cast< char const * >(glGetString(GL_RENDERER));
+	Debug::Log("Active Graphic Card: " + GraphicCard);
 
 #ifdef _DEBUG
 	if (glDebugMessageCallback) {
