@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, std::string shaderName_, float size_) : Sky(shaderName_, size_), fileName(skyboxFile_), fileName2(skyboxFile2), time(0.0f) {
+MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, std::string shaderName_, float size_) : Sky(shaderName_, size_), fileName(skyboxFile_), fileName2(skyboxFile2), time(0.0f), rotateSpeed(1.0f) {
 
 }
  
@@ -115,6 +115,10 @@ void MergeSkyBox::Render(Camera* camera) {
 	shader->Use(); 
 
 	Matrix4 viewMatrix = Matrix4(Matrix3(camera->GetViewMatrix())); 
+	//handles rotation
+	rotation += rotateSpeed * Time::DeltaTime();
+	viewMatrix *= Matrix4::Rotate(rotation, Vector3(0.0f, 1.0f, 0.0f));
+	//end of rotation
 
 	shader->BindMatrix4("projectionMatrix", camera->GetProjectionMatrix());
 	shader->BindMatrix4("viewMatrix", viewMatrix);
