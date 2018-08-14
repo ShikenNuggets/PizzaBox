@@ -14,3 +14,6 @@ bool UISet::Initialize(){
 
 void UISet::Destroy(){
 }
+
+void UISet::Render(){
+}
