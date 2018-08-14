@@ -3,14 +3,31 @@
 #include <algorithm>
 
 #include "../../Tools/Debug.h"
+#include "../../Core/GameManager.h"
 
 using namespace PizzaBox;
 
 bool UIManager::Initialize(){
+	//No sets should be added before the UI Manager is ready to go
+	_ASSERT(sets.size() == 0);
+
 	return true;
 }
 
 void UIManager::Destroy(){
+	for(UISet* s : sets){
+		if(s != nullptr){
+			s->Destroy();
+			delete s;
+			s = nullptr;
+		}
+	}
+
+	sets.clear();
+	sets.shrink_to_fit();
+
+	activeSets.clear();
+	activeSets.shrink_to_fit();
 }
 
 void UIManager::Render(){
@@ -35,6 +52,10 @@ void UIManager::EnableSet(std::string name_){
 	for(UISet* s : sets){
 		if(s->name == name_){
 			//This is the one we're looking for
+			if(s->Initialize() == false){
+				Debug::DisplayFatalErrorMessage("UI Error", "Could not initialize UI Set " + s->name + "!");
+				GameManager::Stop();
+			}
 			activeSets.push_back(s);
 			return;
 		}
@@ -44,22 +65,12 @@ void UIManager::EnableSet(std::string name_){
 }
 
 void UIManager::DisableSet(std::string name_){
-#ifdef _DEBUG
-	bool found = false;
-
-	for(UISet* s : sets){
+	for(UISet* s : activeSets){
 		if(s->name == name_){
-			found = true;
+			s->Destroy();
 			break;
 		}
 	}
-
-	if(!found){
-		Debug::LogWarning("Invalid name passed into function, no UISet named " + name_ + " found!", __FILE__, __LINE__);
-		return;
-	}
-#endif //_DEBUG
-
 
 	//Remove any sets that match the name passed in here
 	activeSets.erase(

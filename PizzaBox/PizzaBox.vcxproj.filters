@@ -213,7 +213,7 @@
     <ClCompile Include="Graphics\UI\UISet.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Graphics\UI\UIElement.cpp">
+    <ClCompile Include="Graphics\UI\TextUI.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -441,6 +441,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\UI\UIElement.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\UI\TextUI.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

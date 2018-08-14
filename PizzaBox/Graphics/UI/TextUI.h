@@ -1,0 +1,27 @@
+#ifndef TEXT_UI_H
+#define TEXT_UI_H
+
+#include "UIElement.h"
+#include "../Text/Font.h"
+#include "../Color.h"
+
+namespace PizzaBox{
+	class TextUI : public UIElement{
+	public:
+		TextUI(std::string name_, std::string text_, std::string fontName_, Color color_ = Color::White);
+		virtual ~TextUI() override;
+
+		virtual bool Initialize() override;
+		virtual void Destroy() override;
+		
+		virtual void Render() override;
+
+	private:
+		std::string text;
+		std::string fontName;
+		Font* font;
+		Color color;
+	};
+}
+
+#endif //!TEXT_UI_H

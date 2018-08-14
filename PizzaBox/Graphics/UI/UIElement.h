@@ -1,14 +1,20 @@
 #ifndef UI_ELEMENT_H
 #define UI_ELEMENT_H
 
+#include <string>
+
 namespace PizzaBox{
 	class UIElement{
 	public:
-		UIElement();
-		~UIElement();
+		UIElement(std::string name_) : name(name_){}
+		virtual ~UIElement(){}
 
-		bool Intialize();
-		void Destroy();
+		std::string name;
+
+		virtual bool Initialize() = 0;
+		virtual void Destroy() = 0;
+
+		virtual void Render() = 0;
 	};
 }
 
