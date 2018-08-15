@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-TextUI::TextUI(std::string name_, std::string text_, std::string fontName_, Color color_) : UIElement(name_), text(text_), fontName(fontName_), font(nullptr), color(color_){
+TextUI::TextUI(std::string name_, const Rect& rect_, std::string text_, std::string fontName_, Color color_) : UIElement(name_, rect_), text(text_), fontName(fontName_), font(nullptr), color(color_){
 }
 
 TextUI::~TextUI(){
