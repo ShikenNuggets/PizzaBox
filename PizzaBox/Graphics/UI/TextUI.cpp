@@ -63,8 +63,7 @@ void TextUI::Render(){
 	glUniform3fv(glGetUniformLocation(textShader->Program(), "textColor"), 1, color);
 
 	//This really isn't the best solution but it works for now
-	ScreenCoordinate ss = RenderEngine::ScreenSize();
-	Matrix4 projection = Matrix4::Orthographic(0.0f, static_cast<float>(ss.x), 0.0f, static_cast<float>(ss.y));
+	Matrix4 projection = Matrix4::Orthographic(0.0f, static_cast<float>(size.x), 0.0f, static_cast<float>(size.y));
 	glUniformMatrix4fv(glGetUniformLocation(textShader->Program(), "projection"), 1, GL_FALSE, projection);
 
 	glActiveTexture(GL_TEXTURE0);
@@ -89,8 +88,12 @@ void TextUI::Render(){
 			{ xpos + w, ypos,       1.0, 1.0 },
 			{ xpos + w, ypos + h,   1.0, 0.0 }
 		};
-		// Render glyph texture over quad
-		glBindTexture(GL_TEXTURE_2D, ch.textureID);
+
+		//Don't bind the texture if it's a space, for some reason doing so causes OpenGL warnings
+		if(c != 32){
+			//Render glyph texture over quad
+			glBindTexture(GL_TEXTURE_2D, ch.textureID);
+		}
 		// Update content of VBO memory
 		glBindBuffer(GL_ARRAY_BUFFER, VBO);
 		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices); // Be sure to use glBufferSubData and not glBufferData
