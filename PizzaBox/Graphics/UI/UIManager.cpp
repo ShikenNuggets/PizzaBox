@@ -7,6 +7,9 @@
 
 using namespace PizzaBox;
 
+std::vector<UISet*> UIManager::sets = std::vector<UISet*>();
+std::vector<UISet*> UIManager::activeSets = std::vector<UISet*>();
+
 bool UIManager::Initialize(){
 	//No sets should be added before the UI Manager is ready to go
 	_ASSERT(sets.size() == 0);
@@ -78,4 +81,22 @@ void UIManager::DisableSet(std::string name_){
 			[name_](UISet* s){ return s->name == name_; }),
 		activeSets.end()
 	);
+}
+
+void UIManager::ToggleSet(std::string name_){
+	for(UISet* s : activeSets){
+		if(s->name == name_){
+			DisableSet(name_);
+			return;
+		}
+	}
+
+	for(UISet* s : sets){
+		if(s->name == name_){
+			EnableSet(name_);
+			return;
+		}
+	}
+
+	Debug::LogWarning("Attempted to toggle nonexistant UI Set " + name_ + "!");
 }

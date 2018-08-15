@@ -3,6 +3,7 @@
 
 #include "UIElement.h"
 #include "../Text/Font.h"
+#include "../Shader.h"
 #include "../Color.h"
 
 namespace PizzaBox{
@@ -20,7 +21,10 @@ namespace PizzaBox{
 		std::string text;
 		std::string fontName;
 		Font* font;
+		Shader* textShader;
 		Color color;
+		GLuint VAO;
+		GLuint VBO;
 	};
 }
 

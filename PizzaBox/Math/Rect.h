@@ -5,8 +5,8 @@ namespace PizzaBox{
 	struct Rect{
 		float x;
 		float y;
-		float width;
-		float height;
+		float w;
+		float h;
 	};
 }
 

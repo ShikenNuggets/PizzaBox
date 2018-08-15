@@ -10,6 +10,7 @@
 #include "Sky/SkyBox.h"
 #include "../Core/Config.h"
 #include "Effects/PostProcessing.h"
+#include "UI/UIManager.h"
 
 using namespace PizzaBox;
 
@@ -72,11 +73,19 @@ bool RenderEngine::Initialize(){
 	//Set the clear color to dark gray if we're in the Debug configuration
 #ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
-#endif //_DEBUG 
+#endif //_DEBUG
+
+	if(UIManager::Initialize() == false){
+		Debug::LogError("UI Manager could not be initialized!");
+		return false;
+	}
+
 	return true;
 }
 
 void RenderEngine::Destroy(){
+	UIManager::Destroy();
+
 	//I'm not sure if or how many of these disables are necessary
 	glDisable(GL_BLEND);
 	glDisable(GL_TEXTURE_2D);
@@ -147,6 +156,9 @@ void RenderEngine::Render(){
 		}
 		
 	} 
+
+	UIManager::Render();
+
 	MSfbo->ResolveToFBO(fbo);
 	
 	glClear(GL_COLOR_BUFFER_BIT);

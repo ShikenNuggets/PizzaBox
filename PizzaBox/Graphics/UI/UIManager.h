@@ -8,18 +8,19 @@
 namespace PizzaBox{
 	class UIManager{
 	public:
-		bool Initialize();
-		void Destroy();
+		static bool Initialize();
+		static void Destroy();
 
-		void Render();
+		static void Render();
 
-		void AddSet(UISet* set_);
-		void EnableSet(std::string setName_);
-		void DisableSet(std::string setName_);
+		static void AddSet(UISet* set_);
+		static void EnableSet(std::string setName_);
+		static void DisableSet(std::string setName_);
+		static void ToggleSet(std::string setName_);
 
 	private:
-		std::vector<UISet*> sets;
-		std::vector<UISet*> activeSets;
+		static std::vector<UISet*> sets;
+		static std::vector<UISet*> activeSets;
 	};
 }
 
