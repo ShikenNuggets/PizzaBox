@@ -1,0 +1,29 @@
+#ifndef IMAGE_UI_H
+#define IMAGE_UI_H
+
+#include "UIElement.h"
+#include "../Texture.h"
+#include "../Shader.h"
+
+namespace PizzaBox{
+	class ImageUI : public UIElement{
+	public:
+		ImageUI(std::string name_, std::string textureName_, const Rect& rect_ = Rect());
+		virtual ~ImageUI() override;
+
+		virtual bool Initialize() override;
+		virtual void Destroy() override;
+
+		virtual void Render() override;
+
+	private:
+		std::string text;
+		std::string textureResource;
+		Texture* texture;
+		Shader* textureShader;
+		GLuint VAO;
+		GLuint VBO;
+	};
+}
+
+#endif //!IMAGE_UI_H

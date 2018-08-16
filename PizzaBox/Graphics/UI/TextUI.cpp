@@ -60,13 +60,11 @@ void TextUI::Render(){
 
 	//Activate corresponding render state	
 	textShader->Use();
-	glUniform3fv(glGetUniformLocation(textShader->Program(), "textColor"), 1, color);
+	textShader->BindColor("textColor", color);
 
 	//This really isn't the best solution but it works for now
-	Matrix4 projection = Matrix4::Orthographic(0.0f, static_cast<float>(size.x), 0.0f, static_cast<float>(size.y));
-	glUniformMatrix4fv(glGetUniformLocation(textShader->Program(), "projection"), 1, GL_FALSE, projection);
+	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(size.x), 0.0f, static_cast<float>(size.y)));
 
-	glActiveTexture(GL_TEXTURE0);
 	glBindVertexArray(VAO);
 
 	//Iterate through all characters in text
@@ -92,8 +90,10 @@ void TextUI::Render(){
 		//Don't bind the texture if it's a space, for some reason doing so causes OpenGL warnings
 		if(c != 32){
 			//Render glyph texture over quad
-			glBindTexture(GL_TEXTURE_2D, ch.textureID);
+			textShader->BindTexture(GL_TEXTURE0, ch.textureID);
+			//glBindTexture(GL_TEXTURE_2D, ch.textureID);
 		}
+
 		// Update content of VBO memory
 		glBindBuffer(GL_ARRAY_BUFFER, VBO);
 		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices); // Be sure to use glBufferSubData and not glBufferData
@@ -103,6 +103,8 @@ void TextUI::Render(){
 		glDrawArrays(GL_TRIANGLES, 0, 6);
 		// Now advance cursors for next glyph (note that advance is number of 1/64 pixels)
 		x += (ch.next >> 6) * width; // Bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th pixels by 64 to get amount of pixels))
+		
+		textShader->BindTexture(GL_TEXTURE0, 0);
 	}
 	glBindVertexArray(0);
 	glBindTexture(GL_TEXTURE_2D, 0);
