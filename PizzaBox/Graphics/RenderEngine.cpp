@@ -35,7 +35,9 @@ bool RenderEngine::Initialize(){
 		//Setup our debug callback if debug messages are available
 		glEnable(GL_DEBUG_OUTPUT);
 		glDebugMessageCallback((GLDEBUGPROC)Debug::GLDebugCallback, nullptr);
-		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, true);
+		//This is kinda hacky but it stops low severity messages from coming through
+		//glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, true);
+		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_MEDIUM | GL_DEBUG_SEVERITY_HIGH, 0, nullptr, true);
 		Debug::Log("Registered OpenGL Debug Callback function", __FILE__, __LINE__);
 	} else {
 		Debug::LogWarning("Could not setup OpenGL Debug Callback");
