@@ -40,6 +40,9 @@ bool TextUI::Initialize(){
 }
 
 void TextUI::Destroy(){
+	glDeleteVertexArrays(1, &VAO);
+	glDeleteBuffers(1, &VBO);
+
 	if(font != nullptr){
 		ResourceManager::UnloadResource(fontName);
 		font = nullptr;
@@ -53,17 +56,17 @@ void TextUI::Destroy(){
 
 void TextUI::Render(){
 	ScreenCoordinate size = RenderEngine::ScreenSize();
-	float x = size.x * rect.x;
-	float y = size.y * rect.y;
-	float width = size.x * rect.w;
-	float height = size.y * rect.h;
+	float x = rect.x;
+	float y = rect.y;
+	float width = rect.w;
+	float height = rect.h;
 
 	//Activate corresponding render state	
 	textShader->Use();
 	textShader->BindColor("textColor", color);
 
 	//This really isn't the best solution but it works for now
-	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(size.x), 0.0f, static_cast<float>(size.y)));
+	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, 1.0f, 0.0f, 1.0f));
 
 	glBindVertexArray(VAO);
 
