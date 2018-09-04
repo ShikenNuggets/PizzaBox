@@ -18,6 +18,11 @@ namespace PizzaBox{
 		static void DisableSet(std::string setName_);
 		static void ToggleSet(std::string setName_);
 
+		static void MoveSetForward(std::string setName_);
+		static void MoveSetBack(std::string setName_);
+		static void MoveSetToFront(std::string setName_);
+		static void MoveSetToBack(std::string setName_);
+
 	private:
 		static std::vector<UISet*> sets;
 		static std::vector<UISet*> activeSets;

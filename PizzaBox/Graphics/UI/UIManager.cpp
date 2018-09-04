@@ -100,3 +100,37 @@ void UIManager::ToggleSet(std::string name_){
 
 	Debug::LogWarning("Attempted to toggle nonexistant UI Set " + name_ + "!");
 }
+
+void UIManager::MoveSetForward(std::string setName_){
+	_ASSERT(false); //This function has not been implemented yet - TODO
+
+	UISet* setToMove = nullptr;
+	for(UISet* s : activeSets){
+		if(s->name == setName_){
+			setToMove = s;
+		}
+	}
+
+	if(setToMove == nullptr){
+		Debug::LogWarning("", __FILE__, __LINE__);
+	}
+
+	//Remove any sets that match the name passed in here
+	activeSets.erase(
+		std::remove_if(activeSets.begin(), activeSets.end(),
+			[setName_](UISet* s){ return s->name == setName_; }),
+		activeSets.end()
+	);
+}
+
+void UIManager::MoveSetBack(std::string setName_){
+	_ASSERT(false); //This function has not been implemented yet - TODO
+}
+
+void UIManager::MoveSetToFront(std::string setName_){
+	_ASSERT(false); //This function has not been implemented yet - TODO
+}
+
+void UIManager::MoveSetToBack(std::string setName_){
+	_ASSERT(false); //This function has not been implemented yet - TODO
+}
