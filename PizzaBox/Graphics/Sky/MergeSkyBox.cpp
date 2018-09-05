@@ -136,6 +136,9 @@ void MergeSkyBox::Render(Camera* camera) {
 
 void MergeSkyBox::BindTexture() {
 	time += Time::DeltaTime(); 
+	if(time > 40){
+		time = 0.0f;
+	}
 	int texture1, texture2;
 	float blendFactor;
 	if (time >= 0 && time < 10) {
