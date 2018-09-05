@@ -207,6 +207,9 @@
     <ClCompile Include="Resource\ResourceParser.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+	<ClCompile Include="Graphics\Sky\MergeSkyBox.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Graphics\Lighting\DirectionalLight.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -432,6 +435,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Resource\ResourceParser.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+	<ClInclude Include="Graphics\Sky\MergeSkyBox.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Lighting\LightSource.h">
