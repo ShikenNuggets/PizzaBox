@@ -75,7 +75,8 @@ void main(){
 	vec3 norm = normalize(vertNormal); 
 	vec3 viewDir = normalize(viewPos - vertPos);
 	
-	vec4 color = vec4(texture(material.diffuseMap, texCoords));
+	//vec4 color = vec4(texture(material.color, texCoords));
+	vec4 color = material.color;
 	vec4 totalLight = BaseAmbient;
 	
 	//Cacualte Point Lighting
@@ -107,9 +108,9 @@ vec4 CalculatePointLighting(PointLight light,vec3 fragPos, vec3 viewDir,vec3 nor
     float attenuation = 1.0 / (light.constant + light.linear * distance + 
   			     light.quadratic * (distance * distance));    
     // combine results
-    vec4 ambient  = light.ambient  *        material.color
-    vec4 diffuse  = light.diffuse  * diff * material.color
-    vec4 specular = light.specular * spec * material.color
+    vec4 ambient  = light.ambient  *        material.color;
+    vec4 diffuse  = light.diffuse  * diff * material.color;
+    vec4 specular = light.specular * spec * material.color;
     ambient  *= attenuation;
     diffuse  *= attenuation;
     specular *= attenuation;
