@@ -2,7 +2,6 @@
 
 //Engine includes
 	#include <Graphics/Sky/SkyBox.h>
-	#include <Graphics/Sky/MergeSkyBox.h>
 	//componets includes
 	#include <Graphics/Camera.h>
 	#include <Graphics/MeshRender.h>
@@ -24,8 +23,7 @@ DefaultScene::~DefaultScene(){
 
 bool DefaultScene::Initialize(){
 	//Skybox
-	//sky = new PizzaBox::SkyBox("LakeSkybox", "SkyBoxShader", 1000.0f);
-	sky = new PizzaBox::MergeSkyBox("LakeSkybox", "DarkSkybox");
+	sky = new PizzaBox::SkyBox("LakeSkybox", "SkyBoxShader", 1000.0f);
 	sky->Initialize();
 
 	//Create all GameObjects for this scene
