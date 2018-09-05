@@ -7,7 +7,7 @@
 namespace PizzaBox{
 	class SkyBox : public Sky {
 	public:
-		explicit SkyBox(std::string skyboxFile, std::string shaderName = "SkyBoxShader", float size = 1000.0f);
+		explicit SkyBox(std::string skyboxFile, std::string shaderName = "SkyBoxShader", float size = 1000.0f, float rotateSpeed_ = 0.0f);
 		~SkyBox();
 
 		bool Initialize() override;

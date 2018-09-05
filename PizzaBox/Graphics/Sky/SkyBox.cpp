@@ -8,7 +8,7 @@
 
 using namespace PizzaBox;
 
-SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_) : Sky(shaderName_, size_), fileName(skyboxFile_), rotateSpeed(1.0f){
+SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_), fileName(skyboxFile_), rotateSpeed(rotateSpeed_){
 }
 
 SkyBox::~SkyBox(){
