@@ -1,17 +1,16 @@
 #include "DefaultScene.h"
 
 //Engine includes
-	#include <Graphics/Sky/SkyBox.h>
-	//componets includes
-	#include <Graphics/Camera.h>
-	#include <Graphics/MeshRender.h>
-	#include <Physics/Rigidbody.h>
-	#include <Audio/AudioListener.h>
-	#include <Audio/AudioSource.h>
-	#include "../Scripts/CharacterController.h"
-	#include "../Scripts/TrackballControlled.h"
-	#include <Physics/Collider.h>
-	#include <Graphics\Lighting\LightSource.h>
+#include <Graphics/Sky/SkyBox.h>
+//componets includes
+#include <Graphics/Camera.h>
+#include <Graphics/MeshRender.h>
+#include <Physics/Rigidbody.h>
+#include <Audio/AudioListener.h>
+#include <Audio/AudioSource.h>
+#include "../Scripts/CharacterController.h"
+#include "../Scripts/TrackballControlled.h"
+#include <Physics/Collider.h>
 
 
 using namespace GamePackage;
@@ -34,47 +33,25 @@ bool DefaultScene::Initialize(){
 	mainCamera->AddComponent(new PizzaBox::Camera());
 	mainCamera->AddComponent(new PizzaBox::AudioListener());
 	mainCamera->GetComponent<PizzaBox::Camera>()->SetRenderMode(PizzaBox::Camera::RenderMode::Perspective);
-	//mainCamera->AddComponent(new CharacterController());
+	mainCamera->AddComponent(new CharacterController());
 	mainCamera->AddComponent(new TrackballControlled());
 
-	/*PizzaBox::GameObject* cube = new PizzaBox::GameObject();
+	PizzaBox::GameObject* cube = new PizzaBox::GameObject();
 	gameObjectList.push_back(cube);
 	cube->GetTransform()->SetPosition(0.0f, 0.0f, -20.0f);
 	cube->AddComponent(new PizzaBox::MeshRender("CubeModel", "DefaultTexture"));
 	cube->AddComponent(new PizzaBox::Collider(cube->GetTransform()->GlobalScale()));
 	cube->AddComponent(new PizzaBox::Rigidbody(1.0f, false));
-	cube->GetComponent<PizzaBox::Rigidbody>()->Impulse(PizzaBox::Vector3(-5.0f, 0.0f, 0.0f));*/
+	cube->GetComponent<PizzaBox::Rigidbody>()->Impulse(PizzaBox::Vector3(-5.0f, 0.0f, 0.0f));
 
-	PizzaBox::GameObject* LightBlock = new PizzaBox::GameObject();
-	gameObjectList.push_back(LightBlock);
-	LightBlock->GetTransform()->SetPosition(0.0f, 0.0f, -20.0f);
-	LightBlock->GetTransform()->Rotate(PizzaBox::Euler(90.0f, 0.0f, 0.0f));
-	LightBlock->AddComponent(new PizzaBox::MeshRender("SphereModel", "DefaultTexture"));
-	LightBlock->AddComponent(new CharacterController());
-	LightBlock->AddComponent(new PizzaBox::SpotLight(5.0f, PizzaBox::Color::Green));
-	
-	PizzaBox::GameObject* LightBlockL = new PizzaBox::GameObject();
-	gameObjectList.push_back(LightBlockL);
-	LightBlockL->GetTransform()->SetPosition(15.0f, 0.0f, -20.0f);
-	LightBlockL->GetTransform()->Rotate(PizzaBox::Euler(90.0f, 0.0f, 0.0f));
-	LightBlockL->AddComponent(new PizzaBox::MeshRender("SphereModel", "DefaultTexture")); 
-	LightBlockL->AddComponent(new PizzaBox::SpotLight(15.0f, PizzaBox::Color::Red));
-
-	PizzaBox::GameObject* LightBlockR = new PizzaBox::GameObject();
-	gameObjectList.push_back(LightBlockR);
-	LightBlockR->GetTransform()->SetPosition(-15.0f, 0.0f, -20.0f);
-	LightBlockR->GetTransform()->Rotate(PizzaBox::Euler(90.0f, 0.0f, 0.0f));
-	LightBlockR->AddComponent(new PizzaBox::MeshRender("SphereModel", "DefaultTexture")); 
-	LightBlockR->AddComponent(new PizzaBox::SpotLight(5.0f, PizzaBox::Color::Blue));
-
-	/*PizzaBox::GameObject* cubeRight = new PizzaBox::GameObject();
+	PizzaBox::GameObject* cubeRight = new PizzaBox::GameObject();
 	gameObjectList.push_back(cubeRight);
 	cubeRight->GetTransform()->SetPosition(10.0f, 0.0f, -20.0f);
 	cubeRight->GetTransform()->SetScale(1.0f, 5.0f, 5.0f);
 	cubeRight->AddComponent(new PizzaBox::MeshRender("CubeModel", "DefaultTexture"));
 	cubeRight->AddComponent(new PizzaBox::Collider(cubeRight->GetTransform()->GlobalScale()));
 	cubeRight->AddComponent(new PizzaBox::Rigidbody(1.0f, false));
-	
+
 
 	PizzaBox::GameObject* cubeLeft = new PizzaBox::GameObject();
 	gameObjectList.push_back(cubeLeft);
@@ -82,7 +59,7 @@ bool DefaultScene::Initialize(){
 	cubeLeft->GetTransform()->SetScale(1.0f, 5.0f, 5.0f);
 	cubeLeft->AddComponent(new PizzaBox::MeshRender("CubeModel", "DefaultTexture"));
 	cubeLeft->AddComponent(new PizzaBox::Collider(cubeLeft->GetTransform()->GlobalScale()));
-	cubeLeft->AddComponent(new PizzaBox::Rigidbody(1.0f, false));*/
+	cubeLeft->AddComponent(new PizzaBox::Rigidbody(1.0f, false));
 
 	//PizzaBox::GameObject* skull = new PizzaBox::GameObject();
 	//gameObjectList.push_back(skull);
