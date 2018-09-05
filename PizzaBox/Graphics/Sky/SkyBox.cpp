@@ -8,7 +8,7 @@
 
 using namespace PizzaBox;
 
-SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_) : Sky(shaderName_, size_), fileName(skyboxFile_){
+SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_), fileName(skyboxFile_), rotateSpeed(rotateSpeed_){
 }
 
 SkyBox::~SkyBox(){
@@ -101,14 +101,8 @@ void SkyBox::Destroy(){
 void SkyBox::Render(Camera* camera) {
 	glDepthFunc(GL_LEQUAL);
 	shader->Use();
-	 
-	Matrix3 Clean = Matrix3(camera->GetViewMatrix());
-	Matrix4 viewMatrix = Matrix4(
-		Clean[0], Clean[1], Clean[2], 0.0f,
-		Clean[3], Clean[4], Clean[5], 0.0f,
-		Clean[6], Clean[7], Clean[8], 0.0f,
-		0.0f,		  0.0f,		0.0f, 1.0f);
-
+	   
+	Matrix4 viewMatrix = Matrix4(Matrix3(camera->GetViewMatrix()));
 	//handles rotation
 	rotation += rotateSpeed * Time::DeltaTime();
 	viewMatrix *= Matrix4::Rotate(rotation, Vector3(0.0f, 1.0f, 0.0f));
@@ -118,8 +112,7 @@ void SkyBox::Render(Camera* camera) {
 	shader->BindMatrix4("viewMatrix", viewMatrix);
 	
 
-	glBindVertexArray(skyboxVAO);
-	//glActiveTexture(GL_TEXTURE0);
+	glBindVertexArray(skyboxVAO); 
 	glBindTexture(GL_TEXTURE_CUBE_MAP, file->TextureID());
 	glDrawArrays(GL_TRIANGLES, 0, 36);
 	glBindVertexArray(0);
