@@ -14,7 +14,7 @@ MeshRender::MeshRender(const std::string modelName_, MeshMaterial* material_) : 
 
 MeshRender::MeshRender(const std::string modelName_, const std::string textureName_) : Component(), modelName(modelName_){
 	_ASSERT(!textureName_.empty());
-	material = new TexturedMaterial(textureName_, true);
+	material = new TexturedMaterial(textureName_);
 }
 
 MeshRender::~MeshRender(){
@@ -55,7 +55,7 @@ void MeshRender::Destroy(){
 	gameObject = nullptr;
 }
 
-void MeshRender::Render(Camera* camera_){
+void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight){
 	//Make sure we're getting a valid Camera pointer
 	_ASSERT(camera_ != nullptr);
 	//Make sure we have a model to render
@@ -65,7 +65,7 @@ void MeshRender::Render(Camera* camera_){
 
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 
-	material->Render(camera_, modelMatrix);
+	material->Render(camera_, modelMatrix, DirLight, PointLight, SpotLight);
 	for(Mesh* mesh : model->meshList){
 		mesh->Render();
 	}

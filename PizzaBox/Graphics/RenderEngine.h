@@ -15,6 +15,8 @@ namespace PizzaBox{
 		static void Render();
 
 		static ScreenCoordinate ScreenSize();
+		static Color baseAmbient;
+
 		static void OnResize(const int, const int);
 		static bool GetWindowFullscreen();
 		static void SetWindowFullscreen(bool fullscreen_);

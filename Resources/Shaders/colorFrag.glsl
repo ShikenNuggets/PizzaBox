@@ -4,44 +4,152 @@ struct Material{
 	vec4 color;
 	float shininess;
 };
-
-struct Light{
+struct PointLight{
 	vec3 position;
+	
     vec4 ambient;
     vec4 diffuse;
     vec4 specular;
+	
+	float constant;
+    float linear;
+    float quadratic; 
+	//--------------------
+	float lightIntensity;
+	vec4 lightColor;
+};
+struct DirectionalLight{
+	vec3 direction;
+	
+    vec4 ambient;
+    vec4 diffuse;
+    vec4 specular;
+	//--------------------
+	float lightIntensity;
+	vec4 lightColor;
+};
+struct SpotLight{
+	vec3 position;
+	vec3 direction;
+	
+    vec4 ambient;
+    vec4 diffuse;
+    vec4 specular;	
+	
+	float constant;
+    float linear;
+    float quadratic;
+	float cutOff;
+	float outerCutOff;
+	//--------------------
+	float lightIntensity;
+	vec4 lightColor;
 };
 
 in vec3 vertPos;
 in vec3 vertNormal;
-in vec2 texCoords;
-in vec3 lightDir;
+in vec2 texCoords; 
 
-uniform Material material;
-uniform Light light;
-uniform bool isLit;
+uniform Material material;  
 uniform vec3 viewPos;
+
+//Base Light in the event no lighting is there
+uniform vec4 BaseAmbient;
+//Array of each Light type 
+uniform PointLight pointLights[32];
+uniform DirectionalLight directionalLights[32];
+uniform SpotLight spotLights[32];
+//Number of each light in the game
+uniform int NumPntLight;
+uniform int NumDirLight;
+uniform int NumSPLight;
 
 out vec4 fragColor;
 
-void main(){
-	if(isLit){
-		//Ambient Lighting
-		vec4 ambient = light.ambient * material.color;
+//Prototype Functions
+vec4 CalculatePointLighting(PointLight light, vec3 fragPos, vec3 viewDir,vec3 normal);	//Point
+vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 normal); 	//Directional	
+vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 normal);	//Spot
 
-		//Diffuse Lighting
-		vec3 norm = normalize(vertNormal);
-		float diff = max(dot(vertNormal, lightDir), 0.0);
-		vec4 diffuse = light.diffuse * diff * material.color;
-
-		//Specular Lighting, Blinn-Phong Style
-		vec3 viewDir = normalize(viewPos - vertPos);
-		vec3 halfwayDir = normalize(lightDir + viewDir);
-        float spec = pow(max(dot(vertNormal, halfwayDir), 0.0), material.shininess);
-		vec4 specular = light.specular * spec * material.color;
-
-		fragColor = ambient + diffuse + specular;
-	}else{
-		fragColor = material.color;
+void main(){ 
+	vec3 norm = normalize(vertNormal); 
+	vec3 viewDir = normalize(viewPos - vertPos);
+	
+	vec4 color = vec4(texture(material.diffuseMap, texCoords));
+	vec4 totalLight = BaseAmbient;
+	
+	//Cacualte Point Lighting
+	for(int i = 0; i < NumPntLight; i++){
+		totalLight += CalculatePointLighting(pointLights[i], vertPos, viewDir, norm); 
 	}
+	//Cacualte Directional Lighting
+	for(int j = 0; j < NumDirLight; j++){
+		totalLight += CalculateDirectionalLighting(directionalLights[j], viewDir, norm);
+	} 
+	//Cacualte Spot Lighting
+	for(int l = 0; l < NumSPLight; l++){
+		totalLight += CalculateSpotLighting(spotLights[l], vertPos, viewDir, norm);
+	} 
+
+	fragColor = color * totalLight;
+}
+
+//Cacualte Point Lights
+vec4 CalculatePointLighting(PointLight light,vec3 fragPos, vec3 viewDir,vec3 normal){
+    vec3 lightDir = normalize(light.position - fragPos);
+    // diffuse shading
+    float diff = max(dot(normal, lightDir), 0.0);
+    // specular shading
+    vec3 reflectDir = reflect(-lightDir, normal);
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+    // attenuation
+    float distance    = length(light.position - fragPos);
+    float attenuation = 1.0 / (light.constant + light.linear * distance + 
+  			     light.quadratic * (distance * distance));    
+    // combine results
+    vec4 ambient  = light.ambient  *        material.color
+    vec4 diffuse  = light.diffuse  * diff * material.color
+    vec4 specular = light.specular * spec * material.color
+    ambient  *= attenuation;
+    diffuse  *= attenuation;
+    specular *= attenuation;
+    return (ambient + diffuse + specular) * light.lightColor;
+}
+//Cacualte Directional Lights
+vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 normal){
+	vec3 lightDir = normalize(-light.direction);
+    // diffuse shading
+    float diff = max(dot(normal, lightDir), 0.0);
+    // specular shading
+    vec3 reflectDir = reflect(-lightDir, normal);
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+    // combine results
+    vec4 ambient  = light.ambient  *        material.color;
+    vec4 diffuse  = light.diffuse  * diff * material.color;
+    vec4 specular = light.specular * spec * material.color;
+    return (ambient + diffuse + specular) * light.lightColor;
+}
+//Cacualte Spot Lights
+vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 normal){
+	vec3 lightDir = normalize(light.position - fragPos);
+	// diffuse shading
+    float diff = max(dot(normal, lightDir), 0.0);
+	// specular shading
+    vec3 reflectDir = reflect(-lightDir, normal);
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+    // attenuation
+    float distance = length(light.position - fragPos);
+    float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));    
+    // spotlight intensity
+    float theta = dot(lightDir, normalize(-light.direction)); 
+    float epsilon = light.cutOff - light.outerCutOff;
+    float intensity = clamp((theta - light.outerCutOff) / epsilon, 0.0, 1.0);
+    // combine results
+    vec4 ambient  = light.ambient  *          material.color;
+    vec4 diffuse  = light.diffuse  * diff *   material.color;
+    vec4 specular = light.specular * spec *   material.color;
+    ambient  *= attenuation * intensity;
+    diffuse  *= attenuation * intensity;
+    specular *= attenuation * intensity;
+    return (ambient + diffuse + specular) * light.lightColor;
 }
