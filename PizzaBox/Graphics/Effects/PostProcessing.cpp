@@ -119,6 +119,9 @@ void PostProcessing::DoPostProcessing(GLuint texture_){
 } 
 
 void PostProcessing::Start(){
+	//Fixes the view port for displaying
+	glViewport(static_cast<GLint>(0), static_cast<GLint>(0), static_cast<GLsizei>(RenderEngine::ScreenSize().x), static_cast<GLsizei>(RenderEngine::ScreenSize().y));
+
 	glBindVertexArray(quadVAO);
 	glEnableVertexAttribArray(0);
 	glDisable(GL_DEPTH_TEST);
