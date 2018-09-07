@@ -35,7 +35,7 @@ namespace PizzaBox{
 			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
-		static inline void Log(const std::string log, const int color) {									//log with selected colour
+		static inline void Log(const std::string log, const WORD color) {									//log with selected colour
 			#ifdef _DEBUG
 				SetConsoleTextAttribute(hConsole, color);
 				std::cout << log << std::endl;
