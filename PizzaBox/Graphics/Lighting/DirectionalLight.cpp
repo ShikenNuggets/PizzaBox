@@ -27,7 +27,7 @@ void DirectionalLight::HandleLight(Shader* shader, int id) {
 	shader->BindColor(("directionalLights[" + std::to_string(id) + "].lightColor").c_str(), lightColor);
 
 	shader->BindColor(("directionalLights[" + std::to_string(id) + "].ambient").c_str(), ambient);
-	shader->BindVector3(("directionalLights[" + std::to_string(id) + "].direction").c_str(), -gameObject->GetTransform()->GetForward());
+	shader->BindVector3(("directionalLights[" + std::to_string(id) + "].direction").c_str(), gameObject->GetTransform()->GetForward());
 	shader->BindColor(("directionalLights[" + std::to_string(id) + "].ambient").c_str(), ambient);
 	shader->BindColor(("directionalLights[" + std::to_string(id) + "].diffuse").c_str(), diffuse);
 	shader->BindColor(("directionalLights[" + std::to_string(id) + "].specular").c_str(), specular);
