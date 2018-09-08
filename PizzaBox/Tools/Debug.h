@@ -27,7 +27,8 @@ namespace PizzaBox{
 			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
-		static inline void Log(const std::string log) {						//log without filepath or line
+
+		static inline void Log(const std::string log){						//log without filepath or line
 			#ifdef _DEBUG
 			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN);
 			std::cout << log << std::endl;
@@ -35,7 +36,8 @@ namespace PizzaBox{
 			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
-		static inline void Log(const std::string log, const WORD color) {									//log with selected colour
+		
+		static inline void Log(const std::string log, const WORD color){									//log with selected colour
 			#ifdef _DEBUG
 				SetConsoleTextAttribute(hConsole, color);
 				std::cout << log << std::endl;
@@ -53,7 +55,8 @@ namespace PizzaBox{
 				SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
-		static inline void LogWarning(const std::string warning) {
+		
+		static inline void LogWarning(const std::string warning){
 			#ifdef _DEBUG
 				SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
 				std::cout << "Warning: " << warning << std::endl;
@@ -71,7 +74,8 @@ namespace PizzaBox{
 			SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
 			#endif //_DEBUG
 		}
-		static inline void LogError(const std::string error) {
+		
+		static inline void LogError(const std::string error){
 			#ifdef _DEBUG
 				SetConsoleTextAttribute(hConsole, FOREGROUND_RED);
 				std::cout << "Error: " << error << std::endl;
