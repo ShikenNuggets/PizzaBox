@@ -111,9 +111,9 @@ vec4 CalculatePointLighting(PointLight light,vec3 fragPos, vec3 viewDir,vec3 nor
     vec4 ambient  = light.ambient  *        material.color;
     vec4 diffuse  = light.diffuse  * diff * material.color;
     vec4 specular = light.specular * spec * material.color;
-    ambient  *= attenuation;
-    diffuse  *= attenuation;
-    specular *= attenuation;
+    ambient  *= attenuation * light.lightIntensity;
+    diffuse  *= attenuation * light.lightIntensity;
+    specular *= attenuation * light.lightIntensity;
     return (ambient + diffuse + specular) * light.lightColor;
 }
 //Cacualte Directional Lights
@@ -125,9 +125,9 @@ vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 nor
     vec3 reflectDir = reflect(-lightDir, normal);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
     // combine results
-    vec4 ambient  = light.ambient  *        material.color;
-    vec4 diffuse  = light.diffuse  * diff * material.color;
-    vec4 specular = light.specular * spec * material.color;
+    vec4 ambient  = light.ambient  *        material.color * light.lightIntensity;
+    vec4 diffuse  = light.diffuse  * diff * material.color * light.lightIntensity;
+    vec4 specular = light.specular * spec * material.color * light.lightIntensity;
     return (ambient + diffuse + specular) * light.lightColor;
 }
 //Cacualte Spot Lights
@@ -149,8 +149,8 @@ vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 norm
     vec4 ambient  = light.ambient  *          material.color;
     vec4 diffuse  = light.diffuse  * diff *   material.color;
     vec4 specular = light.specular * spec *   material.color;
-    ambient  *= attenuation * intensity;
-    diffuse  *= attenuation * intensity;
-    specular *= attenuation * intensity;
+    ambient  *= attenuation * intensity * light.lightIntensity;
+    diffuse  *= attenuation * intensity * light.lightIntensity;
+    specular *= attenuation * intensity * light.lightIntensity;
     return (ambient + diffuse + specular) * light.lightColor;
 }

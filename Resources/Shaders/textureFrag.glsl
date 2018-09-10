@@ -129,6 +129,9 @@ vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 nor
     vec4 ambient  = light.ambient  * 		 vec4(texture(material.diffuseMap, texCoords));
     vec4 diffuse  = light.diffuse  * diff *  vec4(texture(material.diffuseMap, texCoords));
     vec4 specular = light.specular * spec *  vec4(texture(material.specularMap, texCoords));
+	ambient  *= light.lightIntensity;	 
+    diffuse  *= light.lightIntensity;	 
+    specular *= light.lightIntensity;	
     return (ambient + diffuse + specular) * light.lightColor ; 
 }
 
