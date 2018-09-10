@@ -6,29 +6,27 @@
 
 using namespace PizzaBox;
 
-MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, std::string shaderName_, float size_) : Sky(shaderName_, size_), fileName(skyboxFile_), fileName2(skyboxFile2), time(0.0f), rotateSpeed(1.0f) {
-
+MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, std::string shaderName_, float size_) : Sky(shaderName_, size_), fileName(skyboxFile_), fileName2(skyboxFile2), time(0.0f), rotateSpeed(1.0f){
 }
  
-MergeSkyBox::~MergeSkyBox() {
-
+MergeSkyBox::~MergeSkyBox(){
 }
  
-bool MergeSkyBox::Initialize() {
+bool MergeSkyBox::Initialize(){
 	shader = ResourceManager::LoadResource<Shader>(shaderName);
-	if (shader == nullptr) {
+	if(shader == nullptr){
 		Debug::LogError("Could not load shader!");
 		return false;
 	}
 
 	file = ResourceManager::LoadResource<SkyBoxResource>(fileName);
-	if (file == nullptr) {
+	if(file == nullptr){
 		Debug::LogError("Could not load first SkyboxResource!");
 		return false;
 	}
 
 	file2 = ResourceManager::LoadResource<SkyBoxResource>(fileName2);
-	if (file2 == nullptr) {
+	if(file2 == nullptr){
 		Debug::LogError("Could not load second SkyboxResource!");
 		return false;
 	}
@@ -89,27 +87,27 @@ bool MergeSkyBox::Initialize() {
 	return true;
 }
 
-void MergeSkyBox::Destroy() {
+void MergeSkyBox::Destroy(){
 	glDeleteVertexArrays(1, &skyboxVAO);
 	glDeleteBuffers(1, &skyboxVAO);
 
-	if (file != nullptr) {
+	if(file != nullptr){
 		ResourceManager::UnloadResource(fileName);
 		file = nullptr;
 	}
 
-	if (file2 != nullptr) {
+	if(file2 != nullptr){
 		ResourceManager::UnloadResource(fileName2);
 		file2 = nullptr;
 	}
 
-	if (shader != nullptr) {
+	if(shader != nullptr){
 		ResourceManager::UnloadResource(shaderName);
 		shader = nullptr;
 	}
 }
 
-void MergeSkyBox::Render(Camera* camera) {
+void MergeSkyBox::Render(Camera* camera){
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_BLEND);
 	shader->Use(); 
@@ -134,26 +132,26 @@ void MergeSkyBox::Render(Camera* camera) {
 	glDepthFunc(GL_LESS);
 }
 
-void MergeSkyBox::BindTexture() {
+void MergeSkyBox::BindTexture(){
 	time += Time::DeltaTime(); 
+	if(time > 40){
+		time = 0.0f;
+	}
 	int texture1, texture2;
 	float blendFactor;
-	if (time >= 0 && time < 10) {
+	if(time >= 0 && time < 10){
 		texture1 = file2->TextureID();
 		texture2 = file2->TextureID();
 		blendFactor = (time - 0) / (10 - 0);
-	}
-	else if (time >= 10 && time < 20) {
+	}else if (time >= 10 && time < 20){
 		texture1 = file2->TextureID();
 		texture2 = file->TextureID();
 		blendFactor = (time - 10)/(20 - 10);
-	}
-	else if (time >= 20 && time < 30) {
+	}else if (time >= 20 && time < 30){
 		texture1 = file->TextureID();
 		texture2 = file->TextureID();
 		blendFactor = (time - 20) / (30 - 20);
-	}
-	else {
+	}else{
 		texture1 = file->TextureID();
 		texture2 = file2->TextureID();
 		blendFactor = (time - 30) / (40 - 30);
@@ -165,5 +163,4 @@ void MergeSkyBox::BindTexture() {
 	glActiveTexture(GL_TEXTURE1);
 	glBindTexture(GL_TEXTURE_CUBE_MAP, texture2);
 	shader->BindInt("skybox2", 1);
-	 
 }
