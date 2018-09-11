@@ -71,6 +71,10 @@ void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& 
 	}
 }
 
+void MeshRender::SetMaterial(MeshMaterial* material_) {
+	material = material_;
+	material->Initialize();
+}
 //void MeshRender::Render(Camera* camera){
 //	//Make sure we're getting a valid Shader and Camera pointer
 //	_ASSERT(camera != nullptr);
