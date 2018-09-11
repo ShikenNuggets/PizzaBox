@@ -6,6 +6,7 @@
 #include "../Resource/ResourceManager.h"
 #include "Color.h"
 #include "Materials/TexturedMaterial.h"
+#include "../Core/GameManager.h"
 
 using namespace PizzaBox;
 
@@ -71,10 +72,23 @@ void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& 
 	}
 }
 
-void MeshRender::SetMaterial(MeshMaterial* material_) {
+void MeshRender::SetMaterial(MeshMaterial* material_){
+	//Must be a valid MeshMaterial pointer
+	_ASSERT(material_ != nullptr);
+
+	if(material != nullptr){
+		material->Destroy();
+		delete material;
+		material = nullptr;
+	}
+
 	material = material_;
-	material->Initialize();
+	if(material->Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Material Initialization Error", "New material could not be initialized!");
+		GameManager::Stop();
+	}
 }
+
 //void MeshRender::Render(Camera* camera){
 //	//Make sure we're getting a valid Shader and Camera pointer
 //	_ASSERT(camera != nullptr);
