@@ -26,7 +26,7 @@ void SpotLight::HandleLight(Shader* shader, int id) {
 	shader->BindColor(("spotLights[" + std::to_string(id) + "].lightColor").c_str(), lightColor);
 
 	shader->BindVector3(("spotLights[" + std::to_string(id) + "].position").c_str(), gameObject->GlobalPosition());
-	shader->BindVector3(("spotLights[" + std::to_string(id) + "].direction").c_str(), -gameObject->GetTransform()->GetForward());
+	shader->BindVector3(("spotLights[" + std::to_string(id) + "].direction").c_str(), gameObject->GetTransform()->GetForward());
 
 	shader->BindFloat(("spotLights[" + std::to_string(id) + "].cutOff").c_str(), cutOff);
 	shader->BindFloat(("spotLights[" + std::to_string(id) + "].outerCutOff").c_str(), outerCutOff);
