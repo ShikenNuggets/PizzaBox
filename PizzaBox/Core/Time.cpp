@@ -19,6 +19,10 @@ bool Time::Initialize(){
 }
 
 void Time::Destroy(){
+	timeScale = 0;
+	startTime = 0;
+	prevTicks = 0;
+	currTicks = 0; 
 }
 
 void Time::Start(){
