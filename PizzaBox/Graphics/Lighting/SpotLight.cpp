@@ -3,7 +3,7 @@
 
 using namespace PizzaBox;
 
-SpotLight::SpotLight(float intensity_, Color lightColor_) : LightSource(intensity_, lightColor_), constant(1.0f), linear(0.09f), quadratic(0.032f) {
+SpotLight::SpotLight(float intensity_, Color lightColor_) : LightSource(intensity_, lightColor_), cutOff(12.5f), outerCutOff(0.91f), constant(1.0f), linear(0.09f), quadratic(0.032f) {
 }
  
 SpotLight::~SpotLight() {
@@ -22,11 +22,11 @@ void SpotLight::Destroy() {
 }
 
 void SpotLight::HandleLight(Shader* shader, int id) {
-	shader->BindFloat("spotLights[" + std::to_string(id) + "].lightIntensity", intensity);
+	shader->BindFloat("spotLights[" + std::to_string(id) + "].lightIntensity", intensity * 1000);
 	shader->BindColor(("spotLights[" + std::to_string(id) + "].lightColor").c_str(), lightColor);
 
 	shader->BindVector3(("spotLights[" + std::to_string(id) + "].position").c_str(), gameObject->GlobalPosition());
-	shader->BindVector3(("spotLights[" + std::to_string(id) + "].direction").c_str(), -gameObject->GetTransform()->GetForward());
+	shader->BindVector3(("spotLights[" + std::to_string(id) + "].direction").c_str(), gameObject->GetTransform()->GetForward());
 
 	shader->BindFloat(("spotLights[" + std::to_string(id) + "].cutOff").c_str(), cutOff);
 	shader->BindFloat(("spotLights[" + std::to_string(id) + "].outerCutOff").c_str(), outerCutOff);
