@@ -43,19 +43,19 @@ void PhysicsEngine::Update(const float deltaTime_){
 	//Make sure that deltaTime is positive
 	_ASSERT(deltaTime_ >= 0.0f);
 
-	//Remove any Rigidbodies and Colliders that are disabled
-	//rbList.erase(std::remove_if(rbList.begin(), rbList.end(), [](const Rigidbody* rb){ return !rb->GetEnable(); }), rbList.end());
-	//colList.erase(std::remove_if(colList.begin(), colList.end(), [](const Collider* col){ return !col->GetEnable(); }), colList.end());
-
 	for(Rigidbody* rb : rbs){
-		rb->Update(deltaTime_);
+		if(rb->GetEnable()){
+			rb->Update(deltaTime_);
+		}
 	}
 
 	for(unsigned int i = 0; i < cols.size(); i++){
 		for(unsigned int j = i + 1; j < cols.size(); j++){
-			if(Collider::CheckCollision(cols[i], cols[j])){
-				cols[i]->HandleCollision(cols[j]);
-				cols[j]->HandleCollision(cols[i]);
+			if(cols[i]->GetEnable() && cols[j]->GetEnable()){
+				if(Collider::CheckCollision(cols[i], cols[j])){
+					cols[i]->HandleCollision(cols[j]);
+					cols[j]->HandleCollision(cols[i]);
+				}
 			}
 		}
 	}
