@@ -109,18 +109,18 @@
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy $(SolutionDir)SDK\SDL2-2.0.5\lib\x86\SDL2.dll $(TargetDir)
-copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\SDL2_image.dll $(TargetDir)
-copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libjpeg-9.dll $(TargetDir)
-copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libpng16-16.dll $(TargetDir)
-copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libtiff-5.dll $(TargetDir)
-copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libwebp-4.dll $(TargetDir)
-copy $(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\zlib1.dll $(TargetDir)
-copy $(SolutionDir)SDK\glew-2.0.0\lib\Release\$(Platform)\glew32.dll $(TargetDir)
-copy $(SolutionDir)SDK\FMOD\lowlevel\lib\fmodL.dll $(TargetDir)
-copy $(SolutionDir)SDK\FMOD\studio\lib\fmodStudioL.dll $(TargetDir)
-copy $(SolutionDir)SDK\freetype\win32\freetype271.dll $(TargetDir)
-copy $(SolutionDir)SDK\freetype\win32\freetype271MT.dll $(TargetDir)
+      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.5\lib\x86\SDL2.dll" "$(TargetDir)"
+copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\SDL2_image.dll" "$(TargetDir)"
+copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libjpeg-9.dll" "$(TargetDir)"
+copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libpng16-16.dll" "$(TargetDir)"
+copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libtiff-5.dll" "$(TargetDir)"
+copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libwebp-4.dll" "$(TargetDir)"
+copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\zlib1.dll" "$(TargetDir)"
+copy "$(SolutionDir)SDK\glew-2.0.0\lib\Release\$(Platform)\glew32.dll" "$(TargetDir)"
+copy "$(SolutionDir)SDK\FMOD\lowlevel\lib\fmodL.dll" "$(TargetDir)"
+copy "$(SolutionDir)SDK\FMOD\studio\lib\fmodStudioL.dll" "$(TargetDir)"
+copy "$(SolutionDir)SDK\freetype\win32\freetype271.dll" "$(TargetDir)"
+copy "$(SolutionDir)SDK\freetype\win32\freetype271MT.dll" "$(TargetDir)"
 echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
