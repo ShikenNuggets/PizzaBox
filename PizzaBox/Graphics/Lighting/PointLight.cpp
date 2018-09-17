@@ -1,23 +1,26 @@
 #include "PointLight.h"
 #include "../Shader.h"
+#include "../RenderEngine.h"
 
 using namespace PizzaBox;
 
 PointLight::PointLight(float intensity_, Color lightColor_) : LightSource(intensity_, lightColor_), constant(1.0f), linear(0.09f), quadratic(0.032f){
 }
  
-PointLight::~PointLight() {
+PointLight::~PointLight(){
 }
 
-bool PointLight::Initialize(GameObject* go_) {
+bool PointLight::Initialize(GameObject* go_){
 	//Makes sure the GameObject is a valid pointer
 	_ASSERT(go_ != nullptr);
 	gameObject = go_;
 
+	RenderEngine::RegisterPointLight(this);
 	return true;
 }
 
-void PointLight::Destroy() {
+void PointLight::Destroy(){
+	RenderEngine::UnregisterPointLight(this);
 	gameObject = nullptr;
 }
 

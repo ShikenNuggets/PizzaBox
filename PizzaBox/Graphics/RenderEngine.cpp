@@ -20,6 +20,13 @@ MultisampleFBO* RenderEngine::MSfbo = nullptr;
 MainFBO* RenderEngine::fbo = nullptr; 
 Color RenderEngine::baseAmbient = Color(0.1f,0.1f,0.1f);
 
+std::vector<Camera*> RenderEngine::cams;
+std::vector<MeshRender*> RenderEngine::mrs;
+std::vector<TextRender*> RenderEngine::trs;
+std::vector<DirectionalLight*> RenderEngine::dirs;
+std::vector<PointLight*> RenderEngine::points;
+std::vector<SpotLight*> RenderEngine::spots;
+
 bool RenderEngine::Initialize(){
 	screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
 
@@ -110,31 +117,83 @@ void RenderEngine::Destroy(){
 	}
 }
 
+void RenderEngine::RegisterCamera(Camera* cam_){
+	_ASSERT(cam_ != nullptr);
+	cams.push_back(cam_);
+}
+
+void RenderEngine::RegisterMeshRender(MeshRender* mr_){
+	_ASSERT(mr_ != nullptr);
+	mrs.push_back(mr_);
+}
+
+void RenderEngine::RegisterTextRender(TextRender* tr_){
+	_ASSERT(tr_ != nullptr);
+	trs.push_back(tr_);
+}
+
+void RenderEngine::RegisterDirectionalLight(DirectionalLight* dir_){
+	_ASSERT(dir_ != nullptr);
+	dirs.push_back(dir_);
+}
+
+void RenderEngine::RegisterPointLight(PointLight* point_){
+	_ASSERT(point_ != nullptr);
+	points.push_back(point_);
+}
+
+void RenderEngine::RegisterSpotLight(SpotLight* spot_){
+	_ASSERT(spot_ != nullptr);
+	spots.push_back(spot_);
+}
+
+void RenderEngine::UnregisterCamera(Camera* cam_){
+	_ASSERT(cam_ != nullptr);
+	cams.erase(std::remove(cams.begin(), cams.end(), cam_), cams.end());
+}
+
+void RenderEngine::UnregisterMeshRender(MeshRender* mr_){
+	_ASSERT(mr_ != nullptr);
+	mrs.erase(std::remove(mrs.begin(), mrs.end(), mr_), mrs.end());
+}
+
+void RenderEngine::UnregisterTextRender(TextRender* tr_){
+	_ASSERT(tr_ != nullptr);
+	trs.erase(std::remove(trs.begin(), trs.end(), tr_), trs.end());
+}
+
+void RenderEngine::UnregisterDirectionalLight(DirectionalLight* dir_){
+	_ASSERT(dir_ != nullptr);
+	dirs.erase(std::remove(dirs.begin(), dirs.end(), dir_), dirs.end());
+}
+
+void RenderEngine::UnregisterPointLight(PointLight* point_){
+	_ASSERT(point_ != nullptr);
+	points.erase(std::remove(points.begin(), points.end(), point_), points.end());
+}
+
+void RenderEngine::UnregisterSpotLight(SpotLight* spot_){
+	_ASSERT(spot_ != nullptr);
+	spots.erase(std::remove(spots.begin(), spots.end(), spot_), spots.end());
+}
+
 void RenderEngine::Render(){  
 	ClearScreen(); 
 	MSfbo->Bind(); 
 	ClearScreen();
 
-	//Get all cameras and renderable components in the scene
-	std::vector<Camera*> cameras = SceneManager::CurrentScene()->GetComponentsInScene<Camera>();
-	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
-	std::vector<TextRender*> trList = SceneManager::CurrentScene()->GetComponentsInScene<TextRender>();
-	//Get all lighting components in the scene
-	std::vector<DirectionalLight*> DirList = SceneManager::CurrentScene()->GetComponentsInScene<DirectionalLight>();
-	std::vector<PointLight*> PntList = SceneManager::CurrentScene()->GetComponentsInScene<PointLight>();
-	std::vector<SpotLight*> spotList = SceneManager::CurrentScene()->GetComponentsInScene<SpotLight>(); 
 	//Get Sky component
 	Sky* sky = SceneManager::CurrentScene()->sky;
 
 	//Remove any disabled components since we don't need to do anything with them
-	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
-	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
-	trList.erase(std::remove_if(trList.begin(), trList.end(), [](const TextRender* tr){ return !tr->GetEnable(); }), trList.end());
-	DirList.erase(std::remove_if(DirList.begin(), DirList.end(), [](const DirectionalLight* dl) { return !dl->GetEnable(); }), DirList.end());
-	PntList.erase(std::remove_if(PntList.begin(), PntList.end(), [](const PointLight* pl) { return !pl->GetEnable(); }), PntList.end());
-	spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
+	//cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
+	//mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
+	//trList.erase(std::remove_if(trList.begin(), trList.end(), [](const TextRender* tr){ return !tr->GetEnable(); }), trList.end());
+	//DirList.erase(std::remove_if(DirList.begin(), DirList.end(), [](const DirectionalLight* dl) { return !dl->GetEnable(); }), DirList.end());
+	//PntList.erase(std::remove_if(PntList.begin(), PntList.end(), [](const PointLight* pl) { return !pl->GetEnable(); }), PntList.end());
+	//spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
 	
-	for(Camera* cam : cameras){
+	for(Camera* cam : cams){
 		ViewportRect v = cam->GetViewportRect();
 		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height));
 		
@@ -144,15 +203,15 @@ void RenderEngine::Render(){
 		}
 
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
-		for(MeshRender* mr : mrList){
-			mr->Render(cam, DirList, PntList, spotList);
+		for(MeshRender* mr : mrs){
+			mr->Render(cam, dirs, points, spots);
 		} 
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera
 
 		glClear(GL_DEPTH_BUFFER_BIT);
 		//Loop through all TextRender components in the scene and render them if they're enabled
-		for(TextRender* tr : trList){
+		for(TextRender* tr : trs){
 			tr->Render(cam);
 		}
 		

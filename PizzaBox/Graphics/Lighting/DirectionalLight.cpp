@@ -1,28 +1,30 @@
 #include "DirectionalLight.h"
 #include "../Shader.h"
+#include "../RenderEngine.h"
 
 using namespace PizzaBox;
 
 DirectionalLight::DirectionalLight(float intensity_, Color lightColor_) : LightSource(intensity_, lightColor_){
 }
  
-DirectionalLight::~DirectionalLight()
-{
+DirectionalLight::~DirectionalLight(){
 }
 
-bool DirectionalLight::Initialize(GameObject* go_) {
+bool DirectionalLight::Initialize(GameObject* go_){
 	//Makes sure the GameObject is a valid pointer
 	_ASSERT(go_ != nullptr);
 	gameObject = go_;
 	 
+	RenderEngine::RegisterDirectionalLight(this);
 	return true;
 }
 
-void DirectionalLight::Destroy() {
+void DirectionalLight::Destroy(){
+	RenderEngine::UnregisterDirectionalLight(this);
 	gameObject = nullptr;
 }
 
-void DirectionalLight::HandleLight(Shader* shader, int id) {
+void DirectionalLight::HandleLight(Shader* shader, int id){
 	shader->BindFloat("directionalLights[" + std::to_string(id) + "].lightIntensity", intensity);
 	shader->BindColor(("directionalLights[" + std::to_string(id) + "].lightColor").c_str(), lightColor);
 
