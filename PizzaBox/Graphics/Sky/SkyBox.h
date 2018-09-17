@@ -5,30 +5,19 @@
 #include "SkyBoxResource.h"
 
 namespace PizzaBox{
-	class SkyBox : public Sky{
+	class SkyBox : public Sky {
 	public:
-		explicit SkyBox(std::string skyboxFile, std::string shaderName = "SkyBoxShader", float size = 1000.0f);
+		explicit SkyBox(std::string skyboxFile, std::string shaderName = "SkyBoxShader", float size = 1000.0f, float rotateSpeed_ = 0.0f);
 		~SkyBox();
 
 		bool Initialize() override;
 		void Destroy() override;
 
-		void Render(Camera* camera) override;
-
-		inline void EnableRotation(bool rotates_, float speed_ = 1.0f){
-			if (!rotates_){
-				speed_ = 0.0f;
-			}else{
-				rotateSpeed = speed_;
-			}
-		}
-
+		void Render(Camera* camera) override; 
 	private:
 		GLuint skyboxVAO, skyboxVBO;
 		std::string fileName;
 		SkyBoxResource* file;
-		float rotation;
-		float rotateSpeed;
 	};
 }
 

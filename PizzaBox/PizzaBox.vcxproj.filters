@@ -207,6 +207,16 @@
     <ClCompile Include="Resource\ResourceParser.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+	<ClCompile Include="Graphics\Sky\MergeSkyBox.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Lighting\DirectionalLight.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Lighting\PointLight.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\Lighting\SpotLight.cpp">
     <ClCompile Include="Physics\Simplex.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -428,6 +438,19 @@
     <ClInclude Include="Resource\ResourceParser.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+	<ClInclude Include="Graphics\Sky\MergeSkyBox.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\Lighting\LightSource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\Lighting\DirectionalLight.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\Lighting\PointLight.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\Lighting\SpotLight.h">
     <ClInclude Include="Physics\Simplex.h">
       <Filter>Header Files</Filter>
     </ClInclude>

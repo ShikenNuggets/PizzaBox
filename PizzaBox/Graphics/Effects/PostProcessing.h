@@ -2,7 +2,6 @@
 #define POST_PROCESSING_H
  
 #include "../Shader.h"
-#include "Blur.h"
 
 namespace PizzaBox {
 	class PostProcessing {
@@ -18,10 +17,6 @@ namespace PizzaBox {
 		static Shader* screenShader;
 		static std::string shaderName;
 		static GLuint quadVAO, quadVBO;
-		static Blur* horizontalBlur1;
-		static Blur* horizontalBlur2;
-		static Blur* verticalBlur1;
-		static Blur* verticalBlur2;
 
 		static void Start();
 		static void End(); 

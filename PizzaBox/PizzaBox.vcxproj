@@ -166,6 +166,7 @@
     <ClCompile Include="Core\Config.cpp" />
     <ClCompile Include="Core\FileSystem.cpp" />
     <ClCompile Include="Core\GameManager.cpp" />
+    <ClCompile Include="Graphics\Lighting\DirectionalLight.cpp" />
     <ClCompile Include="Graphics\Effects\Blur.cpp" />
     <ClCompile Include="Graphics\FBO\BlurFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MainFBO.cpp" />
@@ -207,12 +208,14 @@
     <ClCompile Include="Math\Vector2.cpp" />
     <ClCompile Include="Math\Vector3.cpp" />
     <ClCompile Include="Math\Vector4.cpp" />
+    <ClCompile Include="Graphics\Sky\MergeSkyBox.cpp" />
     <ClCompile Include="Object\GameObject.cpp" />
     <ClCompile Include="Object\Transform.cpp" />
     <ClCompile Include="Physics\Collider.cpp" />
     <ClCompile Include="Physics\PhysicsEngine.cpp" />
     <ClCompile Include="Physics\Rigidbody.cpp" />
     <ClCompile Include="Graphics\Effects\PostProcessing.cpp" />
+    <ClCompile Include="Graphics\Lighting\PointLight.cpp" />
     <ClCompile Include="Resource\ObjLoader.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Resource\ResourceParser.cpp" />
@@ -220,6 +223,7 @@
     <ClCompile Include="Script\Script.cpp" />
     <ClCompile Include="Script\ScriptManager.cpp" />
     <ClCompile Include="Physics\Simplex.cpp" />
+	<ClCompile Include="Graphics\Lighting\SpotLight.cpp" />
     <ClCompile Include="Tools\Debug.cpp" />
     <ClCompile Include="Tools\Profiler.cpp" />
     <ClCompile Include="Tools\Random.cpp" />
@@ -233,6 +237,7 @@
     <ClInclude Include="Core\FileSystem.h" />
     <ClInclude Include="Core\GameInterface.h" />
     <ClInclude Include="Core\GameManager.h" />
+    <ClInclude Include="Graphics\Lighting\DirectionalLight.h" />
     <ClInclude Include="Graphics\Effects\Blur.h" />
     <ClInclude Include="Graphics\FBO\BaseFBO.h" />
     <ClInclude Include="Graphics\FBO\BlurFBO.h" />
@@ -270,6 +275,7 @@
     <ClInclude Include="Input\Keyboard.h" />
     <ClInclude Include="Input\Mouse.h" />
     <ClInclude Include="Input\Trackball.h" />
+    <ClInclude Include="Graphics\Lighting\LightSource.h" />
     <ClInclude Include="Math\Euler.h" />
     <ClInclude Include="Math\Matrix.h" />
     <ClInclude Include="Math\Plane.h" />
@@ -277,6 +283,7 @@
     <ClInclude Include="Math\Sphere.h" />
     <ClInclude Include="Math\Math.h" />
     <ClInclude Include="Math\Vector.h" />
+    <ClInclude Include="Graphics\Sky\MergeSkyBox.h" />
     <ClInclude Include="Object\Component.h" />
     <ClInclude Include="Object\GameObject.h" />
     <ClInclude Include="Object\Transform.h" />
@@ -285,6 +292,7 @@
     <ClInclude Include="Physics\PhysicsEngine.h" />
     <ClInclude Include="Physics\Rigidbody.h" />
     <ClInclude Include="Graphics\Effects\PostProcessing.h" />
+    <ClInclude Include="Graphics\Lighting\PointLight.h" />
     <ClInclude Include="Resource\ObjLoader.h" />
     <ClInclude Include="Resource\Resource.h" />
     <ClInclude Include="Resource\ResourceManager.h" />
@@ -294,6 +302,7 @@
     <ClInclude Include="Script\ScriptManager.h" />
     <ClInclude Include="Graphics\Sky\Sky.h" />
     <ClInclude Include="Physics\Simplex.h" />
+	<ClInclude Include="Graphics\Lighting\SpotLight.h" />
     <ClInclude Include="Tools\Debug.h" />
     <ClInclude Include="Tools\Profiler.h" />
     <ClInclude Include="Tools\Random.h" />

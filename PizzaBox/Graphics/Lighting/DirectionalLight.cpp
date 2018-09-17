@@ -1,0 +1,34 @@
+#include "DirectionalLight.h"
+#include "../Shader.h"
+
+using namespace PizzaBox;
+
+DirectionalLight::DirectionalLight(float intensity_, Color lightColor_) : LightSource(intensity_, lightColor_){
+}
+ 
+DirectionalLight::~DirectionalLight()
+{
+}
+
+bool DirectionalLight::Initialize(GameObject* go_) {
+	//Makes sure the GameObject is a valid pointer
+	_ASSERT(go_ != nullptr);
+	gameObject = go_;
+	 
+	return true;
+}
+
+void DirectionalLight::Destroy() {
+	gameObject = nullptr;
+}
+
+void DirectionalLight::HandleLight(Shader* shader, int id) {
+	shader->BindFloat("directionalLights[" + std::to_string(id) + "].lightIntensity", intensity);
+	shader->BindColor(("directionalLights[" + std::to_string(id) + "].lightColor").c_str(), lightColor);
+
+	shader->BindColor(("directionalLights[" + std::to_string(id) + "].ambient").c_str(), ambient);
+	shader->BindVector3(("directionalLights[" + std::to_string(id) + "].direction").c_str(), gameObject->GetTransform()->GetForward());
+	shader->BindColor(("directionalLights[" + std::to_string(id) + "].ambient").c_str(), ambient);
+	shader->BindColor(("directionalLights[" + std::to_string(id) + "].diffuse").c_str(), diffuse);
+	shader->BindColor(("directionalLights[" + std::to_string(id) + "].specular").c_str(), specular);
+}

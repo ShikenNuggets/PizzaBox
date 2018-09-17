@@ -248,7 +248,7 @@ void Shader::ExploreUniforms(){
 		/// Get the (unsigned int) loc for this uniform
 		loc = glGetUniformLocation(shader, name);
 
-		Debug::Log("\"" + std::string(name) + "\" loc:" + std::to_string(loc), __FILE__, __LINE__);
+		//Debug::Log("\"" + std::string(name) + "\" loc:" + std::to_string(loc), __FILE__, __LINE__);
 		//printf("\"%s\" loc:%d\n", name, loc);
 	}
 
