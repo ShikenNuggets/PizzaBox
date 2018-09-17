@@ -186,14 +186,20 @@ void RenderEngine::Render(){
 	Sky* sky = SceneManager::CurrentScene()->sky;
 
 	//Remove any disabled components since we don't need to do anything with them
-	//cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
-	//mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
-	//trList.erase(std::remove_if(trList.begin(), trList.end(), [](const TextRender* tr){ return !tr->GetEnable(); }), trList.end());
-	//DirList.erase(std::remove_if(DirList.begin(), DirList.end(), [](const DirectionalLight* dl) { return !dl->GetEnable(); }), DirList.end());
-	//PntList.erase(std::remove_if(PntList.begin(), PntList.end(), [](const PointLight* pl) { return !pl->GetEnable(); }), PntList.end());
-	//spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
+	auto cameras = cams;
+	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
+	auto mrList = mrs;
+	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
+	auto trList = trs;
+	trList.erase(std::remove_if(trList.begin(), trList.end(), [](const TextRender* tr){ return !tr->GetEnable(); }), trList.end());
+	auto dirList = dirs;
+	dirList.erase(std::remove_if(dirList.begin(), dirList.end(), [](const DirectionalLight* dl) { return !dl->GetEnable(); }), dirList.end());
+	auto pointList = points;
+	pointList.erase(std::remove_if(pointList.begin(), pointList.end(), [](const PointLight* pl) { return !pl->GetEnable(); }), pointList.end());
+	auto spotList = spots;
+	spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
 	
-	for(Camera* cam : cams){
+	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
 		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height));
 		
@@ -203,15 +209,15 @@ void RenderEngine::Render(){
 		}
 
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
-		for(MeshRender* mr : mrs){
-			mr->Render(cam, dirs, points, spots);
+		for(MeshRender* mr : mrList){
+			mr->Render(cam, dirList, pointList, spotList);
 		} 
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera
 
 		glClear(GL_DEPTH_BUFFER_BIT);
 		//Loop through all TextRender components in the scene and render them if they're enabled
-		for(TextRender* tr : trs){
+		for(TextRender* tr : trList){
 			tr->Render(cam);
 		}
 		
