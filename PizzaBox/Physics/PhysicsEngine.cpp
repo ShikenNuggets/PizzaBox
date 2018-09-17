@@ -9,12 +9,34 @@
 using namespace PizzaBox;
 
 Vector3 PhysicsEngine::gravity(0.0f, -9.81f, 0.0f);
+std::vector<Rigidbody*> PhysicsEngine::rbs;
+std::vector<Collider*> PhysicsEngine::cols;
 
 bool PhysicsEngine::Initialize(){
 	return true;
 }
 
 void PhysicsEngine::Destroy(){
+}
+
+void PhysicsEngine::RegisterRigidbody(Rigidbody* rb_){
+	_ASSERT(rb_ != nullptr);
+	rbs.push_back(rb_);
+}
+
+void PhysicsEngine::RegisterCollider(Collider* col_){
+	_ASSERT(col_ != nullptr);
+	cols.push_back(col_);
+}
+
+void PhysicsEngine::UnregisterRigidbody(Rigidbody* rb_){
+	_ASSERT(rb_ != nullptr);
+	rbs.erase(std::remove(rbs.begin(), rbs.end(), rb_), rbs.end());
+}
+
+void PhysicsEngine::UnregisterCollider(Collider* col_){
+	_ASSERT(col_ != nullptr);
+	cols.erase(std::remove(cols.begin(), cols.end(), col_), cols.end());
 }
 
 void PhysicsEngine::Update(const float deltaTime_){
