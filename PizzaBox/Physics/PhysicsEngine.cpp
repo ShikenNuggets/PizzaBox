@@ -43,21 +43,19 @@ void PhysicsEngine::Update(const float deltaTime_){
 	//Make sure that deltaTime is positive
 	_ASSERT(deltaTime_ >= 0.0f);
 
-	std::vector<Rigidbody*> rbList = SceneManager::CurrentScene()->GetComponentsInScene<Rigidbody>();
-	std::vector<Collider*> colList = SceneManager::CurrentScene()->GetComponentsInScene<Collider>();
 	//Remove any Rigidbodies and Colliders that are disabled
-	rbList.erase(std::remove_if(rbList.begin(), rbList.end(), [](const Rigidbody* rb){ return !rb->GetEnable(); }), rbList.end());
-	colList.erase(std::remove_if(colList.begin(), colList.end(), [](const Collider* col){ return !col->GetEnable(); }), colList.end());
+	//rbList.erase(std::remove_if(rbList.begin(), rbList.end(), [](const Rigidbody* rb){ return !rb->GetEnable(); }), rbList.end());
+	//colList.erase(std::remove_if(colList.begin(), colList.end(), [](const Collider* col){ return !col->GetEnable(); }), colList.end());
 
-	for(Rigidbody* rb : rbList){
+	for(Rigidbody* rb : rbs){
 		rb->Update(deltaTime_);
 	}
 
-	for(unsigned int i = 0; i < colList.size(); i++){
-		for(unsigned int j = i + 1; j < colList.size(); j++){
-			if(Collider::CheckCollision(colList[i], colList[j])){
-				colList[i]->HandleCollision(colList[j]);
-				colList[j]->HandleCollision(colList[i]);
+	for(unsigned int i = 0; i < cols.size(); i++){
+		for(unsigned int j = i + 1; j < cols.size(); j++){
+			if(Collider::CheckCollision(cols[i], cols[j])){
+				cols[i]->HandleCollision(cols[j]);
+				cols[j]->HandleCollision(cols[i]);
 			}
 		}
 	}
