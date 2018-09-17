@@ -207,6 +207,9 @@
     <ClCompile Include="Resource\ResourceParser.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Physics\Simplex.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h">
@@ -410,7 +413,7 @@
     <ClInclude Include="Graphics\FBO\BlurFBO.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-	<ClInclude Include="Graphics\Effects\PostProcessing.h">
+    <ClInclude Include="Graphics\Effects\PostProcessing.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Core\Config.h">
@@ -423,6 +426,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Resource\ResourceParser.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics\Simplex.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
