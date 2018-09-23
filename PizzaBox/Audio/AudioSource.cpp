@@ -30,10 +30,14 @@ bool AudioSource::Initialize(GameObject* go_){
 		return false;
 	}
 
+	AudioManager::RegisterSource(this);
+
 	return true;
 }
 
 void AudioSource::Destroy(){
+	AudioManager::UnregisterSource(this);
+
 	//Stop any playing or looping channels
 	StopAll();
 
