@@ -72,26 +72,26 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.5\lib\x86;$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86;$(SolutionDir)SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)SDK\freetype\win32;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86;$(SolutionDir)SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)SDK\freetype\win32;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.5\lib\x86;$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86;$(SolutionDir)SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)SDK\freetype\win32;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86;$(SolutionDir)SDK\glew-2.0.0\lib\Release\Win32;$(SolutionDir)SDK\freetype\win32;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.5\lib\x64;$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64;$(SolutionDir)SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)SDK\freetype\win64;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64;$(SolutionDir)SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)SDK\freetype\win64;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.5\lib\x64;$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64;$(SolutionDir)SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)SDK\freetype\win64;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\freetype\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64;$(SolutionDir)SDK\glew-2.0.0\lib\Release\x64;$(SolutionDir)SDK\freetype\win64;$(SolutionDir)SDK\FMOD\studio\lib;$(SolutionDir)SDK\FMOD\lowlevel\lib;$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -110,7 +110,7 @@
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.5\lib\x86\SDL2.dll" "$(TargetDir)"
+      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\SDL2_image.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libjpeg-9.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libpng16-16.dll" "$(TargetDir)"
@@ -142,7 +142,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.5\lib\x64\SDL2.dll" "$(TargetDir)"
+      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\SDL2_image.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libjpeg-9.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libpng16-16.dll" "$(TargetDir)"
@@ -178,7 +178,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.5\lib\x86\SDL2.dll" "$(TargetDir)"
+      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\SDL2_image.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libjpeg-9.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x86\libpng16-16.dll" "$(TargetDir)"
@@ -214,7 +214,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.5\lib\x64\SDL2.dll" "$(TargetDir)"
+      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\SDL2_image.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libjpeg-9.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.1\lib\x64\libpng16-16.dll" "$(TargetDir)"
