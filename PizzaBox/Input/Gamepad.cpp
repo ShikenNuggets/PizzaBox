@@ -23,6 +23,12 @@ bool Gamepad::Open(const unsigned int index){
 		return false;
 	}
 
+	id = SDL_JoystickInstanceID(joystick);
+	if(id < 0){
+		Debug::LogError("Could not get JoystickInstanceID! SDL Error: " + std::string(SDL_GetError()));
+		return false;
+	}
+
 	int numAxes = SDL_JoystickNumAxes(joystick);
 	if(numAxes < 0){
 		Debug::LogError("Could not get the number of axes for this joystick! SDL Error: " + std::string(SDL_GetError()), __FILE__, __LINE__);
