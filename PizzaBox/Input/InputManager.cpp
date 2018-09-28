@@ -301,3 +301,14 @@ void InputManager::RemoveGamepad(const unsigned int index){
 	delete gamepads[index];
 	gamepads[index] = nullptr;
 }
+
+Gamepad* InputManager::GetGamepadByID(unsigned int id_){
+	for(Gamepad* gp : gamepads){
+		if(gp->id = id_){
+			return gp;
+		}
+	}
+
+	Debug::LogWarning("Attempted to access a nonexistant Gamepad!");
+	return nullptr;
+}
