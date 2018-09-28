@@ -18,6 +18,12 @@ bool Model::Load(){
 		return false;
 	}
 
+	for (Mesh* m : meshList) {
+		combinedVertexList.insert(combinedVertexList.end(), m->vertexList.begin(), m->vertexList.end());
+		center += m->center;
+	}
+	center /= meshList.size();
+
 	return true;
 }
 

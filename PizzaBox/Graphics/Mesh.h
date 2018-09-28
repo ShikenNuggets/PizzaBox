@@ -17,6 +17,7 @@ namespace PizzaBox{
 		std::vector<Vector3> normals;
 		std::vector<Vector2> uvCoords;
 		std::vector<GLuint> indices;
+		Vector3 center;
 
 		void Render() const;
 	private:

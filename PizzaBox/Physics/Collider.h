@@ -4,6 +4,7 @@
 #include "../Object/Component.h"
 #include "../Object/GameObject.h"
 #include "AABB.h"
+#include "Simplex.h"
 
 namespace PizzaBox{
 	class Collider : public Component{
@@ -17,7 +18,7 @@ namespace PizzaBox{
 		void HandleCollision(const Collider* const collider);
 
 		static bool CheckCollision(const Collider* const c1_, const Collider* const c2_);
-
+		static bool GJKCheckCollision(const Collider* const c1_, const Collider* const c2_);
 	private:
 		Vector3 scale;
 		Vector3 offset;

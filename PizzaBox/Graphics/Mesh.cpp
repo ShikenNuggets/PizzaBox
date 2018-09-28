@@ -2,8 +2,12 @@
 
 using namespace PizzaBox;
 
-Mesh::Mesh(std::vector<Vector3>& vertList_, std::vector<Vector3>& norm_, std::vector<Vector2>& uvcoords_) : vertexList(vertList_), normals(norm_), uvCoords(uvcoords_){
+Mesh::Mesh(std::vector<Vector3>& vertList_, std::vector<Vector3>& norm_, std::vector<Vector2>& uvcoords_) : vertexList(vertList_), normals(norm_), uvCoords(uvcoords_), center(Vector3()){
 	GenerateBuffers();
+	for (Vector3 vec : vertexList) {
+		center += vec;
+	}
+	center /= vertexList.size();
 }
 
 Mesh::~Mesh(){

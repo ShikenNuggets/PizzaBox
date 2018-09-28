@@ -12,6 +12,8 @@ namespace PizzaBox{
 
 		std::vector<Mesh*> meshList;
 
+		std::vector<Vector3> combinedVertexList;
+		Vector3 center;
 		bool Load() override;
 		void Unload() override;
 	};

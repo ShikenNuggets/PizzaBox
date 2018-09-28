@@ -2,25 +2,29 @@
 #define SIMPLEX_H
 
 #include "..\Math\Vector.h"
-#include <vector>
+#include <deque>
 #include "../Object/GameObject.h"
 #include "../Graphics/Mesh.h"
+#include "../Graphics/MeshRender.h"
+
 
 namespace PizzaBox {
 	class Simplex {
 	public:
-		Simplex(Mesh a_, Mesh b_, GameObject* aObject, GameObject* bObject);
+		Simplex(GameObject* aObject, GameObject* bObject);
 		~Simplex();
 
-		void Add(Vector3 point_);
-		Vector3 Support(Vector3 d);
-		Vector3 FarthestPoint(Mesh temp, Vector3 d);
 		bool gjkCheckCollision();
 
 		Vector3 lastAdded;
 	private:
-		std::vector<Vector3> points;
-		Mesh a, b;
+		std::deque<Vector3> points;
+		std::vector<Vector3> a, b;
+		Vector3 aCenter, bCenter;
+
+		bool Add(Vector3 d);
+		Vector3 Support(Vector3 d);
+		Vector3 FarthestPoint(std::vector<Vector3> temp, Vector3 d);
 	};
 }
 #endif //!SIMPLEX_H

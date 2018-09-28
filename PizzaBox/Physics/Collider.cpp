@@ -53,3 +53,8 @@ bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c
 	//Nothing has happened
 	return false;
 }
+
+bool Collider::GJKCheckCollision(const Collider * const c1_, const Collider * const c2_){
+	Simplex s = Simplex(c1_->GetGameObject(), c2_->GetGameObject());
+	return s.gjkCheckCollision();
+}
