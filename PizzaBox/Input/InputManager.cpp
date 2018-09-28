@@ -98,18 +98,18 @@ void InputManager::PollInput(){
 				Debug::Log("Gamepad " + std::to_string(event.jdevice.which) + " disconnected successfully", __FILE__, __LINE__);
 				break;
 			case SDL_JOYBUTTONDOWN:
-				gamepads[event.jbutton.which]->AddButtonDown(event.jbutton.button);
-				gamepads[event.jbutton.which]->AddButtonHeld(event.jbutton.button);
+				GetGamepadByID(event.jbutton.which)->AddButtonDown(event.jbutton.button);
+				GetGamepadByID(event.jbutton.which)->AddButtonHeld(event.jbutton.button);
 				break;
 			case SDL_JOYBUTTONUP:
-				gamepads[event.jbutton.which]->AddButtonUp(event.jbutton.button);
-				gamepads[event.jbutton.which]->RemoveButtonHeld(event.jbutton.button);
+				GetGamepadByID(event.jbutton.which)->AddButtonUp(event.jbutton.button);
+				GetGamepadByID(event.jbutton.which)->RemoveButtonHeld(event.jbutton.button);
 				break;
 			case SDL_JOYAXISMOTION:
-				gamepads[event.jaxis.which]->SetAxisValue(event.jaxis.axis);
+				GetGamepadByID(event.jaxis.which)->SetAxisValue(event.jaxis.axis);
 				break;
 			case SDL_JOYHATMOTION:
-				gamepads[event.jhat.which]->SetPadValue(event.jhat.hat);
+				GetGamepadByID(event.jhat.which)->SetPadValue(event.jhat.hat);
 			case SDL_WINDOWEVENT:
 				if(event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED){
 					RenderEngine::OnResize(event.window.data1, event.window.data2);
@@ -304,7 +304,7 @@ void InputManager::RemoveGamepad(const unsigned int index){
 
 Gamepad* InputManager::GetGamepadByID(unsigned int id_){
 	for(Gamepad* gp : gamepads){
-		if(gp->id = id_){
+		if(gp->id == id_){
 			return gp;
 		}
 	}
