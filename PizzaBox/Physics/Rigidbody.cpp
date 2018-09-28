@@ -69,6 +69,7 @@ void Rigidbody::SetAcceleration(const Vector3& accel) {
 }
 
 void Rigidbody::LinearMotion(const float deltaTime) {
+	//Change linearVelocity based on Acceleration and Gravity
 	if (useGravity) {
 
 		gameObject->GetTransform()->SetPosition(
@@ -77,6 +78,7 @@ void Rigidbody::LinearMotion(const float deltaTime) {
 
 		linearVelocity += (acceleration + PhysicsEngine::gravity) * deltaTime;
 	}
+	//Change linearVelocity on Acceleration
 	else {
 		gameObject->GetTransform()->SetPosition(
 			gameObject->GetTransform()->GetPosition() + linearVelocity * deltaTime + 0.5f * acceleration  * deltaTime * deltaTime

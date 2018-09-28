@@ -36,12 +36,13 @@ void Collider::HandleCollision(const Collider* const collider){
 }
 
 bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c2_){
+	//Get positions of both colliders
 	Vector3 c1Pos = c1_->gameObject->GetTransform()->GlobalPosition() + c1_->offset;
 	Vector3 c2Pos = c2_->gameObject->GetTransform()->GlobalPosition() + c2_->offset;
-
+	//Create 'boxes' for each collider
 	AABB c1Box = AABB(c1Pos, c1_->scale);
 	AABB c2Box = AABB(c2Pos, c2_->scale);
-
+	//Test boxes against each other to confirm the event of a collision
 	if(c1Box.upper.x > c2Box.lower.x && c1Box.lower.x < c2Box.upper.x){
 		if(c1Box.upper.y > c2Box.lower.y && c1Box.lower.y < c2Box.upper.y){
 			if(c1Box.upper.z > c2Box.lower.z && c1Box.lower.z < c2Box.upper.z){
@@ -49,6 +50,6 @@ bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c
 			}
 		}
 	}
-
+	//Nothing has happened
 	return false;
 }

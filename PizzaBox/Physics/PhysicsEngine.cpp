@@ -30,7 +30,8 @@ void PhysicsEngine::Update(const float deltaTime_){
 	for(Rigidbody* rb : rbList){
 		rb->Update(deltaTime_);
 	}
-
+	//Run through all objects with collision and check them against each other
+	//TODO: Spacial Partitioning will change some of this
 	for(unsigned int i = 0; i < colList.size(); i++){
 		for(unsigned int j = i + 1; j < colList.size(); j++){
 			if(Collider::CheckCollision(colList[i], colList[j])){
