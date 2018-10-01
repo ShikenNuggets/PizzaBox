@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;																																																																											  						
 																																																											
-WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, const float shiny_, const float waterHeight_, const float waveAmount_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_),specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_),  waterHeight(waterHeight_),waveLength(0.0f), waveAmount(waveAmount_), amplitude(0.0f), speed(0.0f), direction(Vector3(0.0f,0.0f,0.0f)), time(0.0f) {
+WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, const float shiny_, const float waterHeight_, const int waveAmount_, const float amplitude_, const float waveLength_, const float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_),specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_),  waterHeight(waterHeight_), waveAmount(waveAmount_), waveLength(waveLength_),  amplitude(amplitude_), speed(speed_), direction(Vector3(0.0f,0.0f,0.0f)), time(0.0f) {
 	_ASSERT(!diffuseMapName.empty());
 
 #ifdef _DEBUG
@@ -77,10 +77,12 @@ bool WaterMaterial::Initialize() {
 		}
 		//this is a brute force kinda way of handling it but for right now it will do
 		for (int i = 0; i < 4; ++i) {
-
-			amplitude = 0.5f / (i + 1);
-			waveLength = 8 * M_PI / (i + 1);
-			speed = 1.0f + 2 * i;
+			//amplitude of wave height
+			amplitude /=(i + 1);
+			//the distance between waves
+			waveLength *=M_PI / (i + 1);
+			//speed of the waves
+			speed +=2 * i;
 
 			shader->BindFloat(("amplitude[" + std::to_string(i) + "]").c_str(), amplitude);
 			shader->BindFloat(("waveLength[" + std::to_string(i) + "]").c_str(), waveLength);
@@ -90,7 +92,7 @@ bool WaterMaterial::Initialize() {
 			float max = M_PI / 3;
 
 			float angle = Random::Range(min, max);
-			direction = Vector3(cos(angle), sin(angle), 0);
+			direction = Vector3(cos(angle), 0, sin(angle));
 			shader->BindVector3(("direction[" + std::to_string(i) + "]").c_str(), direction);
 		}
 
