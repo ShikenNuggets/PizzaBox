@@ -6,7 +6,7 @@
 namespace PizzaBox {
 	class WaterMaterial : public MeshMaterial {
 	public:
-		WaterMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_ = "", const float shiny_ = 32.0f, const float waterHeight_ = 0.0f, const int waveAmount_ = 4, const float amplitude_ = 1.0f, const float waveLength_ = 12.0f, const float speed_ = 1.0f);
+		WaterMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_ = "", float shiny_ = 32.0f, float waterHeight_ = 0.0f, int waveAmount_ = 4,  float amplitude_ = 1.0f,  float waveLength_ = 12.0f, float speed_ = 1.0f);
 		virtual ~WaterMaterial() override;
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
@@ -29,7 +29,10 @@ namespace PizzaBox {
 		Texture* normalMap;
 		float shininess;
 
-		
+		std::vector<float> amplitudeList;
+		std::vector<float> speedList;
+		std::vector<float> waveLengthList;
+		std::vector<Vector3> directionList;		
 	};
 
 }

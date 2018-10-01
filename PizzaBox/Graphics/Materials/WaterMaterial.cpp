@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;																																																																											  						
 																																																											
-WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, const float shiny_, const float waterHeight_, const int waveAmount_, const float amplitude_, const float waveLength_, const float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_),specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_),  waterHeight(waterHeight_), waveAmount(waveAmount_), waveLength(waveLength_),  amplitude(amplitude_), speed(speed_), direction(Vector3(0.0f,0.0f,0.0f)), time(0.0f) {
+WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_,  float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_),specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_),  waterHeight(waterHeight_), waveAmount(waveAmount_), waveLength(waveLength_),  amplitude(amplitude_), speed(speed_), direction(Vector3(0.0f,0.0f,0.0f)), time(0.0f) {
 	_ASSERT(!diffuseMapName.empty());
 
 #ifdef _DEBUG
@@ -42,9 +42,7 @@ WaterMaterial::~WaterMaterial() {}
 
 bool WaterMaterial::Initialize() {
 		shader = ResourceManager::LoadResource<Shader>(shaderName);
-
-
-		shader = ResourceManager::LoadResource<Shader>(shaderName);
+		 
 		if (shader == nullptr) {
 			Debug::LogError(shaderName + " could not be loaded!", __FILE__, __LINE__);
 			return false;
@@ -68,14 +66,6 @@ bool WaterMaterial::Initialize() {
 			return false;
 		}
 
-
-		shader->Use();
-		diffuseMap = ResourceManager::LoadResource<Texture>(diffuseMapName);
-		if (diffuseMap == nullptr) {
-			Debug::LogError(diffuseMapName + " could not be loaded!", __FILE__, __LINE__);
-			return false;
-		}
-		//this is a brute force kinda way of handling it but for right now it will do
 		for (int i = 0; i < 4; ++i) {
 			//amplitude of wave height
 			amplitude /=(i + 1);
@@ -83,21 +73,18 @@ bool WaterMaterial::Initialize() {
 			waveLength *=M_PI / (i + 1);
 			//speed of the waves
 			speed +=2 * i;
-
-			shader->BindFloat(("amplitude[" + std::to_string(i) + "]").c_str(), amplitude);
-			shader->BindFloat(("waveLength[" + std::to_string(i) + "]").c_str(), waveLength);
-			shader->BindFloat(("speed[" + std::to_string(i) + "]").c_str(), speed);
-
 			float min = -M_PI / 3;
 			float max = M_PI / 3;
 
 			float angle = Random::Range(min, max);
 			direction = Vector3(cos(angle), 0, sin(angle));
-			shader->BindVector3(("direction[" + std::to_string(i) + "]").c_str(), direction);
-		}
+		
+			amplitudeList.push_back(amplitude);
+			waveLengthList.push_back(waveLength);
+			speedList.push_back(speed);
+			directionList.push_back(direction);
 
-		shader->BindFloat("waterHeight", waterHeight);
-		shader->BindInt("waveAmount", waveAmount);
+		}
 
 		return true;
 }
@@ -135,6 +122,18 @@ bool WaterMaterial::Initialize() {
 		shader->BindMatrix3("normalMatrix", Matrix3(model_));
 		shader->BindFloat("time", time);
 
+		for (int i = 0; i < amplitudeList.size(); i++) {
+
+			shader->BindFloat(("amplitude[" + std::to_string(i) + "]").c_str(), amplitudeList[i]);
+			shader->BindFloat(("waveLength[" + std::to_string(i) + "]").c_str(), waveLengthList[i]);
+			shader->BindFloat(("speed[" + std::to_string(i) + "]").c_str(), speedList[i]);
+			shader->BindVector3(("direction[" + std::to_string(i) + "]").c_str(), directionList[i]);
+
+		}
+
+		shader->BindFloat("waterHeight", waterHeight);
+		shader->BindInt("waveAmount", waveAmount);
+
 		//Light
 		shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);						//Base Lighting on all Object so they appear 
 			//Handles Point lighting
@@ -166,8 +165,6 @@ bool WaterMaterial::Initialize() {
 		shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 		shader->BindTexture(GL_TEXTURE2, normalMap->TextureID());
 		shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
-
-
 
 	}
 
