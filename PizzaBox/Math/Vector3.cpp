@@ -90,6 +90,12 @@ void Vector3::operator /=(const float s_){
 	*this = *this / s_;
 }
 
+Vector3 Vector3::TripleCross(const Vector3 b, const Vector3 c) {
+	Vector3 a = Vector3(x, y, z);
+	Vector3 temp1 = b * (Dot(a, c));
+	Vector3 temp2 = c * (Dot(a, b));
+	return temp1-temp2;
+}
 float Vector3::Magnitude() const{
 	return sqrt((x * x) + (y * y) + (z * z));
 }

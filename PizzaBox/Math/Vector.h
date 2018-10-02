@@ -89,6 +89,8 @@ namespace PizzaBox{
 		static float Dot(const Vector3& a, const Vector3& b);
 		static Vector3 Cross(const Vector3& a, const Vector3& b);
 
+		Vector3 TripleCross(const Vector3 a, const Vector3 b);
+
 		static Vector3 Rotate(const Vector3& n, const float theta, const Vector3& v);
 		//Reflect off a normal  
 		static Vector3 Reflect(const Vector3& v, const Vector3 &p);

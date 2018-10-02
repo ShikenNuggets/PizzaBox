@@ -7,12 +7,12 @@ Simplex::Simplex(GameObject* aObject, GameObject* bObject){
 	b = bObject->GetComponent<MeshRender>()->GetModel()->combinedVertexList;
 	aCenter = aObject->GetTransform()->GetTransformation() * aObject->GetComponent<MeshRender>()->GetModel()->center;
 	bCenter = bObject->GetTransform()->GetTransformation() * bObject->GetComponent<MeshRender>()->GetModel()->center;
-	for (Vector3 vec : a) {
-		vec = aObject->GetTransform()->GetTransformation() * vec;
+	for (int i = 0; i < a.size(); i++) {
+		a[i] = aObject->GetTransform()->GetTransformation() * a[i];
 	}
 
-	for (Vector3 vec : b) {
-		vec = bObject->GetTransform()->GetTransformation() * vec;
+	for (int j = 0; j < b.size(); j++) {
+		b[j] = bObject->GetTransform()->GetTransformation() * b[j];
 	}
 }
 
@@ -37,7 +37,7 @@ Vector3 Simplex::Support(Vector3 d){
 
 Vector3 Simplex::FarthestPoint(std::vector<Vector3> temp, Vector3 d) {
 	Vector3 big;
-	float bigNum = 0;
+	float bigNum = -std::numeric_limits<float>::infinity();
 	//Loop through all verticies in mesh and find farthest point in direction
 	for (Vector3 vec : temp) {
 		//farthest point in direction would be largest value from dot product
@@ -54,7 +54,8 @@ Vector3 Simplex::FarthestPoint(std::vector<Vector3> temp, Vector3 d) {
 bool Simplex::gjkCheckCollision() {
 	Vector3 d;
 	Vector3 ab, aO, temp, ac, da, db, dc, d0, abdNorm, bcdNorm, cadNorm;
-	bool finished = true;
+	bool finished = false;
+	int iteration = 0;
 	do{
 		switch (points.size()) {
 		case 0:
@@ -68,18 +69,18 @@ bool Simplex::gjkCheckCollision() {
 		case 2:
 			//Find normal of current 'line' to make a triangle
 			ab = points[1] - points[0];
-			aO = points[0] * -1;
+			aO = -points[0];
 
-			temp = Vector3::Cross(ab, (Vector3::Cross(aO, Vector3(1.0, 1.0, 1.0))));
-			d = Vector3::Cross(temp, (Vector3::Cross(ab, d)));
+			temp = ab.TripleCross(aO, Vector3(1.0f, 1.0f, 1.0f));
+			d = temp.TripleCross(ab, d);
 			break;
 		case 3:
 			//Find normal of current 'triangle' to make a tetrahedron
 			ac = points[2] - points[0];
 			ab = points[1] - points[0];
-			d = Vector3::Cross(ac, (Vector3::Cross(ab, Vector3(1.0f, 1.0f, 1.0f))));
+			d = ac.TripleCross(ab, Vector3(1.0f, 1.0f, 1.0f));
 
-			aO = points[0] * -1;
+			aO = -points[0];
 			//Check if new direction is towards the origin
 			if (Vector3::Dot(d, aO) < 0) {
 				d *= -1;
@@ -93,11 +94,11 @@ bool Simplex::gjkCheckCollision() {
 			db = points[3] - points[1];
 			dc = points[3] - points[2];
 			//line to origin from newest point
-			d0 = points[3] * -1;
+			d0 = -points[3];
 			//make normals from triangles
-			abdNorm = Vector3::Cross(da, Vector3::Cross(db, Vector3(1.0f, 1.0f, 1.0f)));
-			bcdNorm = Vector3::Cross(db, Vector3::Cross(dc, Vector3(1.0f, 1.0f, 1.0f)));
-			cadNorm = Vector3::Cross(dc, Vector3::Cross(da, Vector3(1.0f, 1.0f, 1.0f)));
+			abdNorm = da.TripleCross(db, Vector3(1.0f, 1.0f, 1.0f));
+			bcdNorm = db.TripleCross(dc, Vector3(1.0f, 1.0f, 1.0f));
+			cadNorm = dc.TripleCross(da, Vector3(1.0f, 1.0f, 1.0f));
 			//check the normals
 			//if origin is anywhere outside these triangles then delete point opposite from triangle to make a new one
 			if (Vector3::Dot(abdNorm, d0) > 0) {
@@ -123,6 +124,7 @@ bool Simplex::gjkCheckCollision() {
 			break;
 		}
 		finished = Add(d);
-	} while (finished);
+		iteration++;
+	} while (finished == true && iteration < 20);
 	return false;
 }
