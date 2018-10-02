@@ -14,7 +14,7 @@ namespace PizzaBox{
 		virtual void Destroy() override;
 		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const; 
 
-		void PossibleUpdate() override;
+		void Update() override;
 	
 	private:
 		float waterHeight;

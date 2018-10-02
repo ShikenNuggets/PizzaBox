@@ -115,5 +115,5 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 }
 
-void TexturedMaterial::PossibleUpdate() {
+void TexturedMaterial::Update() {
 }

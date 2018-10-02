@@ -177,6 +177,6 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 }
 
-void WaterMaterial::PossibleUpdate(){
+void WaterMaterial::Update(){
 	time += Time::RealDeltaTime();
 }

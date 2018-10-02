@@ -18,8 +18,7 @@ namespace PizzaBox{
 
 		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight) const = 0;
 		
-		virtual void PossibleUpdate() = 0;
-	protected: 
+		virtual void Update() = 0;
 	};
 }
 

@@ -70,5 +70,5 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 }
 
-void ColorMaterial::PossibleUpdate() {
+void ColorMaterial::Update() {
 }
