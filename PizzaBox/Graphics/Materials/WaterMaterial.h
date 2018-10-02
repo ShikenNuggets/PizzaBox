@@ -3,23 +3,22 @@
 
 #include "MeshMaterial.h"
 #include "../Texture.h"
-namespace PizzaBox {
-	class WaterMaterial : public MeshMaterial {
+
+namespace PizzaBox{
+	class WaterMaterial : public MeshMaterial{
 	public:
 		WaterMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_ = "", float shiny_ = 32.0f, float waterHeight_ = 0.0f, int waveAmount_ = 4,  float amplitude_ = 1.0f,  float waveLength_ = 12.0f, float speed_ = 1.0f);
 		virtual ~WaterMaterial() override;
+
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
-		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight) const; 
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const; 
 
 		void PossibleUpdate() override;
+	
 	private:
 		float waterHeight;
-		float waveLength;
 		int waveAmount;
-		float amplitude;
-		float speed;
-		Vector3 direction;
 		float time;
 		std::string diffuseMapName;
 		std::string specularMapName;
@@ -34,8 +33,8 @@ namespace PizzaBox {
 		std::vector<float> waveLengthList;
 		std::vector<Vector3> directionList;		
 	};
-
 }
+
 #endif //!WATER_MATERIAl_H
 
 
