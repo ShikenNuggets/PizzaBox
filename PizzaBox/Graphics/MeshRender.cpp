@@ -66,8 +66,8 @@ void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& 
 
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 
+	material->Update();
 	material->Render(camera_, modelMatrix, DirLight, PointLight, SpotLight);
-	material->PossibleUpdate();
 	for(Mesh* mesh : model->meshList){
 		mesh->Render();
 	}
