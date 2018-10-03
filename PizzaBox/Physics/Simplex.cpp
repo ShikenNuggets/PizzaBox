@@ -7,12 +7,13 @@ Simplex::Simplex(GameObject* aObject, GameObject* bObject){
 	b = bObject->GetComponent<MeshRender>()->GetModel()->combinedVertexList;
 	aCenter = aObject->GetTransform()->GetTransformation() * aObject->GetComponent<MeshRender>()->GetModel()->center;
 	bCenter = bObject->GetTransform()->GetTransformation() * bObject->GetComponent<MeshRender>()->GetModel()->center;
-	for (int i = 0; i < a.size(); i++) {
-		a[i] = aObject->GetTransform()->GetTransformation() * a[i];
+
+	for(Vector3& v : a){
+		v = aObject->GetTransform()->GetTransformation() * v;
 	}
 
-	for (int j = 0; j < b.size(); j++) {
-		b[j] = bObject->GetTransform()->GetTransformation() * b[j];
+	for(Vector3& v : b){
+		v = bObject->GetTransform()->GetTransformation() * v;
 	}
 }
 
@@ -115,6 +116,7 @@ bool Simplex::gjkCheckCollision() {
 			}
 			else {
 				//it's inside
+				Debug::Log("Hit!");
 				return true;
 			}
 			break;

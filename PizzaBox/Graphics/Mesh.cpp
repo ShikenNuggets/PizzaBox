@@ -7,7 +7,7 @@ Mesh::Mesh(std::vector<Vector3>& vertList_, std::vector<Vector3>& norm_, std::ve
 	for (Vector3 vec : vertexList) {
 		center += vec;
 	}
-	center /= vertexList.size();
+	center /= static_cast<float>(vertexList.size());
 }
 
 Mesh::~Mesh(){

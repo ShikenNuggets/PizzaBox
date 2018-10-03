@@ -22,7 +22,7 @@ bool Model::Load(){
 		combinedVertexList.insert(combinedVertexList.end(), m->vertexList.begin(), m->vertexList.end());
 		center += m->center;
 	}
-	center /= meshList.size();
+	center /= static_cast<float>(meshList.size());
 
 	return true;
 }
