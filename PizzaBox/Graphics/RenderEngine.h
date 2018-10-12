@@ -42,6 +42,8 @@ namespace PizzaBox{
 		static void OnResize(const int, const int);
 		static bool GetWindowFullscreen();
 		static void SetWindowFullscreen(bool fullscreen_);
+		static void SetWindowResolution(ScreenCoordinate sc_);
+		static void SetWindowResolution(unsigned int w_, unsigned int h_);
 
 	private:
 		static std::vector<Camera*> cams;
