@@ -27,11 +27,14 @@ namespace PizzaBox{
 		ScreenCoordinate GetSize() const;
 		bool IsFullscreen() const;
 		void SetFullscreen(bool fullscreen_);
+		bool IsBorderless() const;
+		void SetBorderless(bool borderless_);
 
 	private:
 		std::string name;
 		ScreenCoordinate size;
 		bool isFullscreen;
+		bool isBorderless;
 
 		SDL_Window* window;
 		SDL_GLContext glContext;

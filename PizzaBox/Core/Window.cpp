@@ -6,7 +6,7 @@
 using namespace PizzaBox;
 
 //Initialize all variables
-Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_, bool fullscreen_) : name(name_), size(width_, height_), isFullscreen(fullscreen_), window(nullptr), glContext(){
+Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_, bool fullscreen_) : name(name_), size(width_, height_), isFullscreen(fullscreen_), isBorderless(false), window(nullptr), glContext(){
 	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(width_ != 0);
 	_ASSERT(height_ != 0);
@@ -144,4 +144,23 @@ void Window::SetFullscreen(bool fullscreen_){
 	}
 
 	SDL_SetWindowFullscreen(window, windowFlag);
+	if(!isFullscreen){
+		SetBorderless(isBorderless);
+	}
+}
+
+bool Window::IsBorderless() const{
+	return isBorderless;
+}
+
+void Window::SetBorderless(bool borderless_){
+	isBorderless = borderless_;
+
+	SDL_bool flag;
+	if(isBorderless){
+		flag = SDL_TRUE;
+	}else{
+		flag = SDL_FALSE;
+	}
+	SDL_SetWindowBordered(window, flag);
 }
