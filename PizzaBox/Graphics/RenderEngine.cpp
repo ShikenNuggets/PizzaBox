@@ -294,6 +294,10 @@ void RenderEngine::SetWindowResolution(unsigned int w_, unsigned int h_){
 	SetWindowResolution(ScreenCoordinate(w_, h_));
 }
 
+void RenderEngine::SetWindowBorderless(bool borderless_){
+	window->SetBorderless(borderless_);
+}
+
 void RenderEngine::ClearScreen(){
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
