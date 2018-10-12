@@ -19,7 +19,8 @@ namespace PizzaBox{
 		void Destroy();
 
 		void UpdateWindow();
-		void SetWindowSize(const int Width_, const int Height_);
+		void SetSize(const ScreenCoordinate& sc_);
+		void SetSize(unsigned int width_, unsigned int height_);
 		SDL_Window* GetWindow() const;
 		unsigned int GetWidth() const;
 		unsigned int GetHeight() const;

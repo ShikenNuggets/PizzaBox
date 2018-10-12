@@ -97,9 +97,18 @@ void Window::SetGLAttributes(){
 	#endif //_DEBUG
 }
 
-void Window::SetWindowSize(const int width_, const int height_) {
-	size.x = width_;
-	size.y = height_;
+void Window::SetSize(const ScreenCoordinate& sc_){
+	//Why the hell are you making a zero width / zero height window?
+	_ASSERT(sc_.x != 0);
+	_ASSERT(sc_.y != 0);
+	size = sc_;
+}
+
+void Window::SetSize(unsigned int width_, unsigned int height_){
+	//Why the hell are you making a zero width / zero height window?
+	_ASSERT(width_ != 0);
+	_ASSERT(height_ != 0);
+	SetSize(ScreenCoordinate(width_, height_));
 }
 
 SDL_Window* Window::GetWindow() const{
