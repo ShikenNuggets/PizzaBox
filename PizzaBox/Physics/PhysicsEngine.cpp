@@ -35,7 +35,7 @@ void PhysicsEngine::Update(const float deltaTime_){
 	for(unsigned int i = 0; i < colList.size(); i++){
 		for(unsigned int j = i + 1; j < colList.size(); j++){
 			//Static objects don't need to check collision against each other
-			if(colList[i]->GetGameObject()->IsStatic() || colList[j]->GetGameObject()->IsStatic()){
+			if(colList[i]->GetGameObject()->IsStatic() && colList[j]->GetGameObject()->IsStatic()){
 				continue;
 			}
 
