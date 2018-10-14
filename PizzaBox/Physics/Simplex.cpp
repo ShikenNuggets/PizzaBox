@@ -3,17 +3,20 @@
 using namespace PizzaBox;
 
 Simplex::Simplex(GameObject* aObject, GameObject* bObject){
+	Matrix4 aTransform = aObject->GetTransform()->GetTransformation();
+	Matrix4 bTransform = bObject->GetTransform()->GetTransformation();
+
 	a = aObject->GetComponent<MeshRender>()->GetModel()->combinedVertexList;
 	b = bObject->GetComponent<MeshRender>()->GetModel()->combinedVertexList;
-	aCenter = aObject->GetTransform()->GetTransformation() * aObject->GetComponent<MeshRender>()->GetModel()->center;
-	bCenter = bObject->GetTransform()->GetTransformation() * bObject->GetComponent<MeshRender>()->GetModel()->center;
+	aCenter = aTransform * aObject->GetComponent<MeshRender>()->GetModel()->center;
+	bCenter = bTransform * bObject->GetComponent<MeshRender>()->GetModel()->center;
 
 	for(Vector3& v : a){
-		v = aObject->GetTransform()->GetTransformation() * v;
+		v = aTransform * v;
 	}
 
 	for(Vector3& v : b){
-		v = bObject->GetTransform()->GetTransformation() * v;
+		v = bTransform * v;
 	}
 }
 
@@ -127,6 +130,12 @@ bool Simplex::gjkCheckCollision() {
 		}
 		finished = Add(d);
 		iteration++;
-	} while (finished == true && iteration < 20);
+
+		if(iteration >= 20){
+			Debug::Log("Also Hit!");
+			return true;
+		}
+
+	} while (finished == true/* && iteration < 20*/);
 	return false;
 }
