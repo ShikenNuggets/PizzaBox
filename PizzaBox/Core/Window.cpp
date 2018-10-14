@@ -6,13 +6,13 @@
 using namespace PizzaBox;
 
 //Initialize all variables
-Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_, bool fullscreen_) : name(name_), size(width_, height_), isFullscreen(fullscreen_), isBorderless(false), window(nullptr), glContext(){
+Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_, bool fullscreen_, bool borderless_) : name(name_), size(width_, height_), isFullscreen(fullscreen_), isBorderless(borderless_), window(nullptr), glContext(){
 	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(width_ != 0);
 	_ASSERT(height_ != 0);
 }
 
-Window::Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_) : name(name_), size(sc), isFullscreen(fullscreen_), window(nullptr), glContext(){
+Window::Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_, bool borderless_) : name(name_), size(sc), isFullscreen(fullscreen_), isBorderless(borderless_), window(nullptr), glContext(){
 	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(sc.x != 0);
 	_ASSERT(sc.y != 0);
@@ -33,6 +33,9 @@ bool Window::Initialize(){
 	if(isFullscreen){
 		windowFlag |= SDL_WINDOW_FULLSCREEN;
 	}
+	if(isBorderless){
+		windowFlag |= SDL_WINDOW_BORDERLESS;
+	}
 
 	//Create SDL Window
 	window = SDL_CreateWindow(name.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, size.x, size.y, windowFlag);
@@ -40,6 +43,9 @@ bool Window::Initialize(){
 		Debug::LogError("Window could not be created! SDL Error: " + std::string(SDL_GetError()), __FILE__, __LINE__);
 		return false;
 	}
+
+	//SetBorderless(isBorderless);
+	//SetFullscreen(isFullscreen);
 
 	//Create the OpenGL context
 	glContext = SDL_GL_CreateContext(window);

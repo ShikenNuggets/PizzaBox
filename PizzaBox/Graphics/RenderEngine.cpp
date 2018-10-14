@@ -31,7 +31,7 @@ bool RenderEngine::Initialize(){
 	screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
 
 	//Create and initialize a Window
-	window = new Window(GameManager::Name(), screenSize, Config::GetBool("Fullscreen"));
+	window = new Window(GameManager::Name(), screenSize, Config::GetBool("Fullscreen"), Config::GetBool("Borderless"));
 	if(window->Initialize() == false){
 		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
 		return false;
@@ -296,6 +296,7 @@ void RenderEngine::SetWindowResolution(unsigned int w_, unsigned int h_){
 
 void RenderEngine::SetWindowBorderless(bool borderless_){
 	window->SetBorderless(borderless_);
+	Config::SetBool("Borderless", borderless_);
 }
 
 void RenderEngine::ClearScreen(){

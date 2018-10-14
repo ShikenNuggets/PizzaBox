@@ -11,8 +11,8 @@
 namespace PizzaBox{
 	class Window {
 	public:
-		explicit Window(const std::string name_ = "PizzaBox Engine", const unsigned int width_ = 800, const unsigned int height_ = 600, bool fullscreen_ = false);
-		Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_ = false);
+		explicit Window(const std::string name_ = "PizzaBox Engine", const unsigned int width_ = 800, const unsigned int height_ = 600, bool fullscreen_ = false, bool borderless_ = false);
+		Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_ = false, bool borderless_ = false);
 		~Window();
 
 		bool Initialize();
