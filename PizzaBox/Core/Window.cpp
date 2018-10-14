@@ -44,9 +44,6 @@ bool Window::Initialize(){
 		return false;
 	}
 
-	//SetBorderless(isBorderless);
-	//SetFullscreen(isFullscreen);
-
 	//Create the OpenGL context
 	glContext = SDL_GL_CreateContext(window);
 	//Setup OpenGL Attributes
