@@ -158,9 +158,10 @@ void Window::SetBorderless(bool borderless_){
 
 	SDL_bool flag;
 	if(isBorderless){
-		flag = SDL_TRUE;
-	}else{
 		flag = SDL_FALSE;
+	}else{
+		flag = SDL_TRUE;
 	}
 	SDL_SetWindowBordered(window, flag);
+	SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 }
