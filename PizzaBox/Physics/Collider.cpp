@@ -24,7 +24,7 @@ void Collider::Destroy(){
 void Collider::HandleCollision(const Collider* const collider){
 	//Apply physics effect to Rigidbody if this object has one
 	Rigidbody* rb = gameObject->GetComponent<Rigidbody>();
-	if(rb != nullptr){
+	if(rb != nullptr && !gameObject->IsStatic()){
 		rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
 	}
 
