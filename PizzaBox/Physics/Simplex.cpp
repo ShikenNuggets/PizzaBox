@@ -100,9 +100,9 @@ bool Simplex::gjkCheckCollision() {
 			//line to origin from newest point
 			d0 = -points[3];
 			//make normals from triangles
-			abdNorm = da.TripleCross(db, Vector3(1.0f, 1.0f, 1.0f));
-			bcdNorm = db.TripleCross(dc, Vector3(1.0f, 1.0f, 1.0f));
-			cadNorm = dc.TripleCross(da, Vector3(1.0f, 1.0f, 1.0f));
+			abdNorm = Vector3::Cross(da, db);
+			bcdNorm = Vector3::Cross(db, dc);
+			cadNorm = Vector3::Cross(dc, da);
 			//check the normals
 			//if origin is anywhere outside these triangles then delete point opposite from triangle to make a new one
 			if (Vector3::Dot(abdNorm, d0) > 0) {
