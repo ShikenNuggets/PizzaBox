@@ -9,8 +9,8 @@ namespace PizzaBox{
 	class Axis{
 	public:
 		enum class AxisType{
-			X,
-			Y
+			X = 0,
+			Y = 1
 		};
 
 		Axis();
@@ -18,9 +18,12 @@ namespace PizzaBox{
 
 		void SetKeyInput(const SDL_Keycode positive_, const SDL_Keycode negative_);
 		void SetMouseAxis(const AxisType type_);
+		void SetMouseAxis(const unsigned int type_);
 		void SetScrollAxis(const AxisType type_);
+		void SetScrollAxis(const unsigned int type_);
 		void SetGamepadAxis(const unsigned int gamepadIndex_, const unsigned int axis_, const float deadzone = 0.25f);
 		void SetGamepadPad(const unsigned int gamepadIndex_, const AxisType type_, const unsigned int pad_ = 0);
+		void SetGamepadPad(const unsigned int gamepadIndex_, const unsigned int type_, const unsigned int pad_ = 0);
 
 		float GetAxis();
 

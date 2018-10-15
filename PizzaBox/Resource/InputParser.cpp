@@ -1,7 +1,7 @@
 #include "InputParser.h"
 
 #include <map>
-
+#include <algorithm>
 #include "../Core/FileSystem.h"
 #include "../Input/InputManager.h"
 #include "../Tools/Debug.h"
@@ -17,7 +17,7 @@ bool InputParser::ParseInputBinds() {
 			for (const auto& key : entry.second) {
 				bool status = ParseButtonInput(key.second, key.first);
 				if (status == false) {
-					Debug::LogError("Could not bind button inputs " + key.first);
+					Debug::LogError("Could not bind button inputs to " + key.first);
 					return false;
 				}
 			}
@@ -26,7 +26,7 @@ bool InputParser::ParseInputBinds() {
 			for (const auto& key : entry.second) {
 				bool status = ParseAxisInput(key.second, key.first);
 				if (status == false) {
-					Debug::LogError("Could not bind axis inputs " + key.first);
+					Debug::LogError("Could not bind axis inputs to " + key.first);
 					return false;
 				}
 			}
@@ -40,190 +40,422 @@ bool InputParser::ParseInputBinds() {
 }
 
 bool InputParser::ParseButtonInput(std::string entry, std::string name) {
+	//------------Handles Full Entry------------------------------------
 	auto entryStart = entry.find_first_of("(");
-#ifdef _DEBUG
+	#ifdef _DEBUG
 	if (entryStart == -1) {
 		Debug::LogError("Could not find expected symbol in Input binds!", __FILE__, __LINE__);
 		return false;
 	}
-#endif //_DEBUG
+	#endif //_DEBUG
 
 	auto entryEnd = entry.find_last_of(")");
-#ifdef _DEBUG
+	#ifdef _DEBUG
 	if (entryEnd == -1) {
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
-#endif //_DEBUG
+	#endif //_DEBUG
 
-	std::string fullEntry = entry.substr(entryStart + 1, entryEnd - entryStart);
-	//------------Handles Key------------------------------------
-	auto keyStart = fullEntry.find_first_of("=", entryStart + 1);
-#ifdef _DEBUG
-	if (keyStart == -1) {
+	std::string fullEntry = entry.substr(entryStart + 1, entryEnd - entryStart) + ",";
+	//------------Handles Full Entry------------------------------------
+	//------------Handles Args------------------------------------
+	auto argsStart = fullEntry.find_first_of("=", entryStart + 1);
+	#ifdef _DEBUG
+	if (argsStart == -1) {
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
-#endif //_DEBUG
+	#endif //_DEBUG
 
-	auto keyEnd = fullEntry.find_first_of(",", keyStart + 1);
-#ifdef _DEBUG
-	if (keyEnd == -1) {
+	auto argsEnd = fullEntry.find_first_of(",", argsStart + 1);
+	#ifdef _DEBUG
+	if (argsEnd == -1) {
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
-#endif //_DEBUG
+	#endif //_DEBUG
 
-	std::string key = fullEntry.substr(keyStart + 2, keyEnd - keyStart - 3);
-	//------------Handles Key------------------------------------
-	//------------Handles Gamepad X------------------------------
-	auto gamePadXStart = fullEntry.find_first_of("=", keyEnd + 1);
-#ifdef _DEBUG
-	if (gamePadXStart == -1) {
-		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
-		return false;
-	}
-#endif //_DEBUG
-
-	auto gamePadXEnd = fullEntry.find_first_of(",", gamePadXStart + 1);
-#ifdef _DEBUG
-	if (gamePadXEnd == -1) {
-		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
-		return false;
-	}
-#endif //_DEBUG
-
-	unsigned int GamePadX = stoi(fullEntry.substr(gamePadXStart + 1, gamePadXEnd - gamePadXStart - 1));
-	//------------Handles Gamepad X------------------------------
-	//------------Handles Gamepad Y------------------------------
-	auto gamePadYStart = fullEntry.find_first_of("=", gamePadXEnd + 1);
-#ifdef _DEBUG
-	if (gamePadYStart == -1) {
-		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
-		return false;
-	}
-#endif //_DEBUG
-
-	auto gamePadYEnd = fullEntry.find_first_of(",", gamePadYStart + 1);
-#ifdef _DEBUG
-	if (gamePadXEnd == -1) {
-		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
-		return false;
-	}
-#endif //_DEBUG
-
-	unsigned int GamePadY = stoi(fullEntry.substr(gamePadYStart + 1, gamePadYEnd - gamePadYStart - 1));
-	//------------Handles Gamepad Y------------------------------
+	unsigned int args = stoi(fullEntry.substr(argsStart + 1, argsEnd - argsStart - 1)); 
+	//------------Handles Args------------------------------------
+	 
+	//------------Handles Args and Button Creation ---------------
 	//Creates Button
 	Button* button = new Button();
-	SDL_Keycode keycode = SDL_GetKeyFromName(key.c_str());
-	button->SetKeyInput(keycode);
-	button->SetGamepadInput(GamePadX, GamePadY);
+
+	auto lastPoint = argsEnd;
+	for (unsigned int i = 0; i < args; i++) {
+		//------------Handles Type------------------------------------
+		auto typeStart = fullEntry.find_first_of("=", lastPoint + 1);
+		#ifdef _DEBUG
+		if (typeStart == -1) {
+			Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+			return false;
+		}
+		#endif //_DEBUG
+
+		auto typeEnd = fullEntry.find_first_of(",", typeStart + 1);
+		#ifdef _DEBUG
+		if (typeEnd == -1) {
+			Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+			return false;
+		}
+		#endif //_DEBUG
+		//Update lastPoint
+		lastPoint = typeEnd;
+		std::string type = fullEntry.substr(typeStart + 2, typeEnd - typeStart - 3);
+		//------------Handles Type------------------------------------
+		if (type == "Key") { 
+			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			auto End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			std::string key = fullEntry.substr(Start + 2, End - Start - 3); 
+			//Update lastPoint
+			lastPoint = End;
+			//Adds to button
+			button->SetKeyInput(SDL_GetKeyFromName(key.c_str()));
+		} 
+		else if (type == "Mouse") { 
+			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			auto End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			std::string Mouse = fullEntry.substr(Start + 1, End - Start - 1);
+			//Update lastPoint
+			lastPoint = End;
+			//Adds to button
+			button->SetMouseInput(SDL_GetKeyFromName(Mouse.c_str()));
+		} 
+		else if (type == "Gamepad") {
+			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			auto End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			unsigned int Index = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			//Update lastPoint
+			lastPoint = End;
+
+			//------------Handles Gamepad------------------------------------
+			Start = fullEntry.find_first_of("=", lastPoint + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			unsigned int Gamepad = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			//------------Handles Gamepad------------------------------------
+
+			//Update lastPoint
+			lastPoint = End;
+			//Adds to button
+			button->SetGamepadInput(Index, Gamepad);
+		}
+	} 
+
+	//Trims name of \t and Pushes Axis to input Manager 
+	name.erase(std::remove(name.begin(), name.end(), '\t'), name.end());
 	InputManager::AddButton(name, button);
 
 	return true;
 }
 
 bool InputParser::ParseAxisInput(std::string entry, std::string name) {
+	//------------Handles Full Entry------------------------------------
 	auto entryStart = entry.find_first_of("(");
-#ifdef _DEBUG
+	#ifdef _DEBUG
 	if (entryStart == -1) {
 		Debug::LogError("Could not find expected symbol in Input binds!", __FILE__, __LINE__);
 		return false;
 	}
-#endif //_DEBUG
+	#endif //_DEBUG
 
 	auto entryEnd = entry.find_last_of(")");
-#ifdef _DEBUG
+	#ifdef _DEBUG
 	if (entryEnd == -1) {
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
-#endif //_DEBUG
+	#endif //_DEBUG
 
-	std::string fullEntry = entry.substr(entryStart + 1, entryEnd - entryStart);
-	//------------Handles Key1------------------------------------
-	auto key1Start = fullEntry.find_first_of("=", entryStart + 1);
-#ifdef _DEBUG
-	if (key1Start == -1) {
+	std::string fullEntry = entry.substr(entryStart + 1, entryEnd - entryStart) + ",";
+	//------------Handles Full Entry------------------------------------
+	//------------Handles Args------------------------------------
+	auto argsStart = fullEntry.find_first_of("=", entryStart + 1);
+	#ifdef _DEBUG
+	if (argsStart == -1) {
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
-#endif //_DEBUG
+	#endif //_DEBUG
 
-	auto key1End = fullEntry.find_first_of(",", key1Start + 1);
-#ifdef _DEBUG
-	if (key1End == -1) {
+	auto argsEnd = fullEntry.find_first_of(",", argsStart + 1);
+	#ifdef _DEBUG
+	if (argsEnd == -1) {
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
-#endif //_DEBUG
+	#endif //_DEBUG
 
-	std::string key1 = fullEntry.substr(key1Start + 2, key1End - key1Start - 3);
-	//------------Handles Key1------------------------------------
-	//------------Handles Key2------------------------------------
-	auto key2Start = fullEntry.find_first_of("=", key1Start + 1);
-#ifdef _DEBUG
-	if (key2Start == -1) {
-		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
-		return false;
-	}
-#endif //_DEBUG
-
-	auto key2End = fullEntry.find_first_of(",", key2Start + 1);
-#ifdef _DEBUG
-	if (key2End == -1) {
-		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
-		return false;
-	}
-#endif //_DEBUG
-
-	std::string key2 = fullEntry.substr(key2Start + 2, key2End - key2Start - 3);
-	//------------Handles Key2------------------------------------
-	//------------Handles Gamepad X------------------------------
-	auto gamePadXStart = fullEntry.find_first_of("=", key2End + 1);
-#ifdef _DEBUG
-	if (gamePadXStart == -1) {
-		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
-		return false;
-	}
-#endif //_DEBUG
-
-	auto gamePadXEnd = fullEntry.find_first_of(",", gamePadXStart + 1);
-#ifdef _DEBUG
-	if (gamePadXEnd == -1) {
-		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
-		return false;
-	}
-#endif //_DEBUG
-
-	unsigned int GamePadX = stoi(fullEntry.substr(gamePadXStart + 1, gamePadXEnd - gamePadXStart - 1));
-	//------------Handles Gamepad X------------------------------
-	//------------Handles Gamepad Y------------------------------
-	auto gamePadYStart = fullEntry.find_first_of("=", gamePadXEnd + 1);
-#ifdef _DEBUG
-	if (gamePadYStart == -1) {
-		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
-		return false;
-	}
-#endif //_DEBUG
-
-	auto gamePadYEnd = fullEntry.find_first_of(",", gamePadYStart + 1);
-#ifdef _DEBUG
-	if (gamePadXEnd == -1) {
-		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
-		return false;
-	}
-#endif //_DEBUG
-
-	unsigned int GamePadY = stoi(fullEntry.substr(gamePadYStart + 1, gamePadYEnd - gamePadYStart - 1));
-	//------------Handles Gamepad Y------------------------------
-	//Creates Button
+	unsigned int args = stoi(fullEntry.substr(argsStart + 1, argsEnd - argsStart - 1));
+	//------------Handles Args------------------------------------
+	//------------Handles Args and Axis Creation ---------------
+	//Creates Axis
 	Axis* axis = new Axis();
-	SDL_Keycode keycode1 = SDL_GetKeyFromName(key1.c_str());
-	SDL_Keycode keycode2 = SDL_GetKeyFromName(key2.c_str());
-	axis->SetKeyInput(keycode1, keycode2);
-	axis->SetGamepadAxis(GamePadX, GamePadY);
+	
+	auto lastPoint = argsEnd;
+	for (unsigned int i = 0; i < args; i++) {
+		//------------Handles Type------------------------------------
+		auto typeStart = fullEntry.find_first_of("=", lastPoint + 1);
+		#ifdef _DEBUG
+		if (typeStart == -1) {
+			Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+			return false;
+		}
+		#endif //_DEBUG
+
+		auto typeEnd = fullEntry.find_first_of(",", typeStart + 1);
+		#ifdef _DEBUG
+		if (typeEnd == -1) {
+			Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+			return false;
+		}
+		#endif //_DEBUG 
+		std::string type = fullEntry.substr(typeStart + 2, typeEnd - typeStart - 3);
+
+		//Update lastPoint
+		lastPoint = typeEnd;
+		//------------Handles Type------------------------------------
+		if (type == "Key") {
+			//------------Handles Key1------------------------------------
+			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			auto End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			std::string key1 = fullEntry.substr(Start + 2, End - Start - 3); 
+			//------------Handles Key1------------------------------------
+			//------------Handles Key2------------------------------------
+			Start = fullEntry.find_first_of("=", End + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			std::string key2 = fullEntry.substr(Start + 2, End - Start - 3);
+			//Update lastPoint
+			lastPoint = End;
+			//------------Handles Key2------------------------------------
+			//Adds to button
+			axis->SetKeyInput(SDL_GetKeyFromName(key1.c_str()), SDL_GetKeyFromName(key2.c_str()));
+		}
+		else if (type == "Mouse") {
+			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			auto End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			unsigned int mouse = stoi(fullEntry.substr(Start + 1, End - Start - 1));  
+			//Update lastPoint
+			lastPoint = End;
+			//Adds to button
+			axis->SetMouseAxis(mouse);
+		}
+		else if (type == "Scroll") {
+			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			auto End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			unsigned int scroll = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			//Update lastPoint
+			lastPoint = End;
+			//Adds to button
+			axis->SetScrollAxis(scroll);
+		}
+		else if (type == "GamepadAxis") {
+			//------------Handles Index------------------------------------
+			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			auto End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			unsigned int Index = stoi(fullEntry.substr(Start + 1, End - Start - 1)); 
+			//------------Handles Index------------------------------------
+			//------------Handles GamepadAxis------------------------------------
+			Start = fullEntry.find_first_of("=", End + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			unsigned int gamepadAxis = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			//------------Handles GamepadAxis------------------------------------
+
+			//Update lastPoint
+			lastPoint = End;
+			//Adds to button
+			axis->SetGamepadAxis(Index, gamepadAxis);
+		}
+		else if (type == "GamepadPad") {
+			//------------Handles Index------------------------------------
+			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			auto End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			unsigned int Index = stoi(fullEntry.substr(Start + 1, End - Start - 1)); 
+			//------------Handles Index------------------------------------
+			//------------Handles Gamepad------------------------------------
+			Start = fullEntry.find_first_of("=", End + 1);
+			#ifdef _DEBUG
+			if (Start == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			End = fullEntry.find_first_of(",", Start + 1);
+			#ifdef _DEBUG
+			if (End == -1) {
+				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
+				return false;
+			}
+			#endif //_DEBUG
+
+			unsigned int gamepad = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			//------------Handles Gamepad------------------------------------
+
+			//Update lastPoint
+			lastPoint = End;
+			//Adds to button
+			axis->SetGamepadPad(Index, gamepad);
+		}
+	}
+
+	//Trims name of \t and Pushes Axis to input Manager 
+	name.erase(std::remove(name.begin(), name.end(), '\t'), name.end());
 	InputManager::AddAxis(name, axis);
 
 	return true;

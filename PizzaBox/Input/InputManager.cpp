@@ -130,7 +130,7 @@ void InputManager::PollInput(){
 bool InputManager::GetButtonDown(const std::string button_){
 	auto search = buttons.find(button_);
 	if(search == buttons.end()){
-		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access a button that hasn't been set up! from " + button_, __FILE__, __LINE__);
 		return false;
 	}
 
@@ -140,7 +140,7 @@ bool InputManager::GetButtonDown(const std::string button_){
 bool InputManager::GetButtonUp(const std::string button_){
 	auto search = buttons.find(button_);
 	if(search == buttons.end()){
-		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access a button that hasn't been set up! from " + button_, __FILE__, __LINE__);
 		return false;
 	}
 
@@ -150,7 +150,7 @@ bool InputManager::GetButtonUp(const std::string button_){
 bool InputManager::GetButtonHeld(const std::string button_){
 	auto search = buttons.find(button_);
 	if(search == buttons.end()){
-		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access a button that hasn't been set up! from " + button_, __FILE__, __LINE__);
 		return false;
 	}
 
@@ -160,7 +160,7 @@ bool InputManager::GetButtonHeld(const std::string button_){
 float InputManager::GetAxis(const std::string axis_){
 	auto search = axes.find(axis_);
 	if(search == axes.end()){
-		Debug::LogError("Attempted to access an axis that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access an axis that hasn't been set up! from " + axis_, __FILE__, __LINE__);
 		return false;
 	}
 
