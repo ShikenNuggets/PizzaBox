@@ -2,8 +2,6 @@
 
 #include <fmod_errors.h>
 
-#include "AudioListener.h"
-#include "AudioSource.h"
 #include "../Core/SceneManager.h"
 #include "../Tools/Debug.h"
 
@@ -12,6 +10,8 @@ using namespace PizzaBox;
 //Initialize static variables
 FMOD::Studio::System* AudioManager::studioSystem = nullptr;
 FMOD::System* AudioManager::system = nullptr;
+std::vector<AudioListener*> AudioManager::listeners;
+std::vector<AudioSource*> AudioManager::sources;
 
 bool AudioManager::Initialize(){
 	//Create the FMOD Studio System
@@ -71,13 +71,30 @@ void AudioManager::Destroy(){
 	}
 }
 
-void AudioManager::Update(){
-	std::vector<AudioListener*> audioListeners = SceneManager::CurrentScene()->GetComponentsInScene<AudioListener>();
-	std::vector<AudioSource*> audioSources = SceneManager::CurrentScene()->GetComponentsInScene<AudioSource>();
+void AudioManager::RegisterListener(AudioListener* listener_){
+	_ASSERT(listener_ != nullptr);
+	listeners.push_back(listener_);
+}
 
+void AudioManager::RegisterSource(AudioSource* source_){
+	_ASSERT(source_ != nullptr);
+	sources.push_back(source_);
+}
+
+void AudioManager::UnregisterListener(AudioListener* listener_){
+	_ASSERT(listener_ != nullptr);
+	listeners.erase(std::remove(listeners.begin(), listeners.end(), listener_), listeners.end());
+}
+
+void AudioManager::UnregisterSource(AudioSource* source_){
+	_ASSERT(source_ != nullptr);
+	sources.erase(std::remove(sources.begin(), sources.end(), source_), sources.end());
+}
+
+void AudioManager::Update(){
 	//Audio Listener(s) need to be updated every frame
 	int i = 0;
-	for(AudioListener* aL : audioListeners){
+	for(AudioListener* aL : listeners){
 		//Don't do anything to this one if it's not enabled
 		if(!aL->GetEnable()){
 			continue;
@@ -92,7 +109,7 @@ void AudioManager::Update(){
 	}
 
 	//Audio Sources that are looping also need to be updated every frame
-	for(AudioSource* aS : audioSources){
+	for(AudioSource* aS : sources){
 		//Don't do anything to this one if it's not enabled
 		if(!aS->GetEnable()){
 			continue;

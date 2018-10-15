@@ -1,5 +1,6 @@
 #include "SpotLight.h"
 #include "../Shader.h"
+#include "../RenderEngine.h"
 
 using namespace PizzaBox;
 
@@ -13,11 +14,13 @@ bool SpotLight::Initialize(GameObject* go_) {
 	//Makes sure the GameObject is a valid pointer
 	_ASSERT(go_ != nullptr); 
 	gameObject = go_;
-	 
+	
+	RenderEngine::RegisterSpotLight(this);
 	return true;
 }
 
 void SpotLight::Destroy() {
+	RenderEngine::UnregisterSpotLight(this);
 	gameObject = nullptr;
 }
 

@@ -2,6 +2,7 @@
 
 #include "Rigidbody.h"
 #include "../Script/Script.h"
+#include "PhysicsEngine.h"
 
 using namespace PizzaBox;
 
@@ -13,12 +14,14 @@ Collider::~Collider(){
 
 bool Collider::Initialize(GameObject* go_){
 	_ASSERT(go_ != nullptr);
-	gameObject = go_;
 
+	gameObject = go_;
+	PhysicsEngine::RegisterCollider(this);
 	return true;
 }
 
 void Collider::Destroy(){
+	PhysicsEngine::UnregisterCollider(this);
 }
 
 void Collider::HandleCollision(const Collider* const collider){

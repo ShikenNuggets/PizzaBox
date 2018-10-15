@@ -5,6 +5,7 @@
 
 #include "AudioResource.h"
 #include "AudioSource.h"
+#include "AudioListener.h"
 #include "../Math/Vector.h"
 
 namespace PizzaBox{
@@ -12,6 +13,12 @@ namespace PizzaBox{
 	public:
 		static bool Initialize();
 		static void Destroy();
+
+		static void RegisterListener(AudioListener* listener_);
+		static void RegisterSource(AudioSource* source_);
+
+		static void UnregisterListener(AudioListener* listener_);
+		static void UnregisterSource(AudioSource* source_);
 
 		static void Update();
 
@@ -21,6 +28,9 @@ namespace PizzaBox{
 	private:
 		static FMOD::Studio::System* studioSystem;
 		static FMOD::System* system;
+
+		static std::vector<AudioListener*> listeners;
+		static std::vector<AudioSource*> sources;
 
 		//Get rid of unwanted compiler-generated constructors, assignment operators and destructors
 		AudioManager() = delete;
