@@ -31,7 +31,7 @@ bool RenderEngine::Initialize(){
 	screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
 
 	//Create and initialize a Window
-	window = new Window(GameManager::Name(), screenSize, Config::GetBool("Fullscreen"));
+	window = new Window(GameManager::Name(), screenSize, Config::GetBool("Fullscreen"), Config::GetBool("Borderless"));
 	if(window->Initialize() == false){
 		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
 		return false;
@@ -84,6 +84,11 @@ bool RenderEngine::Initialize(){
 #ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
 #endif //_DEBUG 
+
+	//Clear and update the screen to that's it's filled in with something
+	ClearScreen();
+	window->UpdateWindow();
+
 	return true;
 }
 
@@ -243,7 +248,7 @@ ScreenCoordinate RenderEngine::ScreenSize(){
 
 void RenderEngine::OnResize(const int w_, const int h_){
 	screenSize = ScreenCoordinate(w_, h_);
-	window->SetWindowSize(w_, h_);
+	window->SetSize(w_, h_);
 
 	if(MSfbo != nullptr){
 		MSfbo->Destroy();
@@ -273,6 +278,9 @@ void RenderEngine::OnResize(const int w_, const int h_){
 
 	Config::SetInt("WindowX", screenSize.x);
 	Config::SetInt("WindowY", screenSize.y);
+
+	ClearScreen();
+	window->UpdateWindow();
 }
 
 bool RenderEngine::GetWindowFullscreen(){
@@ -283,6 +291,20 @@ void RenderEngine::SetWindowFullscreen(bool fullscreen_){
 	window->SetFullscreen(fullscreen_);
 
 	Config::SetBool("Fullscreen", fullscreen_);
+}
+
+void RenderEngine::SetWindowResolution(ScreenCoordinate sc_){
+	window->SetSize(sc_);
+	SDL_SetWindowSize(window->GetWindow(), sc_.x, sc_.y);
+}
+
+void RenderEngine::SetWindowResolution(unsigned int w_, unsigned int h_){
+	SetWindowResolution(ScreenCoordinate(w_, h_));
+}
+
+void RenderEngine::SetWindowBorderless(bool borderless_){
+	window->SetBorderless(borderless_);
+	Config::SetBool("Borderless", borderless_);
 }
 
 void RenderEngine::ClearScreen(){
