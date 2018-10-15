@@ -278,6 +278,9 @@ void RenderEngine::OnResize(const int w_, const int h_){
 
 	Config::SetInt("WindowX", screenSize.x);
 	Config::SetInt("WindowY", screenSize.y);
+
+	ClearScreen();
+	window->UpdateWindow();
 }
 
 bool RenderEngine::GetWindowFullscreen(){
