@@ -84,6 +84,11 @@ bool RenderEngine::Initialize(){
 #ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
 #endif //_DEBUG 
+
+	//Clear and update the screen to that's it's filled in with something
+	ClearScreen();
+	window->UpdateWindow();
+
 	return true;
 }
 
