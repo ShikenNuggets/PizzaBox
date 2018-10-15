@@ -8,17 +8,18 @@
 
 namespace PizzaBox{
 	struct Gamepad{
+		Gamepad();
+		~Gamepad();
+
 		SDL_Joystick* joystick;
 		std::vector<short> axes;
 		std::vector<Uint8> pads;
 
+		SDL_JoystickID id;
 		Uint8 numButtons;
 		std::set<Uint8> buttonsDown;
 		std::set<Uint8> buttonsUp;
 		std::set<Uint8> buttonsHeld;
-
-		Gamepad();
-		~Gamepad();
 
 		bool Open(const unsigned int index);
 		void Close();

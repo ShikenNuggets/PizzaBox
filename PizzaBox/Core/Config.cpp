@@ -47,6 +47,7 @@ void Config::SetDefaults(){
 	AddConfig("UserConfig.ini", "SystemSettings", "WindowX", 800);
 	AddConfig("UserConfig.ini", "SystemSettings", "WindowY", 600);
 	AddConfig("UserConfig.ini", "SystemSettings", "Fullscreen", false);
+	AddConfig("UserConfig.ini", "SystemSettings", "Borderless", false);
 	AddConfig("UserConfig.ini", "SystemSettings", "TargetFPS", 60);
 }
 

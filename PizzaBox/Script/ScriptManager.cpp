@@ -7,6 +7,8 @@
 
 using namespace PizzaBox;
 
+std::vector<Script*> ScriptManager::scripts;
+
 bool ScriptManager::Initialize(){
 	return true;
 }
@@ -14,10 +16,18 @@ bool ScriptManager::Initialize(){
 void ScriptManager::Destroy(){
 }
 
-void ScriptManager::Update(const float deltaTime_){
-	std::vector<Script*> scriptList = SceneManager::CurrentScene()->GetComponentsInScene<Script>();
+void ScriptManager::RegisterScript(Script* script_){
+	_ASSERT(script_ != nullptr);
+	scripts.push_back(script_);
+}
 
-	for(Script* script : scriptList){
+void ScriptManager::UnregisterScript(Script* script_){
+	_ASSERT(script_ != nullptr);
+	scripts.erase(std::remove(scripts.begin(), scripts.end(), script_), scripts.end());
+}
+
+void ScriptManager::Update(const float deltaTime_){
+	for(Script* script : scripts){
 		if(script->GetEnable()){
 			if(!script->HasStarted()){
 				script->OnStart();

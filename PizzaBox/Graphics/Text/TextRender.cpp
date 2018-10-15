@@ -41,10 +41,13 @@ bool TextRender::Initialize(GameObject* go_){
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	glBindVertexArray(0);
 
+	RenderEngine::RegisterTextRender(this);
 	return true;
 }
 
 void TextRender::Destroy(){
+	RenderEngine::UnregisterTextRender(this);
+
 	if(font != nullptr){
 		ResourceManager::UnloadResource(fontResource);
 		font = nullptr;

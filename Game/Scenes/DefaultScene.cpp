@@ -1,16 +1,16 @@
 #include "DefaultScene.h"
 
 //Engine includes
-	#include <Graphics/Sky/SkyBox.h>
-	//componets includes
-	#include <Graphics/Camera.h>
-	#include <Graphics/MeshRender.h>
-	#include <Physics/Rigidbody.h>
-	#include <Audio/AudioListener.h>
-	#include <Audio/AudioSource.h>
-	#include "../Scripts/CharacterController.h"
-	#include "../Scripts/TrackballControlled.h"
-	#include <Physics/Collider.h>
+#include <Graphics/Sky/SkyBox.h>
+//componets includes
+#include <Graphics/Camera.h>
+#include <Graphics/MeshRender.h>
+#include <Physics/Rigidbody.h>
+#include <Audio/AudioListener.h>
+#include <Audio/AudioSource.h>
+#include "../Scripts/CharacterController.h"
+#include "../Scripts/TrackballControlled.h"
+#include <Physics/Collider.h>
 
 
 using namespace GamePackage;
@@ -51,7 +51,7 @@ bool DefaultScene::Initialize(){
 	cubeRight->AddComponent(new PizzaBox::MeshRender("CubeModel", "DefaultTexture"));
 	cubeRight->AddComponent(new PizzaBox::Collider(cubeRight->GetTransform()->GlobalScale()));
 	cubeRight->AddComponent(new PizzaBox::Rigidbody(1.0f, false));
-	
+
 
 	PizzaBox::GameObject* cubeLeft = new PizzaBox::GameObject();
 	gameObjectList.push_back(cubeLeft);
