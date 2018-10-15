@@ -50,20 +50,20 @@ void PhysicsEngine::Update(const float deltaTime_){
 	}
 	//Run through all objects with collision and check them against each other
 	//TODO: Spacial Partitioning will change some of this
-	for(unsigned int i = 0; i < colList.size(); i++){
-		for(unsigned int j = i + 1; j < colList.size(); j++){
+	for(unsigned int i = 0; i < cols.size(); i++){
+		for(unsigned int j = i + 1; j < cols.size(); j++){
 			if(!cols[i]->GetEnable() || !cols[j]->GetEnable()){
 				continue;
 			}
 
 			//Static objects don't need to check collision against each other
-			if(colList[i]->GetGameObject()->IsStatic() && colList[j]->GetGameObject()->IsStatic()){
+			if(cols[i]->GetGameObject()->IsStatic() && cols[j]->GetGameObject()->IsStatic()){
 				continue;
 			}
 
-			if(Collider::GJKCheckCollision(colList[i], colList[j])){
-				colList[i]->HandleCollision(colList[j]);
-				colList[j]->HandleCollision(colList[i]);
+			if(Collider::GJKCheckCollision(cols[i], cols[j])){
+				cols[i]->HandleCollision(cols[j]);
+				cols[j]->HandleCollision(cols[i]);
 			}
 		}
 	}
