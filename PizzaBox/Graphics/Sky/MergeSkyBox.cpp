@@ -164,3 +164,7 @@ void MergeSkyBox::BindTexture(){
 	glBindTexture(GL_TEXTURE_CUBE_MAP, texture2);
 	shader->BindInt("skybox2", 1);
 }
+
+GLuint MergeSkyBox::GetSkyboxTexture(){
+	return file->TextureID();
+}
