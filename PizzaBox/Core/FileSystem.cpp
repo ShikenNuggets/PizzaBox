@@ -13,6 +13,17 @@ bool FileSystem::Initialize(){
 void FileSystem::Destroy(){
 }
 
+bool FileSystem::FileExists(std::string file_){
+	std::fstream filestream;
+	filestream.open(file_, std::ios::in);
+
+	if(filestream.is_open()){
+		return true;
+	}else{
+		return false;
+	}
+}
+
 std::vector<std::string> FileSystem::ReadFile(std::string file_){
 	std::vector<std::string> fileContents;
 
