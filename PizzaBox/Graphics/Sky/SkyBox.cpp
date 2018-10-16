@@ -98,6 +98,13 @@ void SkyBox::Destroy(){
 	}
 }
 
+GLuint SkyBox::GetSkyboxTexture() {
+
+
+	return file->TextureID();
+	//return 0;
+}
+
 void SkyBox::Render(Camera* camera) {
 	glDepthFunc(GL_LEQUAL);
 	shader->Use();

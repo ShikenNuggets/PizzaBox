@@ -22,7 +22,7 @@ namespace PizzaBox{
 				rotateSpeed = speed_;
 			}
 		}
-
+		virtual GLuint GetSkyboxTexture() = 0;
 	protected:
 		std::string shaderName;
 		Shader* shader;
