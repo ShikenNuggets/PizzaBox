@@ -2,10 +2,11 @@
 #define INPUT_PARSER_H
 
 #include <string>
-namespace PizzaBox {
+
+namespace PizzaBox{
 	class InputParser{
 	public: 
-		static bool ParseInputBinds();
+		static bool ParseInputBinds(std::string defaultBindFile_, std::string customBindFile_);
 	private: 
 		static bool ParseButtonInput(std::string entry, std::string name);
 		static bool ParseAxisInput(std::string entry, std::string name);
@@ -19,4 +20,5 @@ namespace PizzaBox {
 		~InputParser() = delete;
 	}; 
 } 
+
 #endif //!INPUT_PARSER_H

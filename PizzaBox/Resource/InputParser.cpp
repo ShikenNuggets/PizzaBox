@@ -8,42 +8,54 @@
 
 using namespace PizzaBox;
 
-bool InputParser::ParseInputBinds() {
-	std::map<std::string, std::map<std::string, std::string>> inputBinds;
-	FileSystem::ReadRecords("Resources/InputResources.ini", inputBinds);
+bool InputParser::ParseInputBinds(std::string defaultBindFile_, std::string customBindFile_){
+	std::map<std::string, std::map<std::string, std::string>> inputs;
 
-	for (const auto& entry : inputBinds) {
-		if (entry.first == "InputButton") {
-			for (const auto& key : entry.second) {
+	//We have a custom file, load binds from that
+	if(FileSystem::FileExists(customBindFile_)){
+		FileSystem::ReadRecords(customBindFile_, inputs);
+		if(inputs.size() == 0){
+			Debug::Log("Custom file is empty, filling default bindings", __FILE__, __LINE__);
+			FileSystem::ReadRecords(defaultBindFile_, inputs);
+			FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
+		}
+	}else{
+		Debug::Log("Custom file doesn't exist, filling default bindings", __FILE__, __LINE__);
+		FileSystem::ReadRecords(defaultBindFile_, inputs);
+		FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
+	}
+
+	for(const auto& entry : inputs){
+		if(entry.first == "InputButton"){
+			for(const auto& key : entry.second){
 				bool status = ParseButtonInput(key.second, key.first);
-				if (status == false) {
-					Debug::LogError("Could not bind button inputs to " + key.first);
+				if(status == false){
+					Debug::LogError("Could not bind button inputs to " + key.first, __FILE__, __LINE__);
 					return false;
 				}
 			}
-		}
-		else if (entry.first == "InputAxis") {
-			for (const auto& key : entry.second) {
+		}else if(entry.first == "InputAxis"){
+			for(const auto& key : entry.second){
 				bool status = ParseAxisInput(key.second, key.first);
-				if (status == false) {
-					Debug::LogError("Could not bind axis inputs to " + key.first);
+				if(status == false){
+					Debug::LogError("Could not bind axis inputs to " + key.first, __FILE__, __LINE__);
 					return false;
 				}
 			}
-		}
-		else {
+		}else{
 			Debug::LogError("Could not parse Input bound keys! " + entry.first + " type not registered", __FILE__, __LINE__);
 			return false;
 		}
 	}
+
 	return true;
 }
 
-bool InputParser::ParseButtonInput(std::string entry, std::string name) {
+bool InputParser::ParseButtonInput(std::string entry, std::string name){
 	//------------Handles Full Entry------------------------------------
 	auto entryStart = entry.find_first_of("(");
 	#ifdef _DEBUG
-	if (entryStart == -1) {
+	if(entryStart == -1){
 		Debug::LogError("Could not find expected symbol in Input binds!", __FILE__, __LINE__);
 		return false;
 	}
@@ -51,7 +63,7 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name) {
 
 	auto entryEnd = entry.find_last_of(")");
 	#ifdef _DEBUG
-	if (entryEnd == -1) {
+	if(entryEnd == -1){
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
@@ -62,7 +74,7 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name) {
 	//------------Handles Args------------------------------------
 	auto argsStart = fullEntry.find_first_of("=", entryStart + 1);
 	#ifdef _DEBUG
-	if (argsStart == -1) {
+	if(argsStart == -1){
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
@@ -70,7 +82,7 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name) {
 
 	auto argsEnd = fullEntry.find_first_of(",", argsStart + 1);
 	#ifdef _DEBUG
-	if (argsEnd == -1) {
+	if(argsEnd == -1){
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
@@ -84,11 +96,11 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name) {
 	Button* button = new Button();
 
 	auto lastPoint = argsEnd;
-	for (unsigned int i = 0; i < args; i++) {
+	for(unsigned int i = 0; i < args; i++){
 		//------------Handles Type------------------------------------
 		auto typeStart = fullEntry.find_first_of("=", lastPoint + 1);
 		#ifdef _DEBUG
-		if (typeStart == -1) {
+		if(typeStart == -1){
 			Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 			return false;
 		}
@@ -96,7 +108,7 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name) {
 
 		auto typeEnd = fullEntry.find_first_of(",", typeStart + 1);
 		#ifdef _DEBUG
-		if (typeEnd == -1) {
+		if(typeEnd == -1){
 			Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 			return false;
 		}
@@ -105,10 +117,10 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name) {
 		lastPoint = typeEnd;
 		std::string type = fullEntry.substr(typeStart + 2, typeEnd - typeStart - 3);
 		//------------Handles Type------------------------------------
-		if (type == "Key") { 
+		if(type == "Key"){ 
 			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
 			#ifdef _DEBUG
-			if (Start == -1) {
+			if(Start == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -116,7 +128,7 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name) {
 
 			auto End = fullEntry.find_first_of(",", Start + 1);
 			#ifdef _DEBUG
-			if (End == -1) {
+			if(End == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -127,11 +139,10 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name) {
 			lastPoint = End;
 			//Adds to button
 			button->SetKeyInput(SDL_GetKeyFromName(key.c_str()));
-		} 
-		else if (type == "Mouse") { 
+		}else if (type == "Mouse"){ 
 			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
 			#ifdef _DEBUG
-			if (Start == -1) {
+			if(Start == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -139,7 +150,7 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name) {
 
 			auto End = fullEntry.find_first_of(",", Start + 1);
 			#ifdef _DEBUG
-			if (End == -1) {
+			if(End == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -150,11 +161,10 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name) {
 			lastPoint = End;
 			//Adds to button
 			button->SetMouseInput(SDL_GetKeyFromName(Mouse.c_str()));
-		} 
-		else if (type == "Gamepad") {
+		}else if (type == "Gamepad"){
 			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
 			#ifdef _DEBUG
-			if (Start == -1) {
+			if(Start == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -162,7 +172,7 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name) {
 
 			auto End = fullEntry.find_first_of(",", Start + 1);
 			#ifdef _DEBUG
-			if (End == -1) {
+			if(End == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -210,7 +220,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 	//------------Handles Full Entry------------------------------------
 	auto entryStart = entry.find_first_of("(");
 	#ifdef _DEBUG
-	if (entryStart == -1) {
+	if(entryStart == -1){
 		Debug::LogError("Could not find expected symbol in Input binds!", __FILE__, __LINE__);
 		return false;
 	}
@@ -218,7 +228,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 
 	auto entryEnd = entry.find_last_of(")");
 	#ifdef _DEBUG
-	if (entryEnd == -1) {
+	if(entryEnd == -1){
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
@@ -229,7 +239,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 	//------------Handles Args------------------------------------
 	auto argsStart = fullEntry.find_first_of("=", entryStart + 1);
 	#ifdef _DEBUG
-	if (argsStart == -1) {
+	if(argsStart == -1){
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
@@ -237,7 +247,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 
 	auto argsEnd = fullEntry.find_first_of(",", argsStart + 1);
 	#ifdef _DEBUG
-	if (argsEnd == -1) {
+	if(argsEnd == -1){
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 		return false;
 	}
@@ -250,11 +260,11 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 	Axis* axis = new Axis();
 	
 	auto lastPoint = argsEnd;
-	for (unsigned int i = 0; i < args; i++) {
+	for(unsigned int i = 0; i < args; i++){
 		//------------Handles Type------------------------------------
 		auto typeStart = fullEntry.find_first_of("=", lastPoint + 1);
 		#ifdef _DEBUG
-		if (typeStart == -1) {
+		if(typeStart == -1){
 			Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 			return false;
 		}
@@ -262,7 +272,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 
 		auto typeEnd = fullEntry.find_first_of(",", typeStart + 1);
 		#ifdef _DEBUG
-		if (typeEnd == -1) {
+		if(typeEnd == -1){
 			Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 			return false;
 		}
@@ -272,11 +282,11 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 		//Update lastPoint
 		lastPoint = typeEnd;
 		//------------Handles Type------------------------------------
-		if (type == "Key") {
+		if(type == "Key"){
 			//------------Handles Key1------------------------------------
 			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
 			#ifdef _DEBUG
-			if (Start == -1) {
+			if(Start == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -284,7 +294,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 
 			auto End = fullEntry.find_first_of(",", Start + 1);
 			#ifdef _DEBUG
-			if (End == -1) {
+			if(End == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -295,7 +305,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			//------------Handles Key2------------------------------------
 			Start = fullEntry.find_first_of("=", End + 1);
 			#ifdef _DEBUG
-			if (Start == -1) {
+			if(Start == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -303,7 +313,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 
 			End = fullEntry.find_first_of(",", Start + 1);
 			#ifdef _DEBUG
-			if (End == -1) {
+			if(End == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -315,11 +325,10 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			//------------Handles Key2------------------------------------
 			//Adds to button
 			axis->SetKeyInput(SDL_GetKeyFromName(key1.c_str()), SDL_GetKeyFromName(key2.c_str()));
-		}
-		else if (type == "Mouse") {
+		}else if (type == "Mouse"){
 			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
 			#ifdef _DEBUG
-			if (Start == -1) {
+			if(Start == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -327,7 +336,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 
 			auto End = fullEntry.find_first_of(",", Start + 1);
 			#ifdef _DEBUG
-			if (End == -1) {
+			if(End == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -338,11 +347,10 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			lastPoint = End;
 			//Adds to button
 			axis->SetMouseAxis(mouse);
-		}
-		else if (type == "Scroll") {
+		}else if (type == "Scroll"){
 			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
 			#ifdef _DEBUG
-			if (Start == -1) {
+			if(Start == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -350,7 +358,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 
 			auto End = fullEntry.find_first_of(",", Start + 1);
 			#ifdef _DEBUG
-			if (End == -1) {
+			if(End == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -361,12 +369,11 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			lastPoint = End;
 			//Adds to button
 			axis->SetScrollAxis(scroll);
-		}
-		else if (type == "GamepadAxis") {
+		}else if (type == "GamepadAxis"){
 			//------------Handles Index------------------------------------
 			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
 			#ifdef _DEBUG
-			if (Start == -1) {
+			if(Start == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -374,7 +381,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 
 			auto End = fullEntry.find_first_of(",", Start + 1);
 			#ifdef _DEBUG
-			if (End == -1) {
+			if(End == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -385,7 +392,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			//------------Handles GamepadAxis------------------------------------
 			Start = fullEntry.find_first_of("=", End + 1);
 			#ifdef _DEBUG
-			if (Start == -1) {
+			if(Start == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -393,7 +400,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 
 			End = fullEntry.find_first_of(",", Start + 1);
 			#ifdef _DEBUG
-			if (End == -1) {
+			if(End == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -406,12 +413,11 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			lastPoint = End;
 			//Adds to button
 			axis->SetGamepadAxis(Index, gamepadAxis);
-		}
-		else if (type == "GamepadPad") {
+		}else if (type == "GamepadPad"){
 			//------------Handles Index------------------------------------
 			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
 			#ifdef _DEBUG
-			if (Start == -1) {
+			if(Start == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -419,7 +425,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 
 			auto End = fullEntry.find_first_of(",", Start + 1);
 			#ifdef _DEBUG
-			if (End == -1) {
+			if(End == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -430,7 +436,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			//------------Handles Gamepad------------------------------------
 			Start = fullEntry.find_first_of("=", End + 1);
 			#ifdef _DEBUG
-			if (Start == -1) {
+			if(Start == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}
@@ -438,7 +444,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 
 			End = fullEntry.find_first_of(",", Start + 1);
 			#ifdef _DEBUG
-			if (End == -1) {
+			if(End == -1){
 				Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
 				return false;
 			}

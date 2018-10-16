@@ -22,7 +22,7 @@ bool InputManager::Initialize(){
 	_ASSERT(buttons.empty());
 	_ASSERT(axes.empty());
 
-	if (InputParser::ParseInputBinds() == false) {
+	if(InputParser::ParseInputBinds("Resources/DefaultInputs.ini", "InputConfig.ini") == false){
 		Debug::LogError("Could not parse bound inputs!", __FILE__, __LINE__);
 		return false;
 	}
