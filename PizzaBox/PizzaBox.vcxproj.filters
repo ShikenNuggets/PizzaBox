@@ -217,6 +217,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Graphics\Lighting\SpotLight.cpp">
+	  <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource\InputParser.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -450,6 +453,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Lighting\SpotLight.h">
+	  <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource\InputParser.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

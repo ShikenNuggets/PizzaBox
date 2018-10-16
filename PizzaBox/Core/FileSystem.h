@@ -19,6 +19,7 @@ namespace PizzaBox{
 		static bool Initialize();
 		static void Destroy();
 
+		static bool FileExists(std::string file_);
 		static std::vector<std::string> ReadFile(std::string file_);
 		static void WriteToFile(std::string file_, std::string content_, WriteType type_ = WriteType::append);
 
