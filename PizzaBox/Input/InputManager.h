@@ -62,6 +62,7 @@ namespace PizzaBox{
 
 		static bool AddGamepad(const unsigned int index);
 		static void RemoveGamepad(const unsigned int index);
+		static Gamepad* GetGamepadByID(unsigned int id_);
 	};
 }
 

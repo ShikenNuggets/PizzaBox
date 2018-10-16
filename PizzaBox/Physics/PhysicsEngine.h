@@ -1,19 +1,29 @@
 #ifndef PHYSIC_ENGINE_H
 #define PHYSIC_ENGINE_H
 
-#include "../Math/Vector.h"
+#include "Rigidbody.h"
+#include "Collider.h"
 
 namespace PizzaBox{
 	class PhysicsEngine{
 	public:
 		static bool Initialize();
 		static void Destroy();
+
+		static void RegisterRigidbody(Rigidbody* rb_);
+		static void RegisterCollider(Collider* col_);
+
+		static void UnregisterRigidbody(Rigidbody* rb_);
+		static void UnregisterCollider(Collider* col_);
 		
 		static void Update(const float deltaTime_);
 
 		static Vector3 gravity;
 		static void SetGravity(const Vector3& vec);
 	private:
+		static std::vector<Rigidbody*> rbs;
+		static std::vector<Collider*> cols;
+
 		//Delete unwanted compiler-generated constructors, destructors and assignment operators
 		PhysicsEngine() = delete;
 		PhysicsEngine(const PhysicsEngine&) = delete;

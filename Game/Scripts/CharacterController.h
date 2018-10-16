@@ -5,6 +5,8 @@
 
 namespace GamePackage{
 	class CharacterController : public PizzaBox::Script{
+	public:
+		CharacterController();
 		void OnStart() override;
 		void Update(const float deltaTime_) override;
 		void OnDestroy() override;

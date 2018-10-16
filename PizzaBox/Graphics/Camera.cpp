@@ -16,10 +16,12 @@ bool Camera::Initialize(GameObject* go_){
 	_ASSERT(go_ != nullptr);
 
 	gameObject = go_;
+	RenderEngine::RegisterCamera(this);
 	return true;
 }
 
 void Camera::Destroy(){
+	RenderEngine::UnregisterCamera(this);
 	gameObject = nullptr;
 }
 

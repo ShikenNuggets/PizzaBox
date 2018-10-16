@@ -9,6 +9,9 @@
 
 using namespace GamePackage;
 
+CharacterController::CharacterController() : toggle(false){
+}
+
 void CharacterController::OnStart(){
 	Script::OnStart();
 	toggle = false;

@@ -1,8 +1,6 @@
 #ifndef TEXT_RENDER_H
 #define TEXT_RENDER_H
 
-#include <glm/glm.hpp>
-
 #include "../../Object/Component.h"
 #include "Font.h"
 #include "../Camera.h"

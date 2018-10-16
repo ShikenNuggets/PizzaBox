@@ -3,6 +3,7 @@
 #include "../Object/GameObject.h"
 #include "../Physics/Rigidbody.h"
 #include "../Math/Vector.h"
+#include "AudioManager.h"
 
 using namespace PizzaBox;
 
@@ -17,10 +18,12 @@ bool AudioListener::Initialize(GameObject* go_){
 	_ASSERT(go_ != nullptr);
 
 	gameObject = go_;
+	AudioManager::RegisterListener(this);
 	return true;
 }
 
 void AudioListener::Destroy(){
+	AudioManager::UnregisterListener(this);
 	//If we're destroying a component then it's no longer attached to a GameObject
 	gameObject = nullptr;
 }

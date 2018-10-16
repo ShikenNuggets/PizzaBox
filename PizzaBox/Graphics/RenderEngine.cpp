@@ -9,7 +9,7 @@
 #include "../Core/GameManager.h"
 #include "Sky/SkyBox.h"
 #include "../Core/Config.h"
-#include "Effects/PostProcessing.h"
+#include "Effects/PostProcessing.h" 
 
 using namespace PizzaBox;
 
@@ -18,16 +18,27 @@ Window* RenderEngine::window = nullptr;
 ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600); 
 MultisampleFBO* RenderEngine::MSfbo = nullptr;
 MainFBO* RenderEngine::fbo = nullptr; 
+Color RenderEngine::baseAmbient = Color(0.1f,0.1f,0.1f);
+
+std::vector<Camera*> RenderEngine::cams;
+std::vector<MeshRender*> RenderEngine::mrs;
+std::vector<TextRender*> RenderEngine::trs;
+std::vector<DirectionalLight*> RenderEngine::dirs;
+std::vector<PointLight*> RenderEngine::points;
+std::vector<SpotLight*> RenderEngine::spots;
 
 bool RenderEngine::Initialize(){
 	screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
 
 	//Create and initialize a Window
-	window = new Window(GameManager::Name(), screenSize, Config::GetBool("Fullscreen"));
+	window = new Window(GameManager::Name(), screenSize, Config::GetBool("Fullscreen"), Config::GetBool("Borderless"));
 	if(window->Initialize() == false){
 		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
+	//print out the graphic card being used!
+	std::string GraphicCard = reinterpret_cast< char const * >(glGetString(GL_RENDERER));
+	Debug::Log("Active Graphic Card: " + GraphicCard);
 
 #ifdef _DEBUG
 	if (glDebugMessageCallback) {
@@ -73,6 +84,11 @@ bool RenderEngine::Initialize(){
 #ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
 #endif //_DEBUG 
+
+	//Clear and update the screen to that's it's filled in with something
+	ClearScreen();
+	window->UpdateWindow();
+
 	return true;
 }
 
@@ -106,24 +122,88 @@ void RenderEngine::Destroy(){
 	}
 }
 
+void RenderEngine::RegisterCamera(Camera* cam_){
+	_ASSERT(cam_ != nullptr);
+	cams.push_back(cam_);
+}
+
+void RenderEngine::RegisterMeshRender(MeshRender* mr_){
+	_ASSERT(mr_ != nullptr);
+	mrs.push_back(mr_);
+}
+
+void RenderEngine::RegisterTextRender(TextRender* tr_){
+	_ASSERT(tr_ != nullptr);
+	trs.push_back(tr_);
+}
+
+void RenderEngine::RegisterDirectionalLight(DirectionalLight* dir_){
+	_ASSERT(dir_ != nullptr);
+	dirs.push_back(dir_);
+}
+
+void RenderEngine::RegisterPointLight(PointLight* point_){
+	_ASSERT(point_ != nullptr);
+	points.push_back(point_);
+}
+
+void RenderEngine::RegisterSpotLight(SpotLight* spot_){
+	_ASSERT(spot_ != nullptr);
+	spots.push_back(spot_);
+}
+
+void RenderEngine::UnregisterCamera(Camera* cam_){
+	_ASSERT(cam_ != nullptr);
+	cams.erase(std::remove(cams.begin(), cams.end(), cam_), cams.end());
+}
+
+void RenderEngine::UnregisterMeshRender(MeshRender* mr_){
+	_ASSERT(mr_ != nullptr);
+	mrs.erase(std::remove(mrs.begin(), mrs.end(), mr_), mrs.end());
+}
+
+void RenderEngine::UnregisterTextRender(TextRender* tr_){
+	_ASSERT(tr_ != nullptr);
+	trs.erase(std::remove(trs.begin(), trs.end(), tr_), trs.end());
+}
+
+void RenderEngine::UnregisterDirectionalLight(DirectionalLight* dir_){
+	_ASSERT(dir_ != nullptr);
+	dirs.erase(std::remove(dirs.begin(), dirs.end(), dir_), dirs.end());
+}
+
+void RenderEngine::UnregisterPointLight(PointLight* point_){
+	_ASSERT(point_ != nullptr);
+	points.erase(std::remove(points.begin(), points.end(), point_), points.end());
+}
+
+void RenderEngine::UnregisterSpotLight(SpotLight* spot_){
+	_ASSERT(spot_ != nullptr);
+	spots.erase(std::remove(spots.begin(), spots.end(), spot_), spots.end());
+}
+
 void RenderEngine::Render(){  
+	ClearScreen(); 
+	MSfbo->Bind(); 
 	ClearScreen();
 
-	MSfbo->Bind();
-
-	ClearScreen();
-
-	//Get all cameras and renderable components in the scene
-	std::vector<Camera*> cameras = SceneManager::CurrentScene()->GetComponentsInScene<Camera>();
-	std::vector<MeshRender*> mrList = SceneManager::CurrentScene()->GetComponentsInScene<MeshRender>();
-	std::vector<TextRender*> trList = SceneManager::CurrentScene()->GetComponentsInScene<TextRender>();
+	//Get Sky component
 	Sky* sky = SceneManager::CurrentScene()->sky;
 
 	//Remove any disabled components since we don't need to do anything with them
+	auto cameras = cams;
 	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
+	auto mrList = mrs;
 	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
+	auto trList = trs;
 	trList.erase(std::remove_if(trList.begin(), trList.end(), [](const TextRender* tr){ return !tr->GetEnable(); }), trList.end());
-	 
+	auto dirList = dirs;
+	dirList.erase(std::remove_if(dirList.begin(), dirList.end(), [](const DirectionalLight* dl) { return !dl->GetEnable(); }), dirList.end());
+	auto pointList = points;
+	pointList.erase(std::remove_if(pointList.begin(), pointList.end(), [](const PointLight* pl) { return !pl->GetEnable(); }), pointList.end());
+	auto spotList = spots;
+	spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
+	
 	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
 		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height));
@@ -135,7 +215,7 @@ void RenderEngine::Render(){
 
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){
-			mr->Render(cam);
+			mr->Render(cam, dirList, pointList, spotList);
 		} 
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera
@@ -168,7 +248,7 @@ ScreenCoordinate RenderEngine::ScreenSize(){
 
 void RenderEngine::OnResize(const int w_, const int h_){
 	screenSize = ScreenCoordinate(w_, h_);
-	window->SetWindowSize(w_, h_);
+	window->SetSize(w_, h_);
 
 	if(MSfbo != nullptr){
 		MSfbo->Destroy();
@@ -198,6 +278,9 @@ void RenderEngine::OnResize(const int w_, const int h_){
 
 	Config::SetInt("WindowX", screenSize.x);
 	Config::SetInt("WindowY", screenSize.y);
+
+	ClearScreen();
+	window->UpdateWindow();
 }
 
 bool RenderEngine::GetWindowFullscreen(){
@@ -208,6 +291,20 @@ void RenderEngine::SetWindowFullscreen(bool fullscreen_){
 	window->SetFullscreen(fullscreen_);
 
 	Config::SetBool("Fullscreen", fullscreen_);
+}
+
+void RenderEngine::SetWindowResolution(ScreenCoordinate sc_){
+	window->SetSize(sc_);
+	SDL_SetWindowSize(window->GetWindow(), sc_.x, sc_.y);
+}
+
+void RenderEngine::SetWindowResolution(unsigned int w_, unsigned int h_){
+	SetWindowResolution(ScreenCoordinate(w_, h_));
+}
+
+void RenderEngine::SetWindowBorderless(bool borderless_){
+	window->SetBorderless(borderless_);
+	Config::SetBool("Borderless", borderless_);
 }
 
 void RenderEngine::ClearScreen(){

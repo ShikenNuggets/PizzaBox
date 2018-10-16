@@ -1,0 +1,25 @@
+#ifndef MERGE_SKY_BOX_H
+#define MERGE_SKY_BOX_H
+
+#include "Sky.h"
+#include "SkyBoxResource.h"
+
+namespace PizzaBox {
+	class MergeSkyBox : public Sky {
+	public:
+		explicit MergeSkyBox(std::string skyboxFile, std::string skyboxFile2, std::string shaderName = "MergeSkyBoxShader", float size = 1000.0f, float rotateSpeed_ = 0.0f);
+		~MergeSkyBox();
+
+		bool Initialize() override;
+		void Destroy() override;
+
+		void Render(Camera* camera) override;
+		void BindTexture();  
+	private:
+		GLuint skyboxVAO, skyboxVBO;
+		std::string fileName, fileName2;
+		SkyBoxResource* file, *file2;
+		float time;  
+	};
+}
+#endif //!MERGE_SKY_BOX_H

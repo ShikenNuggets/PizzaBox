@@ -9,11 +9,7 @@ using namespace PizzaBox;
 
 unsigned int PostProcessing::quadVAO = 0;
 unsigned int PostProcessing::quadVBO = 0;
-Shader* PostProcessing::screenShader = nullptr;
-Blur* PostProcessing::horizontalBlur1 = nullptr;
-Blur* PostProcessing::horizontalBlur2 = nullptr;
-Blur* PostProcessing::verticalBlur1 = nullptr; 
-Blur* PostProcessing::verticalBlur2 = nullptr;
+Shader* PostProcessing::screenShader = nullptr; 
 std::string PostProcessing::shaderName = "";
 
 bool PostProcessing::Initialize(std::string shaderName_){
@@ -31,58 +27,10 @@ bool PostProcessing::Initialize(std::string shaderName_){
 	screenShader->Use();
 	screenShader->BindInt("screenTexture", 0);
 
-	horizontalBlur1 = new Blur("HorizontalShader");
-	if(horizontalBlur1->Initialize() == false){
-		Debug::LogError("Horizontal Blur effect could not be initialized!", __FILE__, __LINE__);
-		return false;
-	}
-
-	horizontalBlur2 = new Blur("HorizontalShader");
-	if(horizontalBlur2->Initialize() == false){
-		Debug::LogError("Horizontal Blur effect could not be initialized!", __FILE__, __LINE__);
-		return false;
-	}
-
-	verticalBlur1 = new Blur("VerticalShader");
-	if(verticalBlur1->Initialize() == false){
-		Debug::LogError("Vertical Blur effect could not be initialized!", __FILE__, __LINE__);
-		return false;
-	}
-
-	verticalBlur2 = new Blur("VerticalShader");
-	if(verticalBlur2->Initialize() == false){
-		Debug::LogError("Vertical Blur effect could not be initialized!", __FILE__, __LINE__);
-		return false;
-	}
-
 	return true;
 }
 
 void PostProcessing::Destroy(){
-	if(horizontalBlur1 != nullptr){
-		horizontalBlur1->Destroy();
-		delete horizontalBlur1;
-		horizontalBlur1 = nullptr;
-	}
-
-	if(horizontalBlur2 != nullptr){
-		horizontalBlur2->Destroy();
-		delete horizontalBlur2;
-		horizontalBlur2 = nullptr;
-	}
-
-	if(verticalBlur1 != nullptr){
-		verticalBlur1->Destroy();
-		delete verticalBlur1;
-		verticalBlur1 = nullptr;
-	}
-	
-	if(verticalBlur2 != nullptr){
-		verticalBlur2->Destroy();
-		delete verticalBlur2;
-		verticalBlur2 = nullptr;
-	} 
-
 	if(screenShader != nullptr){
 		ResourceManager::UnloadResource(shaderName);
 		screenShader = nullptr;
@@ -93,24 +41,10 @@ void PostProcessing::Destroy(){
 } 
 
 void PostProcessing::OnResize(){
-	horizontalBlur1->OnResize();
-	horizontalBlur2->OnResize();
-
-	verticalBlur1->OnResize();
-	verticalBlur2->OnResize();
 }
 
 void PostProcessing::DoPostProcessing(GLuint texture_){ 
 	Start();
-	
-	//post processing effect
-	//horizontalBlur1->Update(Blur::Mode::horizontal, texture_, 2); 
-	//verticalBlur1->Update(Blur::Mode::vertical, horizontalBlur1->GetTexture(), 2);
-
-	//horizontalBlur2->Update(Blur::Mode::horizontal, verticalBlur1->GetTexture(), 8);
-	//verticalBlur2->Update(Blur::Mode::vertical, horizontalBlur2->GetTexture(), 8);
-
-	//screenShader->BindTexture(GL_TEXTURE0, verticalBlur2->GetTexture());
 
 	//Regular screen
 	screenShader->BindTexture(GL_TEXTURE0, texture_);
@@ -119,6 +53,9 @@ void PostProcessing::DoPostProcessing(GLuint texture_){
 } 
 
 void PostProcessing::Start(){
+	//Fixes the view port for displaying
+	glViewport(static_cast<GLint>(0), static_cast<GLint>(0), static_cast<GLsizei>(RenderEngine::ScreenSize().x), static_cast<GLsizei>(RenderEngine::ScreenSize().y));
+
 	glBindVertexArray(quadVAO);
 	glEnableVertexAttribArray(0);
 	glDisable(GL_DEPTH_TEST);
