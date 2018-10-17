@@ -36,6 +36,9 @@ namespace PizzaBox{
 		void BindMatrix3(const std::string uniformName_, const Matrix3& value_);
 		void BindMatrix4(const std::string uniformName_, const Matrix4& value_);
 		void BindTexture(const int textureNumber_, const GLuint textureID);
+		void BindCubeMap(int textureNumber_, GLuint textureID_);
+		void UnbindTexture(int textureNumber_);
+		void UnbindCubeMap(int textureNumber_);
 
 	private:
 		const char* ReadTextFile(const char* fileName);

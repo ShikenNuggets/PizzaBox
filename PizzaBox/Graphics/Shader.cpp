@@ -186,12 +186,39 @@ void Shader::BindMatrix4(const std::string uniformName_, const Matrix4& value_){
 }
 
 void Shader::BindTexture(const int textureNumber_, const GLuint textureID_){
-	glEnable(GL_TEXTURE_2D);
 	glActiveTexture(textureNumber_);
+	glEnable(GL_TEXTURE_2D);
 	glBindTexture(GL_TEXTURE_2D, textureID_);
 	glDisable(GL_TEXTURE_2D);
 
 	texturesBound++;
+}
+
+void Shader::BindCubeMap(int textureNumber_, GLuint textureID_){
+	glActiveTexture(textureNumber_);
+	glEnable(GL_TEXTURE_CUBE_MAP);
+	glBindTexture(GL_TEXTURE_CUBE_MAP, textureID_);
+	glDisable(GL_TEXTURE_CUBE_MAP);
+	
+	texturesBound++;
+}
+
+void Shader::UnbindTexture(int textureNumber_){
+	glActiveTexture(textureNumber_);
+	glEnable(GL_TEXTURE_2D);
+	glBindTexture(GL_TEXTURE_2D, 0);
+	glDisable(GL_TEXTURE_2D);
+
+	texturesBound--;
+}
+
+void Shader::UnbindCubeMap(int textureNumber_){
+	glActiveTexture(textureNumber_);
+	glEnable(GL_TEXTURE_CUBE_MAP);
+	glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
+	glDisable(GL_TEXTURE_CUBE_MAP);
+
+	texturesBound--;
 }
 
 //Read from a specified file and return a char array from the heap 
