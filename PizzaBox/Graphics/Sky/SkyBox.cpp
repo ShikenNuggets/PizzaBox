@@ -118,11 +118,12 @@ void SkyBox::Render(Camera* camera) {
 	shader->BindMatrix4("projectionMatrix", camera->GetProjectionMatrix());
 	shader->BindMatrix4("viewMatrix", viewMatrix);
 	
+	shader->BindCubeMap(GL_TEXTURE0, file->TextureID());
 
-	glBindVertexArray(skyboxVAO); 
-	glBindTexture(GL_TEXTURE_CUBE_MAP, file->TextureID());
+	glBindVertexArray(skyboxVAO);
 	glDrawArrays(GL_TRIANGLES, 0, 36);
 	glBindVertexArray(0);
+	shader->UnbindCubeMap(GL_TEXTURE0);
 
 	glDepthFunc(GL_LESS);
 }
