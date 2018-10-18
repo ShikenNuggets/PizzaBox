@@ -1,6 +1,7 @@
 #include "Model.h"
 
 #include "../Resource/ObjLoader.h"
+#include "ModelLoader.h"
 #include "../Tools/Debug.h"
 
 using namespace PizzaBox;
@@ -12,11 +13,13 @@ Model::~Model(){
 }
 
 bool Model::Load(){
-	//Attempt to load our meshList list with the OBJ data
-	if(ObjLoader::Load(fileName, &meshList) == false){
+	meshList = ModelLoader::LoadSimpleModel(fileName);
+	if(meshList.empty()){
 		Debug::LogError(fileName + " could not be loaded!", __FILE__, __LINE__);
 		return false;
 	}
+
+	meshList.shrink_to_fit();
 
 	return true;
 }
