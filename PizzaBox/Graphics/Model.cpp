@@ -1,6 +1,5 @@
 #include "Model.h"
 
-#include "../Resource/ObjLoader.h"
 #include "ModelLoader.h"
 #include "../Tools/Debug.h"
 

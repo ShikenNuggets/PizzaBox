@@ -222,10 +222,8 @@
     <ClCompile Include="Physics\Rigidbody.cpp" />
     <ClCompile Include="Graphics\Effects\PostProcessing.cpp" />
     <ClCompile Include="Graphics\Lighting\PointLight.cpp" />
-    <ClCompile Include="Resource\ObjLoader.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Resource\ResourceParser.cpp" />
-    <ClCompile Include="Resource\TinyObjLoader.cpp" />
     <ClCompile Include="Script\Script.cpp" />
     <ClCompile Include="Script\ScriptManager.cpp" />
     <ClCompile Include="Graphics\Lighting\SpotLight.cpp" />
@@ -300,11 +298,9 @@
     <ClInclude Include="Physics\Rigidbody.h" />
     <ClInclude Include="Graphics\Effects\PostProcessing.h" />
     <ClInclude Include="Graphics\Lighting\PointLight.h" />
-    <ClInclude Include="Resource\ObjLoader.h" />
     <ClInclude Include="Resource\Resource.h" />
     <ClInclude Include="Resource\ResourceManager.h" />
     <ClInclude Include="Resource\ResourceParser.h" />
-    <ClInclude Include="Resource\TinyObjLoader.h" />
     <ClInclude Include="Script\Script.h" />
     <ClInclude Include="Script\ScriptManager.h" />
     <ClInclude Include="Graphics\Sky\Sky.h" />
