@@ -35,19 +35,19 @@ void ReflectiveMaterial::Render(const Camera* camera_, const Matrix4& model_, co
 	for(unsigned int i = 0; i < pointLights_.size(); i++){
 		pointLights_[i]->HandleLight(shader, i);
 	}
-	shader->BindInt("NumPntLight", pointLights_.size());
+	shader->BindInt("NumPntLight", static_cast<GLint>(pointLights_.size()));
 
 	//Handles Directional lighting
 	for(unsigned int i = 0; i < dirLights_.size(); i++){
 		dirLights_[i]->HandleLight(shader, i);
 	}
-	shader->BindInt("NumDirLight", dirLights_.size());
+	shader->BindInt("NumDirLight", static_cast<GLint>(dirLights_.size()));
 
 	//Handles Spot lighting
 	for(unsigned int i = 0; i < spotLights.size(); i++){
 		spotLights[i]->HandleLight(shader, i);
 	}
-	shader->BindInt("NumSPLight", spotLights.size());
+	shader->BindInt("NumSPLight", static_cast<GLint>(spotLights.size()));
 
 	shader->BindInt("isReflective", isReflective);
 	shader->BindCubeMap(GL_TEXTURE0, SceneManager::CurrentScene()->sky->GetSkyboxTexture());
