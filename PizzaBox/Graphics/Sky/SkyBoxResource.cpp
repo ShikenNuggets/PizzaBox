@@ -14,12 +14,12 @@ SkyBoxResource::~SkyBoxResource(){
 
 bool SkyBoxResource::Load(){
 	std::vector<std::string> faces = {
-		fileName + "/right.tga",
-		fileName + "/left.tga",
-		fileName + "/up.tga",
-		fileName + "/down.tga",
-		fileName + "/back.tga",
-		fileName + "/front.tga"
+		fileName + "/right.png",
+		fileName + "/left.png",
+		fileName + "/up.png",
+		fileName + "/down.png",
+		fileName + "/back.png",
+		fileName + "/front.png"
 	};
 
 	glGenTextures(1, &textureID);
