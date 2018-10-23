@@ -7,7 +7,7 @@
 namespace PizzaBox{
 	class Sky{
 	public:
-		Sky(std::string shaderName_, float size_, float rotateSpeed_) : shaderName(shaderName_), shader(nullptr), size(size_), rotateSpeed(rotateSpeed_){}
+		Sky(std::string shaderName_, float size_, float rotateSpeed_) : shaderName(shaderName_), shader(nullptr), size(size_), rotation(0.0f), rotateSpeed(rotateSpeed_){}
 		virtual ~Sky(){}
 
 		virtual bool Initialize() = 0;
