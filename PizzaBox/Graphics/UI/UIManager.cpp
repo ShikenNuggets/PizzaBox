@@ -9,7 +9,7 @@ using namespace PizzaBox;
 
 std::vector<UISet*> UIManager::sets = std::vector<UISet*>();
 std::vector<UISet*> UIManager::activeSets = std::vector<UISet*>();
-std::vector<ButtonUI*> UIManager::buttons = std::vector<ButtonUI*>();
+
 bool UIManager::Initialize(){
 	//No sets should be added before the UI Manager is ready to go
 	_ASSERT(sets.size() == 0);
@@ -53,43 +53,41 @@ void UIManager::AddSet(UISet* set_){
 void UIManager::Update() {
 
 	ScreenCoordinate temp = PizzaBox::InputManager::GetMousePosition();
-	std::vector<ButtonUI*>buttonList;
-	//buttonList.erase(std::remove_if(buttonList.begin(), buttonList.end(), [](const ButtonUI* bui) { return !bui->GetEnable(); }), buttonList.end());
-	//auto spotList = spots;
-	//spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
+	//Convert mouse position from pixel space into UI space
+	float mX = static_cast<float>(temp.x) / static_cast<float>(RenderEngine::ScreenSize().x);
+	float mY = static_cast<float>(temp.y) / static_cast<float>(RenderEngine::ScreenSize().y);
+
 	if (PizzaBox::InputManager::GetMouseDown(SDL_BUTTON_LEFT)) {
-		buttonList = buttons;
-		buttonList.erase(std::remove_if(buttonList.begin(), buttonList.end(), [](const ButtonUI* bui) { return !bui->GetEnable(); }), buttonList.end());
-		for (ButtonUI* b:buttonList){
+		for(UISet* set : activeSets){
+			for(UIElement* e : set->elements){
+				//Skip this button if it's not active
+				if(e->GetEnable() == false){
+					continue;
+				}
 
-			if (temp.x > b->rect.x && temp.x < b->rect.x + b->rect.w && temp.y > b->rect.y && temp.y < b->rect.y + b->rect.h)
-			{
-				Debug::Log("Click");
+				if(mX > e->rect.x && mX < e->rect.x + e->rect.w && mY > e->rect.y && mY < e->rect.y + e->rect.h){
+					Debug::Log("Click");
+					e->OnClick();
+				}
 			}
-
 		}
 	}
 
-	if (PizzaBox::InputManager::GetMouseUp(SDL_BUTTON_LEFT)) {
-		buttonList = buttons;
-		buttonList.erase(std::remove_if(buttonList.begin(), buttonList.end(), [](const ButtonUI* bui) { return !bui->GetEnable(); }), buttonList.end());
+	if(PizzaBox::InputManager::GetMouseUp(SDL_BUTTON_LEFT)){
+		for(UISet* set : activeSets){
+			for(UIElement* e : set->elements){
+				//Skip this button if it's not active
+				if(e->GetEnable() == false){
+					continue;
+				}
 
-		buttonList = buttons;
-		buttonList.erase(std::remove_if(buttonList.begin(), buttonList.end(), [](const ButtonUI* bui) { return !bui->GetEnable(); }), buttonList.end());
-		for (ButtonUI* b : buttonList) {
-
-			if (temp.x > b->rect.x && temp.x < b->rect.x + b->rect.w && temp.y > b->rect.y && temp.y < b->rect.y + b->rect.h)
-			{
-				Debug::Log("Release");
+				if(mX > e->rect.x && mX < e->rect.x + e->rect.w && mY > e->rect.y && mY < e->rect.y + e->rect.h){
+					Debug::Log("Release");
+					e->OnRelease();
+				}
 			}
-
 		}
-
-
-
 	}
-
-
 }
 void UIManager::EnableSet(std::string name_){
 	for(UISet* s : sets){
