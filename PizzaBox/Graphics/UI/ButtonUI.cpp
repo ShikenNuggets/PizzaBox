@@ -17,3 +17,9 @@ void ButtonUI::Destroy(){
 
 void ButtonUI::Render(){
 }
+
+void ButtonUI::OnClick() {
+}
+
+void ButtonUI::OnRelease() {
+}

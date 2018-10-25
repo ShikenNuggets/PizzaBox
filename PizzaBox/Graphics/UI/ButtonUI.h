@@ -13,7 +13,8 @@ namespace PizzaBox{
 		virtual void Destroy() override;
 
 		virtual void Render() override;
-
+		virtual void OnClick();
+		virtual void OnRelease();
 	private:
 
 	};

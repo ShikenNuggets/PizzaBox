@@ -7,7 +7,6 @@ using namespace PizzaBox;
 
 //Static instance
 GameManager* GameManager::instance = nullptr;
-
 //Initialize all member variables to default values here
 //We don't necessarily need to do this for every variable, but it's generally a good idea to do it like this anyway
 GameManager::GameManager() : gameInterface(nullptr), isRunning(false){
@@ -223,6 +222,7 @@ void GameManager::RunGameLoop(){
 		//This should be the last thing that happens before delaying the timer
 		RenderEngine::Render();
 
+		
 		//Stop measuring the length of the game loop before the Timer delay
 		//Again, only in Debug mode
 		#ifdef _DEBUG

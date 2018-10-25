@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "UISet.h"
+#include "ButtonUI.h"
 
 namespace PizzaBox{
 	class UIManager{
@@ -22,10 +23,11 @@ namespace PizzaBox{
 		static void MoveSetBack(std::string setName_);
 		static void MoveSetToFront(std::string setName_);
 		static void MoveSetToBack(std::string setName_);
-
+		static void Update();
 	private:
 		static std::vector<UISet*> sets;
 		static std::vector<UISet*> activeSets;
+		static std::vector<ButtonUI*> buttons;
 	};
 }
 

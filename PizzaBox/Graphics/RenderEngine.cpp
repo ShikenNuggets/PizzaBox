@@ -237,7 +237,7 @@ auto cameras = cams;
 	} 
 
 	UIManager::Render();
-
+	UIManager::Update();
 	MSfbo->ResolveToFBO(fbo);
 	
 	glClear(GL_COLOR_BUFFER_BIT);
