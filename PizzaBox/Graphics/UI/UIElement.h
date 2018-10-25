@@ -8,7 +8,7 @@
 namespace PizzaBox{
 	class UIElement{
 	public:
-		UIElement(std::string name_, const Rect& rect_ = Rect()) : name(name_), rect(rect_){}
+		UIElement(std::string name_, const Rect& rect_ = Rect()) : name(name_), rect(rect_), isEnabled(true){}
 
 		virtual ~UIElement(){}
 		
@@ -24,6 +24,9 @@ namespace PizzaBox{
 		virtual void Destroy() = 0;
 
 		virtual void Render() = 0;
+
+		virtual void OnClick(){}
+		virtual void OnRelease(){}
 
 	private:
 		bool isEnabled;
