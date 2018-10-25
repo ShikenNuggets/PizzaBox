@@ -132,13 +132,7 @@
     <ClCompile Include="Object\Transform.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Resource\ObjLoader.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Resource\ResourceManager.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Resource\TinyObjLoader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Script\Script.cpp">
@@ -207,7 +201,7 @@
     <ClCompile Include="Resource\ResourceParser.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-	<ClCompile Include="Graphics\Sky\MergeSkyBox.cpp">
+    <ClCompile Include="Graphics\Sky\MergeSkyBox.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Graphics\Lighting\DirectionalLight.cpp">
@@ -217,9 +211,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Graphics\Lighting\SpotLight.cpp">
-	  <Filter>Source Files</Filter>
+      <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Resource\InputParser.cpp">
+    <ClCompile Include="Graphics\ModelLoader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Input\InputParser.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -338,16 +335,10 @@
     <ClInclude Include="Object\Transform.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Resource\ObjLoader.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Resource\Resource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Resource\ResourceManager.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Resource\TinyObjLoader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Script\Script.h">
@@ -440,7 +431,7 @@
     <ClInclude Include="Resource\ResourceParser.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-	<ClInclude Include="Graphics\Sky\MergeSkyBox.h">
+    <ClInclude Include="Graphics\Sky\MergeSkyBox.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Lighting\LightSource.h">
@@ -453,9 +444,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Lighting\SpotLight.h">
-	  <Filter>Header Files</Filter>
+      <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Resource\InputParser.h">
+    <ClInclude Include="Graphics\ModelLoader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\InputParser.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

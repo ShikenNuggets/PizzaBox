@@ -3,7 +3,7 @@
 #include <SDL.h>
 
 #include "../Core/GameManager.h"
-#include "../Resource/InputParser.h"
+#include "InputParser.h"
 
 using namespace PizzaBox;
 
