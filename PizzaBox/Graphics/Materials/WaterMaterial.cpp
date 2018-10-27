@@ -154,19 +154,19 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	for(unsigned int i = 0; i < pointLights.size(); i++){
 		pointLights[i]->HandleLight(shader, i);
 	}
-	shader->BindInt("NumPntLight", pointLights.size());
+	shader->BindInt("NumPntLight", static_cast<int>(pointLights.size()));
 
 	//Handles Directional lighting
 	for(unsigned int i = 0; i < dirLights.size(); i++){
 		dirLights[i]->HandleLight(shader, i);
 	}
-	shader->BindInt("NumDirLight", dirLights.size());
+	shader->BindInt("NumDirLight", static_cast<int>(dirLights.size()));
 
 	//Handles Spot lighting
 	for(unsigned int i = 0; i < spotLights.size(); i++){
 		spotLights[i]->HandleLight(shader, i);
 	}
-	shader->BindInt("NumSPLight", spotLights.size());
+	shader->BindInt("NumSPLight", static_cast<int>(spotLights.size()));
 
 	//Material
 	shader->BindFloat("material.shininess", shininess);
