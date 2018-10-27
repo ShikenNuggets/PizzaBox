@@ -3,6 +3,7 @@
 #include <SDL.h>
 
 #include "../Core/GameManager.h"
+#include "InputParser.h"
 
 using namespace PizzaBox;
 
@@ -20,6 +21,11 @@ bool InputManager::Initialize(){
 	_ASSERT(gamepads.empty());
 	_ASSERT(buttons.empty());
 	_ASSERT(axes.empty());
+
+	if(InputParser::ParseInputBinds("Resources/DefaultInputs.ini", "InputConfig.ini") == false){
+		Debug::LogError("Could not parse bound inputs!", __FILE__, __LINE__);
+		return false;
+	}
 
 	keyboard = new Keyboard();
 	mouse = new Mouse();
@@ -98,18 +104,18 @@ void InputManager::PollInput(){
 				Debug::Log("Gamepad " + std::to_string(event.jdevice.which) + " disconnected successfully", __FILE__, __LINE__);
 				break;
 			case SDL_JOYBUTTONDOWN:
-				gamepads[event.jbutton.which]->AddButtonDown(event.jbutton.button);
-				gamepads[event.jbutton.which]->AddButtonHeld(event.jbutton.button);
+				GetGamepadByID(event.jbutton.which)->AddButtonDown(event.jbutton.button);
+				GetGamepadByID(event.jbutton.which)->AddButtonHeld(event.jbutton.button);
 				break;
 			case SDL_JOYBUTTONUP:
-				gamepads[event.jbutton.which]->AddButtonUp(event.jbutton.button);
-				gamepads[event.jbutton.which]->RemoveButtonHeld(event.jbutton.button);
+				GetGamepadByID(event.jbutton.which)->AddButtonUp(event.jbutton.button);
+				GetGamepadByID(event.jbutton.which)->RemoveButtonHeld(event.jbutton.button);
 				break;
 			case SDL_JOYAXISMOTION:
-				gamepads[event.jaxis.which]->SetAxisValue(event.jaxis.axis);
+				GetGamepadByID(event.jaxis.which)->SetAxisValue(event.jaxis.axis);
 				break;
 			case SDL_JOYHATMOTION:
-				gamepads[event.jhat.which]->SetPadValue(event.jhat.hat);
+				GetGamepadByID(event.jhat.which)->SetPadValue(event.jhat.hat);
 			case SDL_WINDOWEVENT:
 				if(event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED){
 					RenderEngine::OnResize(event.window.data1, event.window.data2);
@@ -124,7 +130,7 @@ void InputManager::PollInput(){
 bool InputManager::GetButtonDown(const std::string button_){
 	auto search = buttons.find(button_);
 	if(search == buttons.end()){
-		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access a button that hasn't been set up! from " + button_, __FILE__, __LINE__);
 		return false;
 	}
 
@@ -134,7 +140,7 @@ bool InputManager::GetButtonDown(const std::string button_){
 bool InputManager::GetButtonUp(const std::string button_){
 	auto search = buttons.find(button_);
 	if(search == buttons.end()){
-		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access a button that hasn't been set up! from " + button_, __FILE__, __LINE__);
 		return false;
 	}
 
@@ -144,7 +150,7 @@ bool InputManager::GetButtonUp(const std::string button_){
 bool InputManager::GetButtonHeld(const std::string button_){
 	auto search = buttons.find(button_);
 	if(search == buttons.end()){
-		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access a button that hasn't been set up! from " + button_, __FILE__, __LINE__);
 		return false;
 	}
 
@@ -154,7 +160,7 @@ bool InputManager::GetButtonHeld(const std::string button_){
 float InputManager::GetAxis(const std::string axis_){
 	auto search = axes.find(axis_);
 	if(search == axes.end()){
-		Debug::LogError("Attempted to access an axis that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access an axis that hasn't been set up! from " + axis_, __FILE__, __LINE__);
 		return false;
 	}
 
@@ -300,4 +306,15 @@ void InputManager::RemoveGamepad(const unsigned int index){
 
 	delete gamepads[index];
 	gamepads[index] = nullptr;
+}
+
+Gamepad* InputManager::GetGamepadByID(unsigned int id_){
+	for(Gamepad* gp : gamepads){
+		if(gp->id == id_){
+			return gp;
+		}
+	}
+
+	Debug::LogWarning("Attempted to access a nonexistant Gamepad!");
+	return nullptr;
 }

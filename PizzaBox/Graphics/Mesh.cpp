@@ -3,6 +3,10 @@
 using namespace PizzaBox;
 
 Mesh::Mesh(std::vector<Vector3>& vertList_, std::vector<Vector3>& norm_, std::vector<Vector2>& uvcoords_) : vertexList(vertList_), normals(norm_), uvCoords(uvcoords_){
+	vertexList.shrink_to_fit();
+	normals.shrink_to_fit();
+	uvCoords.shrink_to_fit();
+
 	GenerateBuffers();
 }
 

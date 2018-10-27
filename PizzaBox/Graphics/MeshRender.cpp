@@ -38,10 +38,13 @@ bool MeshRender::Initialize(GameObject* go_){
 		return false;
 	}
 
+	RenderEngine::RegisterMeshRender(this);
 	return true;
 }
 
 void MeshRender::Destroy(){
+	RenderEngine::UnregisterMeshRender(this);
+
 	if(model != nullptr){
 		ResourceManager::UnloadResource(modelName);
 		model = nullptr;

@@ -73,25 +73,25 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\freetype\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(IncludePath)</IncludePath>
     <LibraryPath>$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);$(NETFXKitsDir)Lib\um\x86</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\freetype\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(IncludePath)</IncludePath>
     <LibraryPath>$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);$(NETFXKitsDir)Lib\um\x86</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\freetype\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(IncludePath)</IncludePath>
     <LibraryPath>$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);$(NETFXKitsDir)Lib\um\x64</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)SDK\SDL2-2.0.5\include;$(SolutionDir)SDK\SDL2_image-2.0.1\include;$(SolutionDir)SDK\glew-2.0.0\include\GL;$(SolutionDir)SDK\freetype\include;$(SolutionDir)SDK\FMOD\lowlevel\inc;$(SolutionDir)SDK\FMOD\studio\inc;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(IncludePath)</IncludePath>
     <LibraryPath>$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);$(NETFXKitsDir)Lib\um\x64</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -100,6 +100,7 @@
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Lib>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -112,6 +113,7 @@
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Lib>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -128,6 +130,7 @@
       <ConformanceMode>true</ConformanceMode>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
@@ -148,6 +151,7 @@
       <ConformanceMode>true</ConformanceMode>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
@@ -171,6 +175,8 @@
     <ClCompile Include="Graphics\FBO\BlurFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MainFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MultisampleFBO.cpp" />
+	<ClCompile Include="Graphics\ModelLoader.cpp" />
+    <ClCompile Include="Input\InputParser.cpp" />
     <ClCompile Include="Graphics\Materials\WaterMaterial.cpp" />
     <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Core\SceneManager.cpp" />
@@ -217,10 +223,8 @@
     <ClCompile Include="Physics\Rigidbody.cpp" />
     <ClCompile Include="Graphics\Effects\PostProcessing.cpp" />
     <ClCompile Include="Graphics\Lighting\PointLight.cpp" />
-    <ClCompile Include="Resource\ObjLoader.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Resource\ResourceParser.cpp" />
-    <ClCompile Include="Resource\TinyObjLoader.cpp" />
     <ClCompile Include="Script\Script.cpp" />
     <ClCompile Include="Script\ScriptManager.cpp" />
     <ClCompile Include="Graphics\Lighting\SpotLight.cpp" />
@@ -243,6 +247,8 @@
     <ClInclude Include="Graphics\FBO\BlurFBO.h" />
     <ClInclude Include="Graphics\FBO\MainFBO.h" />
     <ClInclude Include="Graphics\FBO\MultisampleFBO.h" />
+	<ClInclude Include="Graphics\ModelLoader.h" />
+    <ClInclude Include="Input\InputParser.h" />
     <ClInclude Include="Graphics\Materials\WaterMaterial.h" />
     <ClInclude Include="Input\InputManager.h" />
     <ClInclude Include="Core\Scene.h" />
@@ -294,11 +300,9 @@
     <ClInclude Include="Physics\Rigidbody.h" />
     <ClInclude Include="Graphics\Effects\PostProcessing.h" />
     <ClInclude Include="Graphics\Lighting\PointLight.h" />
-    <ClInclude Include="Resource\ObjLoader.h" />
     <ClInclude Include="Resource\Resource.h" />
     <ClInclude Include="Resource\ResourceManager.h" />
     <ClInclude Include="Resource\ResourceParser.h" />
-    <ClInclude Include="Resource\TinyObjLoader.h" />
     <ClInclude Include="Script\Script.h" />
     <ClInclude Include="Script\ScriptManager.h" />
     <ClInclude Include="Graphics\Sky\Sky.h" />

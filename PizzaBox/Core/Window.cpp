@@ -6,13 +6,13 @@
 using namespace PizzaBox;
 
 //Initialize all variables
-Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_, bool fullscreen_) : name(name_), size(width_, height_), isFullscreen(fullscreen_), window(nullptr), glContext(){
+Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_, bool fullscreen_, bool borderless_) : name(name_), size(width_, height_), isFullscreen(fullscreen_), isBorderless(borderless_), window(nullptr), glContext(){
 	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(width_ != 0);
 	_ASSERT(height_ != 0);
 }
 
-Window::Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_) : name(name_), size(sc), isFullscreen(fullscreen_), window(nullptr), glContext(){
+Window::Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_, bool borderless_) : name(name_), size(sc), isFullscreen(fullscreen_), isBorderless(borderless_), window(nullptr), glContext(){
 	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(sc.x != 0);
 	_ASSERT(sc.y != 0);
@@ -32,6 +32,9 @@ bool Window::Initialize(){
 	Uint32 windowFlag = SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
 	if(isFullscreen){
 		windowFlag |= SDL_WINDOW_FULLSCREEN;
+	}
+	if(isBorderless){
+		windowFlag |= SDL_WINDOW_BORDERLESS;
 	}
 
 	//Create SDL Window
@@ -97,9 +100,18 @@ void Window::SetGLAttributes(){
 	#endif //_DEBUG
 }
 
-void Window::SetWindowSize(const int width_, const int height_) {
-	size.x = width_;
-	size.y = height_;
+void Window::SetSize(const ScreenCoordinate& sc_){
+	//Why the hell are you making a zero width / zero height window?
+	_ASSERT(sc_.x != 0);
+	_ASSERT(sc_.y != 0);
+	size = sc_;
+}
+
+void Window::SetSize(unsigned int width_, unsigned int height_){
+	//Why the hell are you making a zero width / zero height window?
+	_ASSERT(width_ != 0);
+	_ASSERT(height_ != 0);
+	SetSize(ScreenCoordinate(width_, height_));
 }
 
 SDL_Window* Window::GetWindow() const{
@@ -135,4 +147,24 @@ void Window::SetFullscreen(bool fullscreen_){
 	}
 
 	SDL_SetWindowFullscreen(window, windowFlag);
+	if(!isFullscreen){
+		SetBorderless(isBorderless);
+	}
+}
+
+bool Window::IsBorderless() const{
+	return isBorderless;
+}
+
+void Window::SetBorderless(bool borderless_){
+	isBorderless = borderless_;
+
+	SDL_bool flag;
+	if(isBorderless){
+		flag = SDL_FALSE;
+	}else{
+		flag = SDL_TRUE;
+	}
+	SDL_SetWindowBordered(window, flag);
+	SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 }
