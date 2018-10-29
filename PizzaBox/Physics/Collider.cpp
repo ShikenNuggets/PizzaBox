@@ -58,6 +58,7 @@ bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c
 }
 
 bool Collider::GJKCheckCollision(const Collider * const c1_, const Collider * const c2_){
+	GJKResult result;
 	Simplex s = Simplex(c1_->GetGameObject(), c2_->GetGameObject());
-	return s.gjkCheckCollision();
+	return s.gjkCheckCollision(result);
 }
