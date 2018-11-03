@@ -11,6 +11,7 @@
 #include "../Math/Vector.h"
 #include "../Graphics/Color.h"
 #include "../Math/Matrix.h"
+#include "../Core/FileSystem.h"
 
 using namespace PizzaBox;
 
@@ -37,15 +38,31 @@ indexList(std::vector<unsigned int>()), names(std::vector<std::string>()), textu
 	}
 }
 
+Shader::~Shader(){
+	indexList.clear();
+	indexList.shrink_to_fit();
+
+	names.clear();
+	names.shrink_to_fit();
+}
+
 bool Shader::Load(){
-	ReadCompileAttach(fileName, fragmentFileName);
+	if(ReadCompileAttach(fileName, fragmentFileName) == false){
+		Debug::LogError("Could not compile shader " + fileName + "!");
+		return false;
+	}
 
 	for(unsigned int i = 0; i < indexList.size(); i++){
 		glBindAttribLocation(shader, indexList[i], names[i].c_str());
 	}
 
-	Link();
-	ExploreUniforms();
+	if(Link() == false){
+		Debug::LogError("Could not link subshaders for shader " + fileName + "!");
+		return false;
+	}
+
+	//This function doesn't appear to do anything useful
+	//ExploreUniforms();
 	return true;
 }
 
@@ -57,19 +74,24 @@ void Shader::Unload(){
 	glDeleteProgram(shader);
 }
 
-void Shader::ReadCompileAttach(const std::string vsFilename, const std::string fsFilename){
+bool Shader::ReadCompileAttach(const std::string vsFilename, const std::string fsFilename){
 	GLint status;
 	shader = 0;
 	vertShader = 0;
 	fragShader = 0;
 
 	try{
-		const char* vsText = ReadTextFile(vsFilename.c_str());
-		const char* fsText = ReadTextFile(fsFilename.c_str());
+		std::string vString = FileSystem::ReadFileToString(vsFilename);
+		std::string fString = FileSystem::ReadFileToString(fsFilename);
 
-		if(vsText == NULL || fsText == NULL){
-			return;
+		if(vString.empty() || fString.empty()){
+			std::string errorMsg("Could not load shader files!");
+			throw errorMsg;
 		}
+
+		//Our shader code needs to be stored in a const char* to be passed to OpenGL
+		const char* vsText = vString.c_str();
+		const char* fsText = fString.c_str();
 
 		//GL_VERTEX_SHADER and GL_FRAGMENT_SHADER are defined in glew.h
 		vertShader = glCreateShader(GL_VERTEX_SHADER);
@@ -113,22 +135,15 @@ void Shader::ReadCompileAttach(const std::string vsFilename, const std::string f
 		shader = glCreateProgram();
 		glAttachShader(shader, fragShader);
 		glAttachShader(shader, vertShader);
-
-		if(vsText){
-			delete[] vsText;
-		}
-
-		if(fsText){
-			delete[] fsText;
-		}
-
 	}catch (std::string error){
 		Debug::LogError(error, __FILE__, __LINE__);
+		return false;
 	}
 
+	return true;
 }
 
-void Shader::Link(){
+bool Shader::Link(){
 	GLint status;
 	try{
 		glLinkProgram(shader);
@@ -145,8 +160,10 @@ void Shader::Link(){
 
 	}catch(std::string error){
 		Debug::LogError(error, __FILE__, __LINE__);
+		return false;
 	}
 
+	return true;
 }
 
 unsigned int Shader::Program() const{
@@ -221,34 +238,6 @@ void Shader::UnbindCubeMap(int textureNumber_){
 	texturesBound--;
 }
 
-//Read from a specified file and return a char array from the heap 
-//The memory must be deleted within this class. It may not be the best way 
-//to do this but it is all private and I did delete it! SSF
-const char* Shader::ReadTextFile(const char *filename){
-	char* buffer = NULL;
-	std::ifstream file(filename, std::ios::binary);
-	if(file.is_open()){									/// Open the file
-		file.seekg(0, std::ios::end);					/// goto the end of the file
-		int bufferSize = (int)file.tellg();				/// Get the length of the file
-		if(bufferSize == 0){							/// If zero, bad file
-			std::string errorMsg("Can't read shader file: ");
-			std::string str2(filename);
-			errorMsg += str2;
-			throw errorMsg;								/// Bail out
-		}
-		buffer = new char[(int)(bufferSize + 1)];		/// Need to NULL terminate the array
-		file.seekg(0, std::ios::beg);
-		file.read(buffer, bufferSize);
-		buffer[bufferSize] = '\0';						/// Add the NULL
-		file.close();
-	}else{
-		std::string errorMsg("Can't open shader file!");
-		Debug::LogError(filename + std::string(": ") + errorMsg, __FILE__, __LINE__);
-	}
-
-	return buffer;
-}
-
 void Shader::ExploreUniforms(){
 	int count;
 	GLsizei actualLen;
@@ -280,12 +269,4 @@ void Shader::ExploreUniforms(){
 	}
 
 	free(name);
-}
-
-Shader::~Shader(){
-	indexList.clear();
-	indexList.shrink_to_fit();
-	
-	names.clear();
-	names.shrink_to_fit();
 }
