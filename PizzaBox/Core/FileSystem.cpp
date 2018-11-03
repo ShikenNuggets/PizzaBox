@@ -49,7 +49,7 @@ std::string FileSystem::ReadFileToString(std::string file_){
 	std::string result;
 	std::vector<std::string> fileContents = ReadFile(file_);
 	for(std::string s : fileContents){
-		result += s;
+		result += s + "\n";
 	}
 
 	return result;
