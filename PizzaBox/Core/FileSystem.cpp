@@ -45,6 +45,16 @@ std::vector<std::string> FileSystem::ReadFile(std::string file_){
 	return fileContents;
 }
 
+std::string FileSystem::ReadFileToString(std::string file_){
+	std::string result;
+	std::vector<std::string> fileContents = ReadFile(file_);
+	for(std::string s : fileContents){
+		result += s;
+	}
+
+	return result;
+}
+
 void FileSystem::WriteToFile(std::string file_, std::string content_, WriteType type_){
 	std::fstream filestream;
 
