@@ -27,14 +27,32 @@ bool SkyBoxResource::Load(){
 	glGenTextures(1, &textureID);
 	glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
 
+	int mode = -1;
+	int expectedBytes;
 	for (GLuint i = 0; i < faces.size(); i++) {
 		SDL_Surface* image = IMG_Load(faces[i].c_str());
 		if(image == nullptr){
-			Debug::LogError("Could not load image " + faces[i] + "!");
+			Debug::LogError("Could not load image " + faces[i] + "!", __FILE__, __LINE__);
 			return false;
 		}
 
-		glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB, image->w, image->h, 0, GL_RGB, GL_UNSIGNED_BYTE, image->pixels);
+		//This is the first runthrough of the loop, we want to set the mode
+		if(i == 0){
+			//Use alpha if the image supports it, otherwise don't
+			expectedBytes = image->format->BytesPerPixel;
+			mode = (expectedBytes == 4) ? GL_RGBA : GL_RGB;
+			
+		}else{
+			//On any other run of the loop we just want to compare
+			if(image->format->BytesPerPixel != expectedBytes){
+				Debug::LogError("Skybox images have inconsistent bit depths! Was expecting a bit depth of " +
+					std::to_string(expectedBytes) + " on " + faces[i] + "!", __FILE__, __LINE__
+				);
+				return false;
+			}
+		}
+
+		glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, mode, image->w, image->h, 0, mode, GL_UNSIGNED_BYTE, image->pixels);
 		SDL_FreeSurface(image);
 	}
 
