@@ -27,7 +27,8 @@ bool SkyBoxResource::Load(){
 	glGenTextures(1, &textureID);
 	glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
 
-	int mode = -1;
+	int mode;
+	int precision;
 	int expectedBytes;
 	for (GLuint i = 0; i < faces.size(); i++) {
 		SDL_Surface* image = IMG_Load(faces[i].c_str());
@@ -41,6 +42,7 @@ bool SkyBoxResource::Load(){
 			//Use alpha if the image supports it, otherwise don't
 			expectedBytes = image->format->BytesPerPixel;
 			mode = (expectedBytes == 4) ? GL_RGBA : GL_RGB;
+			precision = (expectedBytes == 4) ? GL_RGBA8 : GL_RGB8;
 			
 		}else{
 			//On any other run of the loop we just want to compare
@@ -52,7 +54,7 @@ bool SkyBoxResource::Load(){
 			}
 		}
 
-		glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, mode, image->w, image->h, 0, mode, GL_UNSIGNED_BYTE, image->pixels);
+		glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, precision, image->w, image->h, 0, mode, GL_UNSIGNED_BYTE, image->pixels);
 		SDL_FreeSurface(image);
 	}
 
