@@ -1,11 +1,12 @@
 #include "ReflectiveMaterial.h"
+
 #include "../../Resource/ResourceManager.h"
 #include "../RenderEngine.h"
 #include "../../Core/SceneManager.h"
 
 using namespace PizzaBox;
 
-ReflectiveMaterial::ReflectiveMaterial(bool isReflective_,float refractionIndex_) : MeshMaterial("ReflectiveShader"), isReflective(isReflective_), refractionIndex(refractionIndex_){
+ReflectiveMaterial::ReflectiveMaterial(bool isReflective_, float refractionIndex_) : MeshMaterial("ReflectiveShader"), isReflective(isReflective_), refractionIndex(refractionIndex_){
 }
 
 ReflectiveMaterial::~ReflectiveMaterial(){

@@ -1,7 +1,5 @@
 #include "SkyBox.h"
 
-#include <SDL_image.h>
-
 #include "../../Resource/ResourceManager.h"
 #include "../../Core/Time.h"
 #include "../../Math/Matrix.h"
@@ -17,13 +15,13 @@ SkyBox::~SkyBox(){
 bool SkyBox::Initialize(){
 	shader = ResourceManager::LoadResource<Shader>(shaderName);
 	if(shader == nullptr){
-		Debug::LogError("Could not load shader!");
+		Debug::LogError("Could not load shader " + shaderName + "!", __FILE__, __LINE__);
 		return false;
 	}
 
 	file = ResourceManager::LoadResource<SkyBoxResource>(fileName);
 	if(file == nullptr){
-		Debug::LogError("Could not load SkyboxResource!");
+		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
 	}
 
@@ -98,14 +96,11 @@ void SkyBox::Destroy(){
 	}
 }
 
-GLuint SkyBox::GetSkyboxTexture() {
-
-
+GLuint SkyBox::GetSkyboxTexture(){
 	return file->TextureID();
-	//return 0;
 }
 
-void SkyBox::Render(Camera* camera) {
+void SkyBox::Render(Camera* camera){
 	glDepthFunc(GL_LEQUAL);
 	shader->Use();
 	   

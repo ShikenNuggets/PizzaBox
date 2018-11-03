@@ -15,13 +15,14 @@ namespace PizzaBox{
 
 		virtual void Render(Camera* camera_) = 0;
 
-		inline void EnableRotation(bool rotates_, float speed_ = 1.0f) {
-			if (rotates_ == false) {
+		inline void EnableRotation(bool rotates_, float speed_ = 1.0f){
+			if(rotates_ == false){
 				rotateSpeed = 0.0f;
-			} else {	//If rotates_ == ture
+			}else{
 				rotateSpeed = speed_;
 			}
 		}
+
 		virtual GLuint GetSkyboxTexture() = 0;
 	protected:
 		std::string shaderName;

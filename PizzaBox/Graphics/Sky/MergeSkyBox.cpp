@@ -1,6 +1,5 @@
 #include "MergeSkyBox.h"
 
-#include <SDL_image.h>
 #include "../../Core/Time.h"
 #include "../../Resource/ResourceManager.h"
 
@@ -15,19 +14,19 @@ MergeSkyBox::~MergeSkyBox(){
 bool MergeSkyBox::Initialize(){
 	shader = ResourceManager::LoadResource<Shader>(shaderName);
 	if(shader == nullptr){
-		Debug::LogError("Could not load shader!");
+		Debug::LogError("Could not load shader " + shaderName + "!", __FILE__, __LINE__);
 		return false;
 	}
 
 	file = ResourceManager::LoadResource<SkyBoxResource>(fileName);
 	if(file == nullptr){
-		Debug::LogError("Could not load first SkyboxResource!");
+		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
 	}
 
 	file2 = ResourceManager::LoadResource<SkyBoxResource>(fileName2);
 	if(file2 == nullptr){
-		Debug::LogError("Could not load second SkyboxResource!");
+		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
 	}
 

@@ -12,7 +12,7 @@ namespace PizzaBox{
 
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
-		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLight_, const std::vector<PointLight*>& pointLight_, const std::vector<SpotLight*>& spotLight) const;
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLight_, const std::vector<PointLight*>& pointLight_, const std::vector<SpotLight*>& spotLight) const override;
 		
 		//---------REFRACTION INDEX---------
 		static constexpr float air = 1.00f;
