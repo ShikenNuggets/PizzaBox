@@ -4,7 +4,7 @@
 
 using namespace PizzaBox;
 
-Scene::Scene() : gameObjectList(std::vector<GameObject*>()), sky(nullptr), createQueue(std::queue<GameObject*>()), destroyQueue(std::queue<GameObject*>()){
+Scene::Scene() : gameObjectList(std::vector<GameObject*>()), sky(nullptr), createQueue(std::queue<GameObject*>()), destroyQueue(std::queue<GameObject*>()), skyQueue(std::queue<Sky*>()){
 }
 
 Scene::~Scene(){
@@ -68,6 +68,21 @@ bool Scene::Update(){
 		gameObjectList.erase(std::remove(gameObjectList.begin(), gameObjectList.end(), go), gameObjectList.end());
 	}
 
+	while(!skyQueue.empty()){
+		//Delete the current sky
+		if(sky != nullptr){
+			sky->Destroy();
+			delete sky;
+			sky = nullptr;
+		}
+
+		sky = skyQueue.front();
+		skyQueue.pop();
+		if(sky->Initialize() == false){
+			return false;
+		}
+	}
+
 	return true;
 }
 
@@ -75,4 +90,13 @@ void Scene::DestroyObject(GameObject* go_){
 	//Must be a valid GameObject pointer
 	_ASSERT(go_ != nullptr);
 	destroyQueue.push(go_);
+}
+
+Sky* Scene::GetSky(){
+	return sky;
+}
+
+void Scene::SetSky(Sky* sky_){
+	_ASSERT(sky_ != nullptr);
+	skyQueue.push(sky_);
 }

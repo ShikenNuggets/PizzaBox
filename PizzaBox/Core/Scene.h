@@ -76,12 +76,16 @@ namespace PizzaBox{
 			return componentsInScene;
 		}
 
+		Sky* GetSky();
+		void SetSky(Sky* sky_);
+
 		std::vector<GameObject*> gameObjectList;
 		Sky* sky;
 
 	private:
 		std::queue<GameObject*> createQueue;
 		std::queue<GameObject*> destroyQueue;
+		std::queue<Sky*> skyQueue;
 	};
 }
 
