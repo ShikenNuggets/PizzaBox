@@ -1,7 +1,5 @@
 #include "SkyBox.h"
 
-#include <SDL_image.h>
-
 #include "../../Resource/ResourceManager.h"
 #include "../../Core/Time.h"
 #include "../../Math/Matrix.h"
@@ -17,13 +15,13 @@ SkyBox::~SkyBox(){
 bool SkyBox::Initialize(){
 	shader = ResourceManager::LoadResource<Shader>(shaderName);
 	if(shader == nullptr){
-		Debug::LogError("Could not load shader!");
+		Debug::LogError("Could not load shader " + shaderName + "!", __FILE__, __LINE__);
 		return false;
 	}
 
 	file = ResourceManager::LoadResource<SkyBoxResource>(fileName);
 	if(file == nullptr){
-		Debug::LogError("Could not load SkyboxResource!");
+		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
 	}
 
@@ -98,7 +96,11 @@ void SkyBox::Destroy(){
 	}
 }
 
-void SkyBox::Render(Camera* camera) {
+GLuint SkyBox::GetSkyboxTexture(){
+	return file->TextureID();
+}
+
+void SkyBox::Render(Camera* camera){
 	glDepthFunc(GL_LEQUAL);
 	shader->Use();
 	   
@@ -111,11 +113,12 @@ void SkyBox::Render(Camera* camera) {
 	shader->BindMatrix4("projectionMatrix", camera->GetProjectionMatrix());
 	shader->BindMatrix4("viewMatrix", viewMatrix);
 	
+	shader->BindCubeMap(GL_TEXTURE0, file->TextureID());
 
-	glBindVertexArray(skyboxVAO); 
-	glBindTexture(GL_TEXTURE_CUBE_MAP, file->TextureID());
+	glBindVertexArray(skyboxVAO);
 	glDrawArrays(GL_TRIANGLES, 0, 36);
 	glBindVertexArray(0);
+	shader->UnbindCubeMap(GL_TEXTURE0);
 
 	glDepthFunc(GL_LESS);
 }

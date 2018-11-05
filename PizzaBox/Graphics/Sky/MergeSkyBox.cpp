@@ -1,6 +1,5 @@
 #include "MergeSkyBox.h"
 
-#include <SDL_image.h>
 #include "../../Core/Time.h"
 #include "../../Resource/ResourceManager.h"
 
@@ -15,19 +14,19 @@ MergeSkyBox::~MergeSkyBox(){
 bool MergeSkyBox::Initialize(){
 	shader = ResourceManager::LoadResource<Shader>(shaderName);
 	if(shader == nullptr){
-		Debug::LogError("Could not load shader!");
+		Debug::LogError("Could not load shader " + shaderName + "!", __FILE__, __LINE__);
 		return false;
 	}
 
 	file = ResourceManager::LoadResource<SkyBoxResource>(fileName);
 	if(file == nullptr){
-		Debug::LogError("Could not load first SkyboxResource!");
+		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
 	}
 
 	file2 = ResourceManager::LoadResource<SkyBoxResource>(fileName2);
 	if(file2 == nullptr){
-		Debug::LogError("Could not load second SkyboxResource!");
+		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
 	}
 
@@ -128,6 +127,9 @@ void MergeSkyBox::Render(Camera* camera){
 	glDrawArrays(GL_TRIANGLES, 0, 36);
 	glBindVertexArray(0);
 
+	shader->UnbindCubeMap(GL_TEXTURE0);
+	shader->UnbindCubeMap(GL_TEXTURE1);
+
 	glDisable(GL_BLEND);
 	glDepthFunc(GL_LESS);
 }
@@ -157,10 +159,12 @@ void MergeSkyBox::BindTexture(){
 		blendFactor = (time - 30) / (40 - 30);
 	} 
 	shader->BindFloat("blendFactor", blendFactor);
-	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_CUBE_MAP, texture1);
+	shader->BindCubeMap(GL_TEXTURE0, texture1);
 	shader->BindInt("skybox1", 0);
-	glActiveTexture(GL_TEXTURE1);
-	glBindTexture(GL_TEXTURE_CUBE_MAP, texture2);
+	shader->BindCubeMap(GL_TEXTURE1, texture2);
 	shader->BindInt("skybox2", 1);
+}
+
+GLuint MergeSkyBox::GetSkyboxTexture(){
+	return file->TextureID();
 }
