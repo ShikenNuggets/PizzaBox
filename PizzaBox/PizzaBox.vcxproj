@@ -170,13 +170,14 @@
     <ClCompile Include="Core\Config.cpp" />
     <ClCompile Include="Core\FileSystem.cpp" />
     <ClCompile Include="Core\GameManager.cpp" />
+    <ClCompile Include="Core\Scene.cpp" />
     <ClCompile Include="Graphics\Lighting\DirectionalLight.cpp" />
     <ClCompile Include="Graphics\Effects\Blur.cpp" />
     <ClCompile Include="Graphics\FBO\BlurFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MainFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MultisampleFBO.cpp" />
     <ClCompile Include="Graphics\Materials\ReflectiveMaterial.cpp" />
-	<ClCompile Include="Graphics\ModelLoader.cpp" />
+    <ClCompile Include="Graphics\ModelLoader.cpp" />
     <ClCompile Include="Input\InputParser.cpp" />
     <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Core\SceneManager.cpp" />
@@ -248,7 +249,7 @@
     <ClInclude Include="Graphics\FBO\MainFBO.h" />
     <ClInclude Include="Graphics\FBO\MultisampleFBO.h" />
     <ClInclude Include="Graphics\Materials\ReflectiveMaterial.h" />
-	<ClInclude Include="Graphics\ModelLoader.h" />
+    <ClInclude Include="Graphics\ModelLoader.h" />
     <ClInclude Include="Input\InputParser.h" />
     <ClInclude Include="Input\InputManager.h" />
     <ClInclude Include="Core\Scene.h" />

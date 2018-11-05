@@ -10,59 +10,13 @@
 namespace PizzaBox{
 	class Scene{
 	public:
-		Scene() : gameObjectList(std::vector<GameObject*>()), sky(nullptr){}
-
-		virtual ~Scene(){
-			//This shouldn't be necessary but in Debug mode we'll do it anyway just to be safe and avoid memory leaks
-			#ifdef _DEBUG
-			bool displayWarning = false;
-			for(GameObject* go : gameObjectList){
-				if(go != nullptr){
-					//If there are undestroyed gameobjects in memory here then we're not unloading objects properly
-					//Unload the objects and then alert the user
-					displayWarning = true;
-					go->Destroy();
-					delete go;
-					go = nullptr;
-				}
-			}
-
-			if(displayWarning){
-				Debug::LogWarning("You might have a memory leak in your scene! Do you cleanup your GameObjects in the Destroy function?", __FILE__, __LINE__);
-			}
-
-			gameObjectList.clear();
-			gameObjectList.shrink_to_fit();
-			#endif //_DEBUG
-		}
+		Scene();
+		virtual ~Scene();
 
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
 
-		void Update(){
-			//Create any objects that are set to be created
-			while(!createQueue.empty()){
-				GameObject* go = createQueue.front();
-				createQueue.pop();
-
-				if(go->Initialize() == false){
-					Debug::LogError("Could not create GameObject!", __FILE__, __LINE__);
-					//GameManager::Stop();
-				}
-
-				gameObjectList.push_back(go);
-			}
-
-			//Destroy any objects that are set to be destroyed
-			while(!destroyQueue.empty()){
-				GameObject* go = destroyQueue.front();
-				destroyQueue.pop();
-
-				go->Destroy();
-				delete go;
-				gameObjectList.erase(std::remove(gameObjectList.begin(), gameObjectList.end(), go), gameObjectList.end());
-			}
-		}
+		void Update();
 
 		template <class T> T* CreateObject(const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
 			static_assert(std::is_base_of<GameObject, T>::value, "T must inherit from GameObject");
@@ -82,9 +36,7 @@ namespace PizzaBox{
 			return t;
 		}
 
-		void DestroyObject(GameObject* go_){
-			destroyQueue.push(go_);
-		}
+		void DestroyObject(GameObject* go_);
 
 		template <class T> T* GetComponentInScene(){
 			T* component = nullptr;
