@@ -208,7 +208,11 @@ void GameManager::RunGameLoop(){
 
 		//Update the current scene
 		//This should be done before any game logic
-		SceneManager::Update();
+		if(SceneManager::Update() == false){
+			//Don't bother doing anything else if something dies here
+			Debug::DisplayFatalErrorMessage("SceneManager Error", "An error has occured while updating the SceneManager!");
+			break;
+		}
 
 		//Update Custom Game Logic
 		ScriptManager::Update(Time::DeltaTime());

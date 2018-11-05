@@ -16,7 +16,7 @@ namespace PizzaBox{
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
 
-		void Update();
+		bool Update();
 
 		template <class T> T* CreateObject(const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
 			static_assert(std::is_base_of<GameObject, T>::value, "T must inherit from GameObject");
