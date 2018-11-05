@@ -175,7 +175,7 @@
     <ClCompile Include="Graphics\FBO\BlurFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MainFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MultisampleFBO.cpp" />
-	<ClCompile Include="Graphics\ModelLoader.cpp" />
+    <ClCompile Include="Graphics\ModelLoader.cpp" />
     <ClCompile Include="Input\InputParser.cpp" />
     <ClCompile Include="Graphics\Materials\WaterMaterial.cpp" />
     <ClCompile Include="Input\InputManager.cpp" />
@@ -218,6 +218,7 @@
     <ClCompile Include="Graphics\Sky\MergeSkyBox.cpp" />
     <ClCompile Include="Object\GameObject.cpp" />
     <ClCompile Include="Object\Transform.cpp" />
+    <ClCompile Include="Graphics\Materials\PerlinMaterial.cpp" />
     <ClCompile Include="Physics\Collider.cpp" />
     <ClCompile Include="Physics\PhysicsEngine.cpp" />
     <ClCompile Include="Physics\Rigidbody.cpp" />
@@ -247,7 +248,7 @@
     <ClInclude Include="Graphics\FBO\BlurFBO.h" />
     <ClInclude Include="Graphics\FBO\MainFBO.h" />
     <ClInclude Include="Graphics\FBO\MultisampleFBO.h" />
-	<ClInclude Include="Graphics\ModelLoader.h" />
+    <ClInclude Include="Graphics\ModelLoader.h" />
     <ClInclude Include="Input\InputParser.h" />
     <ClInclude Include="Graphics\Materials\WaterMaterial.h" />
     <ClInclude Include="Input\InputManager.h" />
@@ -294,6 +295,7 @@
     <ClInclude Include="Object\Component.h" />
     <ClInclude Include="Object\GameObject.h" />
     <ClInclude Include="Object\Transform.h" />
+    <ClInclude Include="Graphics\Materials\PerlinMaterial.h" />
     <ClInclude Include="Physics\AABB.h" />
     <ClInclude Include="Physics\Collider.h" />
     <ClInclude Include="Physics\PhysicsEngine.h" />
