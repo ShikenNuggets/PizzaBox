@@ -4,8 +4,8 @@
 
 using namespace PizzaBox;
 
-Camera::Camera() : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
-	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(perspective), renderMode(RenderMode::Perspective), viewportRect(ViewportRect::fullScreen){
+Camera::Camera(const ViewportRect& vr_, RenderMode mode_) : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
+	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(perspective), renderMode(mode_), viewportRect(vr_){
 	Reset();
 }
 
