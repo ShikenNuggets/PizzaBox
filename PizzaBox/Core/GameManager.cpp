@@ -2,6 +2,7 @@
 
 #include "Time.h"
 #include "Config.h"
+#include "../Tools/Random.h"
 
 using namespace PizzaBox;
 
@@ -129,6 +130,9 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not be initialized!");
 		return false;
 	}
+	
+	//Seed our random number generation
+	Random::SetSeed();
 
 	//Initialize the GameInterface
 	if(gameInterface->Initialize() == false){

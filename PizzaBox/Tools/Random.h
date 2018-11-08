@@ -3,6 +3,7 @@
 namespace PizzaBox {
 	class Random {
 	public:
+		static void SetSeed();
 		static int Range(const int min, const int max);
 		static float Range(const float min, const float max);
 	};
