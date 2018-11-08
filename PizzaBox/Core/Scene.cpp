@@ -59,7 +59,7 @@ bool Scene::Update(){
 
 	//Destroy any objects that are set to be destroyed
 	while(!destroyQueue.empty()){
-		_ASSERT(createQueue.front() != nullptr);
+		_ASSERT(destroyQueue.front() != nullptr);
 		GameObject* go = destroyQueue.front();
 		destroyQueue.pop();
 
