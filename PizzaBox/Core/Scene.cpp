@@ -83,6 +83,12 @@ bool Scene::Update(){
 		}
 	}
 
+	for(GameObject* go : gameObjectList){
+		if(go->Update() == false){
+			return false;
+		}
+	}
+
 	return true;
 }
 
