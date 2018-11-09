@@ -24,12 +24,22 @@ void GameManager::Run(GameInterface* gameInterface_){
 	//GameInterface must be a valid pointer
 	_ASSERT(gameInterface_ != nullptr);
 
-	instance = new GameManager();
-	//If initialization is successful, run the game loop
-	if(instance->Initialize(gameInterface_) == true){
-		instance->RunGameLoop();
-	}else{
-		std::cout << std::endl << "Error: GameManager could not be initialized!" << std::endl;
+	try{
+		instance = new GameManager();
+		//If initialization is successful, run the game loop
+		if(instance->Initialize(gameInterface_) == true){
+			instance->RunGameLoop();
+		} else{
+			std::cout << std::endl << "Error: GameManager could not be initialized!" << std::endl;
+		}
+	}catch(std::exception& e){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", e.what());
+	}catch(std::string& e){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", e);
+	}catch(int e){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", "Exception Code: " + std::to_string(e));
+	}catch(...){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", "Unknown exception type!");
 	}
 
 	//Cleanup the GameManager
