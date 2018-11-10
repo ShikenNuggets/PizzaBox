@@ -65,12 +65,14 @@ void UIManager::Update() {
 					continue;
 				}
 
-				if(mX > e->rect.x && mX < e->rect.x + e->rect.w && mY > e->rect.y && mY < e->rect.y + e->rect.h){
-					Debug::Log("Click");
-					e->OnClick();
-				}
-			}
-		}
+				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
+					if (mY < e->rect.y && mY > e->rect.y - e->rect.h) {
+						//Debug::Log("Click");
+						e->OnClick();
+					} //end of y check
+				}// end of x check
+			}// end of for(set->elements)
+		}// end of for(activeSets)
 	}
 
 	if(PizzaBox::InputManager::GetMouseUp(SDL_BUTTON_LEFT)){
@@ -81,12 +83,14 @@ void UIManager::Update() {
 					continue;
 				}
 
-				if(mX > e->rect.x && mX < e->rect.x + e->rect.w && mY > e->rect.y && mY < e->rect.y + e->rect.h){
-					Debug::Log("Release");
-					e->OnRelease();
-				}
-			}
-		}
+				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
+					if (mY < e->rect.y && mY > e->rect.y - e->rect.h) { 
+						Debug::Log("Release");
+						e->OnRelease();
+					}//end of y check
+				}// end of x check
+			}// end of for(set->elements)
+		}// end of for(activeSets)
 	}
 }
 void UIManager::EnableSet(std::string name_){

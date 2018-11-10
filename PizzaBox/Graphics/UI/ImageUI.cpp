@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-ImageUI::ImageUI(std::string name_, std::string textureName_, const Rect& rect_) : UIElement(name_, rect_), textureResource(textureName_){
+ImageUI::ImageUI(std::string name_,  std::string textureName_, const Rect& rect_, Script* obj, void(Script::*function)()) : UIElement(name_, rect_, obj, function), textureResource(textureName_){
 }
 
 ImageUI::~ImageUI(){

@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-TextUI::TextUI(std::string name_, const Rect& rect_, std::string text_, std::string fontName_, Color color_) : UIElement(name_, rect_), text(text_), fontName(fontName_), font(nullptr), color(color_){
+TextUI::TextUI(std::string name_, const Rect& rect_, std::string text_, std::string fontName_, Color color_, Script* obj, void(Script::*function)()) : UIElement(name_, rect_, obj, function), text(text_), fontName(fontName_), font(nullptr), color(color_){
 }
 
 TextUI::~TextUI(){
@@ -66,7 +66,7 @@ void TextUI::Render(){
 	textShader->BindColor("textColor", color);
 
 	//This really isn't the best solution but it works for now
-	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, 1.0f, 0.0f, 1.0f));
+	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, 0.6f, 0.0f, 0.8f));
 
 	glBindVertexArray(VAO);
 
@@ -74,7 +74,7 @@ void TextUI::Render(){
 	for(char c : text){
 		FontCharacter ch = font->Characters().at(c);
 
-		GLfloat xpos = x + ch.offset.x * width;
+		GLfloat xpos = x - ch.offset.x * width;
 		GLfloat ypos = y - (ch.size.y - ch.offset.y) * height;
 
 		GLfloat w = ch.size.x * width;
@@ -82,14 +82,14 @@ void TextUI::Render(){
 		// Update VBO for each character
 		GLfloat vertices[6][4] = {
 			{ xpos,     ypos + h,   0.0, 0.0 },
-			{ xpos,     ypos,       0.0, 1.0 },
+			{ xpos,     ypos,		0.0, 1.0 },
 			{ xpos + w, ypos,       1.0, 1.0 },
 
 			{ xpos,     ypos + h,   0.0, 0.0 },
 			{ xpos + w, ypos,       1.0, 1.0 },
 			{ xpos + w, ypos + h,   1.0, 0.0 }
 		};
-
+		
 		//Don't bind the texture if it's a space, for some reason doing so causes OpenGL warnings
 		if(c != 32){
 			//Render glyph texture over quad
@@ -107,8 +107,10 @@ void TextUI::Render(){
 		// Now advance cursors for next glyph (note that advance is number of 1/64 pixels)
 		x += (ch.next >> 6) * width; // Bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th pixels by 64 to get amount of pixels))
 		
-		textShader->BindTexture(GL_TEXTURE0, 0);
+		textShader->BindTexture(GL_TEXTURE1, 0);
 	}
 	glBindVertexArray(0);
+
 	glBindTexture(GL_TEXTURE_2D, 0);
+
 }
