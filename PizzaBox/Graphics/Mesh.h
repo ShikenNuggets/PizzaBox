@@ -5,22 +5,21 @@
 
 #include <glew.h>
 
-#include "../Math/Vector.h"
+#include "MeshReductionAlgorithm/Vertex.h"
 
 namespace PizzaBox{
 	class Mesh{
 	public:
-		Mesh(std::vector<Vector3>& vertList_, std::vector<Vector3>& norm_, std::vector<Vector2>& uvcoords_);
+		Mesh(std::vector<Vertex>& vertList_, std::vector<unsigned int>& indices);
 		~Mesh();
 
-		std::vector<Vector3> vertexList;
-		std::vector<Vector3> normals;
-		std::vector<Vector2> uvCoords;
-		std::vector<GLuint> indices;
+		std::vector<Vertex> vertexList; 
+		std::vector<unsigned int> indices;
 
 		void Render() const;
 	private:
-		GLuint VAO, VBO; //VAO: Vertex Array Object / VBO: Vertex Buffer Object
+		GLuint VAO, VBO, EBO; //VAO: Vertex Array Object / VBO: Vertex Buffer Object
+
 		void GenerateBuffers();
 	};
 }

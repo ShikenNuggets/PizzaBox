@@ -175,6 +175,8 @@
     <ClCompile Include="Graphics\FBO\BlurFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MainFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MultisampleFBO.cpp" />
+    <ClCompile Include="Graphics\MeshReductionAlgorithm\MeshPlane.cpp" />
+    <ClCompile Include="Graphics\MeshReductionAlgorithm\Vertex.cpp" />
     <ClCompile Include="Graphics\ModelLoader.cpp" />
     <ClCompile Include="Input\InputParser.cpp" />
     <ClCompile Include="Input\InputManager.cpp" />
@@ -215,6 +217,7 @@
     <ClCompile Include="Math\Vector3.cpp" />
     <ClCompile Include="Math\Vector4.cpp" />
     <ClCompile Include="Graphics\Sky\MergeSkyBox.cpp" />
+    <ClCompile Include="Graphics\MeshReductionAlgorithm\MeshReduction.cpp" />
     <ClCompile Include="Object\GameObject.cpp" />
     <ClCompile Include="Object\Transform.cpp" />
     <ClCompile Include="Physics\Collider.cpp" />
@@ -230,6 +233,7 @@
     <ClCompile Include="Tools\Debug.cpp" />
     <ClCompile Include="Tools\Profiler.cpp" />
     <ClCompile Include="Tools\Random.cpp" />
+    <ClCompile Include="Graphics\MeshReductionAlgorithm\Triangle.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -246,6 +250,7 @@
     <ClInclude Include="Graphics\FBO\BlurFBO.h" />
     <ClInclude Include="Graphics\FBO\MainFBO.h" />
     <ClInclude Include="Graphics\FBO\MultisampleFBO.h" />
+    <ClInclude Include="Graphics\MeshReductionAlgorithm\MeshPlane.h" />
     <ClInclude Include="Graphics\ModelLoader.h" />
     <ClInclude Include="Input\InputParser.h" />
     <ClInclude Include="Input\InputManager.h" />
@@ -272,7 +277,7 @@
     <ClInclude Include="Graphics\Text\FontCharacter.h" />
     <ClInclude Include="Graphics\Text\FontEngine.h" />
     <ClInclude Include="Graphics\Text\TextRender.h" />
-    <ClInclude Include="Graphics\Vertex.h" />
+    <ClInclude Include="Graphics\MeshReductionAlgorithm\Vertex.h" />
     <ClInclude Include="Graphics\ViewportRect.h" />
     <ClInclude Include="Input\Axis.h" />
     <ClInclude Include="Input\Button.h" />
@@ -289,6 +294,7 @@
     <ClInclude Include="Math\Math.h" />
     <ClInclude Include="Math\Vector.h" />
     <ClInclude Include="Graphics\Sky\MergeSkyBox.h" />
+    <ClInclude Include="Graphics\MeshReductionAlgorithm\MeshReduction.h" />
     <ClInclude Include="Object\Component.h" />
     <ClInclude Include="Object\GameObject.h" />
     <ClInclude Include="Object\Transform.h" />
@@ -308,6 +314,7 @@
     <ClInclude Include="Tools\Debug.h" />
     <ClInclude Include="Tools\Profiler.h" />
     <ClInclude Include="Tools\Random.h" />
+    <ClInclude Include="Graphics\MeshReductionAlgorithm\Triangle.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
