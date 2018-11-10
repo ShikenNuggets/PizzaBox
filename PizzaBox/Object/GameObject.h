@@ -38,6 +38,9 @@ namespace PizzaBox{
 		void SetScale(float x_, float y_, float z_);
 		void SetScale(float s_);
 
+		void SetTag(std::string tag_);
+		bool HasTag(std::string tag_);
+
 		template <class T> T* GetComponent(){
 			T* comp = nullptr;
 
@@ -163,6 +166,7 @@ namespace PizzaBox{
 		std::vector<GameObject*> children;
 		std::vector<Component*> components;
 		bool hasInitialized;
+		std::vector<std::string> tags;
 	};
 }
 
