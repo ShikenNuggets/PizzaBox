@@ -7,6 +7,7 @@
 
 namespace PizzaBox{
 	class Uniform{
+	public:
 		Uniform(Shader* shader_, std::string name_);
 
 		GLuint id;
