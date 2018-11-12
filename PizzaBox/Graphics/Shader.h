@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../Resource/Resource.h"
+#include "LowLevel/Uniform.h"
 
 //Forward Declaration
 typedef unsigned int GLuint;
@@ -18,42 +19,10 @@ namespace PizzaBox{
 	class DirectionalLight;
 	class PointLight;
 	class SpotLight;
-
-	struct DirUniform{
-		GLuint intensity;
-		GLuint lightColor;
-		GLuint direction;
-		GLuint ambient;
-		GLuint diffuse;
-		GLuint specular;
-	};
-
-	struct PointUniform{
-		GLuint intensity;
-		GLuint lightColor;
-		GLuint position;
-		GLuint ambient;
-		GLuint diffuse;
-		GLuint specular;
-		GLuint constant;
-		GLuint linear;
-		GLuint quadratic;
-	};
-
-	struct SpotUniform{
-		GLuint intensity;
-		GLuint lightColor;
-		GLuint position;
-		GLuint direction;
-		GLuint cutOff;
-		GLuint outerCutOff;
-		GLuint ambient;
-		GLuint diffuse;
-		GLuint specular;
-		GLuint constant;
-		GLuint linear;
-		GLuint quadratic;
-	};
+	//class Uniform;
+	struct DirUniform;
+	struct PointUniform;
+	struct SpotUniform;
 
 	class Shader : public Resource{
 	public:
@@ -116,6 +85,48 @@ namespace PizzaBox{
 		Shader(Shader&&) = delete;
 		Shader& operator = (const Shader&) = delete;
 		Shader& operator = (Shader&&) = delete;
+	};
+
+	struct DirUniform{
+		DirUniform(Shader* shader_, unsigned int i_);
+
+		Uniform intensity;
+		Uniform lightColor;
+		Uniform direction;
+		Uniform ambient;
+		Uniform diffuse;
+		Uniform specular;
+	};
+
+	struct PointUniform{
+		PointUniform(Shader* shader_, unsigned int i_);
+
+		Uniform intensity;
+		Uniform lightColor;
+		Uniform position;
+		Uniform ambient;
+		Uniform diffuse;
+		Uniform specular;
+		Uniform constant;
+		Uniform linear;
+		Uniform quadratic;
+	};
+
+	struct SpotUniform{
+		SpotUniform(Shader* shader_, unsigned int i_);
+
+		Uniform intensity;
+		Uniform lightColor;
+		Uniform position;
+		Uniform direction;
+		Uniform cutOff;
+		Uniform outerCutOff;
+		Uniform ambient;
+		Uniform diffuse;
+		Uniform specular;
+		Uniform constant;
+		Uniform linear;
+		Uniform quadratic;
 	};
 }
 

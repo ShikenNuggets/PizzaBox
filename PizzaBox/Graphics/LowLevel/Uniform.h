@@ -1,11 +1,14 @@
 #ifndef UNIFORM_H
 #define UNIFORM_H
 
+#include <string>
+
 #include <glew.h>
 
-#include "../Shader.h"
-
 namespace PizzaBox{
+	//Forward declaration
+	class Shader;
+
 	class Uniform{
 	public:
 		Uniform(Shader* shader_, std::string name_);
