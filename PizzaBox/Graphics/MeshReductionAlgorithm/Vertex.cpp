@@ -4,7 +4,7 @@ using namespace PizzaBox;
 
 
 Vertex::Vertex(unsigned int id_, Vector3 position_, Vector3 normal_, Vector2 uvCoords_) : id(id_), position(position_),  normal(normal_), uvCoords(uvCoords_) {
-	Q = Matrix4();
+	Q = Matrix4(0.0f);
 	error = 0.0f;
 }
 

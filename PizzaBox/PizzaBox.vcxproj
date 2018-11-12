@@ -233,7 +233,6 @@
     <ClCompile Include="Tools\Debug.cpp" />
     <ClCompile Include="Tools\Profiler.cpp" />
     <ClCompile Include="Tools\Random.cpp" />
-    <ClCompile Include="Graphics\MeshReductionAlgorithm\Triangle.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -314,7 +313,6 @@
     <ClInclude Include="Tools\Debug.h" />
     <ClInclude Include="Tools\Profiler.h" />
     <ClInclude Include="Tools\Random.h" />
-    <ClInclude Include="Graphics\MeshReductionAlgorithm\Triangle.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

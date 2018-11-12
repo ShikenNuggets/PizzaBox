@@ -1,8 +1,9 @@
-
 #include "MeshPlane.h"
 
 using namespace PizzaBox;
- 
+
+std::vector<unsigned int> MeshPlane::ids;
+
 MeshPlane::MeshPlane() {
 
 }
@@ -30,9 +31,12 @@ MeshPlane MeshPlane::ConstructFromPointNormal(const Vector3 &Pt, const Vector3 &
 	return Result;
 }
 
-MeshPlane MeshPlane::ConstructFromPoints(const Vector3 &V0, const Vector3 &V1, const Vector3 &V2) {
-	Vector3 Normal = Vector3::Cross(V1 - V0, V2 - V0).Normalized();
-	return ConstructFromPointNormal(V0, Normal);
+MeshPlane MeshPlane::ConstructFromPoints(const Vertex &V0, const Vertex &V1, const Vertex &V2) {
+	Vector3 Normal = Vector3::Cross(V1.position - V0.position, V2.position - V0.position).Normalized();
+	ids.push_back(V0.id);
+	ids.push_back(V1.id);
+	ids.push_back(V2.id);
+	return ConstructFromPointNormal(V0.position, Normal);
 }
 
 Matrix4 MeshPlane::ToMatrix() {

@@ -75,8 +75,7 @@ using namespace PizzaBox;
 		- For each edge with a single incident face, assign large weight & add into endpoints
 */
 float MeshReduction::thresHold = 0;
-std::vector<std::pair<Vertex, Vertex>> MeshReduction::validPairs;
-std::vector<VPlane> MeshReduction::vPlanes;
+std::vector<std::pair<Vertex, Vertex>> MeshReduction::validPairs; 
 /*
 	compute the initial Q matrices from which the error metric 1 is constructed.
 
@@ -143,7 +142,7 @@ void MeshReduction::ReduceMeshVertices(Mesh* mesh) {
 		for (MeshPlane plane : planes) {
 			v.Q = v.Q + plane.ToMatrix();
 		}
-		//  v^T * v.Q * v
+		//  (v^T * v.Q * v) or defined as below
 		//v^T * Q * v = q11x^2 + 2q12xy + 2q13xz + 2q14x   + q22y^2 + 2q23yz + 2q24 + q33z^2 + 2q34z + q44
 		v.calculateError();
 		
@@ -166,19 +165,15 @@ void MeshReduction::ReduceMeshVertices(Mesh* mesh) {
 void MeshReduction::Setup(std::vector<Vertex> vertices, std::vector<unsigned int> indices) {
 	// Create the array of planes in the mesh, sets the id of the vertices in the plane
 	for (int i = 0; i < indices.size(); i += 3) { 
-		vPlanes.push_back(VPlane(
-			MeshPlane::ConstructFromPoints(vertices[indices[i]].position, vertices[indices[i + 1]].position, vertices[indices[i + 2]].position),
-			vertices[indices[i]].id,
-			vertices[indices[i+1]].id,
-			vertices[indices[i+2]].id));
+		planes.push_back(MeshPlane::ConstructFromPoints(vertices[indices[i]], vertices[indices[i + 1]], vertices[indices[i + 2]]));
 	}
 }
 
 std::vector<MeshPlane> MeshReduction::GetPlaneFromList(unsigned int id_) {
 	std::vector<MeshPlane> temp;
-	for (VPlane plane_ : vPlanes) {
+	for (MeshPlane plane_ : planes) {
 		if (plane_.ids[0] == id_ || plane_.ids[1] == id_ || plane_.ids[3] == id_) {
-			temp.push_back(plane_.plane);
+			temp.push_back(plane_);
 		}
 	} 
 	return temp;
@@ -187,7 +182,7 @@ std::vector<MeshPlane> MeshReduction::GetPlaneFromList(unsigned int id_) {
 bool MeshReduction::IsAnEdge(Vertex v1, Vertex v2) {
 	bool results = false;
 
-	for (VPlane plane_ : vPlanes) {
+	for (MeshPlane plane_ : planes) {
 		// 0 - 1
 		if (plane_.ids[0] == v1.id && plane_.ids[1] == v2.id) {
 			return true;
@@ -238,9 +233,5 @@ void MeshReduction::CollapseEdges() {
 		//			//------------------------------------------------------------------------
 		//		}
 		//	} 
-		//}
-	
-	
-
-
+		//} 
 }
