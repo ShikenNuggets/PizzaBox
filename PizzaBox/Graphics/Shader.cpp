@@ -135,6 +135,7 @@ void Shader::Unbind(){
 }
 
 GLuint Shader::GetUniformID(std::string uniformName_) const{
+	_ASSERT(glGetUniformLocation(Program(), uniformName_.c_str()) != -1);
 	return glGetUniformLocation(Program(), uniformName_.c_str());
 }
 
