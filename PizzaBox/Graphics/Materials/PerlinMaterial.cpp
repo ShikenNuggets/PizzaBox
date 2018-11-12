@@ -34,7 +34,7 @@ int Noise3DTexSize = 128;
 GLubyte* Noise3DTexPtr;
 
 
-PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_,float speedMult_,float offsetMult_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_),speedMult(speedMult_),offsetMult(offsetMult_){
+PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_,float speedMult_,float offsetMult_,bool textureIsMoving_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_),speedMult(speedMult_),offsetMult(offsetMult_), textureIsMoving(textureIsMoving_){
 	_ASSERT(!diffuseMapName.empty());
 
 
@@ -164,6 +164,7 @@ void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const 
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 	shader->BindTexture(GL_TEXTURE2, normalMap->TextureID());
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
+	shader->BindInt("textureIsMoving", textureIsMoving);
 }
 
 void PerlinMaterial::Update() {
