@@ -13,6 +13,8 @@ uniform mat4 viewMatrix;
 uniform mat4 modelMatrix;
 uniform mat3 normalMatrix; 
 uniform sampler3D noiseTexture;
+uniform float offsetMult;
+uniform float speedMult;
 uniform float time;
 
 void main(){
@@ -24,8 +26,8 @@ void main(){
 	
 	vertPos = vec3((modelMatrix * vVertex));
 	
-	vec3 noiseVec = normalize(vec3(texture(noiseTexture,vNormal.xyz + time / 100.0)));
-	vec3 offset = vNormal.xyz * dot(vertNormal,normalize(noiseVec)) *2.0 ;
+	vec3 noiseVec = normalize(vec3(texture(noiseTexture,vNormal.xyz + time / speedMult)));
+	vec3 offset = vNormal.xyz * dot(vertNormal,normalize(noiseVec)) /offsetMult ;
 	
 	gl_Position =  projectionMatrix * modelViewMatrix * (vVertex + (vec4(offset,1.0)));
 }

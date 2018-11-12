@@ -19,7 +19,7 @@ using namespace PizzaBox;
 #define at2(rx, ry) ( rx * q[0] + ry * q[1] )
 #define at3(rx, ry, rz) ( rx * q[0] + ry * q[1] + rz * q[2] )
 
-static void InitNoise();
+//static void InitNoise();
 
 static int p[MAXB + MAXB + 2];
 static double g3[MAXB + MAXB + 2][3];
@@ -34,7 +34,7 @@ int Noise3DTexSize = 128;
 GLubyte* Noise3DTexPtr;
 
 
-PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_){
+PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_,float speedMult_,float offsetMult_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_),speedMult(speedMult_),offsetMult(offsetMult_){
 	_ASSERT(!diffuseMapName.empty());
 	if (specMap_.empty()) {
 		specularMapName = diffuseMapName;
@@ -116,6 +116,8 @@ void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const 
 	shader->BindMatrix4("modelMatrix", model_);
 	shader->BindMatrix3("normalMatrix", Matrix3(model_));
 	shader->BindFloat("time", time);
+	shader->BindFloat("speedMult", speedMult);
+	shader->BindFloat("offsetMult", offsetMult);
 	//Light
 	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);						//Base Lighting on all Object so they appear 
 		//Handles Point lighting
