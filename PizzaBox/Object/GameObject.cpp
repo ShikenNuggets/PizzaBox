@@ -164,7 +164,17 @@ void GameObject::SetTag(std::string tag_) {
 	tags.push_back(tag_);
 }
 
+void GameObject::RemoveTag(std::string tag_) {
+	if (std::find(tags.begin(), tags.end(), tag_) != tags.end()) {
+		tags.erase(std::remove(tags.begin(), tags.end(), tag_), tags.end());
+	} else {
+		Debug::LogWarning("Could not find tag: " + tag_ + ", check the spelling?");
+	}
+}
+
 bool GameObject::HasTag(std::string tag_) {
+	if (tags.empty())
+		return false;
 	if (std::find(tags.begin(), tags.end(), tag_) != tags.end()) {
 		//	Tag found
 		return true;

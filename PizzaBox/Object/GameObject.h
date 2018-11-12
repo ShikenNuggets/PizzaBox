@@ -39,6 +39,7 @@ namespace PizzaBox{
 		void SetScale(float s_);
 
 		void SetTag(std::string tag_);
+		void RemoveTag(std::string tag_);
 		bool HasTag(std::string tag_);
 
 		template <class T> T* GetComponent(){

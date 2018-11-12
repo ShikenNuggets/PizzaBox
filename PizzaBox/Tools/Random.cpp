@@ -2,7 +2,7 @@
 
 #include <cstdlib>
 #include <chrono>
-#include <vector>
+//#include <vector>
 
 using namespace PizzaBox;
 
@@ -24,7 +24,11 @@ float Random::Range(const float min, const float max){
 
 Color Random::RandomColor() { 
 		// All value randomized
-	return Color(Range(0.0f, 255.0f), Range(0.0f, 255.0f), Range(0.0f, 255.0f));
+	float r, b, g;
+	r = Range(0.0f, 1.0f);
+	b = Range(0.0f, 1.0f);
+	g = Range(0.0f, 1.0f);
+	return Color(r, b, g);
 		// Random based on already available statics 
 	/*std::vector<Color> colors;
 	colors.push_back(Color::Black);		colors.push_back(Color::Blue);	colors.push_back(Color::Brown);		colors.push_back(Color::DarkGray);
