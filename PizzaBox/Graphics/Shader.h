@@ -15,6 +15,45 @@ namespace PizzaBox{
 	struct Color;
 	class Matrix3;
 	class Matrix4;
+	class DirectionalLight;
+	class PointLight;
+	class SpotLight;
+
+	struct DirUniform{
+		GLuint intensity;
+		GLuint lightColor;
+		GLuint direction;
+		GLuint ambient;
+		GLuint diffuse;
+		GLuint specular;
+	};
+
+	struct PointUniform{
+		GLuint intensity;
+		GLuint lightColor;
+		GLuint position;
+		GLuint ambient;
+		GLuint diffuse;
+		GLuint specular;
+		GLuint constant;
+		GLuint linear;
+		GLuint quadratic;
+	};
+
+	struct SpotUniform{
+		GLuint intensity;
+		GLuint lightColor;
+		GLuint position;
+		GLuint direction;
+		GLuint cutOff;
+		GLuint outerCutOff;
+		GLuint ambient;
+		GLuint diffuse;
+		GLuint specular;
+		GLuint constant;
+		GLuint linear;
+		GLuint quadratic;
+	};
 
 	class Shader : public Resource{
 	public:
@@ -55,11 +94,23 @@ namespace PizzaBox{
 		void UnbindTexture(int textureNumber_);
 		void UnbindCubeMap(int textureNumber_);
 
+		void BindDirectionalLight(unsigned int id_, const DirectionalLight* light_);
+		void BindPointLight(unsigned int id_, const PointLight* light_);
+		void BindSpotLight(unsigned int id_, const SpotLight* light_);
+
 		static std::string GetShaderLog(GLuint shader_);
 
 	private:
 		std::string fragmentFileName;
 		GLuint shader;
+
+		std::vector<DirUniform> dirUniforms;
+		std::vector<PointUniform> pointUniforms;
+		std::vector<SpotUniform> spotUniforms;
+
+		void GetDirUniforms(unsigned int amount_);
+		void GetPointUniforms(unsigned int amount_);
+		void GetSpotUniforms(unsigned int amount_);
 
 		Shader(const Shader&) = delete;
 		Shader(Shader&&) = delete;
