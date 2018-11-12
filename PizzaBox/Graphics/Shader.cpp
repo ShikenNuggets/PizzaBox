@@ -302,19 +302,19 @@ void Shader::BindSpotLight(unsigned int id_, const SpotLight* light_){
 }
 
 void Shader::GetDirUniforms(unsigned int amount_){
-	for(unsigned int i = dirUniforms.size(); i <= amount_; i++){
+	for(unsigned int i = static_cast<unsigned int>(dirUniforms.size()); i <= amount_; i++){
 		dirUniforms.push_back(DirUniform(this, i));
 	}
 }
 
 void Shader::GetPointUniforms(unsigned int amount_){
-	for(unsigned int i = pointUniforms.size(); i <= amount_; i++){
+	for(unsigned int i = static_cast<unsigned int>(pointUniforms.size()); i <= amount_; i++){
 		pointUniforms.push_back(PointUniform(this, i));
 	}
 }
 
 void Shader::GetSpotUniforms(unsigned int amount_){
-	for(unsigned int i = spotUniforms.size(); i <= amount_; i++){
+	for(unsigned int i = static_cast<unsigned int>(spotUniforms.size()); i <= amount_; i++){
 		spotUniforms.push_back(SpotUniform(this, i));
 	}
 }

@@ -20,7 +20,7 @@ void VAO::Unbind(){
 	glBindVertexArray(0);
 }
 
-void VAO::SetupVertexAttribute(unsigned int id_, unsigned int num_, unsigned int offset_){
-	glVertexAttribPointer(id_, num_, GL_FLOAT, GL_FALSE, sizeof(Vertex), (GLvoid*)offset_);
+void VAO::SetupVertexAttribute(unsigned int id_, unsigned int num_, const GLvoid* offset_){
+	glVertexAttribPointer(id_, num_, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset_);
 	glEnableVertexAttribArray(id_);
 }
