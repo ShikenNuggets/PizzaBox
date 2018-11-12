@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <algorithm>
+#include <set>
 
 #include "Transform.h"
 #include "Component.h"
@@ -167,7 +168,7 @@ namespace PizzaBox{
 		std::vector<GameObject*> children;
 		std::vector<Component*> components;
 		bool hasInitialized;
-		std::vector<std::string> tags;
+		std::set<std::string> tags;
 	};
 }
 

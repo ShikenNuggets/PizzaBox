@@ -6,7 +6,7 @@
 using namespace PizzaBox;
 
 GameObject::GameObject() :	transform(new Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))),
-							components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::vector<std::string>()), hasInitialized(false){
+							components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false){
 }
 
 GameObject::~GameObject(){
@@ -160,24 +160,21 @@ void GameObject::SetScale(float s_){
 	SetScale(Vector3(s_, s_, s_));
 }
 
-void GameObject::SetTag(std::string tag_) {
-	tags.push_back(tag_);
+void GameObject::SetTag(std::string tag_){
+	tags.insert(tag_);
 }
 
-void GameObject::RemoveTag(std::string tag_) {
-	if (std::find(tags.begin(), tags.end(), tag_) != tags.end()) {
-		tags.erase(std::remove(tags.begin(), tags.end(), tag_), tags.end());
-	} else {
-		Debug::LogWarning("Could not find tag: " + tag_ + ", check the spelling?");
+void GameObject::RemoveTag(std::string tag_){
+	#ifdef _DEBUG
+	if(tags.find(tag_) == tags.end()){
+		Debug::LogWarning("Could not find tag: " + tag_ + "!", __FILE__, __LINE__);
+		return;
 	}
+	#endif //_DEBUG
+
+	tags.erase(tag_);
 }
 
-bool GameObject::HasTag(std::string tag_) {
-	if (tags.empty())
-		return false;
-	if (std::find(tags.begin(), tags.end(), tag_) != tags.end()) {
-		//	Tag found
-		return true;
-	}
-	return false;
+bool GameObject::HasTag(std::string tag_){
+	return (tags.find(tag_) != tags.end());
 }
