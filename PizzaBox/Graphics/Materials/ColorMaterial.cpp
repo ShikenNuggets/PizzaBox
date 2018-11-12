@@ -21,6 +21,18 @@ bool ColorMaterial::Initialize(){
 		return false;
 	}
 
+	projectionMatrixID = shader->GetUniformID("projectionMatrix");
+	viewMatrixID = shader->GetUniformID("viewMatrix");
+	modelMatrixID = shader->GetUniformID("modelMatrix");
+	normalMatrixID = shader->GetUniformID("normalMatrix");
+	viewPosID = shader->GetUniformID("viewPos");
+	baseAmbientID = shader->GetUniformID("BaseAmbient");
+	dirLightCountID = shader->GetUniformID("NumDirLight");
+	pointLightCountID = shader->GetUniformID("NumPntLight");
+	spotLightCountID = shader->GetUniformID("NumSPLight");
+	materialShininessID = shader->GetUniformID("material.shininess");
+	materialColorID = shader->GetUniformID("material.color");
+	
 	return true;
 }
 
@@ -31,41 +43,36 @@ void ColorMaterial::Destroy(){
 	}
 }
 
-void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PntLight, const std::vector <SpotLight*>& StLight) const{
+void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector <SpotLight*>& spotLights_) const{
 	shader->Use();
 
-	shader->BindMatrix4("projectionMatrix", camera_->GetProjectionMatrix());
-	shader->BindMatrix4("viewMatrix", camera_->GetViewMatrix());
-	shader->BindMatrix4("modelMatrix", model_);
-	shader->BindMatrix3("normalMatrix", Matrix3(model_));
+	shader->BindMatrix4(projectionMatrixID, camera_->GetProjectionMatrix());
+	shader->BindMatrix4(viewMatrixID, camera_->GetViewMatrix());
+	shader->BindMatrix4(modelMatrixID, model_);
+	shader->BindMatrix3(normalMatrixID, model_.ToMatrix3());
+	shader->BindVector3(viewPosID, camera_->GetGameObject()->GlobalPosition());
 
-	//Light
-	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);						//Base Lighting on all Object so they appear 
-		//Handles Point lighting
-	int PntLightCounter = 0;
-	for (PointLight* light : PntLight) {
-		light->HandleLight(shader, PntLightCounter);
-		PntLightCounter++;
+	shader->BindColor(baseAmbientID, RenderEngine::baseAmbient);
+
+	//Directional Lights
+	shader->BindInt(dirLightCountID, dirLights_.size());
+	for(unsigned int i = 0; i < dirLights_.size(); i++){
+		shader->BindDirectionalLight(i, dirLights_[i]);
 	}
-	shader->BindInt("NumPntLight",PntLightCounter);
-		//Handles Directional lighting
-	int DirLightCounter = 0;
-	for (DirectionalLight* light : DirLight) {
-		light->HandleLight(shader, DirLightCounter);
-		DirLightCounter++;
+
+	//Point Lights
+	shader->BindInt(pointLightCountID, pointLights_.size());
+	for(unsigned int i = 0; i < pointLights_.size(); i++){
+		shader->BindPointLight(i, pointLights_[i]);
 	}
-	shader->BindInt("NumDirLight", DirLightCounter);
-		//Handles Spot lighting
-	int STLightCounter = 0;
-	for (SpotLight* light : StLight) {
-		light->HandleLight(shader, STLightCounter);
-		STLightCounter++;
+
+	//Spotlights
+	shader->BindInt(spotLightCountID, spotLights_.size());
+	for(unsigned int i = 0; i < spotLights_.size(); i++){
+		shader->BindSpotLight(i, spotLights_[i]);
 	}
-	shader->BindInt("NumSPLight", STLightCounter);
 
 	//Material
-	shader->BindFloat("material.shininess", shininess);
-	shader->BindColor("material.color", color);
-	 
-	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
+	shader->BindFloat(materialShininessID, shininess);
+	shader->BindColor(materialColorID, color);
 }
