@@ -76,7 +76,7 @@ void main(){
 	vec3 viewDir = normalize(viewPos - vertPos);
 	
 	//vec4 color = vec4(texture(material.color, texCoords));
-	vec4 color = material.color;
+	//vec4 color = material.color;
 	vec4 totalLight = BaseAmbient;
 	
 	//Cacualte Point Lighting
@@ -92,7 +92,7 @@ void main(){
 		totalLight += CalculateSpotLighting(spotLights[l], vertPos, viewDir, norm);
 	} 
 
-	fragColor = color * totalLight;
+	fragColor = totalLight;
 }
 
 //Cacualte Point Lights
