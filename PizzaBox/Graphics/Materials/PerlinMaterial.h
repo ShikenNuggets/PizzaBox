@@ -7,7 +7,7 @@ namespace PizzaBox {
 	class PerlinMaterial : public MeshMaterial {
 
 	public:
-		PerlinMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_ = "", float shiny_ = 32.0f,float speedMult_ =10.0f,float offsetMult_ = 10.0f);
+		PerlinMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_ = "", float shiny_ = 32.0f,float speedMult_ = 5.0f,float offsetMult_ = 25.0f);
 
 		virtual ~PerlinMaterial() override;
 
