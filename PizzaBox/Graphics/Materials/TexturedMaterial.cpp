@@ -79,17 +79,17 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 
 	shader->BindColor(baseAmbientID, RenderEngine::baseAmbient);
 
-	shader->BindInt(dirLightCountID, dirLights_.size());
+	shader->BindInt(dirLightCountID, static_cast<GLint>(dirLights_.size()));
 	for(unsigned int i = 0; i < dirLights_.size(); i++){
 		shader->BindDirectionalLight(i, dirLights_[i]);
 	}
 
-	shader->BindInt(pointLightCountID, pointLights_.size());
+	shader->BindInt(pointLightCountID, static_cast<GLint>(pointLights_.size()));
 	for(unsigned int i = 0; i < pointLights_.size(); i++){
 		shader->BindPointLight(i, pointLights_[i]);
 	}
 
-	shader->BindInt(spotLightCountID, spotLights_.size());
+	shader->BindInt(spotLightCountID, static_cast<GLint>(spotLights_.size()));
 	for(unsigned int i = 0; i < spotLights_.size(); i++){
 		shader->BindSpotLight(i, spotLights_[i]);
 	}

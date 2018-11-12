@@ -19,41 +19,19 @@ bool ReflectiveMaterial::Initialize(){
 		return false;
 	}
 
+	projectionMatrixID = shader->GetUniformID("projectionMatrix");
+	viewMatrixID = shader->GetUniformID("viewMatrix");
+	modelMatrixID = shader->GetUniformID("modelMatrixID");
+	normalMatrixID = shader->GetUniformID("normalMatrix");
+	viewPosID = shader->GetUniformID("viewPos");
+	baseAmbientID = shader->GetUniformID("BaseAmbient");
+	dirLightCountID = shader->GetUniformID("NumDirLight");
+	pointLightCountID = shader->GetUniformID("NumPntLight");
+	spotLightCountID = shader->GetUniformID("NumSPLight");
+	isReflectiveID = shader->GetUniformID("isReflective");
+	refractionIndexID = shader->GetUniformID("refractionIndex");
+
 	return true;
-}
-
-void ReflectiveMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights) const{
-	shader->Use();
-
-	shader->BindMatrix4("projectionMatrix", camera_->GetProjectionMatrix());
-	shader->BindMatrix4("viewMatrix", camera_->GetViewMatrix());
-	shader->BindMatrix4("modelMatrix", model_);
-	shader->BindMatrix3("normalMatrix", Matrix3(model_));
-
-	//Light
-	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);	//Base Lighting on all Object so they appear 
-	//Handles Point lighting
-	for(unsigned int i = 0; i < pointLights_.size(); i++){
-		pointLights_[i]->HandleLight(shader, i);
-	}
-	shader->BindInt("NumPntLight", static_cast<GLint>(pointLights_.size()));
-
-	//Handles Directional lighting
-	for(unsigned int i = 0; i < dirLights_.size(); i++){
-		dirLights_[i]->HandleLight(shader, i);
-	}
-	shader->BindInt("NumDirLight", static_cast<GLint>(dirLights_.size()));
-
-	//Handles Spot lighting
-	for(unsigned int i = 0; i < spotLights.size(); i++){
-		spotLights[i]->HandleLight(shader, i);
-	}
-	shader->BindInt("NumSPLight", static_cast<GLint>(spotLights.size()));
-
-	shader->BindInt("isReflective", isReflective);
-	shader->BindCubeMap(GL_TEXTURE0, SceneManager::CurrentScene()->sky->GetSkyboxTexture());
-	shader->BindFloat("refractionIndex", refractionIndex);
-	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 }
 
 void ReflectiveMaterial::Destroy(){
@@ -61,4 +39,35 @@ void ReflectiveMaterial::Destroy(){
 		ResourceManager::UnloadResource(shaderName);
 		shader = nullptr;
 	}
+}
+
+void ReflectiveMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights) const{
+	shader->Use();
+
+	shader->BindMatrix4(projectionMatrixID, camera_->GetProjectionMatrix());
+	shader->BindMatrix4(viewMatrixID, camera_->GetViewMatrix());
+	shader->BindMatrix4(modelMatrixID, model_);
+	shader->BindMatrix3(normalMatrixID, model_.ToMatrix3());
+	shader->BindVector3(viewPosID, camera_->GetGameObject()->GlobalPosition());
+
+	shader->BindColor(baseAmbientID, RenderEngine::baseAmbient);
+	
+	shader->BindInt(dirLightCountID, static_cast<GLint>(dirLights_.size()));
+	for(unsigned int i = 0; i < dirLights_.size(); i++){
+		shader->BindDirectionalLight(i, dirLights_[i]);
+	}
+	
+	shader->BindInt(pointLightCountID, static_cast<GLint>(pointLights_.size()));
+	for(unsigned int i = 0; i < pointLights_.size(); i++){
+		shader->BindPointLight(i, pointLights_[i]);
+	}
+
+	shader->BindInt(spotLightCountID, static_cast<GLint>(spotLights.size()));
+	for(unsigned int i = 0; i < spotLights.size(); i++){
+		shader->BindSpotLight(i, spotLights[i]);
+	}
+
+	shader->BindInt(isReflectiveID, isReflective);
+	shader->BindFloat(refractionIndexID, refractionIndex);
+	shader->BindCubeMap(GL_TEXTURE0, SceneManager::CurrentScene()->GetSky()->GetSkyboxTexture());
 }
