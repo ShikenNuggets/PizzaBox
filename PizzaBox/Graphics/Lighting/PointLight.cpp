@@ -5,6 +5,11 @@
 using namespace PizzaBox;
 
 PointLight::PointLight(float intensity_, Color lightColor_) : LightSource(intensity_, lightColor_), constant(1.0f), linear(0.09f), quadratic(0.032f){
+
+	ambient = Color(0.05f, 0.05f, 0.05f);
+	diffuse = Color(0.8f, 0.8f, 0.8f);
+	specular = Color(1.0f, 1.0f, 1.0f);
+	
 }
  
 PointLight::~PointLight(){
