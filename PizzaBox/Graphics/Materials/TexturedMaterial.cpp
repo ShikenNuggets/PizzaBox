@@ -5,7 +5,7 @@
 
 using namespace PizzaBox;
 
-TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string specMap_, const float shiny_) : MeshMaterial("DefaultShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_),normalMap(nullptr), shininess(shiny_){
+TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, const float shiny_) : MeshMaterial("DefaultShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_),normalMap(nullptr), shininess(shiny_){
 	_ASSERT(!diffuseMapName.empty());
 
 	if(specMap_.empty()){
