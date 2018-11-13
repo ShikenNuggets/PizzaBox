@@ -28,7 +28,7 @@ Shader::Shader(std::string vertPath_, std::string fragPath_, int numAttributes_,
 	_ASSERT(FileSystem::FileExists(fragmentFileName));
 }
 
-Shader::Shader(std::string vertPath_, std::string fragPath_, const std::vector<std::string>& args_) : Resource(vertPath_), fragmentFileName(fragPath_){
+Shader::Shader(std::string vertPath_, std::string fragPath_, const std::vector<std::string>& args_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0){
 	_ASSERT(FileSystem::FileExists(fileName));
 	_ASSERT(FileSystem::FileExists(fragmentFileName));
 }
