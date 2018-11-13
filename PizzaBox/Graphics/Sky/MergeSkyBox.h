@@ -14,7 +14,8 @@ namespace PizzaBox {
 		void Destroy() override;
 
 		void Render(Camera* camera) override;
-		void BindTexture();  
+		void BindTexture();
+		GLuint GetSkyboxTexture() override;
 	private:
 		GLuint skyboxVAO, skyboxVBO;
 		std::string fileName, fileName2;

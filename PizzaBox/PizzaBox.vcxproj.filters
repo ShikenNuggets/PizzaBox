@@ -213,10 +213,13 @@
     <ClCompile Include="Graphics\Lighting\SpotLight.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Graphics\ModelLoader.cpp">
+	<ClCompile Include="Graphics\ModelLoader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Input\InputParser.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+	<ClCompile Include="Graphics\Materials\ReflectiveMaterial.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Graphics\Materials\WaterMaterial.cpp">
@@ -450,12 +453,15 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Lighting\SpotLight.h">
-      <Filter>Header Files</Filter>
+	  <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\ModelLoader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Input\InputParser.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+	<ClInclude Include="Graphics\Materials\ReflectiveMaterial.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Materials\WaterMaterial.h">

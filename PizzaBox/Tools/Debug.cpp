@@ -104,8 +104,18 @@ std::string Debug::GetFileName(const std::string& s) {
 }
 
 void APIENTRY Debug::GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam){
+	//Suppress useless warnings by ID here
+	switch(id){
+		case 131169: //The driver allocated multisample storage for renderbuffer - Treated as low severity warning, should be info
+		case 131185: //Buffer object will use VIDEO memory - Irrelevant and obvious, probably legacy
+		case 131218: //Vertex shader is being recompiled based on GL state - Poorly defined NVIDIA thing, useless
+			return;
+		default:
+			break;
+	}
+	
 	std::string finalMessage;
-	finalMessage.append("OpenGL ");
+	finalMessage.append(std::to_string(id) + " OpenGL ");
 	
 	switch(source){
 		case GL_DEBUG_SOURCE_API:
