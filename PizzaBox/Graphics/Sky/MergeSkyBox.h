@@ -24,7 +24,11 @@ namespace PizzaBox{
 		Buffer vbo;
 		std::string fileName, fileName2;
 		SkyBoxResource* file, *file2;
-		float time;  
+		float time;
+
+		Uniform* blendFactorID;
+		Uniform* skybox1ID;
+		Uniform* skybox2ID;
 	};
 }
 #endif //!MERGE_SKY_BOX_H

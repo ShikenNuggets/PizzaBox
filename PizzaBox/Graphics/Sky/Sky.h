@@ -3,11 +3,12 @@
 
 #include "../Shader.h"
 #include "../Camera.h"
+#include "../LowLevel/Uniform.h"
 
 namespace PizzaBox{
 	class Sky{
 	public:
-		Sky(std::string shaderName_, float size_, float rotateSpeed_) : shaderName(shaderName_), shader(nullptr), size(size_), rotation(0.0f), rotateSpeed(rotateSpeed_){}
+		Sky(std::string shaderName_, float size_, float rotateSpeed_) : shaderName(shaderName_), shader(nullptr), size(size_), rotation(0.0f), rotateSpeed(rotateSpeed_), projectionMatrixID(nullptr), viewMatrixID(nullptr){}
 		virtual ~Sky(){}
 
 		virtual bool Initialize() = 0;
@@ -30,6 +31,9 @@ namespace PizzaBox{
 		float size; 
 		float rotation;
 		float rotateSpeed;
+
+		Uniform* projectionMatrixID;
+		Uniform* viewMatrixID;
 	};
 }
 

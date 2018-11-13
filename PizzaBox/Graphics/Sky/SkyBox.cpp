@@ -19,6 +19,9 @@ bool SkyBox::Initialize(){
 		return false;
 	}
 
+	projectionMatrixID = new Uniform(shader, "projectionMatrix");
+	viewMatrixID = new Uniform(shader, "viewMatrix");
+
 	file = ResourceManager::LoadResource<SkyBoxResource>(fileName);
 	if(file == nullptr){
 		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
@@ -90,6 +93,16 @@ void SkyBox::Destroy(){
 	//glDeleteVertexArrays(1, &vao);
 	//glDeleteBuffers(1, &vao);
 
+	if(projectionMatrixID != nullptr){
+		delete projectionMatrixID;
+		projectionMatrixID = nullptr;
+	}
+
+	if(viewMatrixID != nullptr){
+		delete viewMatrixID;
+		viewMatrixID = nullptr;
+	}
+
 	if(file != nullptr){
 		ResourceManager::UnloadResource(fileName);
 		file = nullptr;
@@ -115,8 +128,8 @@ void SkyBox::Render(Camera* camera){
 	viewMatrix *= Matrix4::Rotate(rotation, Vector3(0.0f, 1.0f, 0.0f));
 	//end of rotation
 
-	shader->BindMatrix4("projectionMatrix", camera->GetProjectionMatrix());
-	shader->BindMatrix4("viewMatrix", viewMatrix);
+	shader->BindMatrix4(projectionMatrixID->id, camera->GetProjectionMatrix());
+	shader->BindMatrix4(viewMatrixID->id, viewMatrix);
 	
 	shader->BindCubeMap(GL_TEXTURE0, file->TextureID());
 
