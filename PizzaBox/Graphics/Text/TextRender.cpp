@@ -7,7 +7,7 @@
 
 using namespace PizzaBox;
 
-TextRender::TextRender(const std::string fontResource_, const std::string text_, const float scale_, const Color color_) : Component(), fontResource(fontResource_), text(text_), scale(scale_), color(color_), textShader(nullptr){
+TextRender::TextRender(const std::string fontResource_, const std::string text_, const float scale_, const Color color_) : Component(), fontResource(fontResource_), text(text_), scale(scale_), color(color_), font(nullptr), textShader(nullptr), VAO(0), VBO(0){
 	_ASSERT(!fontResource.empty());
 }
 

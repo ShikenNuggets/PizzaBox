@@ -13,6 +13,17 @@ TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string
 	}else{
 		specularMapName = specMap_;
 	}
+
+	projectionMatrixID = 0;
+	viewMatrixID = 0;
+	modelMatrixID = 0;
+	normalMatrixID = 0;
+	viewPosID = 0;
+	baseAmbientID = 0;
+	dirLightCountID = 0;
+	pointLightCountID = 0;
+	spotLightCountID = 0;
+	materialShininessID = 0;
 }
 
 TexturedMaterial::~TexturedMaterial(){

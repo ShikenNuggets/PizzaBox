@@ -7,6 +7,17 @@
 using namespace PizzaBox;
 
 ReflectiveMaterial::ReflectiveMaterial(bool isReflective_, float refractionIndex_) : MeshMaterial("ReflectiveShader"), isReflective(isReflective_), refractionIndex(refractionIndex_){
+	projectionMatrixID = 0;
+	viewMatrixID = 0;
+	modelMatrixID = 0;
+	normalMatrixID = 0;
+	viewPosID = 0;
+	baseAmbientID = 0;
+	dirLightCountID = 0;
+	pointLightCountID = 0;
+	spotLightCountID = 0;
+	isReflectiveID = 0;
+	refractionIndexID = 0;
 }
 
 ReflectiveMaterial::~ReflectiveMaterial(){
