@@ -12,10 +12,11 @@ namespace PizzaBox{
 		GLuint id;
 		GLenum bufferType;
 
-		void Bind();
-		void Unbind();
+		void Bind() const;
+		void Unbind() const;
 
 		void SetBufferData(unsigned int size_, const void* data_, GLenum usage_);
+		void SetBufferSubData(GLintptr offset_, GLsizeiptr size_, const GLvoid* data_);
 	};
 }
 

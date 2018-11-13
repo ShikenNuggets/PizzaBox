@@ -7,14 +7,12 @@
 
 using namespace PizzaBox;
 
-unsigned int PostProcessing::quadVAO = 0;
-unsigned int PostProcessing::quadVBO = 0;
+VAO* PostProcessing::vao = nullptr;
+Buffer* PostProcessing::vbo = nullptr;
 Shader* PostProcessing::screenShader = nullptr; 
 std::string PostProcessing::shaderName = "";
 
 bool PostProcessing::Initialize(std::string shaderName_){
-	CreateQuad();
-
 	ResourceManager::AddResource("VerticalShader", new Shader("Resources/Shaders/VerticalBlurVert.glsl", "Resources/Shaders/blurFrag.glsl", 1, 0, "position"));
 	ResourceManager::AddResource("HorizontalShader", new Shader("Resources/Shaders/horizontalBlurVert.glsl", "Resources/Shaders/blurFrag.glsl", 1, 0, "position"));
 	 
@@ -27,6 +25,11 @@ bool PostProcessing::Initialize(std::string shaderName_){
 	screenShader->Use();
 	screenShader->BindInt("screenTexture", 0);
 
+	vao = new VAO();
+	vbo = new Buffer(GL_ARRAY_BUFFER);
+
+	CreateQuad();
+
 	return true;
 }
 
@@ -36,8 +39,18 @@ void PostProcessing::Destroy(){
 		screenShader = nullptr;
 	}
 
-	glDeleteVertexArrays(1, &quadVAO);
-	glDeleteBuffers(1, &quadVBO);
+	if(vbo != nullptr){
+		delete vbo;
+		vbo = nullptr;
+	}
+
+	if(vao != nullptr){
+		delete vao;
+		vao = nullptr;
+	}
+
+	//glDeleteVertexArrays(1, &vao);
+	//glDeleteBuffers(1, &vbo);
 } 
 
 void PostProcessing::OnResize(){
@@ -56,8 +69,9 @@ void PostProcessing::Start(){
 	//Fixes the view port for displaying
 	glViewport(static_cast<GLint>(0), static_cast<GLint>(0), static_cast<GLsizei>(RenderEngine::ScreenSize().x), static_cast<GLsizei>(RenderEngine::ScreenSize().y));
 
-	glBindVertexArray(quadVAO);
-	glEnableVertexAttribArray(0);
+	//glBindVertexArray(vao);
+	//glEnableVertexAttribArray(0);
+	vao->Bind();
 	glDisable(GL_DEPTH_TEST);
 	screenShader->Use();
 }
@@ -65,8 +79,9 @@ void PostProcessing::Start(){
 void PostProcessing::End(){
 	glDrawArrays(GL_TRIANGLES, 0, 6); 
 	glEnable(GL_DEPTH_TEST);
-	glDisableVertexAttribArray(0);
-	glBindVertexArray(0);
+	//glDisableVertexAttribArray(0);
+	//glBindVertexArray(0);
+	vao->Unbind();
 }
 
 void PostProcessing::CreateQuad(){
@@ -81,13 +96,18 @@ void PostProcessing::CreateQuad(){
 		1.0f,  1.0f,     1.0f, 1.0f
 	};
 
-	glGenVertexArrays(1, &quadVAO);
-	glGenBuffers(1, &quadVBO);
-	glBindVertexArray(quadVAO);
-	glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), &quadVertices, GL_STATIC_DRAW);
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(1);
-	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+	//glGenVertexArrays(1, &vao);
+	//glGenBuffers(1, &vbo);
+	//glBindVertexArray(vao);
+	//glBindBuffer(GL_ARRAY_BUFFER, vbo);
+	//glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), &quadVertices, GL_STATIC_DRAW);
+	//glEnableVertexAttribArray(0);
+	//glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+	//glEnableVertexAttribArray(1);
+	//glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+	vao->Bind();
+	vbo->Bind();
+	vbo->SetBufferData(sizeof(quadVertices), &quadVertices, GL_STATIC_DRAW);
+	vao->SetupVertexAttribute(0, 2, 4 * sizeof(float), (GLvoid*)(0));
+	vao->SetupVertexAttribute(1, 2, 4 * sizeof(float), (GLvoid*)(2 * sizeof(float)));
 }

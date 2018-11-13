@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), fileName(skyboxFile_){
+SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), vao(), vbo(GL_ARRAY_BUFFER), fileName(skyboxFile_), file(nullptr){
 }
 
 SkyBox::~SkyBox(){
@@ -70,20 +70,25 @@ bool SkyBox::Initialize(){
 		size, -size,  size
 	};
 
-	glGenVertexArrays(1, &skyboxVAO);
-	glGenBuffers(1, &skyboxVBO);
-	glBindVertexArray(skyboxVAO);
-	glBindBuffer(GL_ARRAY_BUFFER, skyboxVBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+	//glBindVertexArray(vao);
+	//glBindBuffer(GL_ARRAY_BUFFER, vbo);
+	//glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
+	//glEnableVertexAttribArray(0);
+	//glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+	vao.Bind();
+	vbo.Bind();
+	vbo.SetBufferData(sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
+	vao.SetupVertexAttribute(0, 3, 3 * sizeof(float), (GLvoid*)(0));
+
+	vbo.Unbind();
+	vao.Unbind();
 
 	return true;
 }
 
 void SkyBox::Destroy(){
-	glDeleteVertexArrays(1, &skyboxVAO);
-	glDeleteBuffers(1, &skyboxVAO);
+	//glDeleteVertexArrays(1, &vao);
+	//glDeleteBuffers(1, &vao);
 
 	if(file != nullptr){
 		ResourceManager::UnloadResource(fileName);
@@ -115,9 +120,11 @@ void SkyBox::Render(Camera* camera){
 	
 	shader->BindCubeMap(GL_TEXTURE0, file->TextureID());
 
-	glBindVertexArray(skyboxVAO);
+	//glBindVertexArray(vao);
+	vao.Bind();
 	glDrawArrays(GL_TRIANGLES, 0, 36);
-	glBindVertexArray(0);
+	//glBindVertexArray(0);
+	vao.Unbind();
 	shader->UnbindCubeMap(GL_TEXTURE0);
 
 	glDepthFunc(GL_LESS);

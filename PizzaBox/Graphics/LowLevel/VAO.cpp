@@ -12,15 +12,15 @@ VAO::~VAO(){
 	glDeleteVertexArrays(1, &id);
 }
 
-void VAO::Bind(){
+void VAO::Bind() const{
 	glBindVertexArray(id);
 }
 
-void VAO::Unbind(){
+void VAO::Unbind() const{
 	glBindVertexArray(0);
 }
 
-void VAO::SetupVertexAttribute(unsigned int id_, unsigned int num_, const GLvoid* offset_){
-	glVertexAttribPointer(id_, num_, GL_FLOAT, GL_FALSE, sizeof(Vertex), offset_);
+void VAO::SetupVertexAttribute(unsigned int id_, unsigned int num_, const unsigned int stride_, const GLvoid* offset_){
+	glVertexAttribPointer(id_, num_, GL_FLOAT, GL_FALSE, stride_, offset_);
 	glEnableVertexAttribArray(id_);
 }

@@ -7,16 +7,21 @@ Buffer::Buffer(GLenum type_) : bufferType(type_){
 }
 
 Buffer::~Buffer(){
+	glDeleteBuffers(1, &id);
 }
 
-void Buffer::Bind(){
+void Buffer::Bind() const{
 	glBindBuffer(bufferType, id);
 }
 
-void Buffer::Unbind(){
+void Buffer::Unbind() const{
 	glBindBuffer(bufferType, 0);
 }
 
 void Buffer::SetBufferData(unsigned int size_, const void* data_, GLenum usage_){
 	glBufferData(bufferType, size_, data_, usage_);
+}
+
+void Buffer::SetBufferSubData(GLintptr offset_, GLsizeiptr size_, const GLvoid* data_){
+	glBufferSubData(bufferType, offset_, size_, data_);
 }

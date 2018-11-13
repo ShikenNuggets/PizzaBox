@@ -11,10 +11,10 @@ namespace PizzaBox{
 
 		GLuint id;
 
-		void Bind();
-		void Unbind();
+		void Bind() const;
+		void Unbind() const;
 
-		void SetupVertexAttribute(unsigned int id_, unsigned int num_, const GLvoid* offset_);
+		void SetupVertexAttribute(unsigned int id_, unsigned int num_, const unsigned int stride_, const GLvoid* offset_);
 	};
 }
 

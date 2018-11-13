@@ -7,6 +7,8 @@
 
 #include "../Math/Vector.h"
 #include "Vertex.h"
+#include "LowLevel/VAO.h"
+#include "LowLevel/Buffer.h"
 
 namespace PizzaBox{
 	class Mesh{
@@ -19,8 +21,13 @@ namespace PizzaBox{
 		std::vector<unsigned int> indices;
 
 		void Render() const;
+
 	private:
-		GLuint VAO, VBO, EBO; //VAO: Vertex Array Object / VBO: Vertex Buffer Object / EBO: Element Buffer Object
+		VAO vao;
+		Buffer vbo;
+		Buffer ebo;
+
+		//GLuint vao, vbo, ebo; //VAO: Vertex Array Object / VBO: Vertex Buffer Object / EBO: Element Buffer Object
 		void GenerateBuffers();
 	};
 }
