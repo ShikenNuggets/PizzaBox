@@ -2,65 +2,66 @@
 
 using namespace PizzaBox;
 
-Mesh::Mesh(std::vector<Vector3>& vertList_, std::vector<Vector3>& norm_, std::vector<Vector2>& uvcoords_) : vertexList(vertList_), normals(norm_), uvCoords(uvcoords_){
-	vertexList.shrink_to_fit();
-	normals.shrink_to_fit();
-	uvCoords.shrink_to_fit();
+Mesh::Mesh(const std::vector<Vertex>& verts_, const std::vector<unsigned int>& indices_) : vertices(verts_), indices(indices_){
+	vertices.shrink_to_fit();
+	indices.shrink_to_fit();
+
+	GenerateBuffers();
+}
+
+Mesh::Mesh(const std::vector<Vector3>& vertList_, const std::vector<Vector3>& norm_, const std::vector<Vector2>& uvcoords_, const std::vector<unsigned int>& indices_) : vertices(std::vector<Vertex>()), indices(indices_){
+	vertices.reserve(vertList_.size());
+	for(unsigned int i = 0; i < vertList_.size(); i++){
+		vertices.push_back(Vertex(vertList_[i], norm_[i], uvcoords_[i]));
+	}
+
+	vertices.shrink_to_fit();
+	indices.shrink_to_fit();
 
 	GenerateBuffers();
 }
 
 Mesh::~Mesh(){
 	//Delete the VAO & VBO from the GPU and clear their data
-	glDeleteVertexArrays(1, &VAO);
+	glDeleteBuffers(1, &EBO);
 	glDeleteBuffers(1, &VBO);
+	glDeleteVertexArrays(1, &VAO);
 }
 
 void Mesh::GenerateBuffers(){
-	#define VERTEX_LENGTH 	(vertexList.size() * (sizeof(Vector3))) 
-	#define NORMAL_LENGTH 	(normals.size() * (sizeof(Vector3))) 
-	#define UV_LENGTH		(uvCoords.size() * (sizeof(Vector2)))
-
-	//Create and initialize vertex buffer object (VBO)
 	glGenVertexArrays(1, &VAO);
-	glBindVertexArray(VAO);
 	glGenBuffers(1, &VBO);
+	glGenBuffers(1, &EBO);
+
+	glBindVertexArray(VAO);
+
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glBufferData(GL_ARRAY_BUFFER, VERTEX_LENGTH + NORMAL_LENGTH + UV_LENGTH, NULL, GL_STATIC_DRAW);
+	glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vertex), &vertices[0], GL_STATIC_DRAW);
 
-	//Assigns the address of "vertexList" to be the beginning of the array buffer "sizeof(vertexList)" in length
-	glBufferSubData(GL_ARRAY_BUFFER, 0, VERTEX_LENGTH, &vertexList[0]);
-	//Assigns the address of "normals" to be "sizeof(vertexList)" offset from the beginning and "sizeof(normals)" in length  
-	glBufferSubData(GL_ARRAY_BUFFER, VERTEX_LENGTH, NORMAL_LENGTH, &normals[0]);
-	//Assigns the address of "uvCoords" to be "sizeof(vertexList) + sizeof(normals)" offset from the beginning and "sizeof(uvCoords)" in length  
-	glBufferSubData(GL_ARRAY_BUFFER, VERTEX_LENGTH + NORMAL_LENGTH, UV_LENGTH, &uvCoords[0]);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), &indices[0], GL_STATIC_DRAW);
+	
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (GLvoid*)(0));
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (GLvoid*)(sizeof(Vector3)));
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (GLvoid*)(sizeof(Vector3) + sizeof(Vector3)));
+	glEnableVertexAttribArray(2);
 
-	int verticiesID = 0;
-	int normalsID = 1;
-	int uvCoordsID = 2;
-
-	glEnableVertexAttribArray(verticiesID);
-	glVertexAttribPointer(verticiesID, 3, GL_FLOAT, GL_FALSE, 0, (GLvoid*)(0));
-	glEnableVertexAttribArray(normalsID);
-	glVertexAttribPointer(normalsID, 3, GL_FLOAT, GL_FALSE, 0, (GLvoid*)(VERTEX_LENGTH));
-	glEnableVertexAttribArray(uvCoordsID);
-	glVertexAttribPointer(uvCoordsID, 2, GL_FLOAT, GL_FALSE, 0, (GLvoid*)(VERTEX_LENGTH + NORMAL_LENGTH));
-
-	glBindBuffer(GL_ARRAY_BUFFER, 0); //Unbinds the buffer
-	glBindVertexArray(0); // Disable the VBO
-	glEnableVertexAttribArray(0); // Disable the VAO
-
-	//Undefine our macros so they can't be used outside of this function
-	#undef VERTEX_LENGTH
-	#undef NORMAL_LENGTH
-	#undef UV_LENGTH
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindVertexArray(0);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 }
 
 void Mesh::Render() const{
 	//Bind the VAO that you want to use for drawing
 	glBindVertexArray(VAO);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
 	//Render the array stored in the bound VAO
-	glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(vertexList.size()));
+	//glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(vertexList.size()));
+	glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, 0);
+	
 	//Clear the vertex array for future use
 	glBindVertexArray(0);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 }

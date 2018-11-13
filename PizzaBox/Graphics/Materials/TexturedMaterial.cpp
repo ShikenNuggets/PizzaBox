@@ -5,13 +5,19 @@
 
 using namespace PizzaBox;
 
-TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string specMap_, const float shiny_) : MeshMaterial("DefaultShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), shininess(shiny_){
+TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string specMap_, const float shiny_) : MeshMaterial("DefaultShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_),normalMap(nullptr), shininess(shiny_){
 	_ASSERT(!diffuseMapName.empty());
 
 	if(specMap_.empty()){
 		specularMapName = diffuseMapName;
 	}else{
 		specularMapName = specMap_;
+	}
+
+	if(normalMap_.empty()){
+		normalMapName = diffuseMapName;
+	}else{
+		normalMapName = normalMap_;
 	}
 
 	projectionMatrixID = 0;
@@ -48,6 +54,12 @@ bool TexturedMaterial::Initialize(){
 		return false;
 	}
 
+	normalMap = ResourceManager::LoadResource<Texture>(normalMapName);
+	if(normalMap == nullptr){
+		Debug::LogError(normalMapName + " could not be loaded!", __FILE__, __LINE__);
+		return false;
+	}
+
 	projectionMatrixID = shader->GetUniformID("projectionMatrix");
 	viewMatrixID = shader->GetUniformID("viewMatrix");
 	modelMatrixID = shader->GetUniformID("modelMatrix");
@@ -71,6 +83,11 @@ void TexturedMaterial::Destroy(){
 	if(specularMap != nullptr){
 		ResourceManager::UnloadResource(specularMapName);
 		specularMap = nullptr;
+	}
+
+	if(normalMap != nullptr){
+		ResourceManager::UnloadResource(normalMapName);
+		normalMap = nullptr;
 	}
 
 	if(shader != nullptr){
@@ -110,4 +127,7 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	//Texture
 	shader->BindTexture(GL_TEXTURE0, diffuseMap->TextureID());
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
+}
+
+void TexturedMaterial::Update(){
 }

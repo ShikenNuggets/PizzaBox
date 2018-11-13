@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <algorithm>
+#include <set>
 #include <queue>
 
 #include "Transform.h"
@@ -40,6 +41,10 @@ namespace PizzaBox{
 		void SetScale(const Vector3& scale_);
 		void SetScale(float x_, float y_, float z_);
 		void SetScale(float s_);
+
+		void SetTag(std::string tag_);
+		void RemoveTag(std::string tag_);
+		bool HasTag(std::string tag_);
 
 		template <class T> T* GetComponent(){
 			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
@@ -160,6 +165,8 @@ namespace PizzaBox{
 		std::vector<GameObject*> children;
 		std::vector<Component*> components;
 		bool hasInitialized;
+
+		std::set<std::string> tags;
 
 		std::queue<Component*> addComponentQueue;
 		std::queue<Component**> removeComponentQueue;

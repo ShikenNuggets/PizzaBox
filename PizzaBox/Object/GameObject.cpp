@@ -6,7 +6,7 @@
 using namespace PizzaBox;
 
 GameObject::GameObject() :	transform(new Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))),
-							components(std::vector<Component*>()), children(std::vector<GameObject*>()), hasInitialized(false){
+							components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false){
 }
 
 GameObject::~GameObject(){
@@ -190,4 +190,23 @@ void GameObject::SetScale(float x_, float y_, float z_){
 void GameObject::SetScale(float s_){
 	_ASSERT(GetTransform() != nullptr);
 	SetScale(Vector3(s_, s_, s_));
+}
+
+void GameObject::SetTag(std::string tag_){
+	tags.insert(tag_);
+}
+
+void GameObject::RemoveTag(std::string tag_){
+	#ifdef _DEBUG
+	if(tags.find(tag_) == tags.end()){
+		Debug::LogWarning("Could not find tag: " + tag_ + "!", __FILE__, __LINE__);
+		return;
+	}
+	#endif //_DEBUG
+
+	tags.erase(tag_);
+}
+
+bool GameObject::HasTag(std::string tag_){
+	return (tags.find(tag_) != tags.end());
 }

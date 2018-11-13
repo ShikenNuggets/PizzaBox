@@ -5,6 +5,10 @@
 using namespace PizzaBox;
 
 DirectionalLight::DirectionalLight(float intensity_, Color lightColor_) : LightSource(intensity_, lightColor_){
+	ambient = Color(0.05f, 0.05f, 0.05f);
+	diffuse = Color(0.4f, 0.4f, 0.4f);
+	specular = Color(0.5f, 0.5f, 0.5f);
+
 }
  
 DirectionalLight::~DirectionalLight(){
