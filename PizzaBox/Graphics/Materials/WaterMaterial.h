@@ -3,6 +3,7 @@
 
 #include "MeshMaterial.h"
 #include "../Texture.h"
+#include "../LowLevel/Uniform.h"
 
 namespace PizzaBox{
 	class WaterMaterial : public MeshMaterial{
@@ -31,7 +32,29 @@ namespace PizzaBox{
 		std::vector<float> amplitudeList;
 		std::vector<float> speedList;
 		std::vector<float> waveLengthList;
-		std::vector<Vector3> directionList;		
+		std::vector<Vector3> directionList;
+
+		Uniform* projectionMatrixID;
+		Uniform* viewMatrixID;
+		Uniform* modelMatrixID;
+		Uniform* normalMatrixID;
+		Uniform* timeID;
+		Uniform* waterHeightID;
+		Uniform* waveAmountID;
+		Uniform* BaseAmbientID;
+		Uniform* NumPntLightID;
+		Uniform* NumDirLightID;
+		Uniform* NumSPLightID;
+		Uniform* materialShininessID;
+		Uniform* viewPosID;
+
+		std::vector<Uniform*> amplitudeIDs;
+		std::vector<Uniform*> waveLengthIDs;
+		std::vector<Uniform*> speedIDs;
+		std::vector<Uniform*> directionIDs;
+
+		virtual void SetupUniforms() override;
+		virtual void CleanupUniforms() override;
 	};
 }
 

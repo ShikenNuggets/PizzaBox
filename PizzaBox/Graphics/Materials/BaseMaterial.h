@@ -20,6 +20,9 @@ namespace PizzaBox{
 	protected:
 		std::string shaderName;
 		Shader* shader;
+
+		virtual void SetupUniforms(){}
+		virtual void CleanupUniforms(){}
 	};
 }
 

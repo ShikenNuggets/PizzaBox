@@ -103,10 +103,14 @@ bool WaterMaterial::Initialize(){
 		directionList.push_back(direction);
 	}
 
+	SetupUniforms();
+
 	return true;
 }
 
 void WaterMaterial::Destroy(){
+	CleanupUniforms();
+
 	if(diffuseMap != nullptr){
 		ResourceManager::UnloadResource(diffuseMapName);
 		diffuseMap = nullptr;
@@ -131,52 +135,179 @@ void WaterMaterial::Destroy(){
 void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const{
 	shader->Use();
 
-	shader->BindMatrix4("projectionMatrix", camera_->GetProjectionMatrix());
-	shader->BindMatrix4("viewMatrix", camera_->GetViewMatrix());
-	shader->BindMatrix4("modelMatrix", model_);
-	shader->BindMatrix3("normalMatrix", Matrix3(model_));
-	shader->BindFloat("time", time);
+	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
+	shader->BindMatrix4(viewMatrixID->id, camera_->GetViewMatrix());
+	shader->BindMatrix4(modelMatrixID->id, model_);
+	shader->BindMatrix3(normalMatrixID->id, Matrix3(model_));
+	shader->BindFloat(timeID->id, time);
 
 	for(unsigned int i = 0; i < amplitudeList.size(); i++){
-		shader->BindFloat(("amplitude[" + std::to_string(i) + "]").c_str(), amplitudeList[i]);
-		shader->BindFloat(("waveLength[" + std::to_string(i) + "]").c_str(), waveLengthList[i]);
-		shader->BindFloat(("speed[" + std::to_string(i) + "]").c_str(), speedList[i]);
-		shader->BindVector3(("direction[" + std::to_string(i) + "]").c_str(), directionList[i]);
+		shader->BindFloat(amplitudeIDs[i]->id, amplitudeList[i]);
+		shader->BindFloat(waveLengthIDs[i]->id, waveLengthList[i]);
+		shader->BindFloat(speedIDs[i]->id, speedList[i]);
+		shader->BindVector3(directionIDs[i]->id, directionList[i]);
 	}
 
-	shader->BindFloat("waterHeight", waterHeight);
-	shader->BindInt("waveAmount", waveAmount);
+	shader->BindFloat(waterHeightID->id, waterHeight);
+	shader->BindInt(waveAmountID->id, waveAmount);
 
 	//Light
-	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);	//Base Lighting on all Object so they appear 
+	shader->BindColor(BaseAmbientID->id, RenderEngine::baseAmbient);	//Base Lighting on all Object so they appear 
 
 	//Handles Point lighting
 	for(unsigned int i = 0; i < pointLights.size(); i++){
 		pointLights[i]->HandleLight(shader, i);
 	}
-	shader->BindInt("NumPntLight", static_cast<int>(pointLights.size()));
+	shader->BindInt(NumPntLightID->id, static_cast<int>(pointLights.size()));
 
 	//Handles Directional lighting
 	for(unsigned int i = 0; i < dirLights.size(); i++){
 		dirLights[i]->HandleLight(shader, i);
 	}
-	shader->BindInt("NumDirLight", static_cast<int>(dirLights.size()));
+	shader->BindInt(NumDirLightID->id, static_cast<int>(dirLights.size()));
 
 	//Handles Spot lighting
 	for(unsigned int i = 0; i < spotLights.size(); i++){
 		spotLights[i]->HandleLight(shader, i);
 	}
-	shader->BindInt("NumSPLight", static_cast<int>(spotLights.size()));
+	shader->BindInt(NumSPLightID->id, static_cast<int>(spotLights.size()));
 
 	//Material
-	shader->BindFloat("material.shininess", shininess);
+	shader->BindFloat(materialShininessID->id, shininess);
 	//Texture
 	shader->BindTexture(GL_TEXTURE0, diffuseMap->TextureID());
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 	shader->BindTexture(GL_TEXTURE2, normalMap->TextureID());
-	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
+	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
 }
 
 void WaterMaterial::Update(){
 	time += Time::RealDeltaTime();
+}
+
+void WaterMaterial::SetupUniforms(){
+	projectionMatrixID = new Uniform(shader, "projectionMatrix");
+	viewMatrixID = new Uniform(shader, "viewMatrix");
+	modelMatrixID = new Uniform(shader, "modelMatrix");
+	normalMatrixID = new Uniform(shader, "normalMatrix");
+	timeID = new Uniform(shader, "time");
+	waterHeightID = new Uniform(shader, "waterHeight");
+	waveAmountID = new Uniform(shader, "waveAmount");
+	BaseAmbientID = new Uniform(shader, "BaseAmbient");
+	NumPntLightID = new Uniform(shader, "NumPntLight");
+	NumDirLightID = new Uniform(shader, "NumDirLight");
+	NumSPLightID = new Uniform(shader, "NumSPLight");
+	materialShininessID = new Uniform(shader, "material.shininess");
+	viewPosID = new Uniform(shader, "viewPos");
+
+	amplitudeIDs.reserve(amplitudeList.size());
+	waveLengthIDs.reserve(amplitudeList.size());
+	speedIDs.reserve(amplitudeList.size());
+	directionIDs.reserve(amplitudeList.size());
+
+	for(unsigned int i = 0; i < amplitudeList.size(); i++){
+		amplitudeIDs.push_back(new Uniform(shader, "amplitude[" + std::to_string(i) + "]"));
+		waveLengthIDs.push_back(new Uniform(shader, "waveLength[" + std::to_string(i) + "]"));
+		speedIDs.push_back(new Uniform(shader, "speed[" + std::to_string(i) + "]"));
+		directionIDs.push_back(new Uniform(shader, "direction[" + std::to_string(i) + "]"));
+	}
+}
+
+void WaterMaterial::CleanupUniforms(){
+	if(projectionMatrixID != nullptr){
+		delete projectionMatrixID;
+		projectionMatrixID = nullptr;
+	}
+
+	if(viewMatrixID != nullptr){
+		delete viewMatrixID;
+		viewMatrixID = nullptr;
+	}
+
+	if(modelMatrixID != nullptr){
+		delete modelMatrixID;
+		modelMatrixID = nullptr;
+	}
+
+	if(normalMatrixID != nullptr){
+		delete normalMatrixID;
+		normalMatrixID = nullptr;
+	}
+
+	if(timeID != nullptr){
+		delete timeID;
+		timeID = nullptr;
+	}
+
+	if(waterHeightID != nullptr){
+		delete waterHeightID;
+		waterHeightID = nullptr;
+	}
+
+	if(waveAmountID != nullptr){
+		delete waveAmountID;
+		waveAmountID = nullptr;
+	}
+
+	if(BaseAmbientID != nullptr){
+		delete BaseAmbientID;
+		BaseAmbientID = nullptr;
+	}
+
+	if(NumPntLightID != nullptr){
+		delete NumPntLightID;
+		NumPntLightID = nullptr;
+	}
+
+	if(NumDirLightID != nullptr){
+		delete NumDirLightID;
+		NumDirLightID = nullptr;
+	}
+
+	if(NumSPLightID != nullptr){
+		delete NumSPLightID;
+		NumSPLightID = nullptr;
+	}
+
+	if(materialShininessID != nullptr){
+		delete materialShininessID;
+		materialShininessID = nullptr;
+	}
+
+	if(viewPosID != nullptr){
+		delete viewPosID;
+		viewPosID = nullptr;
+	}
+
+	for(Uniform* u : amplitudeIDs){
+		delete u;
+		u = nullptr;
+	}
+
+	amplitudeIDs.clear();
+	amplitudeIDs.shrink_to_fit();
+
+	for(Uniform* u : waveLengthIDs){
+		delete u;
+		u = nullptr;
+	}
+
+	waveLengthIDs.clear();
+	waveLengthIDs.shrink_to_fit();
+
+	for(Uniform* u : speedIDs){
+		delete u;
+		u = nullptr;
+	}
+
+	speedIDs.clear();
+	speedIDs.shrink_to_fit();
+
+	for(Uniform* u : directionIDs){
+		delete u;
+		u = nullptr;
+	}
+
+	directionIDs.clear();
+	directionIDs.shrink_to_fit();
 }
