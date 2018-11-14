@@ -291,6 +291,7 @@
     <ClInclude Include="Input\Gamepad.h" />
     <ClInclude Include="Input\Keyboard.h" />
     <ClInclude Include="Input\Mouse.h" />
+    <ClInclude Include="Input\MouseDelta.h" />
     <ClInclude Include="Input\Trackball.h" />
     <ClInclude Include="Graphics\Lighting\LightSource.h" />
     <ClInclude Include="Math\Euler.h" />
