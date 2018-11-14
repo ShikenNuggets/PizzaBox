@@ -87,3 +87,6 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindFloat(materialShininessID, shininess);
 	shader->BindColor(materialColorID, color);
 }
+
+void ColorMaterial::Update(){
+}
