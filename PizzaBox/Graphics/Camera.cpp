@@ -40,9 +40,9 @@ Matrix4 Camera::GetViewMatrix() const{
 	Euler rot = -gameObject->GetTransform()->GlobalRotation();
 
 	Matrix4 viewMatrix = Matrix4::Identity();
-	viewMatrix *= Matrix4::Rotate(rot.y, Vector3(0.0f, 1.0f, 0.0f));
 	viewMatrix *= Matrix4::Rotate(rot.x, Vector3(1.0f, 0.0f, 0.0f));
 	viewMatrix *= Matrix4::Rotate(rot.z, Vector3(0.0f, 0.0f, 1.0f));
+	viewMatrix *= Matrix4::Rotate(rot.y, Vector3(0.0f, 1.0f, 0.0f));
 	viewMatrix *= Matrix4::Translate(-gameObject->GetTransform()->GlobalPosition());
 	return viewMatrix;
 
