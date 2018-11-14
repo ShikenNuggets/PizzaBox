@@ -2,23 +2,32 @@
 #define VERTEX_H
 
 #include "../../Math/Vector.h" 
-#include "../../Math/Matrix.h"
+#include "../../Math/Matrix.h" 
+#include "MeshPlane.h"
 
 namespace PizzaBox{
 	struct Vertex{ 
 	public:
 		Vector3 position;
 		Vector3 normal;
-		Vector2 uvCoords;  
-		unsigned int id; 
-		Matrix4 Q;
-		float error;
+		Vector2 uvCoords; 
 
-		Vertex(unsigned int id_, Vector3 position, Vector3 normal, Vector2 uvCoords);
+		Matrix4 Q;
+		std::vector<Vertex*> Adjacent; 
+		 
+		Vertex();			//   <----- this is just for VertPair 
+		Vertex(Vector3 position_, Vector3 normal_, Vector2 uvCoords_);
+		Vertex(Vector3 position_, Vector3 normal_, Vector2 uvCoords_, Matrix4 Q_, std::vector<Vertex*> Adjacent_);
 		~Vertex();
 		
-		void calculateError();
-		bool operator ==(const Vertex& v1);
+		inline void SetQ(Matrix4 Q_) { Q = Q_; }
+
+		void AddUniqueAdjacent(Vertex v_);
+		float evaluateCost(); 
+		Vertex operator +(const Vertex& v1) const;
+		Vertex operator /(const float s);
+
+		bool operator ==(const Vertex v);
 	};
 }
 

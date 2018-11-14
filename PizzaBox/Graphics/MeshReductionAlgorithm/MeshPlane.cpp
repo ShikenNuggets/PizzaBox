@@ -1,20 +1,25 @@
 #include "MeshPlane.h"
+#include "Vertex.h"
 
-using namespace PizzaBox;
+using namespace PizzaBox; 
 
-std::vector<unsigned int> MeshPlane::ids;
+MeshPlane::MeshPlane() { }
 
-MeshPlane::MeshPlane() {
+MeshPlane::MeshPlane(Vertex& V0, Vertex& V1, Vertex& V2) {
+	// Setup pointer to vertex for compare
+	v0 = &V0; v1 = &V1; v2 = &V2; 
 
+	//Set up Vertex Adjacent;
+	V0.AddUniqueAdjacent(V1);			V0.AddUniqueAdjacent(V2);
+	V1.AddUniqueAdjacent(V0);			V1.AddUniqueAdjacent(V2);
+	V2.AddUniqueAdjacent(V0);			V2.AddUniqueAdjacent(V1);
+	 
+	*this = ConstructFromPoints(V0.position, V1.position, V2.position);
 }
 
-MeshPlane::MeshPlane(float _a, float _b, float _c, float _d) : a(_a), b(_b), c(_c), d(_d) { 
+MeshPlane::MeshPlane(float _a, float _b, float _c, float _d) : a(_a), b(_b), c(_c), d(_d) {  }
 
-}
-
-MeshPlane::~MeshPlane() {
-
-}
+MeshPlane::~MeshPlane() { }
 
 MeshPlane MeshPlane::ConstructFromPointVectors(const Vector3 &Pt, const Vector3 &V1, const Vector3 &V2) {
 	Vector3 Normal = Vector3::Cross(V1, V2);
@@ -31,12 +36,9 @@ MeshPlane MeshPlane::ConstructFromPointNormal(const Vector3 &Pt, const Vector3 &
 	return Result;
 }
 
-MeshPlane MeshPlane::ConstructFromPoints(const Vertex &V0, const Vertex &V1, const Vertex &V2) {
-	Vector3 Normal = Vector3::Cross(V1.position - V0.position, V2.position - V0.position).Normalized();
-	ids.push_back(V0.id);
-	ids.push_back(V1.id);
-	ids.push_back(V2.id);
-	return ConstructFromPointNormal(V0.position, Normal);
+MeshPlane MeshPlane::ConstructFromPoints(const Vector3 &V1, const Vector3 &V2, const Vector3 &V3) {
+	Vector3 Normal = Vector3::Cross(V2 - V1, V3 - V1).Normalized(); 
+	return ConstructFromPointNormal(V1, Normal);
 }
 
 Matrix4 MeshPlane::ToMatrix() {
@@ -46,4 +48,17 @@ Matrix4 MeshPlane::ToMatrix() {
 	Kp[2] = a * c;		Kp[6] = b * c;		Kp[10] = c * c;		Kp[14] = c * d;
 	Kp[3] = a * d;		Kp[7] = b * d;		Kp[11] = c * d;		Kp[15] = d * d;
 	return Kp;
+}
+
+Vertex* MeshPlane::Contains(Vertex* v) {
+	if (v == v0) { return v0; }
+	if (v == v1) { return v1; }
+	if (v == v2) { return v2; }
+	return nullptr;
+}
+
+bool MeshPlane::operator ==(const MeshPlane p) {
+	if(v0 == p.v0 && v1 == p.v1 && v2 == p.v2)
+		return true;
+	return false;
 }

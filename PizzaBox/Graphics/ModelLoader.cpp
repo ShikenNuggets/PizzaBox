@@ -36,8 +36,7 @@ void ModelLoader::ProcessSimpleNode(const aiNode* node, const aiScene* scene, st
 		verts.reserve(mesh->mNumVertices); 
 
 		for(unsigned int j = 0; j < mesh->mNumVertices; j++){
-			verts.push_back(Vertex(	
-					j,																				// ID
+			verts.push_back(Vertex( 																	// ID
 					Vector3(mesh->mVertices[j].x, mesh->mVertices[j].y, mesh->mVertices[j].z),		// Positions
 					Vector3(mesh->mNormals[j].x, mesh->mNormals[j].y, mesh->mNormals[j].z),			// Normals
 					Vector2(mesh->mTextureCoords[0][j].x, mesh->mTextureCoords[0][j].y)				// Texture Coords
