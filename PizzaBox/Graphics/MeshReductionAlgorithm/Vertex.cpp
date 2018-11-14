@@ -23,12 +23,15 @@ Vertex::~Vertex() {
 	}
 	Adjacent.clear();
 	Adjacent.shrink_to_fit();
+
+	planes.clear();
+	planes.shrink_to_fit();
 }
 
-void Vertex::AddUniqueAdjacent(Vertex v_) {
+void Vertex::AddUniqueAdjacent(Vertex* v_) {
 	// If v_ is not found in
-	if (std::find(Adjacent.begin(), Adjacent.end(), &v_) == Adjacent.end()) {
-		Adjacent.push_back(&v_);
+	if (std::find(Adjacent.begin(), Adjacent.end(), v_) == Adjacent.end()) {
+		Adjacent.push_back(v_);
 	}
 }
 

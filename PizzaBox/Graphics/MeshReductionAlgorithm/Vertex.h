@@ -14,6 +14,7 @@ namespace PizzaBox{
 
 		Matrix4 Q;
 		std::vector<Vertex*> Adjacent; 
+		std::vector<MeshPlane> planes;
 		 
 		Vertex();			//   <----- this is just for VertPair 
 		Vertex(Vector3 position_, Vector3 normal_, Vector2 uvCoords_);
@@ -22,7 +23,7 @@ namespace PizzaBox{
 		
 		inline void SetQ(Matrix4 Q_) { Q = Q_; }
 
-		void AddUniqueAdjacent(Vertex v_);
+		void AddUniqueAdjacent(Vertex* v_);
 		float evaluateCost(); 
 		Vertex operator +(const Vertex& v1) const;
 		Vertex operator /(const float s);

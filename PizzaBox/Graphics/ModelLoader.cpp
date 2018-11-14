@@ -18,7 +18,9 @@ std::vector<Mesh*> ModelLoader::LoadSimpleModel(std::string filePath_){
 	//Recursively process every node of the AssImp scene
 	ProcessSimpleNode(scene->mRootNode, scene, meshList);
 
-	//MeshReduction::ReduceMeshVertices(meshList[0]);
+	std::vector<Mesh*> thing;
+	thing.push_back(MeshReduction::ReduceMeshVertices(meshList[0]));
+	return thing;
 
 	return meshList;
 }

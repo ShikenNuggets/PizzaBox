@@ -10,9 +10,9 @@ namespace PizzaBox {
 		float cost;
 		Vertex contractVertex;			// Contraction
 
-		VertPair(Vertex* A, Vertex* B) : cost(-1.0f), pair(std::pair<Vertex*, Vertex*>(A, B)) { 
+		VertPair(Vertex& A, Vertex& B) : cost(-1.0f), pair(std::pair<Vertex*, Vertex*>(&A, &B)) { 
 			//Create the contractVertex
-			contractVertex = (*pair.first + *pair.second) / 2;
+			contractVertex = (A + B) / 2;
 			//Calculate cost
 			cost = contractVertex.evaluateCost();
 		};
@@ -31,12 +31,10 @@ namespace PizzaBox {
 		static Mesh* ReduceMeshVertices(Mesh* mesh);
 		static float simplify_ratio;
 	private:
-		static std::vector<VertPair> valid_pairs;
-		static std::vector<MeshPlane> planes;
+		static std::vector<VertPair> valid_pairs; 
 		 
-		static void Setup(std::vector<Vertex>& vertices, std::vector<unsigned int> indices);
-		static std::vector<MeshPlane> AttachedPlanes(Vertex v);
-		static bool IsAnEdge(Vertex v1, Vertex v2);
+		static void Setup(std::vector<Vertex>& vertices, std::vector<unsigned int> indices); 
+		static bool IsAnEdge(Vertex& v1, Vertex& v2);
 		static void Merge(VertPair* cad, std::vector<Vertex>& vertices);
 	}; 
 } 

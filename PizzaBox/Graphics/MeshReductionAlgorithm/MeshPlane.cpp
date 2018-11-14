@@ -10,9 +10,13 @@ MeshPlane::MeshPlane(Vertex& V0, Vertex& V1, Vertex& V2) {
 	v0 = &V0; v1 = &V1; v2 = &V2; 
 
 	//Set up Vertex Adjacent;
-	V0.AddUniqueAdjacent(V1);			V0.AddUniqueAdjacent(V2);
-	V1.AddUniqueAdjacent(V0);			V1.AddUniqueAdjacent(V2);
-	V2.AddUniqueAdjacent(V0);			V2.AddUniqueAdjacent(V1);
+	v0->AddUniqueAdjacent(v1);			v0->AddUniqueAdjacent(v2);
+	v1->AddUniqueAdjacent(v0);			v1->AddUniqueAdjacent(v2);
+	v2->AddUniqueAdjacent(v0);			v2->AddUniqueAdjacent(v1);
+
+	v0->planes.push_back(*this);
+	v1->planes.push_back(*this);
+	v2->planes.push_back(*this);
 	 
 	*this = ConstructFromPoints(V0.position, V1.position, V2.position);
 }

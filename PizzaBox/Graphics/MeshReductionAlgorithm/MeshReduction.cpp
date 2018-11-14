@@ -119,8 +119,7 @@ using namespace PizzaBox;
 //init static
 float MeshReduction::thresHold = 0.0f;
 float MeshReduction::simplify_ratio = 0.5f;
-std::vector<VertPair> MeshReduction::valid_pairs; 
-std::vector<MeshPlane> MeshReduction::planes;
+std::vector<VertPair> MeshReduction::valid_pairs;  
 
 Mesh* MeshReduction::ReduceMeshVertices(Mesh* mesh) {
 	//Grab copy of vertices from mesh 
@@ -132,13 +131,15 @@ Mesh* MeshReduction::ReduceMeshVertices(Mesh* mesh) {
 	int total_size = 0;
 	
 	//Step 2. Select all valid pairs
-	for(Vertex v : vertices) {
+	for(Vertex& v : vertices) {
 		total_size += v.Adjacent.size();
 		for(Vertex* adj : v.Adjacent) {
-			if (IsAnEdge(v, *adj))
-				valid_pairs.push_back(VertPair(&v, adj));
-			if ((v.position - adj->position).Magnitude() < thresHold)
-				valid_pairs.push_back(VertPair(&v, adj));
+			if (IsAnEdge(v, *adj) == true) {
+				valid_pairs.push_back(VertPair(v, *adj));
+			} 	
+			if ((v.position - adj->position).Magnitude() < thresHold) {
+				valid_pairs.push_back(VertPair(v, *adj));
+			} 
 		}
 	} 
 
@@ -156,41 +157,36 @@ Mesh* MeshReduction::ReduceMeshVertices(Mesh* mesh) {
 		Merge(&cand, vertices);
 	}
 	
+	// Clean up vectors
+	valid_pairs.clear();
+	valid_pairs.shrink_to_fit(); 
+
 	//Return new mesh
 	return new Mesh(vertices, mesh->indices);
 }
 
 void MeshReduction::Setup(std::vector<Vertex>& vertices, std::vector<unsigned int> indices) {
 	// Create the array of planes/triangles/faces in the mesh, sets the id of the vertices in the plane
-	for (int i = 0; i < indices.size(); i += 3) { 
-		planes.push_back(MeshPlane(vertices[indices[i]], vertices[indices[i + 1]], vertices[indices[i + 2]]));
+	for (int i = 0; i < indices.size(); i) {
+		MeshPlane plane = MeshPlane(vertices[indices[i]], vertices[indices[i + 1]], vertices[indices[i + 2]]); 
+		i += 3;
 	} 
 
 	// compute Q matrices for all vertices
-	for (Vertex v : vertices) { 
-		// Grab all planes that v is attached to
-		std::vector<MeshPlane> planes_V = AttachedPlanes(v);
+	for (Vertex& v : vertices) {  
 		// (Σ p∈planes(v) planes )	matrix4 made from the sum of all planes to matrices
 		Matrix4 Q_ = Matrix4(0.0f);
-		for (MeshPlane plane : planes_V) {
+		for (MeshPlane plane : v.planes) {
 			Q_ += plane.ToMatrix();
 		}
 		v.SetQ(Q_);
 	}
-}
+} 
 
-std::vector<MeshPlane> MeshReduction::AttachedPlanes(Vertex v) {
-	std::vector<MeshPlane> temp;
-	for (MeshPlane p : planes) {
-		if (p.v0 == &v || p.v1 == &v || p.v2 == &v) {
-			temp.push_back(p);
-		}
-	}
-	return temp;
-}
-
-bool MeshReduction::IsAnEdge(Vertex v1, Vertex v2) {
-	if (std::find(v1.Adjacent.begin(), v1.Adjacent.end(), &v2) != v1.Adjacent.end()) {
+bool MeshReduction::IsAnEdge(Vertex& v1, Vertex& v2) {
+	std::cout << "Print: " << std::endl;
+	bool result = std::find(v1.Adjacent.begin(), v1.Adjacent.end(), &v2) != v1.Adjacent.end();
+	if (result == true) {
 		return true;
 	} 
 	return false;
@@ -229,7 +225,7 @@ void MeshReduction::Merge(VertPair* cad, std::vector<Vertex>& vertices) {
 		adj->Adjacent.push_back(&cand);
 
 		// add new pair
-		VertPair pp = VertPair(&cand, adj);
+		VertPair pp = VertPair(cand, *adj);
 
 		// find its position in sorted pairs
 		auto it = valid_pairs.begin();
@@ -240,10 +236,10 @@ void MeshReduction::Merge(VertPair* cad, std::vector<Vertex>& vertices) {
 	}
 	//fixes planes 
 	std::vector<MeshPlane> planes_;
-	for (MeshPlane p : AttachedPlanes(*v1)) {
+	for (MeshPlane p : v1->planes) {
 		planes_.push_back(p);
 	}
-	for (MeshPlane p : AttachedPlanes(*v2)) {
+	for (MeshPlane p : v2->planes) {
 		planes_.push_back(p);
 	}
 
@@ -260,10 +256,9 @@ void MeshReduction::Merge(VertPair* cad, std::vector<Vertex>& vertices) {
 			triangle.erase(std::remove(triangle.begin(), triangle.end(), v2), triangle.end());
 			_ASSERT(triangle.size() == 1);
 
-			auto v = *triangle.begin();
-			std::vector<MeshPlane> planesWithV = AttachedPlanes(*v);
-			planes.erase(std::remove(planes.begin(), planes.end(), plane), planes.end()); 
-			if (planes.size() == 0) {
+			auto v = *triangle.begin(); 
+			v->planes.erase(std::remove(v->planes.begin(), v->planes.end(), plane), v->planes.end());
+			if (v->planes.size() == 0) {
 				Debug::LogWarning("Warning! Degenerate vertex...", __FILE__, __LINE__);
 			}
 		}
