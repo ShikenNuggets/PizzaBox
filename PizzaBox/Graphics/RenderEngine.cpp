@@ -307,6 +307,19 @@ void RenderEngine::SetWindowBorderless(bool borderless_){
 	Config::SetBool("Borderless", borderless_);
 }
 
+void RenderEngine::ShowCursor(bool show_){
+	int result;
+	if(show_){
+		result = SDL_SetRelativeMouseMode(SDL_FALSE);
+	}else{
+		result = SDL_SetRelativeMouseMode(SDL_TRUE);
+	}
+
+	if(result != 0){
+		Debug::LogError("Could not change cursor display mode! SDL Error: " + std::string(SDL_GetError()));
+	}
+}
+
 void RenderEngine::ClearScreen(){
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }

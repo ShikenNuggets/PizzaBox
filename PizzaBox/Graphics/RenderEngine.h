@@ -46,6 +46,8 @@ namespace PizzaBox{
 		static void SetWindowResolution(unsigned int w_, unsigned int h_);
 		static void SetWindowBorderless(bool borderless_);
 
+		static void ShowCursor(bool show_);
+
 	private:
 		static std::vector<Camera*> cams;
 		static std::vector<MeshRender*> mrs;
