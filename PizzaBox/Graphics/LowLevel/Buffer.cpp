@@ -18,7 +18,7 @@ void Buffer::Unbind() const{
 	glBindBuffer(bufferType, 0);
 }
 
-void Buffer::SetBufferData(unsigned int size_, const void* data_, GLenum usage_){
+void Buffer::SetBufferData(size_t size_, const void* data_, GLenum usage_){
 	glBufferData(bufferType, size_, data_, usage_);
 }
 

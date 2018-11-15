@@ -15,7 +15,7 @@ namespace PizzaBox{
 		void Bind() const;
 		void Unbind() const;
 
-		void SetBufferData(unsigned int size_, const void* data_, GLenum usage_);
+		void SetBufferData(size_t size_, const void* data_, GLenum usage_);
 		void SetBufferSubData(GLintptr offset_, GLsizeiptr size_, const GLvoid* data_);
 	};
 }
