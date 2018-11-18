@@ -4,6 +4,7 @@
 #include <vector>
 #include <algorithm>
 #include <set>
+#include <queue>
 
 #include "Transform.h"
 #include "Component.h"
@@ -17,6 +18,8 @@ namespace PizzaBox{
 
 		bool Initialize();
 		void Destroy();
+
+		bool Update();
 
 		void AddChild(GameObject* child_);
 		void AddComponent(Component* component_);
@@ -44,6 +47,7 @@ namespace PizzaBox{
 		bool HasTag(std::string tag_);
 
 		template <class T> T* GetComponent(){
+			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			T* comp = nullptr;
 
 			//Check every component on this object
@@ -61,6 +65,7 @@ namespace PizzaBox{
 		}
 
 		template <class T> std::vector<T*> GetComponents(){
+			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			std::vector<T*> compList = std::vector<T*>();
 
 			for(Component* c : components){
@@ -74,6 +79,7 @@ namespace PizzaBox{
 		}
 
 		template <class T> T* GetComponentInChildren(){
+			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			T* comp = nullptr;
 
 			//Check all children of this GameObject
@@ -96,6 +102,7 @@ namespace PizzaBox{
 		}
 
 		template <class T> std::vector<T*> GetComponentsInChildren(){
+			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			std::vector<T*> tmpList = std::vector<T*>();
 			std::vector<T*> compList = std::vector<T*>();
 
@@ -118,6 +125,7 @@ namespace PizzaBox{
 		}
 
 		template <class T> std::vector<T*> GetComponentsInFamily(){
+			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			//Get the list of any T*'s that the parent has
 			std::vector<T*> compList = GetComponents<T>();
 
@@ -131,36 +139,25 @@ namespace PizzaBox{
 		}
 
 		template <class T> void RemoveComponent(){
+			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			T* comp = nullptr;
 
 			for(unsigned int i = 0; i < components.size(); i++){
 				comp = dynamic_cast<T*>(components[i]);
 				if(comp != nullptr){
-					//Destroy and delete the component, then set it to nullptr
-					components[i]->Destroy();
-					delete components[i];
-					components[i] = nullptr;
-					break;
+					removeComponentQueue.push(&components[i]);
 				}
 			}
-
-			//Remove all nullptrs from the component list
-			components.erase(std::remove(components.begin(), components.end(), nullptr), components.end());
 		}
 
 		template <class T> void RemoveComponents(){
+			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			for(unsigned int i = 0; i < components.size(); i++){
 				T* comp = dynamic_cast<T*>(components[i]);
 				if(comp != nullptr){
-					//Destroy and delete the components, then set it to nullptr
-					components[i]->Destroy();
-					delete components[i];
-					components[i] = nullptr;
+					removeComponentQueue.push(&components[i]);
 				}
 			}
-
-			//Remove all nullptrs from the component list
-			components.erase(std::remove(components.begin(), components.end(), nullptr), components.end());
 		}
 
 	protected:
@@ -168,7 +165,12 @@ namespace PizzaBox{
 		std::vector<GameObject*> children;
 		std::vector<Component*> components;
 		bool hasInitialized;
+
 		std::set<std::string> tags;
+
+		std::queue<Component*> addComponentQueue;
+		std::queue<Component**> removeComponentQueue;
+		std::queue<GameObject*> createChildQueue;
 	};
 }
 

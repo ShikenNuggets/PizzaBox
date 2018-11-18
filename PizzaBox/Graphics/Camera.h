@@ -15,7 +15,7 @@ namespace PizzaBox{
 			Perspective
 		};
 
-		Camera();
+		Camera(const ViewportRect& vr_ = ViewportRect::fullScreen, RenderMode mode_ = RenderMode::Perspective);
 		~Camera();
 
 		bool Initialize(GameObject* go_) override;

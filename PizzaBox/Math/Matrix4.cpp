@@ -8,7 +8,7 @@
 
 using namespace PizzaBox;
 
-Matrix4::Matrix4(){
+Matrix4::Matrix4() : m(){
 	*this = Identity();
 }
 
@@ -22,7 +22,7 @@ Matrix4::Matrix4(	const float x1_, const float x2_, const float x3_, const float
 	m[3] = x4_; m[7] = y4_; m[11] = z4_; m[15] = w4_;
 }
 
-Matrix4::Matrix4(const float fillValue){
+Matrix4::Matrix4(const float fillValue) : m(){
 	for(unsigned int i = 0; i < 16; i++){
 		m[i] = fillValue;
 	}
@@ -391,8 +391,7 @@ Matrix4 Matrix4::ViewportNDC(const int w, const int h){
 }
 
 Matrix2 Matrix4::ToMatrix2() const{
-	Matrix2 m_;
-	m_.Identity();
+	Matrix2 m_ = Matrix2::Identity();
 
 	m_[0] = m[0];
 	m_[1] = m[1];
@@ -407,8 +406,7 @@ Matrix2 Matrix4::ToMatrix2(const Matrix4& m_){
 }
 
 Matrix3 Matrix4::ToMatrix3() const{
-	Matrix3 m_;
-	m_.Identity();
+	Matrix3 m_ = Matrix3::Identity();
 
 	m_[0] = m[0];
 	m_[1] = m[1];

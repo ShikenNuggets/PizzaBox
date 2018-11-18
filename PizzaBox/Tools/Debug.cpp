@@ -1,6 +1,8 @@
 #include "Debug.h"
 
 #include <fstream>
+#include <signal.h>
+
 #include <SDL.h>
 
 #include "../Core/FileSystem.h"
@@ -14,6 +16,23 @@ bool Debug::Initialize(){
 #ifdef _DEBUG
 	FileSystem::WriteToFile("log.txt", "PizzaBox Engine - Log\n", FileSystem::WriteType::clear);
 #endif //_DEBUG
+
+	//In the case of hardware signals that are errors, throw exceptions with relevant messages
+	signal(SIGSEGV, [](int signal_){
+		throw std::exception("Invalid memory access!");
+	});
+
+	signal(SIGILL, [](int signal_){
+		throw std::exception("Abnormal termination triggered by abort call!");
+	});
+
+	signal(SIGABRT, [](int signal_){
+		throw std::exception("Invalid program image!");
+	});
+
+	signal(SIGFPE, [](int signal_){
+		throw std::exception("Floating point error!");
+	});
 
 	return true;
 }

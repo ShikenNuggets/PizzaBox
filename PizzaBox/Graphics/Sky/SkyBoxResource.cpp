@@ -8,7 +8,7 @@
 
 using namespace PizzaBox;
 
-SkyBoxResource::SkyBoxResource(const std::string fileName_) : Resource(fileName_){
+SkyBoxResource::SkyBoxResource(const std::string fileName_) : Resource(fileName_), textureID(0){
 }
 
 SkyBoxResource::~SkyBoxResource(){

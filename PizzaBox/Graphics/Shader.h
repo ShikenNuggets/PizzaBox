@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../Resource/Resource.h"
+#include "LowLevel/Uniform.h"
 
 //Forward Declaration
 typedef unsigned int GLuint;
@@ -15,6 +16,13 @@ namespace PizzaBox{
 	struct Color;
 	class Matrix3;
 	class Matrix4;
+	class DirectionalLight;
+	class PointLight;
+	class SpotLight;
+	//class Uniform;
+	struct DirUniform;
+	struct PointUniform;
+	struct SpotUniform;
 
 	class Shader : public Resource{
 	public:
@@ -55,16 +63,70 @@ namespace PizzaBox{
 		void UnbindTexture(int textureNumber_);
 		void UnbindCubeMap(int textureNumber_);
 
+		void BindDirectionalLight(unsigned int id_, const DirectionalLight* light_);
+		void BindPointLight(unsigned int id_, const PointLight* light_);
+		void BindSpotLight(unsigned int id_, const SpotLight* light_);
+
 		static std::string GetShaderLog(GLuint shader_);
 
 	private:
 		std::string fragmentFileName;
 		GLuint shader;
 
+		std::vector<DirUniform> dirUniforms;
+		std::vector<PointUniform> pointUniforms;
+		std::vector<SpotUniform> spotUniforms;
+
+		void GetDirUniforms(unsigned int amount_);
+		void GetPointUniforms(unsigned int amount_);
+		void GetSpotUniforms(unsigned int amount_);
+
 		Shader(const Shader&) = delete;
 		Shader(Shader&&) = delete;
 		Shader& operator = (const Shader&) = delete;
 		Shader& operator = (Shader&&) = delete;
+	};
+
+	struct DirUniform{
+		DirUniform(Shader* shader_, unsigned int i_);
+
+		Uniform intensity;
+		Uniform lightColor;
+		Uniform direction;
+		Uniform ambient;
+		Uniform diffuse;
+		Uniform specular;
+	};
+
+	struct PointUniform{
+		PointUniform(Shader* shader_, unsigned int i_);
+
+		Uniform intensity;
+		Uniform lightColor;
+		Uniform position;
+		Uniform ambient;
+		Uniform diffuse;
+		Uniform specular;
+		Uniform constant;
+		Uniform linear;
+		Uniform quadratic;
+	};
+
+	struct SpotUniform{
+		SpotUniform(Shader* shader_, unsigned int i_);
+
+		Uniform intensity;
+		Uniform lightColor;
+		Uniform position;
+		Uniform direction;
+		Uniform cutOff;
+		Uniform outerCutOff;
+		Uniform ambient;
+		Uniform diffuse;
+		Uniform specular;
+		Uniform constant;
+		Uniform linear;
+		Uniform quadratic;
 	};
 }
 

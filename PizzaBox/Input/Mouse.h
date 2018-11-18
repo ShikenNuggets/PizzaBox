@@ -6,10 +6,12 @@
 #include <SDL.h>
 
 #include "../Core/ScreenCoordinate.h"
+#include "MouseDelta.h"
 
 namespace PizzaBox{
 	struct Mouse{
 		ScreenCoordinate position;
+		MouseDelta delta;
 		int wheelX;
 		int wheelY;
 
@@ -21,6 +23,7 @@ namespace PizzaBox{
 		~Mouse();
 
 		void SetPosition(const ScreenCoordinate& pos);
+		void SetDelta(const MouseDelta& delta_);
 		void SetWheelX(const int wheel_);
 		void SetWheelY(const int wheel_);
 

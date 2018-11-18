@@ -64,27 +64,59 @@ void GameObject::Destroy(){
 	children.shrink_to_fit();
 }
 
+bool GameObject::Update(){
+	while(!addComponentQueue.empty()){
+		Component* c = addComponentQueue.front();
+		addComponentQueue.pop();
+
+		components.push_back(c);
+
+		if(hasInitialized && c->Initialize(this) == false){
+			Debug::DisplayFatalErrorMessage("Component Error", "Component failed to initialize!");
+			return false;
+		}
+	}
+
+	while(!removeComponentQueue.empty()){
+		Component** c = removeComponentQueue.front();
+		removeComponentQueue.pop();
+
+		if((*c) != nullptr){
+			(*c)->Destroy();
+			delete (*c);
+			(*c) = nullptr;
+		}
+	}
+
+	//Remove all nullptrs from the component list
+	components.erase(std::remove(components.begin(), components.end(), nullptr), components.end());
+
+	while(!createChildQueue.empty()){
+		GameObject* go = createChildQueue.front();
+		createChildQueue.pop();
+
+		children.push_back(go);
+		go->GetTransform()->SetParent(transform);
+
+		if(hasInitialized && go->Initialize() == false){
+			Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
+			return false;
+		}
+	}
+
+	return true;
+}
+
 void GameObject::AddChild(GameObject* child_){
 	_ASSERT(child_ != nullptr);
 
-	children.push_back(child_);
-	child_->GetTransform()->SetParent(transform);
-
-	if(hasInitialized && child_->Initialize() == false){
-		Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
-		GameManager::Stop();
-	}
+	createChildQueue.push(child_);
 }
 
 void GameObject::AddComponent(Component* component_){
 	_ASSERT(component_ != nullptr);
 
-	components.push_back(component_);
-
-	if(hasInitialized && component_->Initialize(this) == false){
-		Debug::DisplayFatalErrorMessage("Component Error", "Component failed to initialize!");
-		GameManager::Stop();
-	}
+	addComponentQueue.push(component_);
 }
 
 Transform* GameObject::GetTransform() const{

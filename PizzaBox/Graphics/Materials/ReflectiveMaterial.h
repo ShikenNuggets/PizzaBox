@@ -2,7 +2,6 @@
 #define REFLECTIVE_MATERIAL_H
 
 #include "MeshMaterial.h"
-#include "../Texture.h"
 
 namespace PizzaBox{
 	class ReflectiveMaterial : public MeshMaterial{
@@ -12,8 +11,8 @@ namespace PizzaBox{
 
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
-		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLight_, const std::vector<PointLight*>& pointLight_, const std::vector<SpotLight*>& spotLight) const override;
-		
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights) const override;
+
 		//---------REFRACTION INDEX---------
 		static constexpr float air = 1.00f;
 		static constexpr float water = 1.33f;
@@ -24,6 +23,20 @@ namespace PizzaBox{
 	protected:
 		float refractionIndex;
 		bool isReflective;
+
+		Uniform* projectionMatrixID;
+		Uniform* viewMatrixID;
+		Uniform* modelMatrixID;
+		Uniform* viewPosID;
+		Uniform* baseAmbientID;
+		Uniform* dirLightCountID;
+		Uniform* pointLightCountID;
+		Uniform* spotLightCountID;
+		Uniform* isReflectiveID;
+		Uniform* refractionIndexID;
+
+		virtual void SetupUniforms() override;
+		virtual void CleanupUniforms() override;
 	};
 }
 

@@ -14,6 +14,15 @@ namespace PizzaBox {
 		void Destroy() override;
 
 		void HandleLight(class Shader* shader, int id) override;
+
+		inline float GetConstant() const{ return constant; }
+		inline float GetLinear() const{ return linear; }
+		inline float GetQuadratic() const{ return quadratic; }
+
+		inline void SetConstant(float constant_){ constant = constant_; }
+		inline void SetLinear(float linear_){ linear = linear_; }
+		inline void SetQuadratic(float quadratic_){ quadratic = quadratic_; }
+
 	private:
 		float constant;
 		float linear;

@@ -213,19 +213,31 @@
     <ClCompile Include="Graphics\Lighting\SpotLight.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-	<ClCompile Include="Graphics\ModelLoader.cpp">
+    <ClCompile Include="Graphics\ModelLoader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Input\InputParser.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-	<ClCompile Include="Graphics\Materials\ReflectiveMaterial.cpp">
+    <ClCompile Include="Graphics\Materials\ReflectiveMaterial.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Graphics\Materials\WaterMaterial.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Graphics\Materials\PerlinMaterial.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Scene.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\LowLevel\VAO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\LowLevel\Buffer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Graphics\LowLevel\Uniform.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -453,7 +465,7 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Lighting\SpotLight.h">
-	  <Filter>Header Files</Filter>
+      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\ModelLoader.h">
       <Filter>Header Files</Filter>
@@ -461,13 +473,25 @@
     <ClInclude Include="Input\InputParser.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-	<ClInclude Include="Graphics\Materials\ReflectiveMaterial.h">
+    <ClInclude Include="Graphics\Materials\ReflectiveMaterial.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Materials\WaterMaterial.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Graphics\Materials\PerlinMaterial.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\LowLevel\VAO.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\LowLevel\Buffer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Graphics\LowLevel\Uniform.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Input\MouseDelta.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

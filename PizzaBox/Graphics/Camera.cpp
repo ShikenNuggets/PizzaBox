@@ -4,9 +4,8 @@
 
 using namespace PizzaBox;
 
-Camera::Camera() : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
-	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(perspective), renderMode(RenderMode::Perspective), viewportRect(ViewportRect::fullScreen){
-	Reset();
+Camera::Camera(const ViewportRect& vr_, RenderMode mode_) : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
+	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(perspective), renderMode(mode_), viewportRect(vr_){
 }
 
 Camera::~Camera(){}
@@ -16,6 +15,7 @@ bool Camera::Initialize(GameObject* go_){
 	_ASSERT(go_ != nullptr);
 
 	gameObject = go_;
+	Reset();
 	RenderEngine::RegisterCamera(this);
 	return true;
 }
@@ -40,9 +40,9 @@ Matrix4 Camera::GetViewMatrix() const{
 	Euler rot = -gameObject->GetTransform()->GlobalRotation();
 
 	Matrix4 viewMatrix = Matrix4::Identity();
-	viewMatrix *= Matrix4::Rotate(rot.y, Vector3(0.0f, 1.0f, 0.0f));
 	viewMatrix *= Matrix4::Rotate(rot.x, Vector3(1.0f, 0.0f, 0.0f));
 	viewMatrix *= Matrix4::Rotate(rot.z, Vector3(0.0f, 0.0f, 1.0f));
+	viewMatrix *= Matrix4::Rotate(rot.y, Vector3(0.0f, 1.0f, 0.0f));
 	viewMatrix *= Matrix4::Translate(-gameObject->GetTransform()->GlobalPosition());
 	return viewMatrix;
 

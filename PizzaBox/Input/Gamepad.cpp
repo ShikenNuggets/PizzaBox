@@ -4,7 +4,7 @@
 
 using namespace PizzaBox;
 
-Gamepad::Gamepad() : joystick(), axes(std::vector<short>()), pads(std::vector<Uint8>()), buttonsDown(std::set<Uint8>()), buttonsUp(std::set<Uint8>()), buttonsHeld(std::set<Uint8>()){
+Gamepad::Gamepad() : joystick(), axes(std::vector<short>()), pads(std::vector<Uint8>()), id(), numButtons(0), buttonsDown(std::set<Uint8>()), buttonsUp(std::set<Uint8>()), buttonsHeld(std::set<Uint8>()){
 }
 
 Gamepad::~Gamepad(){

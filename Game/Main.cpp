@@ -10,8 +10,19 @@ int main(int argc, char* argv[]){
 	//Create the Game
 	GamePackage::Game* game = new GamePackage::Game("ProtoType");
 
-	//Runs the game through the engine
-	PizzaBox::GameManager::Run(game);
+	try{
+		//Runs the game through the engine
+		PizzaBox::GameManager::Run(game);
+	}catch(std::exception& e){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", e.what());
+	}catch(std::string& e){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", e);
+	}catch(int e){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", "Exception Code: " + std::to_string(e));
+	}catch(...){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", "Unknown exception type!");
+	}
+
 	//Delete the game
 	delete game;
 	game = nullptr;

@@ -21,30 +21,40 @@ GLubyte* PerlinMaterial::Noise3DTexPtr;
 PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float speedMult_, float offsetMult_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), speedMult(speedMult_), offsetMult(offsetMult_), time(0.0f){
 	_ASSERT(!diffuseMapName.empty());
 
-
 #ifdef _DEBUG
 	if(offsetMult == 0.0f){
 		Debug::LogWarning("Do not instatiate offsetMult to zero, defaulting to 25");
 		offsetMult = 25.0f;
 	}
+
 	if(speedMult == 0.0f){
 		Debug::LogWarning("Do not instatiate speedMult to zero, defaulting to 5");
 		speedMult = 5.0f;
 	}
-
 #endif //_DEBUG
 
 
 	if(specMap_.empty()){
 		specularMapName = diffuseMapName;
-	} else{
-		specularMapName = specMap_;
 	}
+
 	if(normalMap_.empty()){
 		normalMapName = diffuseMapName;
-	} else{
-		normalMapName = normalMap_;
 	}
+
+	projectionMatrixID = nullptr;
+	viewMatrixID = nullptr;
+	modelMatrixID = nullptr;
+	normalMatrixID = nullptr;
+	timeID = nullptr;
+	speedMultID = nullptr;
+	offsetMultID = nullptr;
+	baseAmbientID = nullptr;
+	pointLightCountID = nullptr;
+	dirLightCountID = nullptr;
+	spotLightCountID = nullptr;
+	materialShininessID = nullptr;
+	viewPosID = nullptr;
 }
 
 PerlinMaterial::~PerlinMaterial(){
@@ -78,10 +88,14 @@ bool PerlinMaterial::Initialize(){
 	glActiveTexture(GL_TEXTURE3);
 	glBindTexture(GL_TEXTURE_3D, CreateNoise3D());
 
+	SetupUniforms();
+
 	return true;
 }
 
 void PerlinMaterial::Destroy(){
+	CleanupUniforms();
+
 	if(diffuseMap != nullptr){
 		ResourceManager::UnloadResource(diffuseMapName);
 		diffuseMap = nullptr;
@@ -106,48 +120,131 @@ void PerlinMaterial::Destroy(){
 void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PntLight, const std::vector <SpotLight*>& StLight) const{
 	shader->Use();
 
-	shader->BindMatrix4("projectionMatrix", camera_->GetProjectionMatrix());
-	shader->BindMatrix4("viewMatrix", camera_->GetViewMatrix());
-	shader->BindMatrix4("modelMatrix", model_);
-	shader->BindMatrix3("normalMatrix", Matrix3(model_));
-	shader->BindFloat("time", time);
-	shader->BindFloat("speedMult", speedMult);
-	shader->BindFloat("offsetMult", offsetMult);
+	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
+	shader->BindMatrix4(viewMatrixID->id, camera_->GetViewMatrix());
+	shader->BindMatrix4(modelMatrixID->id, model_);
+	shader->BindMatrix3(normalMatrixID->id, Matrix3(model_));
+	shader->BindFloat(timeID->id, time);
+	shader->BindFloat(speedMultID->id, speedMult);
+	shader->BindFloat(offsetMultID->id, offsetMult);
 	//Light
-	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);						//Base Lighting on all Object so they appear 
+	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);						//Base Lighting on all Object so they appear 
 		//Handles Point lighting
 	int PntLightCounter = 0;
 	for(PointLight* light : PntLight){
 		light->HandleLight(shader, PntLightCounter);
 		PntLightCounter++;
 	}
-	shader->BindInt("NumPntLight", PntLightCounter);
+	shader->BindInt(pointLightCountID->id, PntLightCounter);
 	//Handles Directional lighting
 	int DirLightCounter = 0;
 	for(DirectionalLight* light : DirLight){
 		light->HandleLight(shader, DirLightCounter);
 		DirLightCounter++;
 	}
-	shader->BindInt("NumDirLight", DirLightCounter);
+	shader->BindInt(dirLightCountID->id, DirLightCounter);
 	//Handles Spot lighting
 	int STLightCounter = 0;
 	for(SpotLight* light : StLight){
 		light->HandleLight(shader, STLightCounter);
 		STLightCounter++;
 	}
-	shader->BindInt("NumSPLight", STLightCounter);
+	shader->BindInt(spotLightCountID->id, STLightCounter);
 
 	//Material
-	shader->BindFloat("material.shininess", shininess);
+	shader->BindFloat(materialShininessID->id, shininess);
 	//Texture
 	shader->BindTexture(GL_TEXTURE0, diffuseMap->TextureID());
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 	shader->BindTexture(GL_TEXTURE2, normalMap->TextureID());
-	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
+	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
 }
 
 void PerlinMaterial::Update(){
 	time += Time::RealDeltaTime();
+}
+
+void PerlinMaterial::SetupUniforms(){
+	projectionMatrixID = new Uniform(shader, "projectionMatrix");
+	viewMatrixID = new Uniform(shader, "viewMatrix");
+	modelMatrixID = new Uniform(shader, "modelMatrix");
+	normalMatrixID = new Uniform(shader, "normalMatrix");
+	timeID = new Uniform(shader, "time");
+	speedMultID = new Uniform(shader, "speedMult");
+	offsetMultID = new Uniform(shader, "offsetMult");
+	baseAmbientID = new Uniform(shader, "BaseAmbient");
+	pointLightCountID = new Uniform(shader, "NumPntLight");
+	dirLightCountID = new Uniform(shader, "NumDirLight");
+	spotLightCountID = new Uniform(shader, "NumSPLight");
+	materialShininessID = new Uniform(shader, "material.shininess");
+	viewPosID = new Uniform(shader, "viewPos");
+}
+
+void PerlinMaterial::CleanupUniforms(){
+	if(projectionMatrixID != nullptr){
+		delete projectionMatrixID;
+		projectionMatrixID = nullptr;
+	}
+
+	if(viewMatrixID != nullptr){
+		delete viewMatrixID;
+		viewMatrixID = nullptr;
+	}
+
+	if(modelMatrixID != nullptr){
+		delete modelMatrixID;
+		modelMatrixID = nullptr;
+	}
+
+	if(normalMatrixID != nullptr){
+		delete normalMatrixID;
+		normalMatrixID = nullptr;
+	}
+
+	if(timeID != nullptr){
+		delete timeID;
+		timeID = nullptr;
+	}
+
+	if(speedMultID != nullptr){
+		delete speedMultID;
+		speedMultID = nullptr;
+	}
+
+	if(offsetMultID != nullptr){
+		delete offsetMultID;
+		offsetMultID = nullptr;
+	}
+
+	if(baseAmbientID != nullptr){
+		delete baseAmbientID;
+		baseAmbientID = nullptr;
+	}
+
+	if(pointLightCountID != nullptr){
+		delete pointLightCountID;
+		pointLightCountID = nullptr;
+	}
+
+	if(dirLightCountID != nullptr){
+		delete dirLightCountID;
+		dirLightCountID = nullptr;
+	}
+
+	if(spotLightCountID != nullptr){
+		delete spotLightCountID;
+		spotLightCountID = nullptr;
+	}
+
+	if(materialShininessID != nullptr){
+		delete materialShininessID;
+		materialShininessID = nullptr;
+	}
+
+	if(viewPosID != nullptr){
+		delete viewPosID;
+		viewPosID = nullptr;
+	}
 }
 
 //EVERYTHING BELOW HERE WILL HANDLE PERLIN NOISE

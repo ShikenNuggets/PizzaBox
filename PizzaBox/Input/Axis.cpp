@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-Axis::Axis() : negativeKey(nullptr), positiveKey(nullptr), mouse(nullptr), scrollWheel(nullptr), gamepadIndex(0), gamepadDeadZone(8000), gamepadAxis(nullptr), padIndex(nullptr){
+Axis::Axis() : negativeKey(nullptr), positiveKey(nullptr), mouse(nullptr), scrollWheel(nullptr), gamepadIndex(0), gamepadDeadZone(8000), gamepadAxis(nullptr), padType(nullptr), padIndex(nullptr), oldMousePos(){
 }
 
 Axis::~Axis(){

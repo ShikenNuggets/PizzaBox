@@ -75,9 +75,13 @@ void InputManager::PollInput(){
 				keyboard->RemoveKeyHeld(event.key.keysym.sym);
 				break;
 			case SDL_MOUSEMOTION:
-				int mouseX, mouseY;
-				SDL_GetMouseState(&mouseX, &mouseY); //Gives us the X and Y position of the mouse
-				mouse->SetPosition(ScreenCoordinate(static_cast<unsigned int>(mouseX), static_cast<unsigned int>(mouseY)));
+				if(SDL_GetRelativeMouseMode() == SDL_TRUE){
+					mouse->SetDelta(MouseDelta(event.motion.xrel, event.motion.yrel));
+				}else{
+					int mouseX, mouseY;
+					SDL_GetMouseState(&mouseX, &mouseY); //Gives us the X and Y position of the mouse
+					mouse->SetPosition(ScreenCoordinate(static_cast<unsigned int>(mouseX), static_cast<unsigned int>(mouseY)));
+				}
 				break;
 			case SDL_MOUSEBUTTONDOWN:
 				mouse->AddButtonDown(event.button.button);
@@ -230,6 +234,10 @@ bool InputManager::GetMouseHeld(Uint8 button){
 ScreenCoordinate InputManager::GetMousePosition(){
 	//Returns the mouse position we calculated for this frame
 	return mouse->position;
+}
+
+MouseDelta InputManager::GetMouseDelta(){
+	return mouse->delta;
 }
 
 int InputManager::GetMouseWheelX(){

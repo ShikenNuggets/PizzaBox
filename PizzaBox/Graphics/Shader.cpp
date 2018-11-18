@@ -9,6 +9,10 @@
 #include "../Math/Vector.h"
 #include "../Graphics/Color.h"
 #include "../Math/Matrix.h"
+#include "Lighting/DirectionalLight.h"
+#include "Lighting/PointLight.h"
+#include "Lighting/SpotLight.h"
+#include "LowLevel/Uniform.h"
 
 using namespace PizzaBox;
 
@@ -24,7 +28,7 @@ Shader::Shader(std::string vertPath_, std::string fragPath_, int numAttributes_,
 	_ASSERT(FileSystem::FileExists(fragmentFileName));
 }
 
-Shader::Shader(std::string vertPath_, std::string fragPath_, const std::vector<std::string>& args_) : Resource(vertPath_), fragmentFileName(fragPath_){
+Shader::Shader(std::string vertPath_, std::string fragPath_, const std::vector<std::string>& args_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0){
 	_ASSERT(FileSystem::FileExists(fileName));
 	_ASSERT(FileSystem::FileExists(fragmentFileName));
 }
@@ -132,6 +136,7 @@ void Shader::Unbind(){
 }
 
 GLuint Shader::GetUniformID(std::string uniformName_) const{
+	_ASSERT(glGetUniformLocation(Program(), uniformName_.c_str()) != -1);
 	return glGetUniformLocation(Program(), uniformName_.c_str());
 }
 
@@ -209,4 +214,143 @@ void Shader::UnbindCubeMap(int textureNumber_){
 	glEnable(GL_TEXTURE_CUBE_MAP);
 	glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
 	glDisable(GL_TEXTURE_CUBE_MAP);
+}
+
+void Shader::BindDirectionalLight(unsigned int id_, const DirectionalLight* light_){
+	if(id_ >= dirUniforms.size()){
+		GetDirUniforms(id_);
+	}
+
+	BindFloat(dirUniforms[id_].intensity.id, light_->GetIntensity());
+	BindColor(dirUniforms[id_].lightColor.id, light_->GetColor());
+
+	BindVector3(dirUniforms[id_].direction.id, light_->GetGameObject()->GetTransform()->GetForward());
+	BindColor(dirUniforms[id_].ambient.id, light_->GetAmbient());
+	BindColor(dirUniforms[id_].diffuse.id, light_->GetDiffuse());
+	BindColor(dirUniforms[id_].specular.id, light_->GetSpecular());
+
+	//BindFloat("directionalLights[" + std::to_string(id_) + "].lightIntensity", light_->GetIntensity());
+	//BindColor(("directionalLights[" + std::to_string(id_) + "].lightColor").c_str(), light_->GetColor());
+
+	//BindVector3(("directionalLights[" + std::to_string(id_) + "].direction").c_str(), light_->GetGameObject()->GetTransform()->GetForward());
+	//BindColor(("directionalLights[" + std::to_string(id_) + "].ambient").c_str(), light_->GetAmbient());
+	//BindColor(("directionalLights[" + std::to_string(id_) + "].diffuse").c_str(), light_->GetDiffuse());
+	//BindColor(("directionalLights[" + std::to_string(id_) + "].specular").c_str(), light_->GetSpecular());
+}
+
+void Shader::BindPointLight(unsigned int id_, const PointLight* light_){
+	if(id_ >= pointUniforms.size()){
+		GetPointUniforms(id_);
+	}
+
+	BindFloat(pointUniforms[id_].intensity.id, light_->GetIntensity());
+	BindColor(pointUniforms[id_].lightColor.id, light_->GetColor());
+
+	BindVector3(pointUniforms[id_].position.id, light_->GetGameObject()->GlobalPosition());
+
+	BindColor(pointUniforms[id_].ambient.id, light_->GetAmbient());
+	BindColor(pointUniforms[id_].diffuse.id, light_->GetDiffuse());
+	BindColor(pointUniforms[id_].specular.id, light_->GetSpecular());
+
+	BindFloat(pointUniforms[id_].constant.id, light_->GetConstant());
+	BindFloat(pointUniforms[id_].linear.id, light_->GetLinear());
+	BindFloat(pointUniforms[id_].quadratic.id, light_->GetQuadratic());
+
+	//BindFloat("pointLights[" + std::to_string(id_) + "].lightIntensity", light_->GetIntensity());
+	//BindColor(("pointLights[" + std::to_string(id_) + "].lightColor").c_str(), light_->GetColor());
+
+	//BindVector3(("pointLights[" + std::to_string(id_) + "].position").c_str(), light_->GetGameObject()->GlobalPosition());
+
+	//BindColor(("pointLights[" + std::to_string(id_) + "].ambient").c_str(), light_->GetAmbient());
+	//BindColor(("pointLights[" + std::to_string(id_) + "].diffuse").c_str(), light_->GetDiffuse());
+	//BindColor(("pointLights[" + std::to_string(id_) + "].specular").c_str(), light_->GetSpecular());
+
+	//BindFloat(("pointLights[" + std::to_string(id_) + "].constant").c_str(), light_->GetConstant());
+	//BindFloat(("pointLights[" + std::to_string(id_) + "].linear").c_str(), light_->GetLinear());
+	//BindFloat(("pointLights[" + std::to_string(id_) + "].quadratic").c_str(), light_->GetQuadratic());
+}
+
+void Shader::BindSpotLight(unsigned int id_, const SpotLight* light_){
+	if(id_ >= spotUniforms.size()){
+		GetSpotUniforms(id_);
+	}
+
+	BindFloat(spotUniforms[id_].intensity.id, light_->GetIntensity() * 1000.0f);
+	BindColor(spotUniforms[id_].lightColor.id, light_->GetColor());
+
+	BindVector3(spotUniforms[id_].position.id, light_->GetGameObject()->GlobalPosition());
+	BindVector3(spotUniforms[id_].direction.id, light_->GetGameObject()->GetTransform()->GetForward());
+
+	BindFloat(spotUniforms[id_].cutOff.id, light_->GetCutOff());
+	BindFloat(spotUniforms[id_].outerCutOff.id, light_->GetOuterCutOff());
+
+	BindColor(spotUniforms[id_].ambient.id, light_->GetAmbient());
+	BindColor(spotUniforms[id_].diffuse.id, light_->GetDiffuse());
+	BindColor(spotUniforms[id_].specular.id, light_->GetSpecular());
+
+	BindFloat(spotUniforms[id_].constant.id, light_->GetConstant());
+	BindFloat(spotUniforms[id_].linear.id, light_->GetLinear());
+	BindFloat(spotUniforms[id_].quadratic.id, light_->GetQuadratic());
+
+	//BindColor(("spotLights[" + std::to_string(id_) + "].ambient").c_str(), light_->GetAmbient());
+	//BindColor(("spotLights[" + std::to_string(id_) + "].diffuse").c_str(), light_->GetDiffuse());
+	//BindColor(("spotLights[" + std::to_string(id_) + "].specular").c_str(), light_->GetSpecular());
+
+	//BindFloat(("spotLights[" + std::to_string(id_) + "].constant").c_str(), light_->GetConstant());
+	//BindFloat(("spotLights[" + std::to_string(id_) + "].linear").c_str(), light_->GetLinear());
+	//BindFloat(("spotLights[" + std::to_string(id_) + "].quadratic").c_str(), light_->GetQuadratic());
+}
+
+void Shader::GetDirUniforms(unsigned int amount_){
+	for(unsigned int i = static_cast<unsigned int>(dirUniforms.size()); i <= amount_; i++){
+		dirUniforms.push_back(DirUniform(this, i));
+	}
+}
+
+void Shader::GetPointUniforms(unsigned int amount_){
+	for(unsigned int i = static_cast<unsigned int>(pointUniforms.size()); i <= amount_; i++){
+		pointUniforms.push_back(PointUniform(this, i));
+	}
+}
+
+void Shader::GetSpotUniforms(unsigned int amount_){
+	for(unsigned int i = static_cast<unsigned int>(spotUniforms.size()); i <= amount_; i++){
+		spotUniforms.push_back(SpotUniform(this, i));
+	}
+}
+
+DirUniform::DirUniform(Shader* shader_, unsigned int i_) :
+	intensity(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].lightIntensity")),
+	lightColor(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].lightColor")),
+	direction(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].direction")),
+	ambient(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].ambient")),
+	diffuse(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].diffuse")),
+	specular(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].specular")){
+}
+
+PointUniform::PointUniform(Shader* shader_, unsigned int i_) :
+	intensity(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].lightIntensity")),
+	lightColor(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].lightColor")),
+	position(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].position")),
+	ambient(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].ambient")),
+	diffuse(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].diffuse")),
+	specular(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].specular")),
+	constant(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].constant")),
+	linear(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].linear")),
+	quadratic(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].quadratic")){
+}
+
+SpotUniform::SpotUniform(Shader* shader_, unsigned int i_) :
+	intensity(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].lightIntensity")),
+	lightColor(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].lightColor")),
+	position(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].position")),
+	direction(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].direction")),
+	cutOff(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].cutOff")),
+	outerCutOff(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].outerCutOff")),
+	ambient(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].ambient")),
+	diffuse(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].diffuse")),
+	specular(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].specular")),
+	constant(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].constant")),
+	linear(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].linear")),
+	quadratic(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].quadratic")){
 }

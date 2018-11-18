@@ -35,6 +35,11 @@ namespace PizzaBox{
 			return number;
 		}
 
+		static inline float Sqrt(float value_){
+			//Up-converts argument to double because double sqrt is 5x faster than the float version
+			return static_cast<float>(sqrt(static_cast<double>(value_)));
+		}
+
 		static inline constexpr float NearZero(){
 			return 1e-7f;
 		};
@@ -45,6 +50,43 @@ namespace PizzaBox{
 			}else{
 				return false;
 			}
+		}
+
+		static inline constexpr bool Near(const float a, const float b){
+			const float diff = a - b;
+			if(NearZero(diff)){
+				return true;
+			}else{
+				return false;
+			}
+		}
+
+		static inline float Sin(float angle_){
+			return sin(ConvertToRadians(angle_));
+		}
+
+		static inline float Cos(float angle_){
+			return cos(ConvertToRadians(angle_));
+		}
+
+		static inline float Tan(float angle_){
+			return tan(ConvertToRadians(angle_));
+		}
+
+		static inline float Asin(float sin_){
+			return ConvertToDegrees(asin(sin_));
+		}
+
+		static inline float Acos(float cos_){
+			return ConvertToDegrees(acos(cos_));
+		}
+
+		static inline float Atan(float tan_){
+			return ConvertToDegrees(atan(tan_));
+		}
+
+		static inline float Atan2(float a_, float b_){
+			return ConvertToDegrees(atan2(a_, b_));
 		}
 
 		//Delete unwanted compiler-generated constructors, destructors, and assignment operators

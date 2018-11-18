@@ -13,12 +13,28 @@ namespace PizzaBox{
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
 
-		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight) const override;
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const override;
 
 		void Update() override;
+
 	private:
 		Color color;
 		float shininess;
+
+		Uniform* projectionMatrixID;
+		Uniform* viewMatrixID;
+		Uniform* modelMatrixID;
+		Uniform* normalMatrixID;
+		Uniform* viewPosID;
+		Uniform* baseAmbientID;
+		Uniform* dirLightCountID;
+		Uniform* pointLightCountID;
+		Uniform* spotLightCountID;
+		Uniform* materialShininessID;
+		Uniform* materialColorID;
+
+		virtual void SetupUniforms() override;
+		virtual void CleanupUniforms() override;
 	};
 }
 

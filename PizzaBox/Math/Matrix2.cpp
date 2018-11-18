@@ -5,7 +5,7 @@
 
 using namespace PizzaBox;
 
-Matrix2::Matrix2(){
+Matrix2::Matrix2() : m(){
 	*this = Identity();
 }
 
@@ -16,7 +16,7 @@ Matrix2::Matrix2(const float x1, const float x2, const float y1, const float y2)
 	m[3] = y2;
 }
 
-Matrix2::Matrix2(const float fillValue){
+Matrix2::Matrix2(const float fillValue) : m(){
 	for(unsigned int i = 0; i < 4; i++){
 		m[i] = fillValue;
 	}
@@ -148,8 +148,7 @@ Matrix2 Matrix2::Inverse(const Matrix2& m_){
 }
 
 Matrix3 Matrix2::ToMatrix3() const{
-	Matrix3 m_;
-	m_.Identity();
+	Matrix3 m_ = Matrix3::Identity();
 
 	m_[0] = m[0];
 	m_[1] = m[1];
@@ -164,8 +163,7 @@ Matrix3 Matrix2::ToMatrix3(const Matrix2& m_){
 }
 
 Matrix4 Matrix2::ToMatrix4() const{
-	Matrix4 m_;
-	m_.Identity();
+	Matrix4 m_ = Matrix4::Identity();
 
 	m_[0] = m[0];
 	m_[1] = m[1];
