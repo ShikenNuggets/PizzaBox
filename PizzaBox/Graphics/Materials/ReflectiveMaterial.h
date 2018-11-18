@@ -12,7 +12,7 @@ namespace PizzaBox{
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
 		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights) const override;
-		
+
 		//---------REFRACTION INDEX---------
 		static constexpr float air = 1.00f;
 		static constexpr float water = 1.33f;
@@ -24,17 +24,19 @@ namespace PizzaBox{
 		float refractionIndex;
 		bool isReflective;
 
-		GLuint projectionMatrixID;
-		GLuint viewMatrixID;
-		GLuint modelMatrixID;
-		GLuint normalMatrixID;
-		GLuint viewPosID;
-		GLuint baseAmbientID;
-		GLuint dirLightCountID;
-		GLuint pointLightCountID;
-		GLuint spotLightCountID;
-		GLuint isReflectiveID;
-		GLuint refractionIndexID;
+		Uniform* projectionMatrixID;
+		Uniform* viewMatrixID;
+		Uniform* modelMatrixID;
+		Uniform* viewPosID;
+		Uniform* baseAmbientID;
+		Uniform* dirLightCountID;
+		Uniform* pointLightCountID;
+		Uniform* spotLightCountID;
+		Uniform* isReflectiveID;
+		Uniform* refractionIndexID;
+
+		virtual void SetupUniforms() override;
+		virtual void CleanupUniforms() override;
 	};
 }
 

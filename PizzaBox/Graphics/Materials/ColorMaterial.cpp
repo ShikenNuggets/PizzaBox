@@ -32,22 +32,14 @@ bool ColorMaterial::Initialize(){
 		return false;
 	}
 
-	projectionMatrixID = shader->GetUniformID("projectionMatrix");
-	viewMatrixID = shader->GetUniformID("viewMatrix");
-	modelMatrixID = shader->GetUniformID("modelMatrix");
-	normalMatrixID = shader->GetUniformID("normalMatrix");
-	viewPosID = shader->GetUniformID("viewPos");
-	baseAmbientID = shader->GetUniformID("BaseAmbient");
-	dirLightCountID = shader->GetUniformID("NumDirLight");
-	pointLightCountID = shader->GetUniformID("NumPntLight");
-	spotLightCountID = shader->GetUniformID("NumSPLight");
-	materialShininessID = shader->GetUniformID("material.shininess");
-	materialColorID = shader->GetUniformID("material.color");
+	SetupUniforms();
 	
 	return true;
 }
 
 void ColorMaterial::Destroy(){
+	CleanupUniforms();
+
 	if(shader != nullptr){
 		ResourceManager::UnloadResource(shaderName);
 		shader = nullptr;
@@ -57,36 +49,107 @@ void ColorMaterial::Destroy(){
 void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector <SpotLight*>& spotLights_) const{
 	shader->Use();
 
-	shader->BindMatrix4(projectionMatrixID, camera_->GetProjectionMatrix());
-	shader->BindMatrix4(viewMatrixID, camera_->GetViewMatrix());
-	shader->BindMatrix4(modelMatrixID, model_);
-	shader->BindMatrix3(normalMatrixID, model_.ToMatrix3());
-	shader->BindVector3(viewPosID, camera_->GetGameObject()->GlobalPosition());
+	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
+	shader->BindMatrix4(viewMatrixID->id, camera_->GetViewMatrix());
+	shader->BindMatrix4(modelMatrixID->id, model_);
+	shader->BindMatrix3(normalMatrixID->id, model_.ToMatrix3());
+	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
 
-	shader->BindColor(baseAmbientID, RenderEngine::baseAmbient);
+	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);
 
 	//Directional Lights
-	shader->BindInt(dirLightCountID, static_cast<GLint>(dirLights_.size()));
+	shader->BindInt(dirLightCountID->id, static_cast<GLint>(dirLights_.size()));
 	for(unsigned int i = 0; i < dirLights_.size(); i++){
 		shader->BindDirectionalLight(i, dirLights_[i]);
 	}
 
 	//Point Lights
-	shader->BindInt(pointLightCountID, static_cast<GLint>(pointLights_.size()));
+	shader->BindInt(pointLightCountID->id, static_cast<GLint>(pointLights_.size()));
 	for(unsigned int i = 0; i < pointLights_.size(); i++){
 		shader->BindPointLight(i, pointLights_[i]);
 	}
 
 	//Spotlights
-	shader->BindInt(spotLightCountID, static_cast<GLint>(spotLights_.size()));
+	shader->BindInt(spotLightCountID->id, static_cast<GLint>(spotLights_.size()));
 	for(unsigned int i = 0; i < spotLights_.size(); i++){
 		shader->BindSpotLight(i, spotLights_[i]);
 	}
 
 	//Material
-	shader->BindFloat(materialShininessID, shininess);
-	shader->BindColor(materialColorID, color);
+	shader->BindFloat(materialShininessID->id, shininess);
+	shader->BindColor(materialColorID->id, color);
 }
 
 void ColorMaterial::Update(){
+}
+
+void ColorMaterial::SetupUniforms(){
+	projectionMatrixID = new Uniform(shader, "projectionMatrix");
+	viewMatrixID = new Uniform(shader, "viewMatrix");
+	modelMatrixID = new Uniform(shader, "modelMatrix");
+	normalMatrixID = new Uniform(shader, "normalMatrix");
+	viewPosID = new Uniform(shader, "viewPos");
+	baseAmbientID = new Uniform(shader, "BaseAmbient");
+	dirLightCountID = new Uniform(shader, "NumDirLight");
+	pointLightCountID = new Uniform(shader, "NumPntLight");
+	spotLightCountID = new Uniform(shader, "NumSPLight");
+	materialShininessID = new Uniform(shader, "material.shininess");
+	materialColorID = new Uniform(shader, "material.color");
+}
+
+void ColorMaterial::CleanupUniforms(){
+	if(projectionMatrixID != nullptr){
+		delete projectionMatrixID;
+		projectionMatrixID = nullptr;
+	}
+
+	if(viewMatrixID != nullptr){
+		delete viewMatrixID;
+		viewMatrixID = nullptr;
+	}
+
+	if(modelMatrixID != nullptr){
+		delete modelMatrixID;
+		modelMatrixID = nullptr;
+	}
+
+	if(normalMatrixID != nullptr){
+		delete normalMatrixID;
+		normalMatrixID = nullptr;
+	}
+
+	if(viewPosID != nullptr){
+		delete viewPosID;
+		viewPosID = nullptr;
+	}
+
+	if(baseAmbientID != nullptr){
+		delete baseAmbientID;
+		baseAmbientID = nullptr;
+	}
+
+	if(pointLightCountID != nullptr){
+		delete pointLightCountID;
+		pointLightCountID = nullptr;
+	}
+
+	if(dirLightCountID != nullptr){
+		delete dirLightCountID;
+		dirLightCountID = nullptr;
+	}
+
+	if(spotLightCountID != nullptr){
+		delete spotLightCountID;
+		spotLightCountID = nullptr;
+	}
+
+	if(materialShininessID != nullptr){
+		delete materialShininessID;
+		materialShininessID = nullptr;
+	}
+
+	if(materialColorID != nullptr){
+		delete materialColorID;
+		materialColorID = nullptr;
+	}
 }

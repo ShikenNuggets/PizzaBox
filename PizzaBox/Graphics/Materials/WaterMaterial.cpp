@@ -152,25 +152,25 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindInt(waveAmountID->id, waveAmount);
 
 	//Light
-	shader->BindColor(BaseAmbientID->id, RenderEngine::baseAmbient);	//Base Lighting on all Object so they appear 
+	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);	//Base Lighting on all Object so they appear 
 
 	//Handles Point lighting
 	for(unsigned int i = 0; i < pointLights.size(); i++){
 		pointLights[i]->HandleLight(shader, i);
 	}
-	shader->BindInt(NumPntLightID->id, static_cast<int>(pointLights.size()));
+	shader->BindInt(pointLightCountID->id, static_cast<int>(pointLights.size()));
 
 	//Handles Directional lighting
 	for(unsigned int i = 0; i < dirLights.size(); i++){
 		dirLights[i]->HandleLight(shader, i);
 	}
-	shader->BindInt(NumDirLightID->id, static_cast<int>(dirLights.size()));
+	shader->BindInt(dirLightCountID->id, static_cast<int>(dirLights.size()));
 
 	//Handles Spot lighting
 	for(unsigned int i = 0; i < spotLights.size(); i++){
 		spotLights[i]->HandleLight(shader, i);
 	}
-	shader->BindInt(NumSPLightID->id, static_cast<int>(spotLights.size()));
+	shader->BindInt(spotLightCountID->id, static_cast<int>(spotLights.size()));
 
 	//Material
 	shader->BindFloat(materialShininessID->id, shininess);
@@ -193,10 +193,10 @@ void WaterMaterial::SetupUniforms(){
 	timeID = new Uniform(shader, "time");
 	waterHeightID = new Uniform(shader, "waterHeight");
 	waveAmountID = new Uniform(shader, "waveAmount");
-	BaseAmbientID = new Uniform(shader, "BaseAmbient");
-	NumPntLightID = new Uniform(shader, "NumPntLight");
-	NumDirLightID = new Uniform(shader, "NumDirLight");
-	NumSPLightID = new Uniform(shader, "NumSPLight");
+	baseAmbientID = new Uniform(shader, "BaseAmbient");
+	pointLightCountID = new Uniform(shader, "NumPntLight");
+	dirLightCountID = new Uniform(shader, "NumDirLight");
+	spotLightCountID = new Uniform(shader, "NumSPLight");
 	materialShininessID = new Uniform(shader, "material.shininess");
 	viewPosID = new Uniform(shader, "viewPos");
 
@@ -249,24 +249,24 @@ void WaterMaterial::CleanupUniforms(){
 		waveAmountID = nullptr;
 	}
 
-	if(BaseAmbientID != nullptr){
-		delete BaseAmbientID;
-		BaseAmbientID = nullptr;
+	if(baseAmbientID != nullptr){
+		delete baseAmbientID;
+		baseAmbientID = nullptr;
 	}
 
-	if(NumPntLightID != nullptr){
-		delete NumPntLightID;
-		NumPntLightID = nullptr;
+	if(pointLightCountID != nullptr){
+		delete pointLightCountID;
+		pointLightCountID = nullptr;
 	}
 
-	if(NumDirLightID != nullptr){
-		delete NumDirLightID;
-		NumDirLightID = nullptr;
+	if(dirLightCountID != nullptr){
+		delete dirLightCountID;
+		dirLightCountID = nullptr;
 	}
 
-	if(NumSPLightID != nullptr){
-		delete NumSPLightID;
-		NumSPLightID = nullptr;
+	if(spotLightCountID != nullptr){
+		delete spotLightCountID;
+		spotLightCountID = nullptr;
 	}
 
 	if(materialShininessID != nullptr){

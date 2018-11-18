@@ -3,7 +3,6 @@
 
 #include "MeshMaterial.h"
 #include "../Texture.h"
-#include "../LowLevel/Uniform.h"
 
 namespace PizzaBox{
 	class WaterMaterial : public MeshMaterial{
@@ -41,10 +40,10 @@ namespace PizzaBox{
 		Uniform* timeID;
 		Uniform* waterHeightID;
 		Uniform* waveAmountID;
-		Uniform* BaseAmbientID;
-		Uniform* NumPntLightID;
-		Uniform* NumDirLightID;
-		Uniform* NumSPLightID;
+		Uniform* baseAmbientID;
+		Uniform* pointLightCountID;
+		Uniform* dirLightCountID;
+		Uniform* spotLightCountID;
 		Uniform* materialShininessID;
 		Uniform* viewPosID;
 
