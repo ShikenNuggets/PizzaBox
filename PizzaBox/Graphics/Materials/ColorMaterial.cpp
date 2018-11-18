@@ -9,17 +9,17 @@ using namespace PizzaBox;
 #include "../RenderEngine.h"
 
 ColorMaterial::ColorMaterial(const Color& color_, float shiny_) : MeshMaterial("ColorShader"), color(color_), shininess(shiny_){
-	projectionMatrixID = 0;
-	viewMatrixID = 0;
-	modelMatrixID = 0;
-	normalMatrixID = 0;
-	viewPosID = 0;
-	baseAmbientID = 0;
-	dirLightCountID = 0;
-	pointLightCountID = 0;
-	spotLightCountID = 0;
-	materialShininessID = 0;
-	materialColorID = 0;
+	projectionMatrixID = nullptr;
+	viewMatrixID = nullptr;
+	modelMatrixID = nullptr;
+	normalMatrixID = nullptr;
+	viewPosID = nullptr;
+	baseAmbientID = nullptr;
+	dirLightCountID = nullptr;
+	pointLightCountID = nullptr;
+	spotLightCountID = nullptr;
+	materialShininessID = nullptr;
+	materialColorID = nullptr;
 }
 
 ColorMaterial::~ColorMaterial(){

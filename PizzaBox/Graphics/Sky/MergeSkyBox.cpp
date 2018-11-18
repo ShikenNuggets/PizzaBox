@@ -5,7 +5,7 @@
 
 using namespace PizzaBox;
 
-MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), vao(), vbo(GL_ARRAY_BUFFER), fileName(skyboxFile_), fileName2(skyboxFile2), time(0.0f), blendFactorID(nullptr), skybox1ID(false), skybox2ID(false){
+MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), vao(), vbo(GL_ARRAY_BUFFER), fileName(skyboxFile_), fileName2(skyboxFile2), file(nullptr), file2(nullptr), time(0.0f), blendFactorID(nullptr), skybox1ID(false), skybox2ID(false){
 }
  
 MergeSkyBox::~MergeSkyBox(){

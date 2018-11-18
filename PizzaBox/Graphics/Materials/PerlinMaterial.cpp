@@ -21,30 +21,40 @@ GLubyte* PerlinMaterial::Noise3DTexPtr;
 PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float speedMult_, float offsetMult_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), speedMult(speedMult_), offsetMult(offsetMult_), time(0.0f){
 	_ASSERT(!diffuseMapName.empty());
 
-
 #ifdef _DEBUG
 	if(offsetMult == 0.0f){
 		Debug::LogWarning("Do not instatiate offsetMult to zero, defaulting to 25");
 		offsetMult = 25.0f;
 	}
+
 	if(speedMult == 0.0f){
 		Debug::LogWarning("Do not instatiate speedMult to zero, defaulting to 5");
 		speedMult = 5.0f;
 	}
-
 #endif //_DEBUG
 
 
 	if(specMap_.empty()){
 		specularMapName = diffuseMapName;
-	} else{
-		specularMapName = specMap_;
 	}
+
 	if(normalMap_.empty()){
 		normalMapName = diffuseMapName;
-	} else{
-		normalMapName = normalMap_;
 	}
+
+	projectionMatrixID = nullptr;
+	viewMatrixID = nullptr;
+	modelMatrixID = nullptr;
+	normalMatrixID = nullptr;
+	timeID = nullptr;
+	speedMultID = nullptr;
+	offsetMultID = nullptr;
+	baseAmbientID = nullptr;
+	pointLightCountID = nullptr;
+	dirLightCountID = nullptr;
+	spotLightCountID = nullptr;
+	materialShininessID = nullptr;
+	viewPosID = nullptr;
 }
 
 PerlinMaterial::~PerlinMaterial(){

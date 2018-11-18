@@ -43,9 +43,11 @@ void GameManager::Run(GameInterface* gameInterface_){
 	}
 
 	//Cleanup the GameManager
-	instance->Destroy();
-	delete instance;
-	instance = nullptr;
+	if(instance != nullptr){
+		instance->Destroy();
+		delete instance;
+		instance = nullptr;
+	}
 }
 
 void GameManager::Stop(){

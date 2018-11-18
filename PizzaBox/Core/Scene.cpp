@@ -36,7 +36,8 @@ Scene::~Scene(){
 	}
 
 	while(!destroyQueue.empty()){
-		delete destroyQueue.front();
+		//Objects in the destroyQueue will have already been deleted
+		//Attempting to delete them again here would cause memory corruption
 		destroyQueue.pop();
 	}
 }

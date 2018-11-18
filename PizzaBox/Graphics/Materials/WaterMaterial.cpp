@@ -38,6 +38,20 @@ WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specM
 	speedList.push_back(speed_);
 	waveLengthList.push_back(waveLength_);
 	directionList.push_back(Vector3(0.0f, 0.0f, 0.0f));
+
+	projectionMatrixID = nullptr;
+	viewMatrixID = nullptr;
+	modelMatrixID = nullptr;
+	normalMatrixID = nullptr;
+	timeID = nullptr;
+	waterHeightID = nullptr;
+	waveAmountID = nullptr;
+	baseAmbientID = nullptr;
+	pointLightCountID = nullptr;
+	dirLightCountID = nullptr;
+	spotLightCountID = nullptr;
+	materialShininessID = nullptr;
+	viewPosID = nullptr;
 }
 
 WaterMaterial::~WaterMaterial(){
@@ -91,8 +105,8 @@ bool WaterMaterial::Initialize(){
 		waveLength *= Math::PI() / (i + 1);
 		//speed of the waves
 		speed += 2 * i;
-		float min = -Math::PI() / 3;
-		float max = Math::PI() / 3;
+		constexpr float min = -Math::PI() / 3.0f;
+		constexpr float max = Math::PI() / 3.0f;
 
 		float angle = Random::Range(min, max);
 		direction = Vector3(cos(angle), 0, sin(angle));

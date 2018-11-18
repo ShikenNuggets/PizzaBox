@@ -7,7 +7,7 @@
 
 using namespace PizzaBox;
 
-Texture::Texture(const std::string filePath) : Resource(filePath){
+Texture::Texture(const std::string filePath) : Resource(filePath), textureID(0){
 }
 
 Texture::~Texture(){
