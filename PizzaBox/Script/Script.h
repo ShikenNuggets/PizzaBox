@@ -3,6 +3,11 @@
 
 #include "../Object/Component.h"
 
+enum class UIEvent
+{
+	OnClick,
+	OnRelease,
+};
 namespace PizzaBox{
 	class Script : public Component{
 		//This allows the ScriptManager to access private member variables and functions of this
@@ -16,7 +21,8 @@ namespace PizzaBox{
 		void Destroy() override;
 
 		bool HasStarted();
-
+		
+		virtual void OnUI(UIEvent event_);
 		virtual void OnStart();
 		virtual void Update(const float deltaTime_) = 0;
 		virtual void OnDestroy() = 0;

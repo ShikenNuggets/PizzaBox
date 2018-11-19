@@ -11,7 +11,10 @@ Script::Script() : Component(), hasStarted(false){
 
 Script::~Script(){
 }
+void Script::OnUI(UIEvent event_)
+{
 
+}
 bool Script::Initialize(GameObject* go_){
 	_ASSERT(go_ != nullptr);
 	gameObject = go_;
@@ -34,3 +37,4 @@ void Script::OnStart(){
 
 void Script::OnCollision(const GameObject* const other_){
 }
+
