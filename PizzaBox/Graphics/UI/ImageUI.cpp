@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-ImageUI::ImageUI(std::string name_,  std::string textureName_, const Rect& rect_, Script* obj, void(Script::*function)()) : UIElement(name_, rect_, obj, function), textureResource(textureName_){
+ImageUI::ImageUI(std::string name_,  std::string textureName_, const Rect& rect_, Script* obj) : UIElement(name_, rect_, obj), textureResource(textureName_){
 }
 
 ImageUI::~ImageUI(){
@@ -91,4 +91,24 @@ void ImageUI::Render(){
 
 	textureShader->BindTexture(GL_TEXTURE0, 0);
 	glBindVertexArray(0);
+}
+
+void ImageUI::OnClick() {
+	// Run pointer
+	if (script == nullptr) {
+		//Debug::Log("Null Script");
+	}
+	if (script != nullptr) {
+		//Debug::Log("Clicky Click");
+		script->OnUI(UIEvent::OnClick);
+	}
+}
+void ImageUI::OnRelease() {
+	if (script == nullptr) {
+		//Debug::Log("Null Script");
+	}
+	if (script != nullptr) {
+		//Debug::Log("Release");
+		script->OnUI(UIEvent::OnRelease);
+	}
 }

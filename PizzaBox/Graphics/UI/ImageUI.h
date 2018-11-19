@@ -8,14 +8,15 @@
 namespace PizzaBox{
 	class ImageUI : public UIElement{
 	public:
-		ImageUI(std::string name_, std::string textureName_, const Rect& rect_ = Rect(), Script* obj = nullptr, void(Script::*function)() = nullptr);
+		ImageUI(std::string name_, std::string textureName_, const Rect& rect_ = Rect(), Script* obj = nullptr);
 		virtual ~ImageUI() override;
 
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
 
 		virtual void Render() override;
-
+		virtual void OnClick() override;
+		virtual void OnRelease() override;
 	private:
 		std::string text;
 		std::string textureResource;
