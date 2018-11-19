@@ -6,7 +6,7 @@
 namespace PizzaBox{
 	class ButtonUI : public UIElement{
 	public:
-		ButtonUI(std::string name_, Rect rect_ = Rect(), Script* obj = nullptr, void(Script::*function)() = nullptr);
+		ButtonUI(std::string name_, Rect rect_ = Rect(), Script* obj = nullptr);
 		~ButtonUI();
 
 		virtual bool Initialize() override;
