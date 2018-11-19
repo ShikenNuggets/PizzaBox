@@ -66,7 +66,7 @@ void UIManager::Update() {
 				}
 
 				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
-					if (mY < e->rect.y && mY > e->rect.y - e->rect.h) {
+					if (mY > e->rect.y && mY < e->rect.y + e->rect.h) {
 						//Debug::Log("Click");
 						e->OnClick();
 					} //end of y check
@@ -84,8 +84,8 @@ void UIManager::Update() {
 				}
 
 				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
-					if (mY < e->rect.y && mY > e->rect.y - e->rect.h) { 
-						Debug::Log("Release");
+					if (mY > e->rect.y && mY < e->rect.y + e->rect.h) { 
+						//Debug::Log("Release");
 						e->OnRelease();
 					}//end of y check
 				}// end of x check
