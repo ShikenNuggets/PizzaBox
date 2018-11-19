@@ -11,9 +11,9 @@ namespace PizzaBox{
 	//template <class T>			//swap out script with T 
 	class UIElement{
 	public:
-		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj= nullptr, void(Script::*function)() = nullptr) : name(name_), rect(rect_), isEnabled(true){
-			scrap = obj;
-			clickFunction = function;
+		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj= nullptr) : name(name_), rect(rect_), isEnabled(true){
+			script = obj;
+			
 		}
 
 		virtual ~UIElement(){}
@@ -37,8 +37,7 @@ namespace PizzaBox{
 		virtual void OnRelease(){}
 		
 	protected:
-		void(Script::*clickFunction)();
-		Script* scrap;
+		Script* script;
 	private:
 
 		bool isEnabled;
