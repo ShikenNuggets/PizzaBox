@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-TextUI::TextUI(std::string name_, const Rect& rect_, std::string text_, std::string fontName_, Color color_, Script* obj, void(Script::*function)()) : UIElement(name_, rect_, obj, function), text(text_), fontName(fontName_), font(nullptr), color(color_){
+TextUI::TextUI(std::string name_, const Rect& rect_, std::string text_, std::string fontName_, Color color_, Script* obj) : UIElement(name_, rect_, obj), text(text_), fontName(fontName_), font(nullptr), color(color_){
 }
 
 TextUI::~TextUI(){
@@ -66,7 +66,7 @@ void TextUI::Render(){
 	textShader->BindColor("textColor", color);
 
 	//This really isn't the best solution but it works for now
-	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, 0.6f, 0.0f, 0.8f));
+	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, 0.8f, 0.0f, 0.6f));
 
 	glBindVertexArray(VAO);
 
@@ -107,7 +107,7 @@ void TextUI::Render(){
 		// Now advance cursors for next glyph (note that advance is number of 1/64 pixels)
 		x += (ch.next >> 6) * width; // Bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th pixels by 64 to get amount of pixels))
 		
-		textShader->BindTexture(GL_TEXTURE1, 0);
+		textShader->BindTexture(GL_TEXTURE0, 0);
 	}
 	glBindVertexArray(0);
 
