@@ -4,34 +4,35 @@
 using namespace PizzaBox;
 
 Vertex::Vertex() {
-
+	Q = Matrix4(0.0f);
+	Adjacent = std::vector<unsigned int>(); 
 }
 
 Vertex::Vertex(Vector3 position_, Vector3 normal_, Vector2 uvCoords_) : position(position_), normal(normal_), uvCoords(uvCoords_) {
 	Q = Matrix4(0.0f); 
+	Adjacent = std::vector<unsigned int>(); 
 }
 
-Vertex::Vertex(Vector3 position_, Vector3 normal_, Vector2 uvCoords_, Matrix4 Q_, std::vector<Vertex*> Adjacent_) : position(position_),
-																		normal(normal_), uvCoords(uvCoords_), Q(Q_), Adjacent(Adjacent_){
+Vertex::Vertex(Vector3 position_, Vector3 normal_, Vector2 uvCoords_, Matrix4 Q_, std::vector<unsigned int> Adjacent_) : position(position_),
+													normal(normal_), uvCoords(uvCoords_), Q(Q_), Adjacent(Adjacent_) {
 
 }
 
 Vertex::~Vertex() { 
-	for (Vertex* v : Adjacent) {
-		delete v;
-		v = nullptr;
-	}
-	Adjacent.clear();
-	Adjacent.shrink_to_fit();
-
-	planes.clear();
-	planes.shrink_to_fit();
+	if (Adjacent.size() > 0) { 
+		Adjacent.clear();
+		Adjacent.shrink_to_fit();
+	} 
+	/*if (planes.size() > 0) {
+		planes.clear();
+		planes.shrink_to_fit();
+	}*/
 }
 
-void Vertex::AddUniqueAdjacent(Vertex* v_) {
-	// If v_ is not found in
-	if (std::find(Adjacent.begin(), Adjacent.end(), v_) == Adjacent.end()) {
-		Adjacent.push_back(v_);
+void Vertex::AddUniqueAdjacent(const unsigned int index) {
+	// If index is not found, add it to adjacent
+	if (std::find(Adjacent.begin(), Adjacent.end(), index) == Adjacent.end()) {
+		Adjacent.push_back(index);
 	}
 }
 
@@ -45,24 +46,27 @@ Vertex Vertex::operator +(const Vertex& v1) const {
 	Vector3 norm	= normal + v1.normal;
 	Vector2 uv		= uvCoords + v1.uvCoords;
 	Matrix4 newQ	= Q	+ v1.Q; 
-	std::vector<Vertex*> newAdjacent;
-	for (Vertex* v : Adjacent) {
-		newAdjacent.push_back(v);
+	std::vector<unsigned int> newAdjacent;
+	for (unsigned int index : Adjacent) {
+		if (std::find(newAdjacent.begin(), newAdjacent.end(), index) == newAdjacent.end()) {
+			newAdjacent.push_back(index);
+		}
 	}
-	for (Vertex* v : v1.Adjacent) {
-		newAdjacent.push_back(v);
-	} 
-
+	for (unsigned int index : v1.Adjacent) {
+		if (std::find(newAdjacent.begin(), newAdjacent.end(), index) == newAdjacent.end()) {
+			newAdjacent.push_back(index);
+		}
+	}  
 	return Vertex(pos, norm, uv, newQ, newAdjacent);
 }
 
 Vertex Vertex::operator /(const float s) { 
 	position	/= s; 
 	uvCoords	/= s;
-	return Vertex(position, normal, uvCoords, Q, Adjacent);
+	return *this;
 }
 
-bool Vertex::operator ==(const Vertex v) {
+bool Vertex::operator ==(const Vertex v) const{
 	if(this == &v)
 		return true;
 	return false;

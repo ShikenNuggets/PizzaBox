@@ -3,26 +3,22 @@
 
 #include "../Mesh.h" 
 #include "MeshPlane.h"
-
+#include "../../Tools/Debug.h"
 namespace PizzaBox {  
 	struct VertPair {
-		std::pair<Vertex*, Vertex*> pair;
+		Vertex* A;
+		Vertex* B;
 		float cost;
 		Vertex contractVertex;			// Contraction
 
-		VertPair(Vertex& A, Vertex& B) : cost(-1.0f), pair(std::pair<Vertex*, Vertex*>(&A, &B)) { 
+		VertPair(Vertex* A_, Vertex* B_) : cost(-1.0f), A(A_), B(B_) {
 			//Create the contractVertex
-			contractVertex = (A + B) / 2;
+			contractVertex = Vertex((*A + *B) / 2);
+			contractVertex.SetQ((A->Q + B->Q));
 			//Calculate cost
 			cost = contractVertex.evaluateCost();
 		};
-		~VertPair() {
-			delete pair.first;
-			pair.first = nullptr;
-
-			delete pair.second;
-			pair.second = nullptr;
-		}
+		~VertPair() { }
 	};
 
 	class MeshReduction {
@@ -34,8 +30,8 @@ namespace PizzaBox {
 		static std::vector<VertPair> valid_pairs; 
 		 
 		static void Setup(std::vector<Vertex>& vertices, std::vector<unsigned int> indices); 
-		static bool IsAnEdge(Vertex& v1, Vertex& v2);
-		static void Merge(VertPair* cad, std::vector<Vertex>& vertices);
+		static bool IsAnEdge(const Vertex& v1, const Vertex& v2, const std::vector<Vertex>& vertices);
+		static void Merge(VertPair& cad, std::vector<Vertex>& vertices);
 	}; 
 } 
 #endif //!MESH_REDUCTION_ALGORITHM_H

@@ -8,6 +8,8 @@ using namespace PizzaBox;
 // Notes and other comments 
 
 	/* 
+		The error quadrics derived earlier do not make any allowance for open boundaries. 
+
 						Quick Reduction Algorithm Summary
 			1. Compute the Q matrices for all the initial vertices. 
 
@@ -20,48 +22,6 @@ using namespace PizzaBox;
 		
 			5. Iteratively remove the pair (v1, v2 ) of least cost from the heap, contract this pair, and update the costs of all 
 			valid pairs involving v1.  
-	*/
-	/*
-						Order
-		- Grab mesh
-		- Grab vertices from mesh 
-		- Create list of triangle using vertices and mesh indices
-			- Triangles when create add unique vertices pair to Edge list
-		// this can be ingnored for now							- Have Vertice know who they are connect to with std::vector<vertex> neighbours
-		- compute Q matrices for all vertices  
-		- for loop (int i = 0; i < vertices.size(); i++){
-			for loop (int j = 1; j < vertices.size(); j++){
-				- If( IsAnEdge(vertices[i],vertices[j]) )
-					-Add to validPairs
-				- If( (vertices[i] − vertices[j]).Magntude < t)
-					-Add to validPairs 
-			 }
-		  }	
-		  //                               v`     cost
-		  create a std::vector<std::pair<Vertex, float>> contraction;
-		- for loop(){
-			//Using reference of validPairs without changing it
-			- do (v1, v2 ) → v`
-			- calculate cost:  The error v¯T(Q1 +Q2 )v¯ of this target vertex becomes the cost of contracting that pair.
-			-Add to contraction
-		  }
-		- sort contraction from lowest cost to highest
-
-		-Iteratively remove the pair (v1, v2 ) of least cost from the heap
-		-contract this pair, and update the costs of all valid pairs involving v1.
-	
-	*/
-	/*
-								Outline
-		- Initialization
-			- Compute the Q matrices for all initial vertices
-			- Select all valid pairs (edges+non-edges)			- Computed minimal cost candidate for each pair (v1,v2)
-		- Iteration
-			- select lowest cost pair (v1, v2)
-			- contract (v1, v2) -Q for new vertex is Q1+Q2
-			- Update all pairs involving v1 & v2
-		- Open boundaries may be eaten away
-			- For each edge with a single incident face, assign large weight & add into endpoints
 	*/
 	/*
 		compute the initial Q matrices from which the error metric 1 is constructed.
@@ -88,7 +48,6 @@ using namespace PizzaBox;
 
 	*/
 	/*
-	________________________________rewriting the below, above so it neater________________________________________________
 			 - symmetric 4×4 matrix Q with each vertex
 			 define the error at vertex v = [vx vy vz 1]^T to be the quadratic form triangle(v) = v^TQv.
 
@@ -114,61 +73,69 @@ using namespace PizzaBox;
 			 of all points whose error with respect to Q is ϵ, is a quadric surface.
 	________________________________________________________________________________________________________________________________________________
 	*/
-
-
+ 
 //init static
 float MeshReduction::thresHold = 0.0f;
 float MeshReduction::simplify_ratio = 0.5f;
-std::vector<VertPair> MeshReduction::valid_pairs;  
+std::vector<VertPair> MeshReduction::valid_pairs = std::vector<VertPair>();
 
 Mesh* MeshReduction::ReduceMeshVertices(Mesh* mesh) {
 	//Grab copy of vertices from mesh 
 	std::vector<Vertex> vertices(mesh->vertexList);
-	 
+	
+	Debug::Log("Started Vertice Count: " + std::to_string(vertices.size()));
+
 	//Sets up step 1. Compute Q matrices for all vertices
-	Setup(vertices, mesh->indices);
+	Setup(vertices, mesh->indices); 
 
 	int total_size = 0;
 	
 	//Step 2. Select all valid pairs
 	for(Vertex& v : vertices) {
 		total_size += v.Adjacent.size();
-		for(Vertex* adj : v.Adjacent) {
-			if (IsAnEdge(v, *adj) == true) {
-				valid_pairs.push_back(VertPair(v, *adj));
-			} 	
-			if ((v.position - adj->position).Magnitude() < thresHold) {
-				valid_pairs.push_back(VertPair(v, *adj));
-			} 
-		}
+		for(unsigned int adj : v.Adjacent) { 
+				if (IsAnEdge(v, vertices[adj], vertices) == true) {
+					valid_pairs.push_back(VertPair(&v, &vertices[adj]));
+				}
+				else if ((v.position - vertices[adj].position).Magnitude() < thresHold) {
+					valid_pairs.push_back(VertPair(&v, &vertices[adj]));
+				} 
+		} 
 	} 
 
 	//Step 3. Compute the optimal contraction target v¯ for each valid pair(v1, v2).The error v¯^T(Q1 + Q2)v¯ of this target vertex becomes the cost of contracting that pair.
-		//This is done in VertPair's constructor
+	//This is done in VertPair's constructor 
 
 	//Step 4. Place all the pairs in a heap keyed on cost with the minimum cost pair at the top.  
 	std::sort(valid_pairs.begin(), valid_pairs.end(), [](const VertPair &pr1, const VertPair &pr2) { return pr1.cost < pr2.cost; });
 
-	//Step 5. Iteratively remove the pair (v1, v2 ) of least cost from the heap, contract this pair, and update the costs of all valid pairs involving v1.
-	_ASSERT(valid_pairs.size() == total_size / 2);
-	int simp_size = simplify_ratio * vertices.size();
+	//Step 5. Iteratively 
+	//remove the pair (v1, v2 ) of least cost from the heap, contract this pair, and update the costs of all valid pairs involving v1.
+	//_ASSERT(valid_pairs.size() == total_size / 2);
+	float simp_size = simplify_ratio * vertices.size();
 	while (vertices.size() > simp_size) {
-		VertPair cand = valid_pairs[0];
-		Merge(&cand, vertices);
+		Merge(valid_pairs[0], vertices);
 	}
 	
 	// Clean up vectors
 	valid_pairs.clear();
 	valid_pairs.shrink_to_fit(); 
 
+	Debug::Log("End Vertice Count: " + std::to_string(vertices.size()));
+
 	//Return new mesh
 	return new Mesh(vertices, mesh->indices);
 }
 
 void MeshReduction::Setup(std::vector<Vertex>& vertices, std::vector<unsigned int> indices) {
+	Debug::Log("Start");
 	// Create the array of planes/triangles/faces in the mesh, sets the id of the vertices in the plane
-	for (int i = 0; i < indices.size(); i) {
-		MeshPlane plane = MeshPlane(vertices[indices[i]], vertices[indices[i + 1]], vertices[indices[i + 2]]); 
+	for (int i = 0; i < indices.size(); i) { 
+		MeshPlane plane = MeshPlane(vertices[indices[i]], vertices[indices[i + 1]], vertices[indices[i + 2]]);
+
+		vertices[indices[i]].AddUniqueAdjacent(indices[i + 1]);						vertices[indices[i]].AddUniqueAdjacent(indices[i + 1]); 
+		vertices[indices[i + 1]].AddUniqueAdjacent(indices[i]);						vertices[indices[i + 1]].AddUniqueAdjacent(indices[i + 2]); 
+		vertices[indices[i + 2]].AddUniqueAdjacent(indices[i]);						vertices[indices[i + 2]].AddUniqueAdjacent(indices[i + 1]); 
 		i += 3;
 	} 
 
@@ -176,123 +143,125 @@ void MeshReduction::Setup(std::vector<Vertex>& vertices, std::vector<unsigned in
 	for (Vertex& v : vertices) {  
 		// (Σ p∈planes(v) planes )	matrix4 made from the sum of all planes to matrices
 		Matrix4 Q_ = Matrix4(0.0f);
-		for (MeshPlane plane : v.planes) {
-			Q_ += plane.ToMatrix();
+		for (int i = 0; i < 0; i++) {
+			//Q_ += plane.ToMatrix();
 		}
 		v.SetQ(Q_);
-	}
+	} 
 } 
 
-bool MeshReduction::IsAnEdge(Vertex& v1, Vertex& v2) {
-	std::cout << "Print: " << std::endl;
-	bool result = std::find(v1.Adjacent.begin(), v1.Adjacent.end(), &v2) != v1.Adjacent.end();
-	if (result == true) {
-		return true;
+bool MeshReduction::IsAnEdge(const Vertex& v1, const Vertex& v2, const std::vector<Vertex>& vertices) {
+	for (unsigned int adj : v1.Adjacent) { 
+		if (vertices[adj] == v2) {
+			return true;
+		}
 	} 
 	return false;
 }
 
-void MeshReduction::Merge(VertPair* cad, std::vector<Vertex>& vertices) {
-	Vertex* v1 = cad->pair.first;
-	Vertex* v2 = cad->pair.second;
-	Vertex cand = cad->contractVertex;
+void MeshReduction::Merge(VertPair& cad, std::vector<Vertex>& vertices) {
+	Vertex* v1 = cad.A;
+	Vertex* v2 = cad.B;
+	Vertex cand = cad.contractVertex;
 	int s1 = valid_pairs.size();
 
 	valid_pairs.erase(std::remove_if(valid_pairs.begin(), valid_pairs.end(), [&](VertPair pair) { 
-		return pair.pair.first == v1 || pair.pair.second == v2 || pair.pair.first == v2 || pair.pair.second == v1; 
+		return pair.A == v1 || pair.B == v2 || pair.A == v2 || pair.B == v1;
 	}), valid_pairs.end());
-
-	_ASSERT(valid_pairs.size() < s1);
-
-	std::vector<Vertex*> adjs;
-	for (Vertex* adj : v1->Adjacent) {
-		_ASSERT(adj != v1);
-		if (adj != v1) {
+	
+	//Get the adjacent vertices of v1 and v2
+	std::vector<unsigned int> adjs; 
+	for (unsigned int adj : v1->Adjacent) { 
+		//_ASSERT(adj != v1);
+		/*if (adj != v2) { 
 			adjs.push_back(adj);
-		}
+		}*/
 	}
-	for (Vertex* adj : v2->Adjacent) {
-		_ASSERT(adj != v2);
-		if (adj != v2) {
+	for (unsigned int adj : v2->Adjacent) {
+		//_ASSERT(adj != v2);
+		/*if (adj != v1) {
 			adjs.push_back(adj);
-		}
+		}*/
 	}
+	Debug::Log("Wait: " );
 
-	for (Vertex* adj : adjs) {
+	//attach them to v` and remove v1 ad v2 from them
+	for (unsigned int adj : adjs) {
 		cand.Adjacent.push_back(adj);
-		adj->Adjacent.erase(std::remove(adj->Adjacent.begin(), adj->Adjacent.end(), v1), adj->Adjacent.end());
-		adj->Adjacent.erase(std::remove(adj->Adjacent.begin(), adj->Adjacent.end(), v2), adj->Adjacent.end());
-		adj->Adjacent.push_back(&cand);
+		/*if (adj->Adjacent.size() > 0) {
+			adj->Adjacent.erase(std::remove(adj->Adjacent.begin(), adj->Adjacent.end(), v1), adj->Adjacent.end());
+			adj->Adjacent.erase(std::remove(adj->Adjacent.begin(), adj->Adjacent.end(), v2), adj->Adjacent.end());
+		}
+		
+		adj->Adjacent.push_back(&cand);*/
 
 		// add new pair
-		VertPair pp = VertPair(cand, *adj);
+		/*VertPair pp = VertPair(&cand, adj);*/
 
 		// find its position in sorted pairs
 		auto it = valid_pairs.begin();
-		while (it != valid_pairs.end() && (it)->cost < pp.cost) {
+		/*while (it != valid_pairs.end() && (it)->cost < pp.cost) {
 			it++;
 		}
-		valid_pairs.insert(it, pp);
+		valid_pairs.insert(it, pp);*/
 	}
-	//fixes planes 
-	std::vector<MeshPlane> planes_;
-	for (MeshPlane p : v1->planes) {
-		planes_.push_back(p);
-	}
-	for (MeshPlane p : v2->planes) {
-		planes_.push_back(p);
-	}
+	//Gets all the planes from v1 and v2
+	//std::vector<MeshPlane> planes_;
+	//for (MeshPlane p : v1->planes) {
+	//	planes_.push_back(p);
+	//}
+	//for (MeshPlane p : v2->planes) {
+	//	planes_.push_back(p);
+	//}
+	////remove v1 and v2 from said planes, attaches v` in their place
+	//for (MeshPlane plane : planes_) {
+	//	std::vector<Vertex*> triangle;
+	//	triangle.push_back(&plane.v0);
+	//	triangle.push_back(&plane.v1);
+	//	triangle.push_back(&plane.v2);
 
-	for (MeshPlane plane : planes_) {
-		std::vector<Vertex*> triangle;
-		triangle.push_back(plane.v0);
-		triangle.push_back(plane.v1);
-		triangle.push_back(plane.v2);
-		_ASSERT(triangle.size() == 3);
+	//	if (plane.Contains(v1) && plane.Contains(v2)) {
+	//		// planes should be removed
+	//		triangle.erase(std::remove(triangle.begin(), triangle.end(), v1), triangle.end());
+	//		triangle.erase(std::remove(triangle.begin(), triangle.end(), v2), triangle.end()); 
 
-		if (plane.Contains(v1) && plane.Contains(v2)) {
-			// planes should be removed
-			triangle.erase(std::remove(triangle.begin(), triangle.end(), v1), triangle.end());
-			triangle.erase(std::remove(triangle.begin(), triangle.end(), v2), triangle.end());
-			_ASSERT(triangle.size() == 1);
-
-			auto v = *triangle.begin(); 
-			v->planes.erase(std::remove(v->planes.begin(), v->planes.end(), plane), v->planes.end());
-			if (v->planes.size() == 0) {
-				Debug::LogWarning("Warning! Degenerate vertex...", __FILE__, __LINE__);
-			}
-		}
-		else {
-			if (plane.Contains(v1)) {
-				Vertex* v = plane.Contains(v1);
-				if (v == plane.v0) { 
-					plane.v0 = &cand;
-				}
-				if (v == plane.v1) {
-					plane.v1 = &cand;
-				}
-				if (v == plane.v2) {
-					plane.v2 = &cand;
-				} 
-			}
-			if (plane.Contains(v2)) {
-				Vertex* v = plane.Contains(v2);
-				if (v == plane.v0) {
-					plane.v0 = &cand;
-				}
-				if (v == plane.v0) {
-					plane.v0 = &cand;
-				}
-				if (v == plane.v0) {
-					plane.v0 = &cand;
-				} 
-			}
-		}
-	}
+	//		auto v = *triangle.begin(); 
+	//		v->planes.erase(std::remove(v->planes.begin(), v->planes.end(), plane), v->planes.end());
+	//		if (v->planes.size() == 0) {
+	//			Debug::LogWarning("Warning! Degenerate vertex...", __FILE__, __LINE__);
+	//		}
+	//	}
+	//	else {
+	//		if (plane.Contains(v1)) {
+	//			Vertex* v = plane.Contains(v1);
+	//			if (v == &plane.v0) { 
+	//				plane.v0 = cand;
+	//			}
+	//			if (v == &plane.v1) {
+	//				plane.v1 = cand;
+	//			}
+	//			if (v == &plane.v2) {
+	//				plane.v2 = cand;
+	//			} 
+	//		}
+	//		if (plane.Contains(v2)) {
+	//			Vertex* v = plane.Contains(v2);
+	//			if (v == &plane.v0) {
+	//				plane.v0 = cand;
+	//			}
+	//			if (v == &plane.v0) {
+	//				plane.v0 = cand;
+	//			}
+	//			if (v == &plane.v0) {
+	//				plane.v0 = cand;
+	//			} 
+	//		}
+	//	}
+	//}
 	//removes the old vertices and puts cand(v`) 
 	
-	_ASSERT(std::find(vertices.begin(), vertices.end(), *v1) != vertices.end());
-	_ASSERT(std::find(vertices.begin(), vertices.end(), *v2) != vertices.end());
+	//_ASSERT(std::find(vertices.begin(), vertices.end(), *v1) != vertices.end());
+	//_ASSERT(std::find(vertices.begin(), vertices.end(), *v2) != vertices.end());
 	vertices.erase(std::remove(vertices.begin(), vertices.end(), *v1), vertices.end());
 	vertices.erase(std::remove(vertices.begin(), vertices.end(), *v2), vertices.end());
 	
