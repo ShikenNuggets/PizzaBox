@@ -29,6 +29,7 @@ namespace PizzaBox{
 		Matrix4 GetPerspective() const;
 		Matrix4 GetOrthographic() const;
 		ViewportRect GetViewportRect() const;
+		RenderMode GetRenderMode() const;
 		//Setters
 		void SetRenderMode(const RenderMode switchMode);
 		void SetViewportRect(const ViewportRect& vr_);

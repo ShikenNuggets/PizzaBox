@@ -23,6 +23,7 @@ namespace PizzaBox{
 				rotateSpeed = speed_;
 			}
 		}
+		inline void SetSize(float size_) { size = size_; }
 
 		virtual GLuint GetSkyboxTexture() = 0;
 	protected:
@@ -34,6 +35,51 @@ namespace PizzaBox{
 
 		Uniform* projectionMatrixID;
 		Uniform* viewMatrixID;
+
+		float skyboxVertices[108] = {
+			// Positions          
+			-1.0f,  1.0f, -1.0f,					//Vertex 1
+			-1.0f, -1.0f, -1.0f,					//Vertex 2
+			1.0f, -1.0f, -1.0f,						//Vertex 3
+			1.0f, -1.0f, -1.0f,						//Vertex 3
+			1.0f,  1.0f, -1.0f,						//Vertex 4
+			-1.0f,  1.0f, -1.0f,					//Vertex 1
+
+			-1.0f, -1.0f,  1.0f,					//Vertex 5
+			-1.0f, -1.0f, -1.0f,					//Vertex 2
+			-1.0f,  1.0f, -1.0f,					//Vertex 1
+			-1.0f,  1.0f, -1.0f,					//Vertex 1
+			-1.0f,  1.0f,  1.0f,					//Vertex 6
+			-1.0f, -1.0f,  1.0f,					//Vertex 5
+
+			1.0f, -1.0f, -1.0f,						//Vertex 3
+			1.0f, -1.0f,  1.0f,						//Vertex 7
+			1.0f,  1.0f,  1.0f,						//Vertex 8
+			1.0f,  1.0f,  1.0f,						//Vertex 8
+			1.0f,  1.0f, -1.0f,						//Vertex 4
+			1.0f, -1.0f, -1.0f,						//Vertex 3
+
+			-1.0f, -1.0f,  1.0f,					//Vertex 5
+			-1.0f,  1.0f,  1.0f,					//Vertex 6
+			1.0f,  1.0f,  1.0f,						//Vertex 8
+			1.0f,  1.0f,  1.0f,						//Vertex 8
+			1.0f, -1.0f,  1.0f,						//Vertex 7
+			-1.0f, -1.0f,  1.0f,					//Vertex 5
+
+			-1.0f,  1.0f, -1.0f,					//Vertex 1
+			1.0f,  1.0f, -1.0f,						//Vertex 4
+			1.0f,  1.0f,  1.0f,						//Vertex 8
+			1.0f,  1.0f,  1.0f,						//Vertex 8
+			-1.0f,  1.0f,  1.0f,					//Vertex 6
+			-1.0f,  1.0f, -1.0f,					//Vertex 1
+
+			-1.0f, -1.0f, -1.0f,					//Vertex 2
+			-1.0f, -1.0f,  1.0f,					//Vertex 5
+			1.0f, -1.0f, -1.0f,						//Vertex 3
+			1.0f, -1.0f, -1.0f,						//Vertex 3
+			-1.0f, -1.0f,  1.0f,					//Vertex 5
+			1.0f, -1.0f,  1.0f					    //Vertex 7
+		};
 	};
 }
 
