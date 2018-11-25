@@ -34,62 +34,10 @@ bool MergeSkyBox::Initialize(){
 	if(file2 == nullptr){
 		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
-	}
-
-	float skyboxVertices[] = {
-		// positions          
-		-size,  size, -size,
-		-size, -size, -size,
-		size, -size, -size,
-		size, -size, -size,
-		size,  size, -size,
-		-size,  size, -size,
-
-		-size, -size,  size,
-		-size, -size, -size,
-		-size,  size, -size,
-		-size,  size, -size,
-		-size,  size,  size,
-		-size, -size,  size,
-
-		size, -size, -size,
-		size, -size,  size,
-		size,  size,  size,
-		size,  size,  size,
-		size,  size, -size,
-		size, -size, -size,
-
-		-size, -size,  size,
-		-size,  size,  size,
-		size,  size,  size,
-		size,  size,  size,
-		size, -size,  size,
-		-size, -size,  size,
-
-		-size,  size, -size,
-		size,  size, -size,
-		size,  size,  size,
-		size,  size,  size,
-		-size,  size,  size,
-		-size,  size, -size,
-
-		-size, -size, -size,
-		-size, -size,  size,
-		size, -size, -size,
-		size, -size, -size,
-		-size, -size,  size,
-		size, -size,  size
-	};
-
-	//glGenVertexArrays(1, &vao);
-	//glGenBuffers(1, &vbo);
-	//glBindVertexArray(vao);
-	//glBindBuffer(GL_ARRAY_BUFFER, vbo);
-	//glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
-	//glEnableVertexAttribArray(0);
-	//glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+	} 
 	vao.Bind();
 	vbo.Bind();
+	 
 	vbo.SetBufferData(sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
 	vao.SetupVertexAttribute(0, 3, 3 * sizeof(float), (GLvoid*)(0));
 
@@ -99,10 +47,7 @@ bool MergeSkyBox::Initialize(){
 	return true;
 }
 
-void MergeSkyBox::Destroy(){
-	//glDeleteVertexArrays(1, &vao);
-	//glDeleteBuffers(1, &vao);
-
+void MergeSkyBox::Destroy(){ 
 	if(file != nullptr){
 		ResourceManager::UnloadResource(fileName);
 		file = nullptr;
@@ -130,16 +75,25 @@ void MergeSkyBox::Render(Camera* camera){
 	viewMatrix *= Matrix4::Rotate(rotation, Vector3(0.0f, 1.0f, 0.0f));
 	//end of rotation
 
+	//handles Scale 
+	if (camera->GetRenderMode() == Camera::RenderMode::Orthographic && size > 20.0f) {
+		SetSize(20.0f);
+	}
+	else if (camera->GetRenderMode() == Camera::RenderMode::Perspective && size < 1000.0f) {
+		SetSize(1000.0f);
+	}
+	viewMatrix *= Matrix4::Scale(Vector3(size, size, size));
+	//end of Scale
+
 	shader->BindMatrix4(projectionMatrixID->id, camera->GetProjectionMatrix());
-	shader->BindMatrix4(viewMatrixID->id, viewMatrix);
-	 
-	//glBindVertexArray(vao);
+	shader->BindMatrix4(viewMatrixID->id, viewMatrix); 
+
 	vao.Bind();
 
 	BindTexture();
 
-	glDrawArrays(GL_TRIANGLES, 0, 36);
-	//glBindVertexArray(0);
+	glDrawArrays(GL_TRIANGLES, 0, 36); 
+
 	vao.Unbind();
 
 	shader->UnbindCubeMap(GL_TEXTURE0);
