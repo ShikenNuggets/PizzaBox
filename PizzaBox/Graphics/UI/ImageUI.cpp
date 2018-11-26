@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-ImageUI::ImageUI(std::string name_,  std::string textureName_, const Rect& rect_, Script* obj) : UIElement(name_, rect_, obj), textureResource(textureName_){
+ImageUI::ImageUI(std::string name_,  std::string textureName_, const Rect& rect_, float transparency_, Script* obj) : UIElement(name_, rect_, obj), transparency(transparency_), textureResource(textureName_){
 }
 
 ImageUI::~ImageUI(){
@@ -83,7 +83,7 @@ void ImageUI::Render(){
 	//This really isn't the best solution but it works for now
 	textureShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(1.0f), 0.0f, static_cast<float>(1.0f)));
 	textureShader->BindTexture(GL_TEXTURE0, texture->TextureID());
-
+	textureShader->BindFloat("transparency", transparency);
 	glBindVertexArray(VAO);
 
 	// Render quad

@@ -8,7 +8,7 @@
 namespace PizzaBox{
 	class ImageUI : public UIElement{
 	public:
-		ImageUI(std::string name_, std::string textureName_, const Rect& rect_ = Rect(), Script* obj = nullptr);
+		ImageUI(std::string name_, std::string textureName_, const Rect& rect_ = Rect(), float transparency_ = 1.0f, Script* obj = nullptr);
 		virtual ~ImageUI() override;
 
 		virtual bool Initialize() override;
@@ -18,6 +18,7 @@ namespace PizzaBox{
 		virtual void OnClick() override;
 		virtual void OnRelease() override;
 	private:
+		float transparency;
 		std::string text;
 		std::string textureResource;
 		Texture* texture;
