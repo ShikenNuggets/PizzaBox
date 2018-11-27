@@ -236,12 +236,13 @@ auto cameras = cams;
 		
 	} 
 
-	UIManager::Render();
-	UIManager::Update();
 	MSfbo->ResolveToFBO(fbo);
 	
 	glClear(GL_COLOR_BUFFER_BIT);
-
+	fbo->Bind();
+	UIManager::Render();
+	UIManager::Update();
+	fbo->Unbind();
 	PostProcessing::DoPostProcessing(fbo->GetColorTexture());
 
 	//print out the id of the frame buffer being used
