@@ -2,31 +2,20 @@
 #define UI_ELEMENT_H
 
 #include <string>
-
 #include "../../Math/Rect.h"
-#include "../../Script/Script.h"
-#include <functional>
-namespace PizzaBox{
-	
-	//template <class T>			//swap out script with T 
+#include "../../Script/Script.h" 
+
+namespace PizzaBox{ 
 	class UIElement{
 	public:
-		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj= nullptr) : name(name_), rect(rect_), isEnabled(true){
-			script = obj;
-			
-		}
-
-		virtual ~UIElement(){}
-		
 		std::string name;
 		Rect rect;
-		inline void SetEnable(bool isEnabled_) {
-			isEnabled = isEnabled_;
-		};
-		inline bool GetEnable() const{
-			return isEnabled;
-		};
 
+		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj= nullptr) : name(name_), rect(rect_), isEnabled(true){ script = obj; } 
+		virtual ~UIElement(){} 
+
+		inline void SetEnable(bool isEnabled_) { isEnabled = isEnabled_; };
+		inline bool GetEnable() const{ return isEnabled; }; 
 
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
@@ -34,12 +23,10 @@ namespace PizzaBox{
 		virtual void Render() = 0;
 
 		virtual void OnClick() {}
-		virtual void OnRelease(){}
-		
+		virtual void OnRelease(){} 
 	protected:
 		Script* script;
-	private:
-
+	private: 
 		bool isEnabled;
 	};
 

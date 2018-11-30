@@ -214,8 +214,7 @@ auto cameras = cams;
 	
 	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
-		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height));
-		
+		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height)); 
 		//Render the sky background if there is one
 		if(sky != nullptr){
 			sky->Render(cam);
@@ -224,24 +223,25 @@ auto cameras = cams;
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){
 			mr->Render(cam, dirList, pointList, spotList);
-		} 
-		//Clear the depth buffer before drawing text
-		//This guarantees that text will always be visible no matter how close anything else is to the camera
-
-		glClear(GL_DEPTH_BUFFER_BIT);
-		//Loop through all TextRender components in the scene and render them if they're enabled
-		for(TextRender* tr : trList){
-			tr->Render(cam);
-		}
-		
-	} 
-
+		}   
+	}  
 	MSfbo->ResolveToFBO(fbo);
 	
 	glClear(GL_COLOR_BUFFER_BIT);
+
 	fbo->Bind();
+	for (Camera* cam : cameras) {
+		//Clear the depth buffer before drawing text
+		//This guarantees that text will always be visible no matter how close anything else is to the camera
+				//glClear(GL_DEPTH_BUFFER_BIT);
+		//Loop through all TextRender components in the scene and render them if they're enabled
+		for (TextRender* tr : trList) {
+			tr->Render(cam);
+		}
+	}
 	UIManager::Render();
 	UIManager::Update();
+
 	fbo->Unbind();
 	PostProcessing::DoPostProcessing(fbo->GetColorTexture());
 

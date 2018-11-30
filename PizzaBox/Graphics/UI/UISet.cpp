@@ -12,8 +12,7 @@ UISet::~UISet(){
 		e->Destroy();
 		delete e;
 		e = nullptr;
-	}
-
+	} 
 	elements.clear();
 	elements.shrink_to_fit();
 }
@@ -24,8 +23,7 @@ bool UISet::Initialize(){
 			Debug::LogError("Could not initialize all elements of UISet!", __FILE__, __LINE__);
 			return false;
 		}
-	}
-
+	} 
 	return true;
 }
 

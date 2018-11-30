@@ -17,14 +17,12 @@ namespace PizzaBox{
 		virtual void Render() override;
 		virtual void OnClick() override;
 		virtual void OnRelease() override;
-	private:
-		float transparency;
-		std::string text;
+	private: 
+		float transparency; 
 		std::string textureResource;
 		Texture* texture;
 		Shader* textureShader;
-		GLuint VAO;
-		GLuint VBO;
+		GLuint VAO, VBO;
 	};
 }
 

@@ -12,8 +12,7 @@ std::vector<UISet*> UIManager::activeSets = std::vector<UISet*>();
 
 bool UIManager::Initialize(){
 	//No sets should be added before the UI Manager is ready to go
-	_ASSERT(sets.size() == 0);
-
+	_ASSERT(sets.size() == 0); 
 	return true;
 }
 
@@ -50,8 +49,8 @@ void UIManager::AddSet(UISet* set_){
 		
 	sets.push_back(set_);
 }
-void UIManager::Update() {
 
+void UIManager::Update() { 
 	ScreenCoordinate temp = PizzaBox::InputManager::GetMousePosition();
 	//Convert mouse position from pixel space into UI space
 	float mX = static_cast<float>(temp.x) / static_cast<float>(RenderEngine::ScreenSize().x);
@@ -63,11 +62,10 @@ void UIManager::Update() {
 				//Skip this button if it's not active
 				if(e->GetEnable() == false){
 					continue;
-				}
-
+				}  
 				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
-					if (mY > e->rect.y && mY < e->rect.y + e->rect.h) {
-						//Debug::Log("Click");
+					if (mY < (1.0f - e->rect.y) && mY >((1.0f - e->rect.y) - e->rect.h)) {
+						Debug::Log("Click: ");
 						e->OnClick();
 					} //end of y check
 				}// end of x check
@@ -84,7 +82,7 @@ void UIManager::Update() {
 				}
 
 				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
-					if (mY > e->rect.y && mY < e->rect.y + e->rect.h) { 
+					if (mY < (1.0f - e->rect.y) && mY >((1.0f - e->rect.y) - e->rect.h)) {
 						//Debug::Log("Release");
 						e->OnRelease();
 					}//end of y check
@@ -93,6 +91,7 @@ void UIManager::Update() {
 		}// end of for(activeSets)
 	}
 }
+
 void UIManager::EnableSet(std::string name_){
 	for(UISet* s : sets){
 		if(s->name == name_){
@@ -104,8 +103,7 @@ void UIManager::EnableSet(std::string name_){
 			activeSets.push_back(s);
 			return;
 		}
-	}
-
+	} 
 	Debug::LogWarning("Invalid name passed into function, no UISet named " + name_ + " found!", __FILE__, __LINE__);
 }
 
@@ -118,11 +116,8 @@ void UIManager::DisableSet(std::string name_){
 	}
 
 	//Remove any sets that match the name passed in here
-	activeSets.erase(
-		std::remove_if(activeSets.begin(), activeSets.end(),
-			[name_](UISet* s){ return s->name == name_; }),
-		activeSets.end()
-	);
+	activeSets.erase( std::remove_if(activeSets.begin(), activeSets.end(),
+			[name_](UISet* s){ return s->name == name_; }), activeSets.end());
 }
 
 void UIManager::ToggleSet(std::string name_){
@@ -131,15 +126,13 @@ void UIManager::ToggleSet(std::string name_){
 			DisableSet(name_);
 			return;
 		}
-	}
-
+	} 
 	for(UISet* s : sets){
 		if(s->name == name_){
 			EnableSet(name_);
 			return;
 		}
-	}
-
+	} 
 	Debug::LogWarning("Attempted to toggle nonexistant UI Set " + name_ + "!");
 }
 

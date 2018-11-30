@@ -1,7 +1,6 @@
 #include "ImageUI.h"
 
-#include "../../Resource/ResourceManager.h"
-#include "../RenderEngine.h"
+#include "../../Resource/ResourceManager.h" 
 #include "../../Math/Matrix.h"
 
 using namespace PizzaBox;
@@ -12,13 +11,7 @@ ImageUI::ImageUI(std::string name_,  std::string textureName_, const Rect& rect_
 ImageUI::~ImageUI(){
 }
 
-bool ImageUI::Initialize(){
-	ScreenCoordinate size = RenderEngine::ScreenSize();
-	float x = size.x * rect.x;
-	float y = size.y * rect.y;
-	float width = size.x * rect.w;
-	float height = size.y * rect.h;
-
+bool ImageUI::Initialize(){  
 	textureShader = ResourceManager::LoadResource<Shader>("UITextureShader");
 	if(textureShader == nullptr){
 		Debug::LogError("Could not load texture shader!");
@@ -65,13 +58,13 @@ void ImageUI::Destroy(){
 void ImageUI::Render(){
 	// Update VBO for each character
 	Vector4 vertices[6] = {
-		Vector4(rect.x/2,				(rect.y/2) + rect.h,	0.0f, 0.0f),
-		Vector4(rect.x/2,				rect.y/2,				0.0f, 1.0f),
-		Vector4((rect.x/2) + rect.w,	rect.y/2,				1.0f, 1.0f),
+		Vector4(rect.x,             rect.y + rect.h / 2,		0.0f, 0.0f),
+		Vector4(rect.x,				rect.y - rect.h / 2,		0.0f, 1.0f),
+		Vector4(rect.x + rect.w,	rect.y - rect.h / 2,		1.0f, 1.0f),
 
-		Vector4(rect.x/2,				(rect.y/2) + rect.h,	0.0f, 0.0f),
-		Vector4((rect.x/2) + rect.w,	rect.y/2,				1.0f, 1.0f),
-		Vector4((rect.x/2) + rect.w,	(rect.y/2) + rect.h,	1.0f, 0.0f)
+		Vector4(rect.x,             rect.y + rect.h / 2,		0.0f, 0.0f),
+		Vector4(rect.x + rect.w,	rect.y - rect.h / 2,		1.0f, 1.0f),
+		Vector4(rect.x + rect.w,    rect.y + rect.h / 2,		1.0f, 0.0f)
 	};
 
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
@@ -93,22 +86,13 @@ void ImageUI::Render(){
 	glBindVertexArray(0);
 }
 
-void ImageUI::OnClick() {
-	// Run pointer
-	if (script == nullptr) {
-		//Debug::Log("Null Script");
-	}
-	if (script != nullptr) {
-		//Debug::Log("Clicky Click");
+void ImageUI::OnClick() { 
+	if (script != nullptr) { 
 		script->OnUI(UIEvent::OnClick);
 	}
 }
-void ImageUI::OnRelease() {
-	if (script == nullptr) {
-		//Debug::Log("Null Script");
-	}
-	if (script != nullptr) {
-		//Debug::Log("Release");
+void ImageUI::OnRelease() { 
+	if (script != nullptr) { 
 		script->OnUI(UIEvent::OnRelease);
 	}
 }
