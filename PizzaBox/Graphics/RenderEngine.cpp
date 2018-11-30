@@ -233,7 +233,7 @@ auto cameras = cams;
 	for (Camera* cam : cameras) {
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera
-				//glClear(GL_DEPTH_BUFFER_BIT);
+		//glClear(GL_DEPTH_BUFFER_BIT);
 		//Loop through all TextRender components in the scene and render them if they're enabled
 		for (TextRender* tr : trList) {
 			tr->Render(cam);
