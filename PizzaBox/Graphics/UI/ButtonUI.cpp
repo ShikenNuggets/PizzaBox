@@ -5,7 +5,7 @@
 
 using namespace PizzaBox;
 
-ButtonUI::ButtonUI(std::string name_, Rect rect_, std::string image_, float transparency_, Script* obj) : UIElement(name_, rect_, obj), transparency(transparency_), image(image_) {
+ButtonUI::ButtonUI(std::string name_, Rect rect_, std::string image_, float transparency_, Script* obj) : UIElement(name_, rect_, obj), transparency(transparency_), text(""), image(image_), texture(nullptr), textureShader(nullptr), VAO(0), VBO(0){
 }
 
 ButtonUI::~ButtonUI(){
