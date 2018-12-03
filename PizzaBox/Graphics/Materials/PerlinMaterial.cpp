@@ -18,7 +18,7 @@ Vector3 PerlinMaterial::g3[514];
 
 GLubyte* PerlinMaterial::Noise3DTexPtr;
 
-PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float speedMult_, float offsetMult_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), speedMult(speedMult_), offsetMult(offsetMult_), time(0.0f){
+PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float speedMult_, float offsetMult_,bool textureIsMoving_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), speedMult(speedMult_), offsetMult(offsetMult_), textureIsMoving(textureIsMoving_), time(0.0f){
 	_ASSERT(!diffuseMapName.empty());
 
 #ifdef _DEBUG
@@ -55,6 +55,7 @@ PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string spe
 	spotLightCountID = nullptr;
 	materialShininessID = nullptr;
 	viewPosID = nullptr;
+	textureIsMovingID = nullptr;
 }
 
 PerlinMaterial::~PerlinMaterial(){
@@ -127,6 +128,7 @@ void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const 
 	shader->BindFloat(timeID->id, time);
 	shader->BindFloat(speedMultID->id, speedMult);
 	shader->BindFloat(offsetMultID->id, offsetMult);
+	shader->BindInt(textureIsMovingID->id, textureIsMoving);
 	//Light
 	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);						//Base Lighting on all Object so they appear 
 		//Handles Point lighting
@@ -178,6 +180,7 @@ void PerlinMaterial::SetupUniforms(){
 	spotLightCountID = new Uniform(shader, "NumSPLight");
 	materialShininessID = new Uniform(shader, "material.shininess");
 	viewPosID = new Uniform(shader, "viewPos");
+	textureIsMovingID = new Uniform(shader, "textureIsMoving");
 }
 
 void PerlinMaterial::CleanupUniforms(){
@@ -239,6 +242,11 @@ void PerlinMaterial::CleanupUniforms(){
 	if(materialShininessID != nullptr){
 		delete materialShininessID;
 		materialShininessID = nullptr;
+	}
+
+	if (textureIsMovingID != nullptr) {
+		delete textureIsMovingID;
+		textureIsMovingID = nullptr;
 	}
 
 	if(viewPosID != nullptr){
