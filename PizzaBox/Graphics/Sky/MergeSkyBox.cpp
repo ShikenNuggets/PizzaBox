@@ -1,12 +1,11 @@
 #include "MergeSkyBox.h"
 
-#include <SDL_image.h>
 #include "../../Core/Time.h"
 #include "../../Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
-MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), fileName(skyboxFile_), fileName2(skyboxFile2), time(0.0f){
+MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), vao(), vbo(GL_ARRAY_BUFFER), fileName(skyboxFile_), fileName2(skyboxFile2), file(nullptr), file2(nullptr), time(0.0f), blendFactorID(nullptr), skybox1ID(false), skybox2ID(false){
 }
  
 MergeSkyBox::~MergeSkyBox(){
@@ -15,82 +14,40 @@ MergeSkyBox::~MergeSkyBox(){
 bool MergeSkyBox::Initialize(){
 	shader = ResourceManager::LoadResource<Shader>(shaderName);
 	if(shader == nullptr){
-		Debug::LogError("Could not load shader!");
+		Debug::LogError("Could not load shader " + shaderName + "!", __FILE__, __LINE__);
 		return false;
 	}
 
+	projectionMatrixID = new Uniform(shader, "projectionMatrix");
+	viewMatrixID = new Uniform(shader, "viewMatrix");
+	blendFactorID = new Uniform(shader, "blendFactor");
+	skybox1ID = new Uniform(shader, "skybox1");
+	skybox2ID = new Uniform(shader, "skybox2");
+
 	file = ResourceManager::LoadResource<SkyBoxResource>(fileName);
 	if(file == nullptr){
-		Debug::LogError("Could not load first SkyboxResource!");
+		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
 	}
 
 	file2 = ResourceManager::LoadResource<SkyBoxResource>(fileName2);
 	if(file2 == nullptr){
-		Debug::LogError("Could not load second SkyboxResource!");
+		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
-	}
+	} 
+	vao.Bind();
+	vbo.Bind();
+	 
+	vbo.SetBufferData(sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
+	vao.SetupVertexAttribute(0, 3, 3 * sizeof(float), (GLvoid*)(0));
 
-	float skyboxVertices[] = {
-		// positions          
-		-size,  size, -size,
-		-size, -size, -size,
-		size, -size, -size,
-		size, -size, -size,
-		size,  size, -size,
-		-size,  size, -size,
-
-		-size, -size,  size,
-		-size, -size, -size,
-		-size,  size, -size,
-		-size,  size, -size,
-		-size,  size,  size,
-		-size, -size,  size,
-
-		size, -size, -size,
-		size, -size,  size,
-		size,  size,  size,
-		size,  size,  size,
-		size,  size, -size,
-		size, -size, -size,
-
-		-size, -size,  size,
-		-size,  size,  size,
-		size,  size,  size,
-		size,  size,  size,
-		size, -size,  size,
-		-size, -size,  size,
-
-		-size,  size, -size,
-		size,  size, -size,
-		size,  size,  size,
-		size,  size,  size,
-		-size,  size,  size,
-		-size,  size, -size,
-
-		-size, -size, -size,
-		-size, -size,  size,
-		size, -size, -size,
-		size, -size, -size,
-		-size, -size,  size,
-		size, -size,  size
-	};
-
-	glGenVertexArrays(1, &skyboxVAO);
-	glGenBuffers(1, &skyboxVBO);
-	glBindVertexArray(skyboxVAO);
-	glBindBuffer(GL_ARRAY_BUFFER, skyboxVBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+	vbo.Unbind();
+	vao.Unbind();
 
 	return true;
 }
 
-void MergeSkyBox::Destroy(){
-	glDeleteVertexArrays(1, &skyboxVAO);
-	glDeleteBuffers(1, &skyboxVAO);
-
+void MergeSkyBox::Destroy(){ 
 	if(file != nullptr){
 		ResourceManager::UnloadResource(fileName);
 		file = nullptr;
@@ -118,15 +75,29 @@ void MergeSkyBox::Render(Camera* camera){
 	viewMatrix *= Matrix4::Rotate(rotation, Vector3(0.0f, 1.0f, 0.0f));
 	//end of rotation
 
-	shader->BindMatrix4("projectionMatrix", camera->GetProjectionMatrix());
-	shader->BindMatrix4("viewMatrix", viewMatrix);
-	 
-	glBindVertexArray(skyboxVAO); 
+	//handles Scale 
+	if (camera->GetRenderMode() == Camera::RenderMode::Orthographic && size > 20.0f) {
+		SetSize(20.0f);
+	}
+	else if (camera->GetRenderMode() == Camera::RenderMode::Perspective && size < 1000.0f) {
+		SetSize(1000.0f);
+	}
+	viewMatrix *= Matrix4::Scale(Vector3(size, size, size));
+	//end of Scale
+
+	shader->BindMatrix4(projectionMatrixID->id, camera->GetProjectionMatrix());
+	shader->BindMatrix4(viewMatrixID->id, viewMatrix); 
+
+	vao.Bind();
 
 	BindTexture();
 
-	glDrawArrays(GL_TRIANGLES, 0, 36);
-	glBindVertexArray(0);
+	glDrawArrays(GL_TRIANGLES, 0, 36); 
+
+	vao.Unbind();
+
+	shader->UnbindCubeMap(GL_TEXTURE0);
+	shader->UnbindCubeMap(GL_TEXTURE1);
 
 	glDisable(GL_BLEND);
 	glDepthFunc(GL_LESS);
@@ -156,11 +127,13 @@ void MergeSkyBox::BindTexture(){
 		texture2 = file2->TextureID();
 		blendFactor = (time - 30) / (40 - 30);
 	} 
-	shader->BindFloat("blendFactor", blendFactor);
-	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_CUBE_MAP, texture1);
-	shader->BindInt("skybox1", 0);
-	glActiveTexture(GL_TEXTURE1);
-	glBindTexture(GL_TEXTURE_CUBE_MAP, texture2);
-	shader->BindInt("skybox2", 1);
+	shader->BindFloat(blendFactorID->id, blendFactor);
+	shader->BindCubeMap(GL_TEXTURE0, texture1);
+	shader->BindInt(skybox1ID->id, 0);
+	shader->BindCubeMap(GL_TEXTURE1, texture2);
+	shader->BindInt(skybox2ID->id, 1);
+}
+
+GLuint MergeSkyBox::GetSkyboxTexture(){
+	return file->TextureID();
 }

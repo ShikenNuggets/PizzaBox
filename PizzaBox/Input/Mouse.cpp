@@ -4,7 +4,7 @@
 
 using namespace PizzaBox;
 
-Mouse::Mouse() : position(ScreenCoordinate()), wheelX(0), wheelY(0), buttonsDown(std::set<Uint8>()), buttonsUp(std::set<Uint8>()), buttonsHeld(std::set<Uint8>()){
+Mouse::Mouse() : position(ScreenCoordinate()), delta(MouseDelta(0, 0)), wheelX(0), wheelY(0), buttonsDown(std::set<Uint8>()), buttonsUp(std::set<Uint8>()), buttonsHeld(std::set<Uint8>()){
 }
 
 Mouse::~Mouse(){
@@ -14,7 +14,12 @@ Mouse::~Mouse(){
 }
 
 void Mouse::SetPosition(const ScreenCoordinate& pos){
+	delta = MouseDelta(pos.x - position.x, pos.y - position.y);
 	position = pos;
+}
+
+void Mouse::SetDelta(const MouseDelta& delta_){
+	delta = delta_;
 }
 
 void Mouse::SetWheelX(const int wheel_){
@@ -30,6 +35,7 @@ void Mouse::Reset(){
 	buttonsUp.clear();
 	wheelX = 0;
 	wheelY = 0;
+	delta = MouseDelta(0, 0);
 }
 
 void Mouse::AddButtonDown(const Uint8 button_){

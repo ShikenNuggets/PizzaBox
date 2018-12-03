@@ -56,7 +56,11 @@ bool SceneManager::Update(){
 		}
 	}
 
-	CurrentScene()->Update();
+	if(CurrentScene()->Update() == false){
+		Debug::LogError("Could not update current scene!", __FILE__, __LINE__);
+		return false;
+	}
+
 	return true;
 }
 

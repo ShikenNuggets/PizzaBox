@@ -7,8 +7,7 @@
 
 using namespace PizzaBox;
 
-Blur::Blur(std::string shaderName_){  
-	shaderName = shaderName_;
+Blur::Blur(std::string shaderName_) : shader(nullptr), fbo(nullptr), shaderName(shaderName_){
 }
 
 Blur::~Blur(){

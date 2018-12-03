@@ -76,7 +76,7 @@ void main(){
 	vec3 norm = normalize(vertNormal);
 	vec3 viewDir = normalize(viewPos - vertPos);
   
-	vec4 texutred = vec4(texture(material.diffuseMap, texCoords));
+	
 	vec4 totalLight = BaseAmbient;
 	//Cacualte Point Lighting
 	for(int i = 0; i < NumPntLight; i++){
@@ -92,7 +92,7 @@ void main(){
 	} 
 	
 	//End Result
-	fragColor = texutred * totalLight;
+	fragColor = totalLight;
 	
 }
 

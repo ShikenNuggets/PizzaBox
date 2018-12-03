@@ -10,7 +10,7 @@
 #include "../Graphics/Model.h"
 #include "../Graphics/Text/Font.h"
 #include "../Audio/AudioResource.h"
-
+ 
 using namespace PizzaBox;
 
 bool ResourceParser::ParseEngineResources(){
@@ -73,7 +73,7 @@ bool ResourceParser::ParseGameResources(){
 
 	return true;
 }
-
+ 
 Shader* ResourceParser::ParseShader(std::string entry){
 	auto entryStart = entry.find_first_of("(");
 
@@ -186,3 +186,4 @@ Shader* ResourceParser::ParseShader(std::string entry){
 
 	return new Shader(vertPath, fragPath, args);
 }
+ 

@@ -5,6 +5,8 @@
 #include "Font.h"
 #include "../Camera.h"
 #include "../Shader.h"
+#include "../LowLevel/VAO.h"
+#include "../LowLevel/Buffer.h"
 
 namespace PizzaBox{
 	class TextRender : public Component{
@@ -32,8 +34,8 @@ namespace PizzaBox{
 		Color color;
 		Font* font;
 		Shader* textShader;
-		GLuint VAO;
-		GLuint VBO;
+		VAO vao;
+		Buffer vbo;
 	};
 }
 

@@ -7,7 +7,7 @@
 
 using namespace PizzaBox;
 
-TextRender::TextRender(const std::string fontResource_, const std::string text_, const float scale_, const Color color_) : Component(), fontResource(fontResource_), text(text_), scale(scale_), color(color_), textShader(nullptr){
+TextRender::TextRender(const std::string fontResource_, const std::string text_, const float scale_, const Color color_) : Component(), fontResource(fontResource_), text(text_), scale(scale_), color(color_), font(nullptr), textShader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 	_ASSERT(!fontResource.empty());
 }
 
@@ -31,15 +31,23 @@ bool TextRender::Initialize(GameObject* go_){
 	}
 
 	// Configure VAO/VBO for texture quads
-	glGenVertexArrays(1, &VAO);
-	glGenBuffers(1, &VBO);
-	glBindVertexArray(VAO);
-	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(GLfloat) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), 0);
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
-	glBindVertexArray(0);
+	//glGenVertexArrays(1, &vao);
+	//glGenBuffers(1, &vbo);
+
+	//glBindVertexArray(vao);
+	//glBindBuffer(GL_ARRAY_BUFFER, vbo);
+	vao.Bind();
+	vbo.Bind();
+
+	//glBufferData(GL_ARRAY_BUFFER, sizeof(GLfloat) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+	//glEnableVertexAttribArray(0);
+	//glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), 0);
+	//glBindBuffer(GL_ARRAY_BUFFER, 0);
+	//glBindVertexArray(0);
+	vbo.SetBufferData(sizeof(GLfloat) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+	vao.SetupVertexAttribute(0, 4, 4 * sizeof(GLfloat), (GLvoid*)(0));
+	vbo.Unbind();
+	vao.Bind();
 
 	RenderEngine::RegisterTextRender(this);
 	return true;
@@ -94,7 +102,8 @@ void TextRender::Render(Camera* camera_){
 	ScreenCoordinate ss = RenderEngine::ScreenSize(); 
 	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(ss.x), 0.0f, static_cast<float>(ss.y)));
 	glActiveTexture(GL_TEXTURE0);
-	glBindVertexArray(VAO);
+	//glBindVertexArray(vao);
+	vao.Bind();
 
 	//Iterate through all characters in text
 	for(char c : text){
@@ -122,15 +131,20 @@ void TextRender::Render(Camera* camera_){
 			glBindTexture(GL_TEXTURE_2D, ch.textureID);
 		}
 		// Update content of VBO memory
-		glBindBuffer(GL_ARRAY_BUFFER, VBO);
-		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices); // Be sure to use glBufferSubData and not glBufferData
+		//glBindBuffer(GL_ARRAY_BUFFER, vbo);
+		//glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices); // Be sure to use glBufferSubData and not glBufferData
+		vbo.Bind();
+		vbo.SetBufferSubData(0, 6 * 4 * sizeof(GLfloat), vertices);
+		
+		//glBindBuffer(GL_ARRAY_BUFFER, 0);
+		vbo.Unbind();
 
-		glBindBuffer(GL_ARRAY_BUFFER, 0);
 		// Render quad
 		glDrawArrays(GL_TRIANGLES, 0, 6);
 		// Now advance cursors for next glyph (note that advance is number of 1/64 pixels)
 		x += (ch.next >> 6) * scale; // Bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th pixels by 64 to get amount of pixels))
 	}
-	glBindVertexArray(0);
+	//glBindVertexArray(0);
+	vao.Unbind();
 	glBindTexture(GL_TEXTURE_2D, 0);
 }

@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-Axis::Axis() : negativeKey(nullptr), positiveKey(nullptr), mouse(nullptr), scrollWheel(nullptr), gamepadIndex(0), gamepadDeadZone(8000), gamepadAxis(nullptr), padIndex(nullptr){
+Axis::Axis() : negativeKey(nullptr), positiveKey(nullptr), mouse(nullptr), scrollWheel(nullptr), gamepadIndex(0), gamepadDeadZone(8000), gamepadAxis(nullptr), padType(nullptr), padIndex(nullptr), oldMousePos(){
 }
 
 Axis::~Axis(){
@@ -57,8 +57,16 @@ void Axis::SetMouseAxis(const AxisType type_){
 	mouse = new AxisType(type_);
 }
 
+void Axis::SetMouseAxis(const unsigned int type_) {
+	mouse = new AxisType(static_cast<AxisType>(type_));
+}
+
 void Axis::SetScrollAxis(const AxisType type_){
 	scrollWheel = new AxisType(type_);
+}
+
+void Axis::SetScrollAxis(const unsigned int type_) {
+	scrollWheel = new AxisType(static_cast<AxisType>(type_));
 }
 
 void Axis::SetGamepadAxis(const unsigned int gamepadIndex_, const unsigned int axis_, const float deadzone){
@@ -73,6 +81,12 @@ void Axis::SetGamepadAxis(const unsigned int gamepadIndex_, const unsigned int a
 void Axis::SetGamepadPad(const unsigned int gamepadIndex_, const AxisType type_, const unsigned int pad_){
 	gamepadIndex = gamepadIndex_;
 	padType = new AxisType(type_);
+	padIndex = new unsigned int(pad_);
+}
+
+void Axis::SetGamepadPad(const unsigned int gamepadIndex_, const unsigned int type_, const unsigned int pad_) {
+	gamepadIndex = gamepadIndex_;
+	padType = new AxisType(static_cast<AxisType>(type_));
 	padIndex = new unsigned int(pad_);
 }
 

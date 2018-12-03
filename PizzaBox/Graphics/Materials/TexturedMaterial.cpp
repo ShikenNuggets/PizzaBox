@@ -5,7 +5,7 @@
 
 using namespace PizzaBox;
 
-TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string specMap_, const float shiny_) : MeshMaterial("DefaultShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), shininess(shiny_){
+TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, const float shiny_) : MeshMaterial("DefaultShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_),normalMap(nullptr), shininess(shiny_){
 	_ASSERT(!diffuseMapName.empty());
 
 	if(specMap_.empty()){
@@ -13,6 +13,23 @@ TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string
 	}else{
 		specularMapName = specMap_;
 	}
+
+	if(normalMap_.empty()){
+		normalMapName = diffuseMapName;
+	}else{
+		normalMapName = normalMap_;
+	}
+
+	projectionMatrixID = 0;
+	viewMatrixID = 0;
+	modelMatrixID = 0;
+	normalMatrixID = 0;
+	viewPosID = 0;
+	baseAmbientID = 0;
+	dirLightCountID = 0;
+	pointLightCountID = 0;
+	spotLightCountID = 0;
+	materialShininessID = 0;
 }
 
 TexturedMaterial::~TexturedMaterial(){
@@ -37,10 +54,20 @@ bool TexturedMaterial::Initialize(){
 		return false;
 	}
 
+	normalMap = ResourceManager::LoadResource<Texture>(normalMapName);
+	if(normalMap == nullptr){
+		Debug::LogError(normalMapName + " could not be loaded!", __FILE__, __LINE__);
+		return false;
+	}
+
+	SetupUniforms();
+
 	return true;
 }
 
 void TexturedMaterial::Destroy(){
+	CleanupUniforms();
+
 	if(diffuseMap != nullptr){
 		ResourceManager::UnloadResource(diffuseMapName);
 		diffuseMap = nullptr;
@@ -51,49 +78,111 @@ void TexturedMaterial::Destroy(){
 		specularMap = nullptr;
 	}
 
+	if(normalMap != nullptr){
+		ResourceManager::UnloadResource(normalMapName);
+		normalMap = nullptr;
+	}
+
 	if(shader != nullptr){
 		ResourceManager::UnloadResource(shaderName);
 		shader = nullptr;
 	}
 }
 
-void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PntLight, const std::vector <SpotLight*>& StLight) const{
+void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const{
 	shader->Use();
 
-	shader->BindMatrix4("projectionMatrix", camera_->GetProjectionMatrix());
-	shader->BindMatrix4("viewMatrix", camera_->GetViewMatrix());
-	shader->BindMatrix4("modelMatrix", model_);
-	shader->BindMatrix3("normalMatrix", Matrix3(model_));
-	
-	//Light
-	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);						//Base Lighting on all Object so they appear 
-		//Handles Point lighting
-	int PntLightCounter = 0;
-	for (PointLight* light : PntLight) {
-		light->HandleLight(shader, PntLightCounter);
-		PntLightCounter++;
+	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
+	shader->BindMatrix4(viewMatrixID->id, camera_->GetViewMatrix());
+	shader->BindMatrix4(modelMatrixID->id, model_);
+	shader->BindMatrix3(normalMatrixID->id, model_.ToMatrix3());
+	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
+
+	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);
+
+	shader->BindInt(dirLightCountID->id, static_cast<GLint>(dirLights_.size()));
+	for(unsigned int i = 0; i < dirLights_.size(); i++){
+		shader->BindDirectionalLight(i, dirLights_[i]);
 	}
-	shader->BindInt("NumPntLight", PntLightCounter);
-		//Handles Directional lighting
-	int DirLightCounter = 0;
-	for (DirectionalLight* light : DirLight) {
-		light->HandleLight(shader, DirLightCounter);
-		DirLightCounter++;
+
+	shader->BindInt(pointLightCountID->id, static_cast<GLint>(pointLights_.size()));
+	for(unsigned int i = 0; i < pointLights_.size(); i++){
+		shader->BindPointLight(i, pointLights_[i]);
 	}
-	shader->BindInt("NumDirLight", DirLightCounter);
-		//Handles Spot lighting
-	int STLightCounter = 0;
-	for (SpotLight* light : StLight) {
-		light->HandleLight(shader, STLightCounter);
-		STLightCounter++;
+
+	shader->BindInt(spotLightCountID->id, static_cast<GLint>(spotLights_.size()));
+	for(unsigned int i = 0; i < spotLights_.size(); i++){
+		shader->BindSpotLight(i, spotLights_[i]);
 	}
-	shader->BindInt("NumSPLight", STLightCounter);
 	 
 	//Material
-	shader->BindFloat("material.shininess", shininess);
+	shader->BindFloat(materialShininessID->id, shininess);
 	//Texture
 	shader->BindTexture(GL_TEXTURE0, diffuseMap->TextureID());
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
-	 
-	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
+}
+
+void TexturedMaterial::SetupUniforms(){
+	projectionMatrixID = new Uniform(shader, "projectionMatrix");
+	viewMatrixID = new Uniform(shader, "viewMatrix");
+	modelMatrixID = new Uniform(shader, "modelMatrix");
+	normalMatrixID = new Uniform(shader, "normalMatrix");
+	viewPosID = new Uniform(shader, "viewPos");
+	baseAmbientID = new Uniform(shader, "BaseAmbient");
+	dirLightCountID = new Uniform(shader, "NumDirLight");
+	pointLightCountID = new Uniform(shader, "NumPntLight");
+	spotLightCountID = new Uniform(shader, "NumSPLight");
+	materialShininessID = new Uniform(shader, "material.shininess");
+}
+
+void TexturedMaterial::CleanupUniforms(){
+	if(projectionMatrixID != nullptr){
+		delete projectionMatrixID;
+		projectionMatrixID = nullptr;
+	}
+
+	if(viewMatrixID != nullptr){
+		delete viewMatrixID;
+		viewMatrixID = nullptr;
+	}
+
+	if(modelMatrixID != nullptr){
+		delete modelMatrixID;
+		modelMatrixID = nullptr;
+	}
+
+	if(normalMatrixID != nullptr){
+		delete normalMatrixID;
+		normalMatrixID = nullptr;
+	}
+
+	if(viewPosID != nullptr){
+		delete viewPosID;
+		viewPosID = nullptr;
+	}
+
+	if(baseAmbientID != nullptr){
+		delete baseAmbientID;
+		baseAmbientID = nullptr;
+	}
+
+	if(pointLightCountID != nullptr){
+		delete pointLightCountID;
+		pointLightCountID = nullptr;
+	}
+
+	if(dirLightCountID != nullptr){
+		delete dirLightCountID;
+		dirLightCountID = nullptr;
+	}
+
+	if(spotLightCountID != nullptr){
+		delete spotLightCountID;
+		spotLightCountID = nullptr;
+	}
+
+	if(materialShininessID != nullptr){
+		delete materialShininessID;
+		materialShininessID = nullptr;
+	}
 }

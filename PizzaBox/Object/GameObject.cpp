@@ -6,7 +6,7 @@
 using namespace PizzaBox;
 
 GameObject::GameObject() :	transform(new Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))),
-							components(std::vector<Component*>()), children(std::vector<GameObject*>()), hasInitialized(false){
+							components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false){
 }
 
 GameObject::~GameObject(){
@@ -64,27 +64,59 @@ void GameObject::Destroy(){
 	children.shrink_to_fit();
 }
 
+bool GameObject::Update(){
+	while(!addComponentQueue.empty()){
+		Component* c = addComponentQueue.front();
+		addComponentQueue.pop();
+
+		components.push_back(c);
+
+		if(hasInitialized && c->Initialize(this) == false){
+			Debug::DisplayFatalErrorMessage("Component Error", "Component failed to initialize!");
+			return false;
+		}
+	}
+
+	while(!removeComponentQueue.empty()){
+		Component** c = removeComponentQueue.front();
+		removeComponentQueue.pop();
+
+		if((*c) != nullptr){
+			(*c)->Destroy();
+			delete (*c);
+			(*c) = nullptr;
+		}
+	}
+
+	//Remove all nullptrs from the component list
+	components.erase(std::remove(components.begin(), components.end(), nullptr), components.end());
+
+	while(!createChildQueue.empty()){
+		GameObject* go = createChildQueue.front();
+		createChildQueue.pop();
+
+		children.push_back(go);
+		go->GetTransform()->SetParent(transform);
+
+		if(hasInitialized && go->Initialize() == false){
+			Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
+			return false;
+		}
+	}
+
+	return true;
+}
+
 void GameObject::AddChild(GameObject* child_){
 	_ASSERT(child_ != nullptr);
 
-	children.push_back(child_);
-	child_->GetTransform()->SetParent(transform);
-
-	if(hasInitialized && child_->Initialize() == false){
-		Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
-		GameManager::Stop();
-	}
+	createChildQueue.push(child_);
 }
 
 void GameObject::AddComponent(Component* component_){
 	_ASSERT(component_ != nullptr);
 
-	components.push_back(component_);
-
-	if(hasInitialized && component_->Initialize(this) == false){
-		Debug::DisplayFatalErrorMessage("Component Error", "Component failed to initialize!");
-		GameManager::Stop();
-	}
+	addComponentQueue.push(component_);
 }
 
 Transform* GameObject::GetTransform() const{
@@ -158,4 +190,23 @@ void GameObject::SetScale(float x_, float y_, float z_){
 void GameObject::SetScale(float s_){
 	_ASSERT(GetTransform() != nullptr);
 	SetScale(Vector3(s_, s_, s_));
+}
+
+void GameObject::SetTag(std::string tag_){
+	tags.insert(tag_);
+}
+
+void GameObject::RemoveTag(std::string tag_){
+	#ifdef _DEBUG
+	if(tags.find(tag_) == tags.end()){
+		Debug::LogWarning("Could not find tag: " + tag_ + "!", __FILE__, __LINE__);
+		return;
+	}
+	#endif //_DEBUG
+
+	tags.erase(tag_);
+}
+
+bool GameObject::HasTag(std::string tag_){
+	return (tags.find(tag_) != tags.end());
 }

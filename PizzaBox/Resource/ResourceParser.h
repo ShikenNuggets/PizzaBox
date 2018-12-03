@@ -11,7 +11,7 @@ namespace PizzaBox{
 
 	private:
 		static class Shader* ParseShader(std::string entry); 
-
+		 
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		ResourceParser() = delete;
 		ResourceParser(const ResourceParser&) = delete;

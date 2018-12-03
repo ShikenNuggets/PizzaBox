@@ -3,6 +3,7 @@
 #include <SDL.h>
 
 #include "../Core/GameManager.h"
+#include "InputParser.h"
 
 using namespace PizzaBox;
 
@@ -20,6 +21,11 @@ bool InputManager::Initialize(){
 	_ASSERT(gamepads.empty());
 	_ASSERT(buttons.empty());
 	_ASSERT(axes.empty());
+
+	if(InputParser::ParseInputBinds("Resources/DefaultInputs.ini", "InputConfig.ini") == false){
+		Debug::LogError("Could not parse bound inputs!", __FILE__, __LINE__);
+		return false;
+	}
 
 	keyboard = new Keyboard();
 	mouse = new Mouse();
@@ -69,9 +75,13 @@ void InputManager::PollInput(){
 				keyboard->RemoveKeyHeld(event.key.keysym.sym);
 				break;
 			case SDL_MOUSEMOTION:
-				int mouseX, mouseY;
-				SDL_GetMouseState(&mouseX, &mouseY); //Gives us the X and Y position of the mouse
-				mouse->SetPosition(ScreenCoordinate(static_cast<unsigned int>(mouseX), static_cast<unsigned int>(mouseY)));
+				if(SDL_GetRelativeMouseMode() == SDL_TRUE){
+					mouse->SetDelta(MouseDelta(event.motion.xrel, event.motion.yrel));
+				}else{
+					int mouseX, mouseY;
+					SDL_GetMouseState(&mouseX, &mouseY); //Gives us the X and Y position of the mouse
+					mouse->SetPosition(ScreenCoordinate(static_cast<unsigned int>(mouseX), static_cast<unsigned int>(mouseY)));
+				}
 				break;
 			case SDL_MOUSEBUTTONDOWN:
 				mouse->AddButtonDown(event.button.button);
@@ -124,7 +134,7 @@ void InputManager::PollInput(){
 bool InputManager::GetButtonDown(const std::string button_){
 	auto search = buttons.find(button_);
 	if(search == buttons.end()){
-		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access a button that hasn't been set up! from " + button_, __FILE__, __LINE__);
 		return false;
 	}
 
@@ -134,7 +144,7 @@ bool InputManager::GetButtonDown(const std::string button_){
 bool InputManager::GetButtonUp(const std::string button_){
 	auto search = buttons.find(button_);
 	if(search == buttons.end()){
-		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access a button that hasn't been set up! from " + button_, __FILE__, __LINE__);
 		return false;
 	}
 
@@ -144,7 +154,7 @@ bool InputManager::GetButtonUp(const std::string button_){
 bool InputManager::GetButtonHeld(const std::string button_){
 	auto search = buttons.find(button_);
 	if(search == buttons.end()){
-		Debug::LogError("Attempted to access a button that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access a button that hasn't been set up! from " + button_, __FILE__, __LINE__);
 		return false;
 	}
 
@@ -154,7 +164,7 @@ bool InputManager::GetButtonHeld(const std::string button_){
 float InputManager::GetAxis(const std::string axis_){
 	auto search = axes.find(axis_);
 	if(search == axes.end()){
-		Debug::LogError("Attempted to access an axis that hasn't been set up!", __FILE__, __LINE__);
+		Debug::LogError("Attempted to access an axis that hasn't been set up! from " + axis_, __FILE__, __LINE__);
 		return false;
 	}
 
@@ -224,6 +234,10 @@ bool InputManager::GetMouseHeld(Uint8 button){
 ScreenCoordinate InputManager::GetMousePosition(){
 	//Returns the mouse position we calculated for this frame
 	return mouse->position;
+}
+
+MouseDelta InputManager::GetMouseDelta(){
+	return mouse->delta;
 }
 
 int InputManager::GetMouseWheelX(){

@@ -1,6 +1,8 @@
 #include "Debug.h"
 
 #include <fstream>
+#include <signal.h>
+
 #include <SDL.h>
 
 #include "../Core/FileSystem.h"
@@ -14,6 +16,23 @@ bool Debug::Initialize(){
 #ifdef _DEBUG
 	FileSystem::WriteToFile("log.txt", "PizzaBox Engine - Log\n", FileSystem::WriteType::clear);
 #endif //_DEBUG
+
+	//In the case of hardware signals that are errors, throw exceptions with relevant messages
+	signal(SIGSEGV, [](int signal_){
+		throw std::exception("Invalid memory access!");
+	});
+
+	signal(SIGILL, [](int signal_){
+		throw std::exception("Abnormal termination triggered by abort call!");
+	});
+
+	signal(SIGABRT, [](int signal_){
+		throw std::exception("Invalid program image!");
+	});
+
+	signal(SIGFPE, [](int signal_){
+		throw std::exception("Floating point error!");
+	});
 
 	return true;
 }
@@ -104,8 +123,18 @@ std::string Debug::GetFileName(const std::string& s) {
 }
 
 void APIENTRY Debug::GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam){
+	//Suppress useless warnings by ID here
+	switch(id){
+		case 131169: //The driver allocated multisample storage for renderbuffer - Treated as low severity warning, should be info
+		case 131185: //Buffer object will use VIDEO memory - Irrelevant and obvious, probably legacy
+		case 131218: //Vertex shader is being recompiled based on GL state - Poorly defined NVIDIA thing, useless
+			return;
+		default:
+			break;
+	}
+	
 	std::string finalMessage;
-	finalMessage.append("OpenGL ");
+	finalMessage.append(std::to_string(id) + " OpenGL ");
 	
 	switch(source){
 		case GL_DEBUG_SOURCE_API:

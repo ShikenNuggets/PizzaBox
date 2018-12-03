@@ -20,6 +20,9 @@ namespace PizzaBox{
 		static void Run(GameInterface* gameInterface_);
 		static void Stop();
 		static std::string Name();
+
+		static constexpr unsigned int version = 2018'11'25;
+
 	private:
 		GameManager();
 		~GameManager();

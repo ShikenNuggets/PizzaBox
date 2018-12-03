@@ -3,19 +3,24 @@
 
 #include "Sky.h"
 #include "SkyBoxResource.h"
+#include "../LowLevel/VAO.h"
+#include "../LowLevel/Buffer.h"
 
 namespace PizzaBox{
-	class SkyBox : public Sky {
+	class SkyBox : public Sky{
 	public:
 		explicit SkyBox(std::string skyboxFile, std::string shaderName = "SkyBoxShader", float size = 1000.0f, float rotateSpeed_ = 0.0f);
-		~SkyBox();
+		virtual ~SkyBox() override;
 
 		bool Initialize() override;
 		void Destroy() override;
 
 		void Render(Camera* camera) override; 
+		GLuint GetSkyboxTexture() override;
+
 	private:
-		GLuint skyboxVAO, skyboxVBO;
+		VAO vao;
+		Buffer vbo;
 		std::string fileName;
 		SkyBoxResource* file;
 	};

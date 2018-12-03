@@ -142,7 +142,7 @@ bool AudioManager::CreateSound(std::string filePath, FMOD::Sound** sound2D, FMOD
 }
 
 bool AudioManager::Play(AudioResource* sound, AudioSource::SoundType soundType, FMOD_MODE mode, FMOD::Channel** channel, Vector3 position, Vector3 velocity){
-	FMOD_RESULT result;
+	FMOD_RESULT result = FMOD_OK;
 	
 	//Start the sound paused so we can change it's attributes before the user hears anything
 	//If we don't do this the audio may 'pop' when we change the attributes

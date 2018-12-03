@@ -35,6 +35,7 @@ namespace PizzaBox{
 		static bool GetMouseUp(Uint8 button);
 		static bool GetMouseHeld(Uint8 button);
 		static ScreenCoordinate GetMousePosition();
+		static MouseDelta GetMouseDelta();
 		static int GetMouseWheelX();
 		static int GetMouseWheelY();
 

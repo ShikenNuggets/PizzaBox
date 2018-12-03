@@ -13,6 +13,17 @@ bool FileSystem::Initialize(){
 void FileSystem::Destroy(){
 }
 
+bool FileSystem::FileExists(std::string file_){
+	std::fstream filestream;
+	filestream.open(file_, std::ios::in);
+
+	if(filestream.is_open()){
+		return true;
+	}else{
+		return false;
+	}
+}
+
 std::vector<std::string> FileSystem::ReadFile(std::string file_){
 	std::vector<std::string> fileContents;
 
@@ -32,6 +43,16 @@ std::vector<std::string> FileSystem::ReadFile(std::string file_){
 	//Close the file when we're done
 	filestream.close();
 	return fileContents;
+}
+
+std::string FileSystem::ReadFileToString(std::string file_){
+	std::string result;
+	std::vector<std::string> fileContents = ReadFile(file_);
+	for(std::string s : fileContents){
+		result += s + "\n";
+	}
+
+	return result;
 }
 
 void FileSystem::WriteToFile(std::string file_, std::string content_, WriteType type_){

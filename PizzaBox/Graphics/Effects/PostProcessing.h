@@ -2,6 +2,8 @@
 #define POST_PROCESSING_H
  
 #include "../Shader.h"
+#include "../LowLevel/VAO.h"
+#include "../LowLevel/Buffer.h"
 
 namespace PizzaBox {
 	class PostProcessing {
@@ -16,7 +18,8 @@ namespace PizzaBox {
 	private:
 		static Shader* screenShader;
 		static std::string shaderName;
-		static GLuint quadVAO, quadVBO;
+		static VAO* vao;
+		static Buffer* vbo;
 
 		static void Start();
 		static void End(); 

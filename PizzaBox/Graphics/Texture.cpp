@@ -7,7 +7,7 @@
 
 using namespace PizzaBox;
 
-Texture::Texture(const std::string filePath) : Resource(filePath){
+Texture::Texture(const std::string filePath) : Resource(filePath), textureID(0){
 }
 
 Texture::~Texture(){
@@ -28,6 +28,7 @@ bool Texture::Load(){
 
 	//Use alpha if the image supports it, otherwise don't
 	int mode = (textureSurface->format->BytesPerPixel == 4) ? GL_RGBA : GL_RGB;
+	int precision = (textureSurface->format->BytesPerPixel == 4) ? GL_RGBA8 : GL_RGB8;
 
 	//Wrapping and filtering options
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -35,7 +36,7 @@ bool Texture::Load(){
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 	//Load the texture data from the SDL_Surface to the GPU memmory
-	glTexImage2D(GL_TEXTURE_2D, 0, mode, textureSurface->w, textureSurface->h, 0, mode, GL_UNSIGNED_BYTE, textureSurface->pixels);
+	glTexImage2D(GL_TEXTURE_2D, 0, precision, textureSurface->w, textureSurface->h, 0, mode, GL_UNSIGNED_BYTE, textureSurface->pixels);
 	
 	//Release the memory
 	SDL_FreeSurface(textureSurface);

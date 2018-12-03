@@ -2,6 +2,7 @@
 
 #include "Time.h"
 #include "Config.h"
+#include "../Tools/Random.h"
 
 using namespace PizzaBox;
 
@@ -22,18 +23,30 @@ void GameManager::Run(GameInterface* gameInterface_){
 	//GameInterface must be a valid pointer
 	_ASSERT(gameInterface_ != nullptr);
 
-	instance = new GameManager();
-	//If initialization is successful, run the game loop
-	if(instance->Initialize(gameInterface_) == true){
-		instance->RunGameLoop();
-	}else{
-		std::cout << std::endl << "Error: GameManager could not be initialized!" << std::endl;
+	try{
+		instance = new GameManager();
+		//If initialization is successful, run the game loop
+		if(instance->Initialize(gameInterface_) == true){
+			instance->RunGameLoop();
+		} else{
+			std::cout << std::endl << "Error: GameManager could not be initialized!" << std::endl;
+		}
+	}catch(std::exception& e){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", e.what());
+	}catch(std::string& e){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", e);
+	}catch(int e){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", "Exception Code: " + std::to_string(e));
+	}catch(...){
+		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", "Unknown exception type!");
 	}
 
 	//Cleanup the GameManager
-	instance->Destroy();
-	delete instance;
-	instance = nullptr;
+	if(instance != nullptr){
+		instance->Destroy();
+		delete instance;
+		instance = nullptr;
+	}
 }
 
 void GameManager::Stop(){
@@ -128,6 +141,9 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not be initialized!");
 		return false;
 	}
+	
+	//Seed our random number generation
+	Random::SetSeed();
 
 	//Initialize the GameInterface
 	if(gameInterface->Initialize() == false){
@@ -207,7 +223,11 @@ void GameManager::RunGameLoop(){
 
 		//Update the current scene
 		//This should be done before any game logic
-		SceneManager::Update();
+		if(SceneManager::Update() == false){
+			//Don't bother doing anything else if something dies here
+			Debug::DisplayFatalErrorMessage("SceneManager Error", "An error has occured while updating the SceneManager!");
+			break;
+		}
 
 		//Update Custom Game Logic
 		ScriptManager::Update(Time::DeltaTime());
