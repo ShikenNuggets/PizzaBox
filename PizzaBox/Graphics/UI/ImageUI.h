@@ -4,6 +4,8 @@
 #include "UIElement.h"
 #include "../Texture.h"
 #include "../Shader.h"
+#include "../LowLevel/VAO.h"
+#include "../LowLevel/Buffer.h"
 
 namespace PizzaBox{
 	class ImageUI : public UIElement{
@@ -22,7 +24,8 @@ namespace PizzaBox{
 		std::string textureResource;
 		Texture* texture;
 		Shader* textureShader;
-		GLuint VAO, VBO;
+		VAO vao;
+		Buffer vbo;
 	};
 }
 

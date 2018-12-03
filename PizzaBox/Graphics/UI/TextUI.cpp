@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-TextUI::TextUI(std::string name_, const Rect& rect_, std::string text_, std::string fontName_, Color color_, Script* obj) : UIElement(name_, rect_, obj), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(color_), VAO(0), VBO(0){
+TextUI::TextUI(std::string name_, const Rect& rect_, std::string text_, std::string fontName_, Color color_, Script* obj) : UIElement(name_, rect_, obj), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(color_), vao(), vbo(GL_ARRAY_BUFFER){
 }
 
 TextUI::~TextUI(){
@@ -26,23 +26,19 @@ bool TextUI::Initialize(){
 	}
 
 	//Configure VAO/VBO for texture quads
-	glGenVertexArrays(1, &VAO);
-	glGenBuffers(1, &VBO);
-	glBindVertexArray(VAO);
-	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(GLfloat) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), 0);
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
-	glBindVertexArray(0);
+	vao.Bind();
+	vbo.Bind();
+
+	vbo.SetBufferData(sizeof(GLfloat) * 6 * 4, nullptr, GL_STATIC_DRAW);
+	vao.SetupVertexAttribute(0, 4, 4 * sizeof(GLfloat), 0);
+
+	vbo.Unbind();
+	vao.Unbind();
 
 	return true;
 }
 
 void TextUI::Destroy(){
-	glDeleteVertexArrays(1, &VAO);
-	glDeleteBuffers(1, &VBO);
-
 	if(font != nullptr){
 		ResourceManager::UnloadResource(fontName);
 		font = nullptr;
@@ -58,17 +54,17 @@ void TextUI::Render(){
 	ScreenCoordinate size = RenderEngine::ScreenSize();
 	float x = rect.x;
 	float y = rect.y;
-	float width = rect.w;
-	float height = rect.h;
+	float width = rect.w / 200.0f;
+	float height = rect.h / 200.0f;
 
-	//Activate corresponding render state	
+	//Activate corresponding render state
 	textShader->Use();
 	textShader->BindColor("textColor", color);
 
 	//This really isn't the best solution but it works for now
 	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, 0.8f, 0.0f, 0.6f));
 
-	glBindVertexArray(VAO);
+	vao.Bind();
 
 	//Iterate through all characters in text
 	for(char c : text){
@@ -98,18 +94,18 @@ void TextUI::Render(){
 		}
 
 		// Update content of VBO memory
-		glBindBuffer(GL_ARRAY_BUFFER, VBO);
-		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices); // Be sure to use glBufferSubData and not glBufferData
+		vbo.Bind();
+		vbo.SetBufferSubData(0, sizeof(vertices), vertices);
+		vbo.Unbind();
 
-		glBindBuffer(GL_ARRAY_BUFFER, 0);
 		// Render quad
 		glDrawArrays(GL_TRIANGLES, 0, 6);
 		// Now advance cursors for next glyph (note that advance is number of 1/64 pixels)
 		x += (ch.next >> 6) * width; // Bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th pixels by 64 to get amount of pixels))
 		
-		textShader->BindTexture(GL_TEXTURE0, 0);
+		//textShader->BindTexture(GL_TEXTURE0, 0);
 	}
-	glBindVertexArray(0);
+	vao.Unbind();
 
 	glBindTexture(GL_TEXTURE_2D, 0);
 

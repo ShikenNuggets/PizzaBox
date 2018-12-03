@@ -5,6 +5,8 @@
 #include "../Text/Font.h"
 #include "../Shader.h"
 #include "../Color.h"
+#include "../LowLevel/VAO.h"
+#include "../LowLevel/Buffer.h"
 
 namespace PizzaBox{
 	class TextUI : public UIElement{
@@ -23,8 +25,8 @@ namespace PizzaBox{
 		Font* font;
 		Shader* textShader;
 		Color color;
-		GLuint VAO;
-		GLuint VBO;
+		VAO vao;
+		Buffer vbo;
 	};
 }
 

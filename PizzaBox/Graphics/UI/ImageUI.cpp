@@ -5,7 +5,7 @@
 
 using namespace PizzaBox;
 
-ImageUI::ImageUI(std::string name_,  std::string textureName_, const Rect& rect_, float transparency_, Script* obj) : UIElement(name_, rect_, obj), transparency(transparency_), textureResource(textureName_), texture(nullptr), textureShader(nullptr), VAO(0), VBO(0){
+ImageUI::ImageUI(std::string name_,  std::string textureName_, const Rect& rect_, float transparency_, Script* obj) : UIElement(name_, rect_, obj), transparency(transparency_), textureResource(textureName_), texture(nullptr), textureShader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 }
 
 ImageUI::~ImageUI(){
@@ -25,25 +25,19 @@ bool ImageUI::Initialize(){
 	}
 
 	//Configure VAO/VBO for texture quads
-	glGenVertexArrays(1, &VAO);
-	glBindVertexArray(VAO);
-	glGenBuffers(1, &VBO);
-	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(GLfloat) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+	vao.Bind();
+	vbo.Bind();
 
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), 0);
-	glBindBuffer(GL_ARRAY_BUFFER, 0); //Unbinds the buffer
-	glBindVertexArray(0); // Disable the VBO
-	glEnableVertexAttribArray(0); // Disable the VAO
+	vbo.SetBufferData(sizeof(GLfloat) * 6 * 4, nullptr, GL_STATIC_DRAW);
+	vao.SetupVertexAttribute(0, 4, 4 * sizeof(GLfloat), 0);
+
+	vbo.Unbind();
+	vao.Unbind();
 
 	return true;
 }
 
 void ImageUI::Destroy(){
-	glDeleteVertexArrays(1, &VAO);
-	glDeleteBuffers(1, &VBO);
-
 	if(texture != nullptr){
 		ResourceManager::UnloadResource(textureResource);
 		texture = nullptr;
@@ -67,9 +61,9 @@ void ImageUI::Render(){
 		Vector4(rect.x + rect.w,    rect.y + rect.h,	1.0f, 0.0f)
 	};
 
-	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices); // Be sure to use glBufferSubData and not glBufferData
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	vbo.Bind();
+	vbo.SetBufferSubData(0, sizeof(vertices), vertices);
+	vbo.Unbind();
 
 	//Activate corresponding render state	
 	textureShader->Use();
@@ -77,22 +71,23 @@ void ImageUI::Render(){
 	textureShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(1.0f), 0.0f, static_cast<float>(1.0f)));
 	textureShader->BindTexture(GL_TEXTURE0, texture->TextureID());
 	textureShader->BindFloat("transparency", transparency);
-	glBindVertexArray(VAO);
+	vao.Bind();
 
 	// Render quad
 	glDrawArrays(GL_TRIANGLES, 0, 6);
 
 	textureShader->BindTexture(GL_TEXTURE0, 0);
-	glBindVertexArray(0);
+	vao.Unbind();
 }
 
-void ImageUI::OnClick() { 
-	if (script != nullptr) { 
+void ImageUI::OnClick(){ 
+	if(script != nullptr){ 
 		script->OnUI(UIEvent::OnClick);
 	}
 }
-void ImageUI::OnRelease() { 
-	if (script != nullptr) { 
+
+void ImageUI::OnRelease(){
+	if(script != nullptr){ 
 		script->OnUI(UIEvent::OnRelease);
 	}
 }
