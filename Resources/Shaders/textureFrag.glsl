@@ -65,6 +65,8 @@ uniform int NumPntLight;
 uniform int NumDirLight;
 uniform int NumSPLight;
  
+//Resize Texture Uniform
+uniform float resizeTexture;
 out vec4 fragColor;
 
 //Prototype Functions
@@ -108,9 +110,9 @@ vec4 CalculatePointLighting(PointLight light, vec3 fragPos, vec3 viewDir, vec3 n
     float distance    = length(light.position - fragPos); 
     float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));    
 	// combine results
-    vec4 ambient  = light.ambient  *          vec4(texture(material.diffuseMap, texCoords));
-    vec4 diffuse  = light.diffuse  *  diff *  vec4(texture(material.diffuseMap, texCoords));
-    vec4 specular = light.specular *  spec  *  vec4(texture(material.specularMap, texCoords));
+    vec4 ambient  = light.ambient  *          vec4(texture(material.diffuseMap, texCoords*resizeTexture));
+    vec4 diffuse  = light.diffuse  *  diff *  vec4(texture(material.diffuseMap, texCoords*resizeTexture));
+    vec4 specular = light.specular *  spec  *  vec4(texture(material.specularMap, texCoords*resizeTexture));
     ambient  *= attenuation * light.lightIntensity;	 
     diffuse  *= attenuation * light.lightIntensity;	 
     specular *= attenuation * light.lightIntensity;	 
@@ -126,9 +128,9 @@ vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 nor
     vec3 halfwayDir = normalize(lightDir + viewDir);
     float spec = pow(max(dot(normal, halfwayDir), 0.0), material.shininess);
 	// combine results
-    vec4 ambient  = light.ambient  * 		 vec4(texture(material.diffuseMap, texCoords));
-    vec4 diffuse  = light.diffuse  * diff *  vec4(texture(material.diffuseMap, texCoords));
-    vec4 specular = light.specular * spec *  vec4(texture(material.specularMap, texCoords));
+    vec4 ambient  = light.ambient  * 		 vec4(texture(material.diffuseMap, texCoords*resizeTexture));
+    vec4 diffuse  = light.diffuse  * diff *  vec4(texture(material.diffuseMap, texCoords*resizeTexture));
+    vec4 specular = light.specular * spec *  vec4(texture(material.specularMap, texCoords*resizeTexture));
 	ambient  *= light.lightIntensity;	 
     diffuse  *= light.lightIntensity;	 
     specular *= light.lightIntensity;	
@@ -151,9 +153,9 @@ vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 norm
     float epsilon = light.cutOff - light.outerCutOff;
     float intensity = clamp((theta - light.outerCutOff) / epsilon, 0.0, 1.0);
     // combine results
-    vec4 ambient  = light.ambient  *          vec4(texture(material.diffuseMap, texCoords));
-    vec4 diffuse  = light.diffuse  * diff *   vec4(texture(material.diffuseMap, texCoords));
-    vec4 specular = light.specular * spec *   vec4(texture(material.specularMap, texCoords));
+    vec4 ambient  = light.ambient  *          vec4(texture(material.diffuseMap, texCoords*resizeTexture));
+    vec4 diffuse  = light.diffuse  * diff *   vec4(texture(material.diffuseMap, texCoords*resizeTexture));
+    vec4 specular = light.specular * spec *   vec4(texture(material.specularMap, texCoords*resizeTexture));
     ambient  *= attenuation * intensity * light.lightIntensity;
     diffuse  *= attenuation * intensity * light.lightIntensity;
     specular *= attenuation * intensity * light.lightIntensity;
