@@ -65,7 +65,6 @@ void UIManager::Update() {
 				}  
 				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
 					if (mY < (1.0f - e->rect.y) && mY >((1.0f - e->rect.y) - e->rect.h)) {
-						Debug::Log("Click: ");
 						e->OnClick();
 					} //end of y check
 				}// end of x check
