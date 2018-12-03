@@ -58,13 +58,13 @@ void ImageUI::Destroy(){
 void ImageUI::Render(){
 	// Update VBO for each character
 	Vector4 vertices[6] = {
-		Vector4(rect.x,             rect.y + rect.h,		0.0f, 0.0f),
-		Vector4(rect.x,				rect.y - rect.h,		0.0f, 1.0f),
-		Vector4(rect.x + rect.w,	rect.y - rect.h,		1.0f, 1.0f),
+		Vector4(rect.x,             rect.y + rect.h,	0.0f, 0.0f),
+		Vector4(rect.x,				rect.y,				0.0f, 1.0f),
+		Vector4(rect.x + rect.w,	rect.y,				1.0f, 1.0f),
 
-		Vector4(rect.x,             rect.y + rect.h,		0.0f, 0.0f),
-		Vector4(rect.x + rect.w,	rect.y - rect.h,		1.0f, 1.0f),
-		Vector4(rect.x + rect.w,    rect.y + rect.h,		1.0f, 0.0f)
+		Vector4(rect.x,             rect.y + rect.h,	0.0f, 0.0f),
+		Vector4(rect.x + rect.w,	rect.y,				1.0f, 1.0f),
+		Vector4(rect.x + rect.w,    rect.y + rect.h,	1.0f, 0.0f)
 	};
 
 	glBindBuffer(GL_ARRAY_BUFFER, VBO);
