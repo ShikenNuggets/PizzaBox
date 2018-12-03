@@ -70,6 +70,7 @@ std::map<char, FontCharacter> FontEngine::LoadFont(const std::string fontPath_){
 
 		//Generate texture
 		GLuint texture;
+		glActiveTexture(GL_TEXTURE1);
 		glGenTextures(1, &texture);
 		glBindTexture(GL_TEXTURE_2D, texture);
 		glTexImage2D(

@@ -96,14 +96,11 @@ void TextRender::Render(Camera* camera_){
 	float y = gameObject->GetTransform()->GetPosition().y;
 
 	//Activate corresponding render state	
-	textShader->Use();
-	glUniform3fv(glGetUniformLocation(textShader->Program(), "textColor"), 1, color);
-
+	textShader->Use(); 
+	textShader->BindColor("textColor", color);
 	//This really isn't the best solution but it works for now
-	ScreenCoordinate ss = RenderEngine::ScreenSize();
-	Matrix4 projection = Matrix4::Orthographic(0.0f, static_cast<float>(ss.x), 0.0f, static_cast<float>(ss.y));
-	glUniformMatrix4fv(glGetUniformLocation(textShader->Program(), "projection"), 1, GL_FALSE, projection);
-
+	ScreenCoordinate ss = RenderEngine::ScreenSize(); 
+	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(ss.x), 0.0f, static_cast<float>(ss.y)));
 	glActiveTexture(GL_TEXTURE0);
 	//glBindVertexArray(vao);
 	vao.Bind();
@@ -127,8 +124,12 @@ void TextRender::Render(Camera* camera_){
 			{ xpos + w, ypos,       1.0, 1.0 },
 			{ xpos + w, ypos + h,   1.0, 0.0 }           
 		};
-		// Render glyph texture over quad
-		glBindTexture(GL_TEXTURE_2D, ch.textureID);
+
+		//Don't bind the texture if it's a space, for some reason doing so causes OpenGL warnings
+		if(c != 32){
+			//Render glyph texture over quad
+			glBindTexture(GL_TEXTURE_2D, ch.textureID);
+		}
 		// Update content of VBO memory
 		//glBindBuffer(GL_ARRAY_BUFFER, vbo);
 		//glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices); // Be sure to use glBufferSubData and not glBufferData
