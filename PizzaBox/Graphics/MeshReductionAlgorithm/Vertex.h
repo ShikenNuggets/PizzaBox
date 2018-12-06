@@ -5,29 +5,32 @@
 #include "../../Math/Matrix.h" 
 #include "MeshPlane.h"
 
-namespace PizzaBox{
-	struct Vertex{ 
+namespace PizzaBox {
+	struct Vertex {
 	public:
 		Vector3 position;
 		Vector3 normal;
-		Vector2 uvCoords; 
+		Vector2 uvCoords;
 
 		Matrix4 Q;
-		std::vector<unsigned int> Adjacent;				//This is the index for vertices array to its neighbours  
-		 
+		std::vector<Vertex*> Adjacent;
+		std::vector<MeshPlane*> planes;
+
 		Vertex();			//   <----- this is just for VertPair 
 		Vertex(Vector3 position_, Vector3 normal_, Vector2 uvCoords_);
-		Vertex(Vector3 position_, Vector3 normal_, Vector2 uvCoords_, Matrix4 Q_, std::vector<unsigned int> Adjacent_);
+		Vertex(Vector3 position_, Vector3 normal_, Vector2 uvCoords_, Matrix4 Q_);
+		Vertex(Vector3 position_, Vector3 normal_, Vector2 uvCoords_, Matrix4 Q_, std::vector<Vertex*> Adjacent_);
 		~Vertex();
-		
+
 		inline void SetQ(Matrix4 Q_) { Q = Q_; }
 
-		void AddUniqueAdjacent(const unsigned int index);
-		float evaluateCost(); 
+		void AddUniqueAdjacent(Vertex* v_);
+		float evaluateCost();
 		Vertex operator +(const Vertex& v1) const;
 		Vertex operator /(const float s);
 
-		bool operator ==(const Vertex v) const;
+		bool operator !=(const Vertex* v);
+		bool operator ==(const Vertex* v);
 	};
 }
 
