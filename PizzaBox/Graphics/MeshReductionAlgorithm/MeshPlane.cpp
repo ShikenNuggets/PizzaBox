@@ -1,37 +1,38 @@
 #include "MeshPlane.h"
 #include "Vertex.h"
 
-using namespace PizzaBox; 
+using namespace PizzaBox;
 
 MeshPlane::MeshPlane() { }
 
-MeshPlane::MeshPlane(Vertex& V0, Vertex& V1, Vertex& V2)  { 
-	*this = ConstructFromPoints(V0.position, V1.position, V2.position); 
+MeshPlane::MeshPlane(Vertex* V0, Vertex* V1, Vertex* V2, unsigned int index1, unsigned int index2, unsigned int index3) {
+	// Setup pointer to vertex for compare
+	v0 = std::make_pair(V0, index1); v1 = std::make_pair(V1, index2); v2 = std::make_pair(V2, index3);
+
+	// Create the plane
+	ConstructFromPoints(v0.first->position, v1.first->position, v2.first->position);
 }
 
 MeshPlane::MeshPlane(float _a, float _b, float _c, float _d) : a(_a), b(_b), c(_c), d(_d) {  }
 
-MeshPlane::~MeshPlane() { 
-}
+MeshPlane::~MeshPlane() { }
 
-MeshPlane MeshPlane::ConstructFromPointVectors(const Vector3 &Pt, const Vector3 &V1, const Vector3 &V2) {
+void MeshPlane::ConstructFromPointVectors(const Vector3 &Pt, const Vector3 &V1, const Vector3 &V2) {
 	Vector3 Normal = Vector3::Cross(V1, V2);
-	return ConstructFromPointNormal(Pt, Normal);
+	ConstructFromPointNormal(Pt, Normal);
 }
 
-MeshPlane MeshPlane::ConstructFromPointNormal(const Vector3 &Pt, const Vector3 &Normal) {
-	MeshPlane Result;
+void MeshPlane::ConstructFromPointNormal(const Vector3 &Pt, const Vector3 &Normal) {
 	Vector3 NormalizedNormal = Normal.Normalized();
-	Result.a = NormalizedNormal.x;
-	Result.b = NormalizedNormal.y;
-	Result.c = NormalizedNormal.z;
-	Result.d = -Vector3::Dot(Pt, NormalizedNormal);
-	return Result;
+	a = NormalizedNormal.x;
+	b = NormalizedNormal.y;
+	c = NormalizedNormal.z;
+	d = -Vector3::Dot(Pt, NormalizedNormal);
 }
 
-MeshPlane MeshPlane::ConstructFromPoints(const Vector3 &V1, const Vector3 &V2, const Vector3 &V3) {
-	Vector3 Normal = Vector3::Cross(V2 - V1, V3 - V1).Normalized(); 
-	return ConstructFromPointNormal(V1, Normal);
+void MeshPlane::ConstructFromPoints(const Vector3 &V1, const Vector3 &V2, const Vector3 &V3) {
+	Vector3 Normal = Vector3::Cross(V2 - V1, V3 - V1).Normalized();
+	ConstructFromPointNormal(V1, Normal);
 }
 
 Matrix4 MeshPlane::ToMatrix() {
@@ -43,15 +44,21 @@ Matrix4 MeshPlane::ToMatrix() {
 	return Kp;
 }
 
-//Vertex* MeshPlane::Contains(Vertex* v) {
-//	if (v == &v0) { return &v0; }
-//	if (v == &v1) { return &v1; }
-//	if (v == &v2) { return &v2; }
-//	return nullptr;
-//}
+Vertex* MeshPlane::Contains(const Vertex* v) {
+	if (v0.first == v) { return v0.first; }
+	if (v1.first == v) { return v1.first; }
+	if (v2.first == v) { return v2.first; }
+	return nullptr;
+}
 
-bool MeshPlane::operator ==(const MeshPlane p) {
-	if(this == &p)
+bool MeshPlane::operator ==(const MeshPlane& p) {
+	if (this == &p)
 		return true;
 	return false;
+}
+
+bool MeshPlane::operator !=(const MeshPlane& p) {
+	if (this != &p)
+		return false;
+	return true;
 }
