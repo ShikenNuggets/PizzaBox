@@ -30,6 +30,7 @@ namespace PizzaBox {
 		static std::vector<Vertex*> adds;
 		static std::vector<Vertex*> removes;
 		static std::vector<unsigned int> removesIndices;
+		static std::vector<std::pair<unsigned int, unsigned int>> removeIndex;
 
 		static void Setup(std::vector<Vertex*>& vertices, std::vector<unsigned int> indices);
 		static bool IsAnEdge(Vertex* v1, Vertex* v2);

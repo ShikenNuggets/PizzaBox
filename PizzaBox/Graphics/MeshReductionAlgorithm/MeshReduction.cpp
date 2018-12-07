@@ -116,15 +116,14 @@ of all points whose error with respect to Q is ϵ, is a quadric surface.
 ________________________________________________________________________________________________________________________________________________
 */
 
-
 //init static
 float MeshReduction::thresHold = 0.0f;
-float MeshReduction::simplify_ratio = 0.02f;
+float MeshReduction::simplify_ratio = 0.5f;
 std::vector<VertPair> MeshReduction::valid_pairs;
 std::vector<Vertex*> MeshReduction::adds;
 std::vector<Vertex*> MeshReduction::removes;
 std::vector<unsigned int> MeshReduction::removesIndices;
-
+std::vector<std::pair<unsigned int, unsigned int>> MeshReduction::removeIndex;
 
 Mesh* MeshReduction::ReduceMeshVertices(Mesh* mesh) {
 	//reverse simplify_ratio to fix %
@@ -161,11 +160,11 @@ Mesh* MeshReduction::ReduceMeshVertices(Mesh* mesh) {
 #ifdef _DEBUG
 	// Currently unnessary
 	// Checks for any pairs with the first and second having the same pointer
-	//for (auto it = valid_pairs.begin(); it != valid_pairs.end(); it++) {
-	//	if (it->pair.first == it->pair.second) {		// If the pair is the same pointer/ same vertex then we have a duplicate 
-	//		valid_pairs.erase(it);
-	//	}
-	//}
+	for (auto it = valid_pairs.begin(); it != valid_pairs.end(); it++) {
+		if (it->pair.first == it->pair.second) {		// If the pair is the same pointer/ same vertex then we have a duplicate 
+			valid_pairs.erase(it);
+		}
+	}
 #endif //! _DEBUG
 
 	//Step 3. Compute the optimal contraction target v¯ for each valid pair(v1, v2).The error v¯^T(Q1 + Q2)v¯ of this target vertex becomes the cost of contracting that pair.
@@ -307,24 +306,42 @@ void MeshReduction::Merge(VertPair cad, std::vector<Vertex*>& vertices_) {
 			if (v1ptr != nullptr) {
 				if (v1ptr == plane->v0.first) {
 					plane->v0.first = cand;
+					auto first = plane->v0.second;
+					auto last = vertices_.size() + adds.size();
+					removeIndex.push_back(std::make_pair(first, last));
 				}
 				else if (v1ptr == plane->v1.first) {
 					plane->v1.first = cand;
+					auto first = plane->v1.second;
+					auto last = vertices_.size() + adds.size();
+					removeIndex.push_back(std::make_pair(first, last));
 				}
 				else if (v1ptr == plane->v2.first) {
 					plane->v2.first = cand;
+					auto first = plane->v2.second;
+					auto last = vertices_.size() + adds.size();
+					removeIndex.push_back(std::make_pair(first, last));
 				}
 			}
 			Vertex* v2ptr = plane->Contains(v2);
 			if (v2ptr != nullptr) {
 				if (v2ptr == plane->v0.first) {
 					plane->v0.first = cand;
+					auto first = plane->v0.second;
+					auto last = vertices_.size() + adds.size();
+					removeIndex.push_back(std::make_pair(first, last));
 				}
 				else if (v2ptr == plane->v1.first) {
 					plane->v1.first = cand;
+					auto first = plane->v1.second;
+					auto last = vertices_.size() + adds.size();
+					removeIndex.push_back(std::make_pair(first, last));
 				}
 				else if (v2ptr == plane->v2.first) {
 					plane->v2.first = cand;
+					auto first = plane->v2.second;
+					auto last = vertices_.size() + adds.size();
+					removeIndex.push_back(std::make_pair(first, last));
 				}
 			}
 		}
@@ -335,18 +352,45 @@ void MeshReduction::Merge(VertPair cad, std::vector<Vertex*>& vertices_) {
 
 	removes.push_back(v1);
 	removes.push_back(v2);
+
+	auto first = std::distance(vertices_.begin(), std::find(vertices_.begin(), vertices_.end(), v1));
+	auto last = vertices_.size() + adds.size();
+	removeIndex.push_back(std::make_pair(first, last));
+
+	first = std::distance(vertices_.begin(), std::find(vertices_.begin(), vertices_.end(), v2));
+	last = vertices_.size() + adds.size();
+	removeIndex.push_back(std::make_pair(first, last));
+
 	adds.push_back(cand);
 }
 
 void MeshReduction::CompleteMerge(std::vector<Vertex*>& vertices_, std::vector<unsigned int>& indices) {
-	for (Vertex* v : removes) {
-		vertices_.erase(std::remove(vertices_.begin(), vertices_.end(), v), vertices_.end());
-	}
-	for (unsigned int i : indices) {
-		indices.erase(std::remove(indices.begin(), indices.end(), i), indices.end());
-	}
-	// Add by replacing remvoes v1
-	for (Vertex* v : adds) {
+	for(Vertex* v : adds){
 		vertices_.push_back(v);
 	}
+
+	for(auto pair : removeIndex){
+		std::replace(indices.begin(), indices.end(), pair.first, pair.second);
+	}
+
+	for(Vertex* v : removes){
+		auto it = std::find(vertices_.begin(), vertices_.end(), v);
+		int val = std::distance(vertices_.begin(), it);
+
+		vertices_.erase(std::remove(vertices_.begin(), vertices_.end(), v), vertices_.end());
+
+		for(unsigned int& i : indices){
+			if(i >= val){
+				i--;
+			}
+		}
+	}
+	
+	//for (Vertex* v : removes) {
+	//	vertices_.erase(std::remove(vertices_.begin(), vertices_.end(), v), vertices_.end());
+	//}
+	//for (unsigned int i : removesIndices) {
+	//	indices.erase(std::remove(indices.begin(), indices.end(), i), indices.end());
+	//}
+	// Add by replacing remvoes v1
 }
