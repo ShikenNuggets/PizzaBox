@@ -79,10 +79,9 @@ namespace PizzaBox{
 		Sky* GetSky();
 		void SetSky(Sky* sky_);
 
-		std::vector<GameObject*> gameObjectList;
-		Sky* sky;
-
+		std::vector<GameObject*> gameObjectList; 
 	private:
+		Sky *sky;
 		std::queue<GameObject*> createQueue;
 		std::queue<GameObject*> destroyQueue;
 		std::queue<Sky*> skyQueue;
