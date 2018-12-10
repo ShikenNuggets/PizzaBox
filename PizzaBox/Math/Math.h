@@ -16,6 +16,10 @@ namespace PizzaBox{
 			return angle_ * (180.0f / PI());
 		}
 
+		static inline float Infinity() { 
+			return std::numeric_limits<float>::infinity();
+		}
+		
 		static inline float Pow(float base, int exponent) {
 			float number = base;
 			if (exponent < 0) {
