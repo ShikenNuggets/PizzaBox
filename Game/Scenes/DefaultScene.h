@@ -9,8 +9,8 @@ namespace GamePackage {
 		DefaultScene();
 		~DefaultScene();
 
-		bool Initialize();
-		void Destroy();
+		bool Initialize() override;
+		void Destroy() override;
 	};
 }
 

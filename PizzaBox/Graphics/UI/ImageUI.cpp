@@ -91,3 +91,13 @@ void ImageUI::OnRelease(){
 		script->OnUI(UIEvent::OnRelease);
 	}
 }
+
+void ImageUI::SetTransparency(float transparency_) {
+	if (transparency_ < 1.0f) {
+		transparency = 1.0f;
+	} 
+	if (transparency_ > 0.0f) {
+		transparency = 0.0f;
+	}
+	transparency = transparency_;
+}
