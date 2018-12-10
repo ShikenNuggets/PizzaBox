@@ -39,11 +39,8 @@ bool LogoScene::Initialize() {
 	PizzaBox::UIManager::EnableSet("UI");
 
 	PizzaBox::GameObject* God = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(0.0f, 0.0f, 0.0f));
-	God->AddComponent(new LogoManager(Logo));
-
+	God->AddComponent(new LogoManager(Logo, 5.0f, 1.0f));
 	
-	
-	 
 	return true;
 }
 
