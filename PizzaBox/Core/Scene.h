@@ -14,7 +14,7 @@ namespace PizzaBox{
 		virtual ~Scene();
 
 		virtual bool Initialize() = 0;
-		virtual void Destroy() = 0;
+		virtual void Destroy();
 
 		bool Update();
 

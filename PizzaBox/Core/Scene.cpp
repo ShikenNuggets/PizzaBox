@@ -40,6 +40,16 @@ Scene::~Scene(){
 		//Attempting to delete them again here would cause memory corruption
 		destroyQueue.pop();
 	}
+
+	
+}
+
+void Scene::Destroy() {
+	if (sky != nullptr) {
+		sky->Destroy();
+		delete sky;
+		sky = nullptr;
+	}
 }
 
 bool Scene::Update(){
