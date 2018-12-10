@@ -216,6 +216,7 @@
     <ClCompile Include="Object\GameObject.cpp" />
     <ClCompile Include="Object\Transform.cpp" />
     <ClCompile Include="Physics\Collider.cpp" />
+    <ClCompile Include="Physics\EPA.cpp" />
     <ClCompile Include="Physics\PhysicsEngine.cpp" />
     <ClCompile Include="Physics\Rigidbody.cpp" />
     <ClCompile Include="Graphics\Effects\PostProcessing.cpp" />
@@ -227,7 +228,7 @@
     <ClCompile Include="Script\Script.cpp" />
     <ClCompile Include="Script\ScriptManager.cpp" />
     <ClCompile Include="Physics\Simplex.cpp" />
-	<ClCompile Include="Graphics\Lighting\SpotLight.cpp" />
+    <ClCompile Include="Graphics\Lighting\SpotLight.cpp" />
     <ClCompile Include="Tools\Debug.cpp" />
     <ClCompile Include="Tools\Profiler.cpp" />
     <ClCompile Include="Tools\Random.cpp" />
@@ -293,6 +294,7 @@
     <ClInclude Include="Object\Transform.h" />
     <ClInclude Include="Physics\AABB.h" />
     <ClInclude Include="Physics\Collider.h" />
+    <ClInclude Include="Physics\EPA.h" />
     <ClInclude Include="Physics\PhysicsEngine.h" />
     <ClInclude Include="Physics\Rigidbody.h" />
     <ClInclude Include="Graphics\Effects\PostProcessing.h" />
@@ -306,7 +308,7 @@
     <ClInclude Include="Script\ScriptManager.h" />
     <ClInclude Include="Graphics\Sky\Sky.h" />
     <ClInclude Include="Physics\Simplex.h" />
-	<ClInclude Include="Graphics\Lighting\SpotLight.h" />
+    <ClInclude Include="Graphics\Lighting\SpotLight.h" />
     <ClInclude Include="Tools\Debug.h" />
     <ClInclude Include="Tools\Profiler.h" />
     <ClInclude Include="Tools\Random.h" />

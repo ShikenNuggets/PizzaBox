@@ -2,7 +2,6 @@
 
 #include "Rigidbody.h"
 #include "../Script/Script.h"
-#include "PhysicsEngine.h"
 
 using namespace PizzaBox;
 
@@ -14,21 +13,20 @@ Collider::~Collider(){
 
 bool Collider::Initialize(GameObject* go_){
 	_ASSERT(go_ != nullptr);
-
 	gameObject = go_;
-	PhysicsEngine::RegisterCollider(this);
+
 	return true;
 }
 
 void Collider::Destroy(){
-	PhysicsEngine::UnregisterCollider(this);
 }
 
 void Collider::HandleCollision(const Collider* const collider){
 	//Apply physics effect to Rigidbody if this object has one
 	Rigidbody* rb = gameObject->GetComponent<Rigidbody>();
-	if(rb != nullptr && !gameObject->IsStatic()){
+	if(rb != nullptr){
 		rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
+
 	}
 
 	//Tell any scripts this object has about the collision
@@ -57,8 +55,12 @@ bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c
 	return false;
 }
 
-bool Collider::GJKCheckCollision(const Collider * const c1_, const Collider * const c2_){
-	GJKResult result;
-	Simplex s = Simplex(c1_->GetGameObject(), c2_->GetGameObject());
-	return s.gjkCheckCollision(result);
+// TODO: Convert to return simplex IF s.gjkCheckCollision is true. Use simplex for EPA
+bool Collider::GJKCheckCollision(const Collider * const c1_, const Collider * const c2_, colInfo* col){
+	col->simplex = &Simplex(c1_->GetGameObject(), c2_->GetGameObject());;
+	return col->simplex->gjkCheckCollision();
+}
+
+void Collider::RunEPA(colInfo* col) {
+	
 }

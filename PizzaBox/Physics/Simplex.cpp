@@ -25,7 +25,6 @@ Simplex::~Simplex(){
 //Adds new point to simplex, remembers last point for future reference
 bool Simplex::Add(Vector3 d){
 	Vector3 point_ = Support(d);
-	lastAdded = point_;
 	points.push_back(point_);
 	float returner = Vector3::Dot(d, point_);
 	return returner >= 0;
@@ -33,8 +32,8 @@ bool Simplex::Add(Vector3 d){
 
 Vector3 Simplex::Support(Vector3 d){
 	//find furthest points in direction d for both objects (negative for second one for minkowski purposes)
-	Vector3 p1 = FarthestPoint(a, d);
-	Vector3 p2 = FarthestPoint(b, -d);
+	Vector3 p1 = Simplex::FarthestPoint(a, d);
+	Vector3 p2 = Simplex::FarthestPoint(b, -d);
 	//subtract points from eachother to convert them to a point in minkowski space and returns
 	return p1 - p2;
 }
@@ -55,7 +54,7 @@ Vector3 Simplex::FarthestPoint(std::vector<Vector3> temp, Vector3 d) {
 	return big;
 }
 
-bool Simplex::gjkCheckCollision(GJKResult& result_){
+bool Simplex::gjkCheckCollision() {
 	Vector3 d;
 	Vector3 ab, aO, temp, ac, da, db, dc, d0, abdNorm, bcdNorm, cadNorm;
 	bool finished = false;
@@ -138,75 +137,4 @@ bool Simplex::gjkCheckCollision(GJKResult& result_){
 
 	} while (finished == true/* && iteration < 20*/);
 	return false;
-}
-
-void Simplex::gjkAnalyze(GJKResult& result_){
-	result_.iterations = iterations;
-	result_.hit = hit;
-
-	/* calculate normalization denominator */
-	float denom = 1.0f / (bc.x + bc.y + bc.z + bc.w);
-	//for(int i = 0; i < collisionType; ++i)
-	//	denom += s->bc[i];
-	//denom = 1.0f / denom;
-
-	Vector3 a, b, c, d, e, f;
-	float as, bs, cs;
-
-	/* compute closest points */
-	switch(collisionType){
-	case CollisionType::Point:
-		result_.p0 = va;
-		result_.p1 = vb;
-		break;
-
-	case CollisionType::Line:
-		as = denom * bc.x;
-		bs = denom * bc.y;
-
-		a = va * as;
-		b = va * bs;
-		c = vb * as;
-		d = vb * bs;
-
-		result_.p0 = a + b;
-		result_.p1 = c + d;
-		break;
-
-	case CollisionType::Triangle:
-		as = denom * bc.x;
-		bs = denom * bc.y;
-		cs = denom * bc.z;
-
-		a = va * as;
-		b = va * bs;
-		c = va * cs;
-
-		d = vb * as;
-		e = vb * bs;
-		f = vb * cs;
-
-		result_.p0 = a + b + c;
-		result_.p1 = d + e + f;
-		break;
-
-	case CollisionType::Tetrahedron:
-		/* Tetrahedron */
-		a = va * (denom * bc.x);
-		b = va * (denom * bc.y);
-		c = va * (denom * bc.z);
-		d = va * (denom * bc.w);
-
-		result_.p0 = a + b + c + d;
-		result_.p1 = result_.p0;
-		break;
-	}
-
-	if(!result_.hit){
-		/* compute distance */
-		Vector3 d = result_.p1 - result_.p0;
-		result_.distanceSquared = Vector3::Dot(d, d);
-	}else{
-		result_.distanceSquared = 0.0f;
-	}
 }

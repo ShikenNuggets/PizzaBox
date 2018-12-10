@@ -18,12 +18,10 @@ bool Rigidbody::Initialize(GameObject* go_){
 	_ASSERT(go_ != nullptr);
 
 	gameObject = go_;
-	PhysicsEngine::RegisterRigidbody(this);
 	return true;
 }
 
 void Rigidbody::Destroy(){
-	PhysicsEngine::UnregisterRigidbody(this);
 	gameObject = nullptr;
 }
 
