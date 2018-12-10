@@ -196,7 +196,7 @@ void RenderEngine::Render(){
 	ClearScreen();
 
 	//Get Sky component
-	Sky* sky = SceneManager::CurrentScene()->sky;
+	Sky* sky = SceneManager::CurrentScene()->GetSky();
 
 	//Remove any disabled components since we don't need to do anything with them
 auto cameras = cams;
