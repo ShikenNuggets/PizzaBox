@@ -34,31 +34,23 @@ bool DefaultScene::Initialize(){
 	auto dirLight = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(), PizzaBox::Euler(-35.0f, 12.0f, 0.0f));
 	dirLight->AddComponent(new PizzaBox::DirectionalLight(2.0f));
 
-	PizzaBox::GameObject* cube = new PizzaBox::GameObject();
-	gameObjectList.push_back(cube);
-	cube->GetTransform()->SetPosition(0.0f, 0.0f, -20.0f);
-	cube->AddComponent(new PizzaBox::MeshRender("CubeModel", "DefaultTexture"));
+	PizzaBox::GameObject* cube = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(0.0f, 0.0f, -20.0f));
+	cube->AddComponent(new PizzaBox::MeshRender("SkullModel", "SkullTexture"));
 	cube->AddComponent(new PizzaBox::Collider(cube->GetTransform()->GlobalScale()));
 	auto rb = new PizzaBox::Rigidbody(1.0f, false);
 	rb->Impulse(PizzaBox::Vector3(-5.0f, 0.0f, 0.0f));
 	cube->AddComponent(rb);
 
-	PizzaBox::GameObject* cubeRight = new PizzaBox::GameObject();
-	gameObjectList.push_back(cubeRight);
-	cubeRight->GetTransform()->SetPosition(10.0f, 0.0f, -20.0f);
-	cubeRight->GetTransform()->SetScale(1.0f, 5.0f, 5.0f);
-	cubeRight->AddComponent(new PizzaBox::MeshRender("CubeModel", "DefaultTexture"));
+	PizzaBox::GameObject* cubeRight = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(10.0f, 0.0f, -20.0f), PizzaBox::Euler(), PizzaBox::Vector3(1.0f, 5.0f, 5.0f));
+	cubeRight->AddComponent(new PizzaBox::MeshRender("CubeModel", "MarsTexture"));
 	cubeRight->AddComponent(new PizzaBox::Collider(cubeRight->GetTransform()->GlobalScale())); 
-	 
-	PizzaBox::GameObject* cubeLeft = new PizzaBox::GameObject();
-	gameObjectList.push_back(cubeLeft);
-	cubeLeft->GetTransform()->SetPosition(-10.0f, 0.0f, -20.0f);
-	cubeLeft->GetTransform()->SetScale(1.0f, 5.0f, 5.0f);
-	cubeLeft->AddComponent(new PizzaBox::MeshRender("CubeModel", "DefaultTexture"));
+
+	PizzaBox::GameObject* cubeLeft = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(-10.0f, 0.0f, -20.0f), PizzaBox::Euler(), PizzaBox::Vector3(1.0f, 5.0f, 5.0f));
+	cubeLeft->AddComponent(new PizzaBox::MeshRender("CubeModel", "MarsTexture"));
 	cubeLeft->AddComponent(new PizzaBox::Collider(cubeLeft->GetTransform()->GlobalScale())); 
-	 
-	PizzaBox::GameObject* floor = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler());
-	floor->AddComponent(new PizzaBox::MeshRender("SphereModel", "EarthTexture"));
+
+	PizzaBox::GameObject* floor = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(0.0f, -10.0f, 0.0f), PizzaBox::Euler(), PizzaBox::Vector3(32.0f, 0.01f, 32.0f));
+	floor->AddComponent(new PizzaBox::MeshRender("CubeModel", "EarthTexture"));
 
 	return true;
 }
