@@ -38,5 +38,5 @@ bool LogoScene::Initialize(){
 }
 
 void LogoScene::Destroy(){
-	//Scene::Destroy();
+	Scene::Destroy();
 }
