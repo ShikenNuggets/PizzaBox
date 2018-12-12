@@ -3,14 +3,15 @@
 
 #include <Core/Scene.h>
 
-namespace GamePackage {
-	class LogoScene : public PizzaBox::Scene {
+namespace GamePackage{
+	class LogoScene : public PizzaBox::Scene{
 	public:
 		LogoScene();
-		~LogoScene();
+		virtual ~LogoScene() override;
 
-		bool Initialize();
-		void Destroy();
-	}; 
-} 
+		virtual bool Initialize() override;
+		virtual void Destroy() override;
+	};
+}
+
 #endif //!LOGO_SCENE_H

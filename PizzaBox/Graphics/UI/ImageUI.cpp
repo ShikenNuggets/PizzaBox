@@ -92,12 +92,12 @@ void ImageUI::OnRelease(){
 	}
 }
 
-void ImageUI::SetTransparency(float transparency_) {
-	if (transparency_ < 1.0f) {
+void ImageUI::SetTransparency(float transparency_){
+	if(transparency_ > 1.0f){
 		transparency = 1.0f;
-	} 
-	if (transparency_ > 0.0f) {
+	}else if(transparency_ < 0.0f){
 		transparency = 0.0f;
+	}else{
+		transparency = transparency_;
 	}
-	transparency = transparency_;
 }

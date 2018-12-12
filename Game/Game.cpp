@@ -1,12 +1,13 @@
 #include "Game.h"
-#include "Scenes/LogoScene.h"
 
+#include <Core/SceneManager.h>
+#include <Graphics/UI/ButtonUI.h>
+#include <Graphics/UI/UIManager.h>
+
+#include "Scenes/LogoScene.h"
 #include "Scenes/DefaultScene.h"
 #include "Scenes/SolarScene.h"
 
-#include <Core/SceneManager.h> 
-#include <Graphics/UI/UIManager.h>
-#include <Graphics/UI/ButtonUI.h>
 using namespace GamePackage;
 
 Game::Game(const std::string name_) : GameInterface(name_){
