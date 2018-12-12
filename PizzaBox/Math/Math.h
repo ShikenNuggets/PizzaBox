@@ -1,10 +1,12 @@
 #ifndef MATH_H
 #define MATH_H
 
+#include <limits>
+
 namespace PizzaBox{
 	class Math{
 	public:
-		static inline constexpr float PI() {
+		static inline constexpr float PI(){
 			return 3.141592653589793238f;
 		};
 
@@ -16,19 +18,21 @@ namespace PizzaBox{
 			return angle_ * (180.0f / PI());
 		}
 
-		static inline float Pow(float base, int exponent) {
+		static inline float Infinity(){ 
+			return std::numeric_limits<float>::infinity();
+		}
+		
+		static inline float Pow(float base, int exponent){
 			float number = base;
-			if (exponent < 0) {
-				for (int i = 0; i >= exponent; i--) {
+			if(exponent < 0){
+				for(int i = 0; i >= exponent; i--){
 					number /= base;
 				}
-			}
-			else if (exponent > 0) {
-				for (int i = 1; i < exponent; i++) {
+			}else if(exponent > 0){
+				for(int i = 1; i < exponent; i++){
 					number *= base;
 				}
-			}
-			else {
+			}else{
 				number = 1;
 			}
 			
