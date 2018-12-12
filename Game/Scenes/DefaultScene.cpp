@@ -1,17 +1,15 @@
 #include "DefaultScene.h"
 
-//Engine includes
-#include <Graphics/Sky/SkyBox.h>
-//componets includes
-#include <Graphics/Camera.h>
-#include <Graphics/MeshRender.h>
-#include <Physics/Rigidbody.h>
 #include <Audio/AudioListener.h>
 #include <Audio/AudioSource.h>
-#include "../Scripts/CharacterController.h"
-#include "../Scripts/TrackballControlled.h"
+#include <Graphics/Camera.h>
+#include <Graphics/MeshRender.h>
+#include <Graphics/Sky/SkyBox.h>
+#include <Physics/Rigidbody.h>
 #include <Physics/Collider.h>
 
+#include "../Scripts/CharacterController.h"
+#include "../Scripts/TrackballControlled.h"
 
 using namespace GamePackage;
 
@@ -57,13 +55,4 @@ bool DefaultScene::Initialize(){
 
 void DefaultScene::Destroy(){
 	Scene::Destroy();
-
-	for(PizzaBox::GameObject* go : gameObjectList){
-		go->Destroy();
-		delete go;
-		go = nullptr;
-	}
-
-	gameObjectList.clear();
-	gameObjectList.shrink_to_fit();  
 }
