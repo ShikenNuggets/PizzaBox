@@ -19,6 +19,9 @@ namespace PizzaBox{
 		virtual void Render() override;
 		virtual void OnClick() override;
 		virtual void OnRelease() override;
+
+		void SetTransparency(float transparency_);
+	
 	private: 
 		float transparency; 
 		std::string textureResource;

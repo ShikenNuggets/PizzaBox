@@ -19,7 +19,7 @@ DefaultScene::DefaultScene() : Scene(){
 DefaultScene::~DefaultScene(){
 }
 
-bool DefaultScene::Initialize(){ 
+bool DefaultScene::Initialize(){
 	SetSky(new PizzaBox::SkyBox("LakeSkybox", "SkyBoxShader", 1000.0f));
 
 	//Create all GameObjects for this scene
@@ -41,11 +41,11 @@ bool DefaultScene::Initialize(){
 
 	PizzaBox::GameObject* cubeRight = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(10.0f, 0.0f, -20.0f), PizzaBox::Euler(), PizzaBox::Vector3(1.0f, 5.0f, 5.0f));
 	cubeRight->AddComponent(new PizzaBox::MeshRender("CubeModel", "MarsTexture"));
-	cubeRight->AddComponent(new PizzaBox::Collider(cubeRight->GetTransform()->GlobalScale())); 
+	cubeRight->AddComponent(new PizzaBox::Collider(cubeRight->GetTransform()->GlobalScale()));
 
 	PizzaBox::GameObject* cubeLeft = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(-10.0f, 0.0f, -20.0f), PizzaBox::Euler(), PizzaBox::Vector3(1.0f, 5.0f, 5.0f));
 	cubeLeft->AddComponent(new PizzaBox::MeshRender("CubeModel", "MarsTexture"));
-	cubeLeft->AddComponent(new PizzaBox::Collider(cubeLeft->GetTransform()->GlobalScale())); 
+	cubeLeft->AddComponent(new PizzaBox::Collider(cubeLeft->GetTransform()->GlobalScale()));
 
 	PizzaBox::GameObject* floor = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(0.0f, -10.0f, 0.0f), PizzaBox::Euler(), PizzaBox::Vector3(32.0f, 0.01f, 32.0f));
 	floor->AddComponent(new PizzaBox::MeshRender("CubeModel", "EarthTexture"));
