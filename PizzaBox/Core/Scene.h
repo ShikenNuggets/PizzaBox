@@ -14,7 +14,7 @@ namespace PizzaBox{
 		virtual ~Scene();
 
 		virtual bool Initialize() = 0;
-		virtual void Destroy() = 0;
+		virtual void Destroy();
 
 		bool Update();
 
@@ -79,10 +79,9 @@ namespace PizzaBox{
 		Sky* GetSky();
 		void SetSky(Sky* sky_);
 
-		std::vector<GameObject*> gameObjectList;
-		Sky* sky;
-
 	private:
+		std::vector<GameObject*> gameObjectList;
+		Sky *sky;
 		std::queue<GameObject*> createQueue;
 		std::queue<GameObject*> destroyQueue;
 		std::queue<Sky*> skyQueue;
