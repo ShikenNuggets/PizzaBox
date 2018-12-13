@@ -90,9 +90,9 @@ std::map<char, FontCharacter> FontEngine::LoadFont(const std::string fontPath_){
 		//Now store character for later use
 		FontCharacter character = {
 			texture,
-			fontFace->glyph->bitmap.width, 
-			fontFace->glyph->bitmap.rows,
-			fontFace->glyph->bitmap_left, 
+			static_cast<int>(fontFace->glyph->bitmap.width),
+			static_cast<int>(fontFace->glyph->bitmap.rows),
+			fontFace->glyph->bitmap_left,
 			fontFace->glyph->bitmap_top,
 			fontFace->glyph->advance.x
 		};

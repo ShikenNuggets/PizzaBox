@@ -136,19 +136,19 @@ void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const 
 	for(unsigned int i = 0; i < dirLights.size(); i++){
 		shader->BindDirectionalLight(i, dirLights[i]);
 	}
-	shader->BindInt(dirLightCountID->id, dirLights.size());
+	shader->BindInt(dirLightCountID->id, static_cast<int>(dirLights.size()));
 
 	//Point Lights
 	for(unsigned int i = 0; i < pointLights.size(); i++){
 		shader->BindPointLight(i, pointLights[i]);
 	}
-	shader->BindInt(pointLightCountID->id, pointLights.size());
+	shader->BindInt(pointLightCountID->id, static_cast<int>(pointLights.size()));
 
 	//Spot Lights
 	for(unsigned int i = 0; i < spotLights.size(); i++){
 		shader->BindSpotLight(i, spotLights[i]);
 	}
-	shader->BindInt(spotLightCountID->id, spotLights.size());
+	shader->BindInt(spotLightCountID->id, static_cast<int>(spotLights.size()));
 
 	//Material
 	shader->BindFloat(materialShininessID->id, shininess);

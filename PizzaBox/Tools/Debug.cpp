@@ -128,7 +128,7 @@ void APIENTRY Debug::GLDebugCallback(GLenum source, GLenum type, GLuint id, GLen
 		case 131169: //The driver allocated multisample storage for renderbuffer - Treated as low severity warning, should be info
 		case 131185: //Buffer object will use VIDEO memory - Irrelevant and obvious, probably legacy
 		case 131218: //Vertex shader is being recompiled based on GL state - Poorly defined NVIDIA thing, useless
-		case 131204: //The texture object (0) bound to texture image unit 0 does not have a defined base level and cannot be used for texture mapping!
+		case 131204: //Texture object does not have a defined base level - ???
 			return;
 		default:
 			break;

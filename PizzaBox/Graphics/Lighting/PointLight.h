@@ -1,11 +1,10 @@
 #ifndef POINT_LIGHT_H
 #define POINT_LIGHT_H
 
-
 #include "LightSource.h"
 
-namespace PizzaBox {
-	class PointLight : public LightSource {
+namespace PizzaBox{
+	class PointLight : public LightSource{
 	public:
 		PointLight(float intensity_ = 1.0f, Color lightColor_ = Color::White);
 		~PointLight();
@@ -29,4 +28,5 @@ namespace PizzaBox {
 		float quadratic;
 	};
 }
-#endif // !POINT_LIGHT_H
+
+#endif //!POINT_LIGHT_H

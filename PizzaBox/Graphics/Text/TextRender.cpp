@@ -87,16 +87,16 @@ void TextRender::Render(Camera* camera_){
 	float y = gameObject->GetTransform()->GetPosition().y;
 
 	//Activate corresponding render state	
-	textShader->Use(); 
+	textShader->Use();
 	textShader->BindColor("textColor", color);
 	//This really isn't the best solution but it works for now 
-	ScreenCoordinate ss = RenderEngine::ScreenSize(); 
+	ScreenCoordinate ss = RenderEngine::ScreenSize();
 	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(ss.x), 0.0f, static_cast<float>(ss.y)));
-	glActiveTexture(GL_TEXTURE0); 
+	glActiveTexture(GL_TEXTURE0);
 	vao.Bind();
 
 	//Iterate through all characters in text
-	for(char c : text){ 
+	for(char c : text){
 		FontCharacter ch = font->Characters().at(c);
 
 		GLfloat xpos = x + ch.offsetX * scale;

@@ -10,9 +10,9 @@ uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 modelMatrix; 
 
-void main() { 
+void main(){
 	vertNormal= mat3(transpose(inverse(modelMatrix))) * vNormal.xyz;
 	vertPos = vec3((modelMatrix * vVertex));
-	mat4 modelViewMatrix = viewMatrix * modelMatrix; 
+	mat4 modelViewMatrix = viewMatrix * modelMatrix;
 	gl_Position = projectionMatrix * modelViewMatrix * vVertex;
 }

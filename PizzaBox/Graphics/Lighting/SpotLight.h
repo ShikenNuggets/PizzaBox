@@ -3,8 +3,8 @@
  
 #include "LightSource.h"
 
-namespace PizzaBox {
-	class SpotLight : public LightSource {
+namespace PizzaBox{
+	class SpotLight : public LightSource{
 	public:
 		SpotLight(float intensity_ = 1.0f, Color lightColor_ = Color::White);
 		~SpotLight();
@@ -35,4 +35,5 @@ namespace PizzaBox {
 		float quadratic; 
 	};
 }
-#endif // !SPOT_LIGHT_H
+
+#endif //!SPOT_LIGHT_H

@@ -10,7 +10,7 @@ ReflectiveMaterial::ReflectiveMaterial(bool isReflective_, float refractionIndex
 	projectionMatrixID = nullptr;
 	viewMatrixID = nullptr;
 	modelMatrixID = nullptr;
-	viewPosID = nullptr; 
+	viewPosID = nullptr;
 	isReflectiveID = nullptr;
 	refractionIndexID = nullptr;
 }
@@ -80,7 +80,7 @@ void ReflectiveMaterial::CleanupUniforms(){
 	if(viewPosID != nullptr){
 		delete viewPosID;
 		viewPosID = nullptr;
-	} 
+	}
 
 	if(isReflectiveID != nullptr){
 		delete isReflectiveID;
