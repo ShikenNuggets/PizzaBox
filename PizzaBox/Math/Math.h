@@ -44,6 +44,16 @@ namespace PizzaBox{
 			return static_cast<float>(sqrt(static_cast<double>(value_)));
 		}
 
+		static inline constexpr float Clamp(float min_, float max_, float value_){
+			if(value_ < min_){
+				return min_;
+			}else if(value_ > max_){
+				return max_;
+			}
+			
+			return value_;
+		}
+
 		static inline constexpr float NearZero(){
 			return 1e-7f;
 		};
