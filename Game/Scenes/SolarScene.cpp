@@ -44,7 +44,7 @@ bool SolarScene::Initialize(){
 	rb->AngularImpulse(PizzaBox::Vector3(0.0f, 50.0f, 0.0f));
 	sun->AddComponent(rb);
 		// Model
-		PizzaBox::GameObject* sunModel = CreateObject<PizzaBox::GameObject>(sun->GetTransform(), PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(5.0f, 5.0f, 5.0f));
+		PizzaBox::GameObject* sunModel = CreateObject<PizzaBox::GameObject>(sun, PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(5.0f, 5.0f, 5.0f));
 		sunModel->AddComponent(new PizzaBox::MeshRender("SphereModel", "SunTexture")); 
 		 
 	//Mercury
@@ -55,7 +55,7 @@ bool SolarScene::Initialize(){
 	rb->SetLinearVelocity(mercury->GetTransform()->GetForward() * 0.409212f * (innerPlanets - 1));
 	mercury->AddComponent(rb);
 		// Model
-		PizzaBox::GameObject* mercuryModel = CreateObject<PizzaBox::GameObject>(mercury->GetTransform(), PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(0.6f, 0.6f, 0.6f));
+		PizzaBox::GameObject* mercuryModel = CreateObject<PizzaBox::GameObject>(mercury, PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(0.6f, 0.6f, 0.6f));
 		mercuryModel->AddComponent(new PizzaBox::MeshRender("SphereModel", "MercuryTexture")); 
 		 
 	//Venus
@@ -66,7 +66,7 @@ bool SolarScene::Initialize(){
 	rb->SetLinearVelocity(venus->GetTransform()->GetForward() * 0.3025848f * innerPlanets);
 	venus->AddComponent(rb);
 		// Model
-		PizzaBox::GameObject* venusModel = CreateObject<PizzaBox::GameObject>(venus->GetTransform(), PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(1.0f, 1.0f, 1.0f));
+		PizzaBox::GameObject* venusModel = CreateObject<PizzaBox::GameObject>(venus, PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(1.0f, 1.0f, 1.0f));
 		venusModel->AddComponent(new PizzaBox::MeshRender("SphereModel", "VenusTexture")); 
 
 	//Earth
@@ -77,7 +77,7 @@ bool SolarScene::Initialize(){
 	rb->SetLinearVelocity(earth->GetTransform()->GetForward() * 0.2592f * innerPlanets);
 	earth->AddComponent(rb);
 		// Model
-		PizzaBox::GameObject* earthModel = CreateObject<PizzaBox::GameObject>(earth->GetTransform(), PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(1.2f, 1.2f, 1.2f));
+		PizzaBox::GameObject* earthModel = CreateObject<PizzaBox::GameObject>(earth, PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(1.2f, 1.2f, 1.2f));
 		earthModel->AddComponent(new PizzaBox::MeshRender("SphereModel", "EarthTexture"));
 	
 	//Mars
@@ -88,7 +88,7 @@ bool SolarScene::Initialize(){
 	rb->SetLinearVelocity(mars->GetTransform()->GetForward() * 0.2084904f * innerPlanets);
 	mars->AddComponent(rb);
 		// Model
-		PizzaBox::GameObject* marsModel = CreateObject<PizzaBox::GameObject>(mars->GetTransform(), PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(0.8f, 0.8f, 0.8f));
+		PizzaBox::GameObject* marsModel = CreateObject<PizzaBox::GameObject>(mars, PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(0.8f, 0.8f, 0.8f));
 		marsModel->AddComponent(new PizzaBox::MeshRender("SphereModel", "MarsTexture"));  
 
 	//Jupiter
@@ -99,7 +99,7 @@ bool SolarScene::Initialize(){
 	rb->SetLinearVelocity(jupiter->GetTransform()->GetForward() * 0.1129224f * outerPlanets);
 	jupiter->AddComponent(rb);
 		// Model
-		PizzaBox::GameObject* jupiterModel = CreateObject<PizzaBox::GameObject>(jupiter->GetTransform(), PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(3.5f, 3.5f, 3.5f));
+		PizzaBox::GameObject* jupiterModel = CreateObject<PizzaBox::GameObject>(jupiter, PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(3.5f, 3.5f, 3.5f));
 		jupiterModel->AddComponent(new PizzaBox::MeshRender("SphereModel", "JupiterTexture")); 
 
 	//Saturn
@@ -110,7 +110,7 @@ bool SolarScene::Initialize(){
 	rb->SetLinearVelocity(saturn->GetTransform()->GetForward() * 0.0835704f * outerPlanets);
 	saturn->AddComponent(rb);
 		// Model
-		PizzaBox::GameObject* saturnModel = CreateObject<PizzaBox::GameObject>(saturn->GetTransform(), PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(3.2f, 3.2f, 3.2f));
+		PizzaBox::GameObject* saturnModel = CreateObject<PizzaBox::GameObject>(saturn, PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(3.2f, 3.2f, 3.2f));
 		saturnModel->AddComponent(new PizzaBox::MeshRender("SphereModel", "SaturnTexture")); 
 
 	//Uranus
@@ -120,7 +120,7 @@ bool SolarScene::Initialize(){
 	rb->SetLinearVelocity(uranus->GetTransform()->GetForward() * 0.0590568f * outerPlanets);
 	uranus->AddComponent(rb);
 		// Model
-		PizzaBox::GameObject* uranusModel = CreateObject<PizzaBox::GameObject>(uranus->GetTransform(), PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(3.0f, 3.0f, 3.0f)); 
+		PizzaBox::GameObject* uranusModel = CreateObject<PizzaBox::GameObject>(uranus, PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(3.0f, 3.0f, 3.0f)); 
 		uranusModel->AddComponent(new PizzaBox::MeshRender("SphereModel", "UranusTexture")); 
 
 	//Neptune
@@ -130,7 +130,7 @@ bool SolarScene::Initialize(){
 	rb->SetLinearVelocity(neptune->GetTransform()->GetForward() * 0.047328f * outerPlanets);
 	neptune->AddComponent(rb);
 		// Model
-		PizzaBox::GameObject* neptuneModel = CreateObject<PizzaBox::GameObject>(neptune->GetTransform(), PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(3.0f, 3.0f, 3.0f));
+		PizzaBox::GameObject* neptuneModel = CreateObject<PizzaBox::GameObject>(neptune, PizzaBox::Vector3(0.0f, 0.0f, 0.0f), PizzaBox::Euler(-90.0f, 0.0f, 0.0f), PizzaBox::Vector3(3.0f, 3.0f, 3.0f));
 		neptuneModel->AddComponent(new PizzaBox::MeshRender("SphereModel", "NeptuneTexture")); 
    
 	return true;

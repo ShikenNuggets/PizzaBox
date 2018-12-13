@@ -23,11 +23,16 @@ namespace PizzaBox{
 			return CreateObject<T>(nullptr, pos_, rot_, scale_);
 		}
 
-		template <class T> T* CreateObject(Transform* parent_, const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
+		template <class T> T* CreateObject(GameObject* parent_, const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
 			static_assert(std::is_base_of<GameObject, T>::value, "T must inherit from GameObject");
 
 			T* t = new T();
-			t->GetTransform()->SetParent(parent_);
+
+			if(parent_ != nullptr){
+				parent_->AddChild(t);
+			}
+
+			//t->GetTransform()->SetParent(parent_);
 			t->GetTransform()->SetPosition(pos_);
 			t->GetTransform()->SetRotation(rot_);
 			t->GetTransform()->SetScale(scale_);
