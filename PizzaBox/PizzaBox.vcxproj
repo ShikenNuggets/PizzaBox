@@ -180,7 +180,7 @@
     <ClCompile Include="Graphics\FBO\BlurFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MainFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MultisampleFBO.cpp" />
-	<ClCompile Include="Graphics\LowLevel\Buffer.cpp" />
+    <ClCompile Include="Graphics\LowLevel\Buffer.cpp" />
     <ClCompile Include="Graphics\LowLevel\Uniform.cpp" />
     <ClCompile Include="Graphics\LowLevel\VAO.cpp" />
     <ClCompile Include="Graphics\Materials\ReflectiveMaterial.cpp" />
@@ -233,6 +233,8 @@
     <ClCompile Include="Object\GameObject.cpp" />
     <ClCompile Include="Object\Transform.cpp" />
     <ClCompile Include="Graphics\Materials\PerlinMaterial.cpp" />
+    <ClCompile Include="Particles\ParticleSystem.cpp" />
+    <ClCompile Include="Particles\Particle.cpp" />
     <ClCompile Include="Physics\Collider.cpp" />
     <ClCompile Include="Physics\PhysicsEngine.cpp" />
     <ClCompile Include="Physics\Rigidbody.cpp" />
@@ -262,7 +264,7 @@
     <ClInclude Include="Graphics\FBO\BlurFBO.h" />
     <ClInclude Include="Graphics\FBO\MainFBO.h" />
     <ClInclude Include="Graphics\FBO\MultisampleFBO.h" />
-	<ClInclude Include="Graphics\LowLevel\Buffer.h" />
+    <ClInclude Include="Graphics\LowLevel\Buffer.h" />
     <ClInclude Include="Graphics\LowLevel\Uniform.h" />
     <ClInclude Include="Graphics\LowLevel\VAO.h" />
     <ClInclude Include="Graphics\Materials\ReflectiveMaterial.h" />
@@ -322,6 +324,8 @@
     <ClInclude Include="Object\GameObject.h" />
     <ClInclude Include="Object\Transform.h" />
     <ClInclude Include="Graphics\Materials\PerlinMaterial.h" />
+    <ClInclude Include="Particles\ParticleSystem.h" />
+    <ClInclude Include="Particles\Particle.h" />
     <ClInclude Include="Physics\AABB.h" />
     <ClInclude Include="Physics\Collider.h" />
     <ClInclude Include="Physics\PhysicsEngine.h" />
