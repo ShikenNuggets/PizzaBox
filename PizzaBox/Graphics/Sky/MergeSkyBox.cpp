@@ -5,7 +5,8 @@
 
 using namespace PizzaBox;
 
-MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), vao(), vbo(GL_ARRAY_BUFFER), fileName(skyboxFile_), fileName2(skyboxFile2), file(nullptr), file2(nullptr), time(0.0f), blendFactorID(nullptr), skybox1ID(false), skybox2ID(false){
+MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_),
+vao(), vbo(GL_ARRAY_BUFFER), fileName(skyboxFile_), fileName2(skyboxFile2), file(nullptr), file2(nullptr), time(0.0f), blendFactorID(nullptr), skybox1ID(false), skybox2ID(false){
 }
  
 MergeSkyBox::~MergeSkyBox(){
@@ -65,8 +66,7 @@ void MergeSkyBox::Destroy(){
 }
 
 void MergeSkyBox::Render(Camera* camera){
-	glDepthFunc(GL_LEQUAL);
-	glEnable(GL_BLEND);
+	glDepthFunc(GL_LEQUAL); 
 	shader->Use(); 
 
 	Matrix4 viewMatrix = Matrix4(Matrix3(camera->GetViewMatrix())); 
@@ -98,8 +98,7 @@ void MergeSkyBox::Render(Camera* camera){
 
 	shader->UnbindCubeMap(GL_TEXTURE0);
 	shader->UnbindCubeMap(GL_TEXTURE1);
-
-	glDisable(GL_BLEND);
+	 
 	glDepthFunc(GL_LESS);
 }
 
