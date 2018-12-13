@@ -108,8 +108,10 @@ bool Shader::Load(){
 }
 
 void Shader::Unload(){
-	glDeleteProgram(shader);
-	shader = 0;
+	if(shader != 0){
+		glDeleteProgram(shader);
+		shader = 0;
+	}
 }
 
 std::string Shader::GetShaderLog(GLuint shader_){
