@@ -15,7 +15,7 @@ namespace PizzaBox{
 		static void SetFrameRate(const unsigned int fps);
 		static void SetTimeScale(const float scale);
 
-		static float TimeSinceStartup();
+		static double TimeSinceStartup();
 
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		Time() = delete;
