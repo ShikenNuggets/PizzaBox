@@ -12,9 +12,7 @@ namespace PizzaBox {
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		void HandleLight(class Shader* shader, int id) override;
-	private:
-
+		[[deprecated("HandleLight is deprecated. Use Shader::BindDirectionalLight instead")]] void HandleLight(class Shader* shader, int id) override;
 	};
 }
 #endif // !DIRECTIONAL_LIGHT_H

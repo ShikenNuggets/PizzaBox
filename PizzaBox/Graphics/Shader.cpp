@@ -203,7 +203,7 @@ void Shader::BindMatrix3(std::string uniformName_, const Matrix3& value_){
 }
 
 void Shader::BindMatrix4(const Uniform& uniform_, const Matrix4& value_){
-	BindMatrix4(uniform_, value_);
+	BindMatrix4(uniform_.id, value_);
 }
 
 void Shader::BindMatrix4(GLuint uniformID_, const Matrix4& value_){

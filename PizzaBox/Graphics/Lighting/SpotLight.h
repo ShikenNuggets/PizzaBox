@@ -12,7 +12,7 @@ namespace PizzaBox {
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		void HandleLight(class Shader* shader, int id) override;
+		[[deprecated("HandleLight is deprecated. Use Shader::BindSpotLight instead")]] void HandleLight(class Shader* shader, int id) override;
 
 		inline float GetCutOff() const{ return cutOff; }
 		inline float GetOuterCutOff() const{ return outerCutOff; }
