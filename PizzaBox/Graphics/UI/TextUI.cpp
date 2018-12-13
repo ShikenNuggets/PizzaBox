@@ -70,11 +70,11 @@ void TextUI::Render(){
 	for(char c : text){
 		FontCharacter ch = font->Characters().at(c);
 
-		GLfloat xpos = x - ch.offset.x * width;
-		GLfloat ypos = y - (ch.size.y - ch.offset.y) * height;
+		GLfloat xpos = x + ch.offsetX * width;
+		GLfloat ypos = y - (ch.sizeY - ch.offsetY) * height;
 
-		GLfloat w = ch.size.x * width;
-		GLfloat h = ch.size.y * height;
+		GLfloat w = ch.sizeX * width;
+		GLfloat h = ch.sizeY * height;
 		// Update VBO for each character
 		GLfloat vertices[6][4] = {
 			{ xpos,     ypos + h,   0.0, 0.0 },
