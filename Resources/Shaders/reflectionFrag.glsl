@@ -8,10 +8,8 @@ uniform vec3 viewPos;
 uniform samplerCube skybox;
 uniform bool isReflective;
 uniform float refractionIndex;
-void main()
-{   
-	vec3 R;
-
+void main() {   
+	vec3 R = vec3(0,0,0); 
     vec3 I = normalize(vertPos - viewPos);
 	if(isReflective){
 		R = reflect(I, normalize(vertNormal));

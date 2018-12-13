@@ -10,11 +10,7 @@ ReflectiveMaterial::ReflectiveMaterial(bool isReflective_, float refractionIndex
 	projectionMatrixID = nullptr;
 	viewMatrixID = nullptr;
 	modelMatrixID = nullptr;
-	viewPosID = nullptr;
-	baseAmbientID = nullptr;
-	dirLightCountID = nullptr;
-	pointLightCountID = nullptr;
-	spotLightCountID = nullptr;
+	viewPosID = nullptr; 
 	isReflectiveID = nullptr;
 	refractionIndexID = nullptr;
 }
@@ -51,23 +47,6 @@ void ReflectiveMaterial::Render(const Camera* camera_, const Matrix4& model_, co
 	shader->BindMatrix4(modelMatrixID->id, model_);
 	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
 
-	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);
-	
-	shader->BindInt(dirLightCountID->id, static_cast<GLint>(dirLights_.size()));
-	for(unsigned int i = 0; i < dirLights_.size(); i++){
-		shader->BindDirectionalLight(i, dirLights_[i]);
-	}
-	
-	shader->BindInt(pointLightCountID->id, static_cast<GLint>(pointLights_.size()));
-	for(unsigned int i = 0; i < pointLights_.size(); i++){
-		shader->BindPointLight(i, pointLights_[i]);
-	}
-
-	shader->BindInt(spotLightCountID->id, static_cast<GLint>(spotLights.size()));
-	for(unsigned int i = 0; i < spotLights.size(); i++){
-		shader->BindSpotLight(i, spotLights[i]);
-	}
-
 	shader->BindInt(isReflectiveID->id, isReflective);
 	shader->BindFloat(refractionIndexID->id, refractionIndex);
 	shader->BindCubeMap(GL_TEXTURE0, SceneManager::CurrentScene()->GetSky()->GetSkyboxTexture());
@@ -78,10 +57,6 @@ void ReflectiveMaterial::SetupUniforms(){
 	viewMatrixID = new Uniform(shader, "viewMatrix");
 	modelMatrixID = new Uniform(shader, "modelMatrix");
 	viewPosID = new Uniform(shader, "viewPos");
-	baseAmbientID = new Uniform(shader, "BaseAmbient");
-	dirLightCountID = new Uniform(shader, "NumDirLight");
-	pointLightCountID = new Uniform(shader, "NumPntLight");
-	spotLightCountID = new Uniform(shader, "NumSPLight");
 	isReflectiveID = new Uniform(shader, "isReflective");
 	refractionIndexID = new Uniform(shader, "refractionIndex");
 }
@@ -105,27 +80,7 @@ void ReflectiveMaterial::CleanupUniforms(){
 	if(viewPosID != nullptr){
 		delete viewPosID;
 		viewPosID = nullptr;
-	}
-
-	if(baseAmbientID != nullptr){
-		delete baseAmbientID;
-		baseAmbientID = nullptr;
-	}
-
-	if(pointLightCountID != nullptr){
-		delete pointLightCountID;
-		pointLightCountID = nullptr;
-	}
-
-	if(dirLightCountID != nullptr){
-		delete dirLightCountID;
-		dirLightCountID = nullptr;
-	}
-
-	if(spotLightCountID != nullptr){
-		delete spotLightCountID;
-		spotLightCountID = nullptr;
-	}
+	} 
 
 	if(isReflectiveID != nullptr){
 		delete isReflectiveID;
