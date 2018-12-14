@@ -8,10 +8,10 @@
 namespace PizzaBox{
 	struct FontCharacter{
 		GLuint textureID;
-		ScreenCoordinate size;
-		ScreenCoordinate offset;
+		int sizeX, sizeY;
+		int offsetX, offsetY;
 		int next;
 	};
 }
 
-#endif FONT_CHARACTER_H
+#endif //!FONT_CHARACTER_H

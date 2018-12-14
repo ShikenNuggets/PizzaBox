@@ -70,8 +70,8 @@ void Time::SetTimeScale(const float scale){
 	timeScale = scale;
 }
 
-float Time::TimeSinceStartup(){
-	return static_cast<float>(SDL_GetTicks() - startTime) / 1000.0f;
+double Time::TimeSinceStartup(){
+	return static_cast<double>(SDL_GetTicks() - startTime) / 1000.0;
 }
 
 unsigned int Time::GetSleepTime(){

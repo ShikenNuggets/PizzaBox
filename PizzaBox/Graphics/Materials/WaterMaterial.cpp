@@ -8,7 +8,7 @@
 
 using namespace PizzaBox;																																																																											  						
 																																																											
-WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_,  float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_),specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_),  waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f){
+WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_),specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_),  waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f){
 	_ASSERT(!diffuseMapName.empty());
 
 #ifdef _DEBUG
@@ -168,21 +168,21 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	//Light
 	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);	//Base Lighting on all Object so they appear 
 
-	//Handles Point lighting
-	for(unsigned int i = 0; i < pointLights.size(); i++){
-		pointLights[i]->HandleLight(shader, i);
-	}
-	shader->BindInt(pointLightCountID->id, static_cast<int>(pointLights.size()));
-
-	//Handles Directional lighting
+	//Directional Lights
 	for(unsigned int i = 0; i < dirLights.size(); i++){
-		dirLights[i]->HandleLight(shader, i);
+		shader->BindDirectionalLight(i, dirLights[i]);
 	}
 	shader->BindInt(dirLightCountID->id, static_cast<int>(dirLights.size()));
 
-	//Handles Spot lighting
+	//Point Lights
+	for(unsigned int i = 0; i < pointLights.size(); i++){
+		shader->BindPointLight(i, pointLights[i]);
+	}
+	shader->BindInt(pointLightCountID->id, static_cast<int>(pointLights.size()));
+
+	//Spotlights
 	for(unsigned int i = 0; i < spotLights.size(); i++){
-		spotLights[i]->HandleLight(shader, i);
+		shader->BindSpotLight(i, spotLights[i]);
 	}
 	shader->BindInt(spotLightCountID->id, static_cast<int>(spotLights.size()));
 

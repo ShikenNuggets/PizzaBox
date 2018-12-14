@@ -118,7 +118,7 @@ void PerlinMaterial::Destroy(){
 	}
 }
 
-void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PntLight, const std::vector <SpotLight*>& StLight) const{
+void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const{
 	shader->Use();
 
 	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
@@ -130,28 +130,25 @@ void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const 
 	shader->BindFloat(offsetMultID->id, offsetMult);
 	shader->BindInt(textureIsMovingID->id, textureIsMoving);
 	//Light
-	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);						//Base Lighting on all Object so they appear 
-		//Handles Point lighting
-	int PntLightCounter = 0;
-	for(PointLight* light : PntLight){
-		light->HandleLight(shader, PntLightCounter);
-		PntLightCounter++;
+	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient); //Base Lighting on all Object so they appear 
+	
+	//Directional Lights
+	for(unsigned int i = 0; i < dirLights.size(); i++){
+		shader->BindDirectionalLight(i, dirLights[i]);
 	}
-	shader->BindInt(pointLightCountID->id, PntLightCounter);
-	//Handles Directional lighting
-	int DirLightCounter = 0;
-	for(DirectionalLight* light : DirLight){
-		light->HandleLight(shader, DirLightCounter);
-		DirLightCounter++;
+	shader->BindInt(dirLightCountID->id, static_cast<int>(dirLights.size()));
+
+	//Point Lights
+	for(unsigned int i = 0; i < pointLights.size(); i++){
+		shader->BindPointLight(i, pointLights[i]);
 	}
-	shader->BindInt(dirLightCountID->id, DirLightCounter);
-	//Handles Spot lighting
-	int STLightCounter = 0;
-	for(SpotLight* light : StLight){
-		light->HandleLight(shader, STLightCounter);
-		STLightCounter++;
+	shader->BindInt(pointLightCountID->id, static_cast<int>(pointLights.size()));
+
+	//Spot Lights
+	for(unsigned int i = 0; i < spotLights.size(); i++){
+		shader->BindSpotLight(i, spotLights[i]);
 	}
-	shader->BindInt(spotLightCountID->id, STLightCounter);
+	shader->BindInt(spotLightCountID->id, static_cast<int>(spotLights.size()));
 
 	//Material
 	shader->BindFloat(materialShininessID->id, shininess);
