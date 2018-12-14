@@ -4,6 +4,7 @@
 #include "../Math/Vector.h"
 #include "../Math/Euler.h"
 #include "../Math/Matrix.h"
+#include "../Math/Quaternion.h"
 
 namespace PizzaBox{
 	class Transform{
@@ -57,13 +58,14 @@ namespace PizzaBox{
 		Transform* parent;
 
 		Vector3 localPosition;
-		Euler localRotation;
+		Quaternion localRotation;
 		Vector3 localScale;
 
 		Vector3 forward;
 		Vector3 up;
 		Vector3 right;
 
+		Quaternion GlobalQuaternion() const;
 		void CalculateDirectionVectors();
 	};
 }

@@ -123,14 +123,24 @@ Shader* ResourceParser::ParseShader(std::string entry){
 	#endif //_DEBUG
 
 	auto fragEnd = fullEntry.find_first_of(",", fragStart + 1);
-	#ifdef _DEBUG
+	bool fragIsEnd = false;
 	if(fragEnd == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
+		//If we don't find a comma after the fragPath, assume the frag path is the very end of the entry
+		fragEnd = fullEntry.find_first_of(")", fragStart + 1);
+		fragIsEnd = true;
+		
+		#ifdef _DEBUG
+		if(fragEnd == -1){
+			Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
+			return nullptr;
+		}
+		#endif //_DEBUG
 	}
-	#endif //_DEBUG
 
 	std::string fragPath = fullEntry.substr(fragStart + 2, fragEnd - fragStart - 3);
+	if(fragIsEnd){
+		return new Shader(vertPath, fragPath);
+	}
 
 	auto argsStart = fullEntry.find_first_of("=", fragEnd + 1);
 	#ifdef _DEBUG
