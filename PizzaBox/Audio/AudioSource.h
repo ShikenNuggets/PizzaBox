@@ -28,6 +28,8 @@ namespace PizzaBox{
 		void StopOnce();
 		void PlayContinuous();
 		void StopContinuous();
+		bool IsPlaying() const;
+
 	private:
 		std::string resourceName;
 		SoundType soundType;

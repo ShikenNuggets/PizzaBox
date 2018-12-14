@@ -3,14 +3,14 @@
 
 #include <Core/Scene.h>
 
-namespace GamePackage {
+namespace GamePackage{
 	class DefaultScene : public PizzaBox::Scene{
 	public:
 		DefaultScene();
-		~DefaultScene();
+		virtual ~DefaultScene() override;
 
-		bool Initialize();
-		void Destroy();
+		virtual bool Initialize() override;
+		virtual void Destroy() override;
 	};
 }
 

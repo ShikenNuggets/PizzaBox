@@ -1,0 +1,112 @@
+#include "TextUI.h"
+
+#include "../../Resource/ResourceManager.h"
+#include "../RenderEngine.h"
+#include "../../Math/Matrix.h"
+
+using namespace PizzaBox;
+
+TextUI::TextUI(std::string name_, const Rect& rect_, std::string text_, std::string fontName_, Color color_, Script* obj) : UIElement(name_, rect_, obj), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(color_), vao(), vbo(GL_ARRAY_BUFFER){
+}
+
+TextUI::~TextUI(){
+}
+
+bool TextUI::Initialize(){
+	textShader = ResourceManager::LoadResource<Shader>("TextShader");
+	if(textShader == nullptr){
+		Debug::LogError("Could not load text shader!");
+		return false;
+	}
+
+	font = ResourceManager::LoadResource<Font>(fontName);
+	if(font == nullptr){
+		Debug::LogError("Font " + fontName + " could not be loaded!", __FILE__, __LINE__);
+		return false;
+	}
+
+	//Configure VAO/VBO for texture quads
+	vao.Bind();
+	vbo.Bind();
+
+	vbo.SetBufferData(sizeof(GLfloat) * 6 * 4, nullptr, GL_STATIC_DRAW);
+	vao.SetupVertexAttribute(0, 4, 4 * sizeof(GLfloat), 0);
+
+	vbo.Unbind();
+	vao.Unbind();
+
+	return true;
+}
+
+void TextUI::Destroy(){
+	if(font != nullptr){
+		ResourceManager::UnloadResource(fontName);
+		font = nullptr;
+	}
+
+	if(textShader != nullptr){
+		ResourceManager::UnloadResource("TextShader");
+		textShader = nullptr;
+	}
+}
+
+void TextUI::Render(){
+	ScreenCoordinate size = RenderEngine::ScreenSize();
+	float x = rect.x;
+	float y = rect.y;
+	float width = rect.w / 200.0f;
+	float height = rect.h / 200.0f;
+
+	//Activate corresponding render state
+	textShader->Use();
+	textShader->BindColor("textColor", color);
+
+	//This really isn't the best solution but it works for now
+	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, 0.8f, 0.0f, 0.6f));
+
+	vao.Bind();
+
+	//Iterate through all characters in text
+	for(char c : text){
+		FontCharacter ch = font->Characters().at(c);
+
+		GLfloat xpos = x + ch.offsetX * width;
+		GLfloat ypos = y - (ch.sizeY - ch.offsetY) * height;
+
+		GLfloat w = ch.sizeX * width;
+		GLfloat h = ch.sizeY * height;
+		// Update VBO for each character
+		GLfloat vertices[6][4] = {
+			{ xpos,     ypos + h,   0.0, 0.0 },
+			{ xpos,     ypos,		0.0, 1.0 },
+			{ xpos + w, ypos,       1.0, 1.0 },
+
+			{ xpos,     ypos + h,   0.0, 0.0 },
+			{ xpos + w, ypos,       1.0, 1.0 },
+			{ xpos + w, ypos + h,   1.0, 0.0 }
+		};
+		
+		//Don't bind the texture if it's a space, for some reason doing so causes OpenGL warnings
+		if(c != 32){
+			//Render glyph texture over quad
+			textShader->BindTexture(GL_TEXTURE0, ch.textureID);
+			//glBindTexture(GL_TEXTURE_2D, ch.textureID);
+		}
+
+		// Update content of VBO memory
+		vbo.Bind();
+		vbo.SetBufferSubData(0, sizeof(vertices), vertices);
+		vbo.Unbind();
+
+		// Render quad
+		glDrawArrays(GL_TRIANGLES, 0, 6);
+		// Now advance cursors for next glyph (note that advance is number of 1/64 pixels)
+		x += (ch.next >> 6) * width; // Bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th pixels by 64 to get amount of pixels))
+		
+		//textShader->BindTexture(GL_TEXTURE0, 0);
+	}
+	vao.Unbind();
+
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+}

@@ -28,10 +28,6 @@ namespace PizzaBox{
 		Uniform* viewMatrixID;
 		Uniform* modelMatrixID;
 		Uniform* viewPosID;
-		Uniform* baseAmbientID;
-		Uniform* dirLightCountID;
-		Uniform* pointLightCountID;
-		Uniform* spotLightCountID;
 		Uniform* isReflectiveID;
 		Uniform* refractionIndexID;
 

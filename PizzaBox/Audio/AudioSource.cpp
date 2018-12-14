@@ -118,6 +118,10 @@ void AudioSource::StopContinuous(){
 	loopingChannels.shrink_to_fit();
 }
 
+bool AudioSource::IsPlaying() const{
+	return (!playingChannels.empty()) || (!loopingChannels.empty());
+}
+
 //Function to hold the shared functionality of PlayOnce and PlayContinuous
 FMOD::Channel* AudioSource::Play(FMOD_MODE mode){
 	FMOD::Channel* channel = nullptr;

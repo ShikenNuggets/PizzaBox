@@ -1,10 +1,12 @@
 #ifndef MATH_H
 #define MATH_H
 
+#include <limits>
+
 namespace PizzaBox{
 	class Math{
 	public:
-		static inline constexpr float PI() {
+		static inline constexpr float PI(){
 			return 3.141592653589793238f;
 		};
 
@@ -16,19 +18,21 @@ namespace PizzaBox{
 			return angle_ * (180.0f / PI());
 		}
 
-		static inline float Pow(float base, int exponent) {
+		static inline float Infinity(){ 
+			return std::numeric_limits<float>::infinity();
+		}
+		
+		static inline float Pow(float base, int exponent){
 			float number = base;
-			if (exponent < 0) {
-				for (int i = 0; i >= exponent; i--) {
+			if(exponent < 0){
+				for(int i = 0; i >= exponent; i--){
 					number /= base;
 				}
-			}
-			else if (exponent > 0) {
-				for (int i = 1; i < exponent; i++) {
+			}else if(exponent > 0){
+				for(int i = 1; i < exponent; i++){
 					number *= base;
 				}
-			}
-			else {
+			}else{
 				number = 1;
 			}
 			
@@ -38,6 +42,16 @@ namespace PizzaBox{
 		static inline float Sqrt(float value_){
 			//Up-converts argument to double because double sqrt is 5x faster than the float version
 			return static_cast<float>(sqrt(static_cast<double>(value_)));
+		}
+
+		static inline constexpr float Clamp(float min_, float max_, float value_){
+			if(value_ < min_){
+				return min_;
+			}else if(value_ > max_){
+				return max_;
+			}
+			
+			return value_;
 		}
 
 		static inline constexpr float NearZero(){

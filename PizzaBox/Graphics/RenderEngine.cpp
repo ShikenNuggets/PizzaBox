@@ -9,7 +9,8 @@
 #include "../Core/GameManager.h"
 #include "Sky/SkyBox.h"
 #include "../Core/Config.h"
-#include "Effects/PostProcessing.h" 
+#include "Effects/PostProcessing.h"
+#include "UI/UIManager.h"
 
 using namespace PizzaBox;
 
@@ -83,7 +84,12 @@ bool RenderEngine::Initialize(){
 	//Set the clear color to dark gray if we're in the Debug configuration
 #ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
-#endif //_DEBUG 
+#endif //_DEBUG
+
+	if(UIManager::Initialize() == false){
+		Debug::LogError("UI Manager could not be initialized!");
+		return false;
+	}
 
 	//Clear and update the screen to that's it's filled in with something
 	ClearScreen();
@@ -93,6 +99,8 @@ bool RenderEngine::Initialize(){
 }
 
 void RenderEngine::Destroy(){
+	UIManager::Destroy();
+
 	//I'm not sure if or how many of these disables are necessary
 	glDisable(GL_BLEND);
 	glDisable(GL_TEXTURE_2D);
@@ -183,15 +191,15 @@ void RenderEngine::UnregisterSpotLight(SpotLight* spot_){
 }
 
 void RenderEngine::Render(){  
-	ClearScreen(); 
-	MSfbo->Bind(); 
+	ClearScreen();
+	MSfbo->Bind();
 	ClearScreen();
 
 	//Get Sky component
-	Sky* sky = SceneManager::CurrentScene()->sky;
+	Sky* sky = SceneManager::CurrentScene()->GetSky();
 
 	//Remove any disabled components since we don't need to do anything with them
-	auto cameras = cams;
+auto cameras = cams;
 	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
 	auto mrList = mrs;
 	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
@@ -206,8 +214,7 @@ void RenderEngine::Render(){
 	
 	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
-		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height));
-		
+		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height)); 
 		//Render the sky background if there is one
 		if(sky != nullptr){
 			sky->Render(cam);
@@ -216,21 +223,26 @@ void RenderEngine::Render(){
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){
 			mr->Render(cam, dirList, pointList, spotList);
-		} 
-		//Clear the depth buffer before drawing text
-		//This guarantees that text will always be visible no matter how close anything else is to the camera
-
-		glClear(GL_DEPTH_BUFFER_BIT);
-		//Loop through all TextRender components in the scene and render them if they're enabled
-		for(TextRender* tr : trList){
-			tr->Render(cam);
-		}
-		
-	} 
+		}   
+	}  
 	MSfbo->ResolveToFBO(fbo);
 	
 	glClear(GL_COLOR_BUFFER_BIT);
 
+	fbo->Bind();
+	for (Camera* cam : cameras) {
+		//Clear the depth buffer before drawing text
+		//This guarantees that text will always be visible no matter how close anything else is to the camera
+		//glClear(GL_DEPTH_BUFFER_BIT);
+		//Loop through all TextRender components in the scene and render them if they're enabled
+		for (TextRender* tr : trList) {
+			tr->Render(cam);
+		}
+	}
+	UIManager::Render();
+	UIManager::Update();
+
+	fbo->Unbind();
 	PostProcessing::DoPostProcessing(fbo->GetColorTexture());
 
 	//print out the id of the frame buffer being used

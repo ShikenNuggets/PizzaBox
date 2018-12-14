@@ -2,10 +2,9 @@
 #define SOLAR_SCENE_H
 
 #include <Core/Scene.h>
-
-
-namespace GamePackage {
-	class SolarScene : public PizzaBox::Scene {
+ 
+namespace GamePackage{
+	class SolarScene : public PizzaBox::Scene{
 	public:
 		SolarScene();
 		~SolarScene();
