@@ -37,7 +37,9 @@ namespace PizzaBox{
 			t->GetTransform()->SetRotation(rot_);
 			t->GetTransform()->SetScale(scale_);
 
-			createQueue.push(t);
+			if(parent_ == nullptr){
+				createQueue.push(t);
+			}
 			return t;
 		}
 
