@@ -13,6 +13,8 @@ GameObject::~GameObject(){
 }
 
 bool GameObject::Initialize(){
+	Update();
+
 	if(hasInitialized){
 		Debug::LogWarning("You tried initializing an object that has already been initialized!", __FILE__, __LINE__);
 		return true;
@@ -101,6 +103,12 @@ bool GameObject::Update(){
 		if(hasInitialized && go->Initialize() == false){
 			Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
 			return false;
+		}
+	}
+
+	for(GameObject* child : children){
+		if(child->hasInitialized){
+			child->Update();
 		}
 	}
 
