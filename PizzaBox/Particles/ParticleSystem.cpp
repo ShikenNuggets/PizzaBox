@@ -73,10 +73,10 @@ void ParticleSystem::Destroy() {
 void ParticleSystem::Render(const Camera* camera_) { 
 	glDepthMask(false);
 	for (Particle* p : myParticles) {
-		Matrix4 modelMatrix = Matrix4::Identity();
-		modelMatrix.Translate(p->GetPosition());
-		//modelMatrix.Rotate(p->GetRotation(), Vector3(0.0f, 1.0f, 0.0f));
-		modelMatrix.Scale(Vector3(p->GetScale())); 
+		Matrix4 modelMatrix = Matrix4::Identity(); 
+		modelMatrix = modelMatrix.Rotate(p->GetRotation(), Vector3(0.0f, 1.0f, 0.0f));
+		modelMatrix = modelMatrix.Scale(Vector3(p->GetScale()));
+		modelMatrix = modelMatrix.Translate(p->GetPosition());
 		vao.Bind(); 
 		shader->Use();
 		shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
