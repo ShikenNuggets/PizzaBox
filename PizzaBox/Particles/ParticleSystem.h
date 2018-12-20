@@ -30,11 +30,17 @@ namespace PizzaBox {
 		Buffer vbo;
 		Uniform* projectionMatrixID, *viewMatrixID, *modelMatrixID;
 		std::string shaderName;
-		Shader* shader;
-		float vertices[8] = {	-0.5f,  0.5f, 
-								-0.5f, -0.5f, 
-								 0.5f,  0.5f, 
-								 0.5f, -0.5f}; 
+		Shader* shader; 
+		float vertices[18] = {     
+			// Left bottom triangle
+			-0.5f, 0.5f, 0.0f,
+			-0.5f, -0.5f, 0.0f,
+			 0.5f, -0.5f, 0.0f,
+			// Right top triangle
+			 0.5f, -0.5f, 0.0f,
+			 0.5f, 0.5f, 0.0f,
+			-0.5f, 0.5f, 0.0f
+		};
 	};
 }
 #endif //!PARTICLE_SYSTEM_H

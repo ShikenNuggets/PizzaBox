@@ -36,8 +36,8 @@ bool ParticleSystem::Initialize(GameObject* go_) {
 
 	vao.Bind();
 	vbo.Bind(); 
-	vbo.SetBufferData(sizeof(vertices), &vertices, GL_DYNAMIC_DRAW);
-	vao.SetupVertexAttribute(0, 2, 4 * sizeof(float), (GLvoid*)(0));
+	vbo.SetBufferData(sizeof(vertices), &vertices, GL_STREAM_DRAW);
+	vao.SetupVertexAttribute(0, 3, 3 * sizeof(float), (GLvoid*)(0));
 	vbo.Unbind();
 	vao.Bind();
 
@@ -91,7 +91,7 @@ void ParticleSystem::Render(const Camera* camera_) {
 void ParticleSystem::CreateParticle() {			
 	//								 (Position, Velocity, Gravity effect, Life time, Rotation, Scale)
 	Vector3 position = gameObject->GetPosition();
-	myParticles.push_back(new Particle(position, Vector3(0.0f, 30.0f, 0.0f), 1.0f, 10.0f, 0.0f, 1.0f));
+	myParticles.push_back(new Particle(position, Vector3(0.0f, 30.0f, 0.0f), 1.0f, 10.0f, 0.0f, 0.001f));
 }
   
 void ParticleSystem::Update() { 
