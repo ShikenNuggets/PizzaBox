@@ -6,13 +6,18 @@
 namespace PizzaBox {
 	class Particle {
 	public:
-		Particle();
+		Particle(Vector3 position_, Vector3 velocity_, float gravityEffect_, float lifeTime_, float rotation_, float scale_);
 		~Particle();
+
+		inline Vector3 GetPosition() const { return position; }
+		inline float GetRotation() const { return rotation; }
+		inline float GetScale() const { return scale; }
+
+		bool Update(float deltaTime);
 	private:
-		float lifeTime;
-		float mass;
-		Vector3 Velocity, position, scale;
-		Quaternion rotation;
+		float lifeTime, gravityEffect, rotation, scale;
+		Vector3 position, velocity; 
+		double elapsedTime;
 	};
 }
 #endif //!PARTICLE_H

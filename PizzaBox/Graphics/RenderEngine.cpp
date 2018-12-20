@@ -27,6 +27,7 @@ std::vector<TextRender*> RenderEngine::trs;
 std::vector<DirectionalLight*> RenderEngine::dirs;
 std::vector<PointLight*> RenderEngine::points;
 std::vector<SpotLight*> RenderEngine::spots;
+std::vector<ParticleSystem*> RenderEngine::pSystems;
 
 bool RenderEngine::Initialize(){
 	screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
@@ -160,6 +161,11 @@ void RenderEngine::RegisterSpotLight(SpotLight* spot_){
 	spots.push_back(spot_);
 }
 
+void RenderEngine::RegisterParticleSystem(ParticleSystem* sys_) {
+	_ASSERT(sys_ != nullptr);
+	pSystems.push_back(sys_);
+}
+ 
 void RenderEngine::UnregisterCamera(Camera* cam_){
 	_ASSERT(cam_ != nullptr);
 	cams.erase(std::remove(cams.begin(), cams.end(), cam_), cams.end());
@@ -190,6 +196,11 @@ void RenderEngine::UnregisterSpotLight(SpotLight* spot_){
 	spots.erase(std::remove(spots.begin(), spots.end(), spot_), spots.end());
 }
 
+void RenderEngine::UnregisterParticleSystem(ParticleSystem* sys_) {
+	_ASSERT(sys_ != nullptr);
+	pSystems.erase(std::remove(pSystems.begin(), pSystems.end(), sys_), pSystems.end());
+}
+
 void RenderEngine::Render(){  
 	ClearScreen();
 	MSfbo->Bind();
@@ -199,7 +210,7 @@ void RenderEngine::Render(){
 	Sky* sky = SceneManager::CurrentScene()->GetSky();
 
 	//Remove any disabled components since we don't need to do anything with them
-auto cameras = cams;
+	auto cameras = cams;
 	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
 	auto mrList = mrs;
 	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
@@ -211,6 +222,8 @@ auto cameras = cams;
 	pointList.erase(std::remove_if(pointList.begin(), pointList.end(), [](const PointLight* pl) { return !pl->GetEnable(); }), pointList.end());
 	auto spotList = spots;
 	spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
+	auto particleSystemList = pSystems;
+	particleSystemList.erase(std::remove_if(particleSystemList.begin(), particleSystemList.end(), [](const ParticleSystem* ps) { return !ps->GetEnable(); }), particleSystemList.end());
 	
 	for(Camera* cam : cameras){
 		ViewportRect v = cam->GetViewportRect();
@@ -223,7 +236,12 @@ auto cameras = cams;
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){
 			mr->Render(cam, dirList, pointList, spotList);
-		}   
+		} 
+		//Loop through all ParticleSystem's in the scene and render them (if they're enabled)
+		for (ParticleSystem* ps : particleSystemList) {
+			ps->Update();
+			ps->Render(cam);
+		}
 	}  
 	MSfbo->ResolveToFBO(fbo);
 	
