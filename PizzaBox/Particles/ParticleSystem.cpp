@@ -4,10 +4,11 @@
 #include "../Object/GameObject.h"
 #include "../Resource/ResourceManager.h"
 #include "../Graphics/RenderEngine.h"
-#include <iterator>
+#include "../Tools/Random.h"
 using namespace PizzaBox;
 
-ParticleSystem::ParticleSystem(std::string shaderName_) : Component(), shaderName(shaderName_), vao(), vbo(GL_ARRAY_BUFFER) {
+ParticleSystem::ParticleSystem(float pps_, float speed_, float gravity_, float life_, std::string shaderName_) : Component(), shaderName(shaderName_), vao(), vbo(GL_ARRAY_BUFFER),
+pps(pps_), speed(speed_), gravityComplient(gravity_), lifeLength(life_){
 	projectionMatrixID = 0;
 	viewMatrixID = 0;
 	modelMatrixID = 0;
@@ -71,29 +72,42 @@ void ParticleSystem::Destroy() {
 }
 
 void ParticleSystem::Render(const Camera* camera_) { 
-	glDepthMask(false);
-	for (Particle* p : myParticles) {
-		Matrix4 modelMatrix = Matrix4::Identity(); 
-		modelMatrix = modelMatrix.Rotate(p->GetRotation(), Vector3(0.0f, 1.0f, 0.0f));
-		modelMatrix = modelMatrix.Scale(Vector3(p->GetScale()));
-		modelMatrix = modelMatrix.Translate(p->GetPosition());
-		vao.Bind(); 
-		shader->Use();
+	vao.Bind();
+	shader->Use();
+	glDepthMask(false); 
+	for (Particle* p : myParticles) {  
 		shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
 		shader->BindMatrix4(viewMatrixID->id, camera_->GetViewMatrix());
-		shader->BindMatrix4(modelMatrixID->id, modelMatrix);
-		glDrawArrays(GL_TRIANGLES, 0, 6);
-		vao.Unbind();
+		shader->BindMatrix4(modelMatrixID->id, p->GetModel());
+		glDrawArrays(GL_TRIANGLES, 0, 6); 
 	}
+	vao.Unbind();
 	glDepthMask(true);
 }
 
-void ParticleSystem::CreateParticle() {			
-	//								 (Position, Velocity, Gravity effect, Life time, Rotation, Scale)
-	Vector3 position = gameObject->GetPosition();
-	myParticles.push_back(new Particle(position, Vector3(0.0f, 30.0f, 0.0f), 1.0f, 10.0f, 0.0f, 0.001f));
+void ParticleSystem::GenerateParticle() {
+	float delta = Time::DeltaTime();
+	float particleToCreate = pps * delta;
+	int count = static_cast<int>(particleToCreate);
+	float partialParticle = count % 1;
+	for (int i = 0; i < count; i++) {
+		EmitParticle();
+	}
+	if (Random::Range(0.0f, 10.0f) < partialParticle) {
+		EmitParticle();
+	}
 }
-  
+
+void ParticleSystem::EmitParticle() { 
+	float dirX = Random::Range(0.0f, 10.0f) * (2.0f - 1.0f);
+	float dirZ = Random::Range(0.0f, 10.0f) * (2.0f - 1.0f);
+	Vector3 velocity = Vector3(dirX, 20.0f, dirZ);
+	velocity.Normalize();
+	velocity *= speed;
+	//								  (Position, Velocity, Gravity effect, Life time, Rotation, Scale) 
+	myParticles.push_back(new Particle(gameObject->GetPosition(), velocity, gravityComplient, lifeLength, 0.0f, 1.0f));
+}
+
 void ParticleSystem::Update() { 
 	for (Particle* p : myParticles) {
 		bool stillAlive = p->Update(Time::DeltaTime());
@@ -101,4 +115,5 @@ void ParticleSystem::Update() {
 			myParticles.erase(std::remove(myParticles.begin(), myParticles.end(), p), myParticles.end());
 		}
 	}
+	GenerateParticle();
 }

@@ -13,7 +13,7 @@
 namespace PizzaBox {
 	class ParticleSystem : public Component {
 	public:
-		ParticleSystem(std::string shaderName_ = "baseParticleShader");
+		ParticleSystem(float pps_, float speed_, float gravity_, float life_, std::string shaderName_ = "baseParticleShader");
 		~ParticleSystem();
 
 		bool Initialize(GameObject* go_) override;
@@ -21,10 +21,14 @@ namespace PizzaBox {
 
 		void Render(const Camera* camera_);
 		void Update();
+
 		inline Shader* GetShader() const { return shader; }
 		inline std::string GetShaderName() const { return shaderName; }
-		void CreateParticle();
+
+		void GenerateParticle();
+		void EmitParticle();
 	private:
+		// General properties 
 		std::vector<Particle*> myParticles;
 		VAO vao;
 		Buffer vbo;
@@ -41,6 +45,8 @@ namespace PizzaBox {
 			 0.5f, 0.5f, 0.0f,
 			-0.5f, 0.5f, 0.0f
 		};
+		// Particle Properties
+		float pps, speed, gravityComplient, lifeLength;
 	};
 }
 #endif //!PARTICLE_SYSTEM_H

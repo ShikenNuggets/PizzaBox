@@ -12,12 +12,14 @@ namespace PizzaBox {
 		inline Vector3 GetPosition() const { return position; }
 		inline float GetRotation() const { return rotation; }
 		inline float GetScale() const { return scale; }
+		inline Matrix4 GetModel() const { return modelMatrix; }
 
 		bool Update(float deltaTime);
 	private:
 		float lifeTime, gravityEffect, rotation, scale;
 		Vector3 position, velocity; 
 		double elapsedTime;
+		Matrix4 modelMatrix;
 	};
 }
 #endif //!PARTICLE_H
