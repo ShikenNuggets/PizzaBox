@@ -17,7 +17,7 @@ namespace PizzaBox{
 			_3D
 		};
 
-		AudioSource(const std::string file_, const SoundType type_ = SoundType::_3D);
+		AudioSource(const std::string file_, const SoundType type_ = SoundType::_3D, const std::string channel_ = "");
 		~AudioSource();
 
 		bool Initialize(GameObject* go_) override;
@@ -36,6 +36,7 @@ namespace PizzaBox{
 		AudioResource* sound;
 		std::vector<FMOD::Channel*> playingChannels;
 		std::vector<FMOD::Channel*> loopingChannels;
+		std::string volumeChannel;
 
 		FMOD::Channel* Play(FMOD_MODE mode);
 		void StopAll();

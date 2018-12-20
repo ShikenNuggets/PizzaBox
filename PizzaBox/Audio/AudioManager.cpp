@@ -2,7 +2,9 @@
 
 #include <fmod_errors.h>
 
+#include "../Core/Config.h"
 #include "../Core/SceneManager.h"
+#include "../Math/Math.h"
 #include "../Tools/Debug.h"
 
 using namespace PizzaBox;
@@ -12,6 +14,8 @@ FMOD::Studio::System* AudioManager::studioSystem = nullptr;
 FMOD::System* AudioManager::system = nullptr;
 std::vector<AudioListener*> AudioManager::listeners;
 std::vector<AudioSource*> AudioManager::sources;
+float AudioManager::masterVolume = 1.0f;
+std::map<std::string, float> AudioManager::channelVolumes;
 
 bool AudioManager::Initialize(){
 	//Create the FMOD Studio System
@@ -46,8 +50,10 @@ bool AudioManager::Initialize(){
 	//You can use this to customize advanced settings
 	//system->setAdvancedSettings(FMOD_STUDIO_ADVANCEDSETTINGS);
 
+	int maxChannels = Config::GetInt("MaxAudioChannels");
+
 	//Initialize the FMOD studio system (which also initialized the low level system)
-	result = studioSystem->initialize(1024, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, 0);
+	result = studioSystem->initialize(maxChannels, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, 0);
 	if(result != FMOD_OK){
 		Debug::LogError("FMOD Studio System could not be initialized! FMOD Error: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		return false;
@@ -184,4 +190,32 @@ bool AudioManager::Play(AudioResource* sound, AudioSource::SoundType soundType, 
 	}
 
 	return true;
+}
+
+float AudioManager::MasterVolume(){
+	return masterVolume;
+}
+
+float AudioManager::GetVolume(std::string channel_){
+	//This allows us to have audio sources with no channel set
+	if(channel_.empty()){
+		return 1.0f;
+	}
+
+	_ASSERT(channelVolumes.find(channel_) != channelVolumes.end());
+	return channelVolumes[channel_];
+}
+
+void AudioManager::SetMasterVolume(float volume_){
+	masterVolume = Math::Clamp(0.0f, 1.0f, volume_);
+}
+
+void AudioManager::SetVolume(std::string channel_, float volume_){
+	_ASSERT(channelVolumes.find(channel_) != channelVolumes.end());
+	channelVolumes[channel_] = Math::Clamp(0.0f, 1.0f, volume_);
+}
+
+void AudioManager::CreateVolumeChannel(std::string channel_){
+	_ASSERT(channelVolumes.find(channel_) == channelVolumes.end());
+	channelVolumes.insert(std::pair<std::string, float>(channel_, 1.0f));
 }

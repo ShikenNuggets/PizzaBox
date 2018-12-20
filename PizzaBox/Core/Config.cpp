@@ -41,9 +41,12 @@ void Config::Destroy(){
 }
 
 void Config::SetDefaults(){
+	CreateConfigFile("EngineConfig.ini");
+	CreateConfigSection("EngineConfig.ini", "EngineSettings");
+	AddConfig("EngineConfig.ini", "EngineSettings", "MaxAudioChannels", 1024);
+
 	CreateConfigFile("UserConfig.ini");
 	CreateConfigSection("UserConfig.ini", "SystemSettings");
-
 	AddConfig("UserConfig.ini", "SystemSettings", "WindowX", 800);
 	AddConfig("UserConfig.ini", "SystemSettings", "WindowY", 600);
 	AddConfig("UserConfig.ini", "SystemSettings", "Fullscreen", false);
