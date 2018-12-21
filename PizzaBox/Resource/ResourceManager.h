@@ -31,29 +31,23 @@ namespace PizzaBox{
 		static void AddPermanentResource(const std::string resourceName_, Resource* resource_);
 
 		template <class T> static T* LoadResource(const std::string resourceName_){
-			//Check if the resource is in the map
-			auto search = resources.find(resourceName_);
-
 			//This assertion will trigger if this resource name is invalid
-			_ASSERT(search != resources.end());
-
-			//This is just so we don't have to reference the iterator to get the ResourceProfile
-			ResourceProfile* profile = search->second;
+			_ASSERT(resources.find(resourceName_) != resources.end());
 
 			//Convert the resource to a T*
-			T* source = dynamic_cast<T*>(profile->resourcePtr);
+			T* source = dynamic_cast<T*>(resources[resourceName_]->resourcePtr);
 			//If the conversion fails then the resource name doesn't match the resource type, and this assertion will trigger
 			_ASSERT(source != nullptr);
 
-			if(profile->loadCount == 0){
+			if(resources[resourceName_]->loadCount == 0){
 				//Load the resource if it hasn't already been loaded
-				if(profile->resourcePtr->Load() == false){
+				if(resources[resourceName_]->resourcePtr->Load() == false){
 					Debug::Log("Resource couldn't be loaded!", __FILE__, __LINE__);
 					return nullptr;
 				}
 			}
 
-			profile->loadCount++;
+			resources[resourceName_]->loadCount++;
 			return source;
 		}
 		
