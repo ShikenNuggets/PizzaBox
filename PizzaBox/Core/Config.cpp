@@ -52,6 +52,11 @@ void Config::SetDefaults(){
 	AddConfig("UserConfig.ini", "SystemSettings", "Fullscreen", false);
 	AddConfig("UserConfig.ini", "SystemSettings", "Borderless", false);
 	AddConfig("UserConfig.ini", "SystemSettings", "TargetFPS", 60);
+
+	CreateConfigSection("UserConfig.ini", "AudioSettings");
+	AddConfig("UserConfig.ini", "AudioSettings", "MasterVolume", 1.0f);
+	AddConfig("UserConfig.ini", "AudioSettings", "SFXVolume", 1.0f);
+	AddConfig("UserConfig.ini", "AudioSettings", "MusicVolume", 1.0f);
 }
 
 void Config::ReadINI(std::string file_){
