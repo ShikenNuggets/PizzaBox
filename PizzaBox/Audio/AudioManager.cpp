@@ -62,6 +62,8 @@ bool AudioManager::Initialize(){
 	//Set the maximum number of audible voices
 	//system->setSoftwareChannels(64);
 
+	masterVolume = Config::GetFloat("MasterVolume");
+
 	return true;
 }
 
@@ -208,14 +210,16 @@ float AudioManager::GetVolume(std::string channel_){
 
 void AudioManager::SetMasterVolume(float volume_){
 	masterVolume = Math::Clamp(0.0f, 1.0f, volume_);
+	Config::SetFloat("MasterVolume", masterVolume);
 }
 
 void AudioManager::SetVolume(std::string channel_, float volume_){
 	_ASSERT(channelVolumes.find(channel_) != channelVolumes.end());
 	channelVolumes[channel_] = Math::Clamp(0.0f, 1.0f, volume_);
+	Config::SetFloat(channel_ + "Volume", channelVolumes[channel_]);
 }
 
 void AudioManager::CreateVolumeChannel(std::string channel_){
 	_ASSERT(channelVolumes.find(channel_) == channelVolumes.end());
-	channelVolumes.insert(std::pair<std::string, float>(channel_, 1.0f));
+	channelVolumes.insert(std::pair<std::string, float>(channel_, Config::GetFloat(channel_ + "Volume")));
 }
