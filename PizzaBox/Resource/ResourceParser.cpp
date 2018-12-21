@@ -27,6 +27,15 @@ bool ResourceParser::ParseEngineResources(){
 				}
 				ResourceManager::AddResource(resource.first, shader);
 			}
+		}else if(entry.first == "PermanentShaders"){
+			for(const auto& resource : entry.second){
+				Shader* shader = ParseShader(resource.second);
+				if(shader == nullptr){
+					Debug::LogError("Could not parse resource " + resource.first);
+					return false;
+				}
+				ResourceManager::AddPermanentResource(resource.first, shader);
+			}
 		}else{
 			Debug::LogError("Could not parse engine resource of type " + entry.first + "!");
 			return false;
@@ -64,6 +73,23 @@ bool ResourceParser::ParseGameResources(){
 					return false;
 				}
 				ResourceManager::AddResource(resource.first, shader);
+			}else if(entry.first == "PermanentTextures"){
+				ResourceManager::AddPermanentResource(resource.first, new Texture(filePath));
+			}else if(entry.first == "PermanentSkyboxes"){
+				ResourceManager::AddPermanentResource(resource.first, new SkyBoxResource(filePath));
+			}else if(entry.first == "PermanentModels"){
+				ResourceManager::AddPermanentResource(resource.first, new Model(filePath));
+			}else if(entry.first == "PermanentFonts"){
+				ResourceManager::AddPermanentResource(resource.first, new Font(filePath));
+			}else if(entry.first == "PermanentAudio"){
+				ResourceManager::AddPermanentResource(resource.first, new AudioResource(filePath));
+			}else if(entry.first == "PermanentShaders"){
+				Shader* shader = ParseShader(resource.second);
+				if(shader == nullptr){
+					Debug::LogError("Could not parse resource " + resource.first);
+					return false;
+				}
+				ResourceManager::AddPermanentResource(resource.first, shader);
 			}else{
 				Debug::LogError("Could not parse game resource of type " + entry.first + "!");
 				return false;
