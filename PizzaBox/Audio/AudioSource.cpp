@@ -10,7 +10,7 @@
 
 using namespace PizzaBox;
 
-AudioSource::AudioSource(const std::string file_, const SoundType type_) : Component(), resourceName(file_), soundType(type_), sound(nullptr){
+AudioSource::AudioSource(const std::string file_, const SoundType type_, const std::string channel_) : Component(), resourceName(file_), soundType(type_), sound(nullptr), volumeChannel(channel_){
 	//Make sure an actual file path is being passed in and not just an empty string
 	_ASSERT(!resourceName.empty());
 }
@@ -50,6 +50,14 @@ void AudioSource::Destroy(){
 }
 
 void AudioSource::Update(){
+	for(FMOD::Channel* channel : playingChannels){
+		channel->setVolume(AudioManager::MasterVolume() * AudioManager::GetVolume(volumeChannel));
+	}
+
+	for(FMOD::Channel* channel : loopingChannels){
+		channel->setVolume(AudioManager::MasterVolume() * AudioManager::GetVolume(volumeChannel));
+	}
+
 	if(soundType == SoundType::_2D){
 		//2D sounds don't use positional information, so we don't need to do anything here if the sound is 2D
 		return;
