@@ -9,11 +9,12 @@
 #include "../Graphics/LowLevel/Uniform.h"
 #include "../Graphics/Camera.h"
 #include "../Graphics/Shader.h"
-
+#include "ParticleTexture.h"
+#include <map>
 namespace PizzaBox {
 	class ParticleSystem : public Component {
 	public:
-		ParticleSystem(float pps_, float speed_, float gravity_, float life_, std::string shaderName_ = "baseParticleShader");
+		ParticleSystem(ParticleTexture* texture_, float pps_, float speed_, float gravity_, float life_, std::string shaderName_ = "baseParticleShader");
 		~ParticleSystem();
 
 		bool Initialize(GameObject* go_) override;
@@ -27,9 +28,9 @@ namespace PizzaBox {
 
 		void GenerateParticle();
 		void EmitParticle();
+		void AddParticle(Particle* particle_);
 	private:
-		// General properties 
-		std::vector<Particle*> myParticles;
+		// General properties  
 		VAO vao;
 		Buffer vbo;
 		Uniform* projectionMatrixID, *viewMatrixID, *modelMatrixID;
@@ -45,8 +46,12 @@ namespace PizzaBox {
 			 0.5f, 0.5f, 0.0f,
 			-0.5f, 0.5f, 0.0f
 		};
+		// List of particles with given texture
+		std::map<ParticleTexture*, std::vector<Particle*>> myParticles;
 		// Particle Properties
-		float pps, speed, gravityComplient, lifeLength;
+			// pps : particle per second, speed : speed at which particles spawn
+		float pps, speed, gravityComplient, lifeLength; 
+		ParticleTexture* texture;
 	};
 }
 #endif //!PARTICLE_SYSTEM_H
