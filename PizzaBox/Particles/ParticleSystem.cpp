@@ -13,6 +13,9 @@ texture(texture_), pps(pps_), speed(speed_), gravityComplient(gravity_), lifeLen
 	projectionMatrixID = 0;
 	viewMatrixID = 0;
 	modelMatrixID = 0; 
+	texOffset1ID = 0;
+	texOffset2ID = 0; 
+	blendID = 0;
 }
 
 
@@ -35,6 +38,9 @@ bool ParticleSystem::Initialize(GameObject* go_) {
 	projectionMatrixID = new Uniform(shader, "projection");
 	viewMatrixID = new Uniform(shader, "viewMatrix");
 	modelMatrixID = new Uniform(shader, "modelMatrix"); 
+	texOffset1ID = new Uniform(shader, "texOffset1");
+	texOffset2ID = new Uniform(shader, "texOffset2");
+	blendID = new Uniform(shader, "texCoordInfo");
 
 	vao.Bind();
 	vbo.Bind(); 
@@ -64,6 +70,18 @@ void ParticleSystem::Destroy() {
 		delete modelMatrixID;
 		modelMatrixID = nullptr;
 	}
+	if (texOffset1ID != nullptr) {
+		delete texOffset1ID;
+		texOffset1ID = nullptr;
+	}
+	if (texOffset2ID != nullptr) {
+		delete texOffset2ID;
+		texOffset2ID = nullptr;
+	}
+	if (blendID != nullptr) {
+		delete blendID;
+		blendID = nullptr;
+	}
 	for (std::map<ParticleTexture*, std::vector<Particle*>>::iterator it = myParticles.begin(); it != myParticles.end(); it++) {
 		for (Particle* p : it->second) {
 			delete p;
@@ -76,9 +94,10 @@ void ParticleSystem::Destroy() {
 }
 
 void ParticleSystem::Render(const Camera* camera_) { 
-	vao.Bind(); 
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 	glDepthMask(false); 
 	glDisable(GL_CULL_FACE);
+	vao.Bind();
 	for (std::map<ParticleTexture*, std::vector<Particle*>>::iterator it = myParticles.begin(); it != myParticles.end(); it++) {
 		shader->Use();
 		shader->BindTexture(GL_TEXTURE0, it->first->GetTexture());
@@ -86,6 +105,11 @@ void ParticleSystem::Render(const Camera* camera_) {
 			shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
 			shader->BindMatrix4(viewMatrixID->id, camera_->GetViewMatrix());
 			
+			shader->BindVector2(texOffset1ID->id, p->GetTexOffset1());
+			shader->BindVector2(texOffset2ID->id, p->GetTexOffset2());
+			Vector2 blendInfo = Vector2(it->first->GetNumOfTexture(), p->GetBlend());
+			shader->BindVector2(blendID->id, blendInfo);
+
 			Matrix4 modelMatrix = p->GetModel();
 			modelMatrix *= camera_->GetGameObject()->GetRotation().ToMatrix4();
 
@@ -95,6 +119,7 @@ void ParticleSystem::Render(const Camera* camera_) {
 	} 
 	vao.Unbind(); 
 	glEnable(GL_CULL_FACE);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glDepthMask(true);
 }
 

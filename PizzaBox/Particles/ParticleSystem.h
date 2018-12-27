@@ -33,7 +33,7 @@ namespace PizzaBox {
 		// General properties  
 		VAO vao;
 		Buffer vbo;
-		Uniform* projectionMatrixID, *viewMatrixID, *modelMatrixID;
+		Uniform* projectionMatrixID, *viewMatrixID, *modelMatrixID, *texOffset1ID, *texOffset2ID, *blendID;
 		std::string shaderName;
 		Shader* shader; 
 		float vertices[18] = {     
