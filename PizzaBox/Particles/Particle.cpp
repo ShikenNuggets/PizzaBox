@@ -29,20 +29,22 @@ bool Particle::Update(float deltaTime) {
 	return elapsedTime < lifeTime;
 }
 
-void Particle::UpdateTexture() {
+void Particle::UpdateTexture() { 
 	float lifeFactor = elapsedTime / lifeTime;
 	int stageCount = texture->GetNumOfTexture() * texture->GetNumOfTexture();
-	float atLasProgression = lifeFactor * stageCount;
-	int index1 = floor(atLasProgression);
+	int atLasProgression = floor(lifeFactor * stageCount);
+	int index1 = atLasProgression;
 	int index2 = index1 < stageCount - 1 ? index1 + 1 : index1;
-	blend = atLasProgression;	// % 1
+	blend = atLasProgression % 1; 
 	SetTexOffset(texOffset1, index1);
 	SetTexOffset(texOffset2, index2);
 }
 
-void Particle::SetTexOffset(Vector2 offset, int index) {
+void Particle::SetTexOffset(Vector2& offset, int index) {
 	int column = index % texture->GetNumOfTexture();
 	int row = index / texture->GetNumOfTexture();
-	offset.x = static_cast<float>(column / texture->GetNumOfTexture());
-	offset.y = static_cast<float>(row / texture->GetNumOfTexture());
+	float newX = static_cast<float>(column) / static_cast<float>(texture->GetNumOfTexture());
+	float newY = static_cast<float>(row) / static_cast<float>(texture->GetNumOfTexture());
+	offset.x = newX;
+	offset.y = newY;
 }

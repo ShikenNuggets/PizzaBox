@@ -31,7 +31,7 @@ namespace PizzaBox {
 		float blend;
 
 		void UpdateTexture();
-		void SetTexOffset(Vector2 offset, int index);
+		void SetTexOffset(Vector2& offset, int index);
 	};
 }
 #endif //!PARTICLE_H
