@@ -41,7 +41,7 @@ void Time::UpdateFrameTicks(){
 }
 
 float Time::RealDeltaTime(){
-	float deltaTime = static_cast<float>(currTicks - prevTicks) / 1000.0f;
+	float deltaTime = PureDeltaTime();
 	
 	//If the actual change in time is more than a tenth of a second, then just use 1/10 as the deltaTime
 	//This is to prevent time-related glitches in the event of hitting a breakpoint, a window event, a lag spike, etc
@@ -52,6 +52,10 @@ float Time::RealDeltaTime(){
 	}
 
 	return deltaTime;
+}
+
+float Time::PureDeltaTime(){
+	return static_cast<float>(currTicks - prevTicks) / 1000.0f;
 }
 
 void Time::Delay(){

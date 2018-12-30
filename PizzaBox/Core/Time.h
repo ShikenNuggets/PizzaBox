@@ -11,6 +11,7 @@ namespace PizzaBox{
 		static float DeltaTime();
 		static void UpdateFrameTicks();
 		static float RealDeltaTime();
+		static float PureDeltaTime();
 		static void Delay();
 		static void SetFrameRate(const unsigned int fps);
 		static void SetTimeScale(const float scale);
