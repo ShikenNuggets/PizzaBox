@@ -13,6 +13,10 @@ namespace PizzaBox{
 
 		void StartProfiling();
 		double EndProfiling();
+
+		double GetAverage();
+		long long GetIterations();
+
 	private:
 		const std::string name;
 		long long startTime;

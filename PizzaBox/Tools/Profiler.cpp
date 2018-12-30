@@ -11,7 +11,7 @@ Profiler::Profiler(const std::string name_) : name(name_), startTime(0), times(s
 }
 
 Profiler::~Profiler(){
-	double totalTime = 0;
+	//double totalTime = 0;
 
 	//Remove the highest and the lowest times before calculating the average
 	//This algorithm is pretty slow so I would only recommend doing it if you REALLY need it
@@ -28,14 +28,14 @@ Profiler::~Profiler(){
 	//	}
 	//}
 
-	for(double t : times){
-		totalTime += t;
-	}
+	//for(double t : times){
+	//	totalTime += t;
+	//}
 
-	double averageTime = totalTime / static_cast<double>(times.size());
+	//double averageTime = totalTime / static_cast<double>(times.size());
 
-	Debug::Log("Average Time for " + name + ": " + std::to_string(averageTime) + " ms", __FILE__, __LINE__);
-	Debug::Log("Number of times " + name + " was ran: " + std::to_string(times.size()), __FILE__, __LINE__);
+	Debug::Log("Average Time for " + name + ": " + std::to_string(GetAverage()) + " ms", __FILE__, __LINE__);
+	Debug::Log("Number of times " + name + " was ran: " + std::to_string(GetIterations()), __FILE__, __LINE__);
 }
 
 void Profiler::StartProfiling(){
@@ -63,4 +63,18 @@ double Profiler::EndProfiling(){
 
 bool Profiler::IsProfiling(){
 	return isProfiling;
+}
+
+double Profiler::GetAverage(){
+	double totalTime = 0.0f;
+
+	for(double t : times){
+		totalTime += t;
+	}
+
+	return totalTime / static_cast<double>(GetIterations());
+}
+
+long long Profiler::GetIterations(){
+	return times.size();
 }
