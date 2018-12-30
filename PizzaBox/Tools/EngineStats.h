@@ -9,6 +9,8 @@ namespace PizzaBox{
 		static bool Initialize();
 		static void Destroy();
 
+		static void Update(float deltaTime_);
+
 		static float GetFloat(std::string key_);
 		static long long GetInt(std::string key_);
 		static std::string GetString(std::string key_);
@@ -29,6 +31,10 @@ namespace PizzaBox{
 		~EngineStats() = delete;
 
 	private:
+		static float updateTimer;
+		static float fpsCurrent;
+		static int frameCount;
+
 		static std::map<std::string, float> floatStats;
 		static std::map<std::string, long long> intStats;
 		static std::map<std::string, std::string> stringStats;

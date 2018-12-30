@@ -1,7 +1,12 @@
 #include "EngineStats.h"
 
+#include "Debug.h"
+
 using namespace PizzaBox;
 
+float EngineStats::updateTimer = 0.0f;
+float EngineStats::fpsCurrent = 0.0f;
+int EngineStats::frameCount = 0;
 std::map<std::string, float> EngineStats::floatStats;
 std::map<std::string, long long> EngineStats::intStats;
 std::map<std::string, std::string> EngineStats::stringStats;
@@ -18,6 +23,30 @@ void EngineStats::Destroy(){
 	floatStats.clear();
 	intStats.clear();
 	stringStats.clear();
+	updateTimer = 0.0f;
+	fpsCurrent = 0.0f;
+	frameCount = 0;
+}
+
+void EngineStats::Update(float deltaTime_){
+	EngineStats::AddToInt("Total Frame Count", 1);
+	EngineStats::SetFloat("Average Frame Time", static_cast<float>(Debug::GetProfiler("Main Game Loop")->GetAverage()));
+
+	if(floatStats.find("FPS") == floatStats.end()){
+		floatStats.insert(std::make_pair("FPS", 1.0f / deltaTime_));
+		return;
+	}
+
+	updateTimer += deltaTime_;
+	if(updateTimer >= 1.0f){
+		SetFloat("FPS", fpsCurrent / frameCount);
+		fpsCurrent = 0.0f;
+		frameCount = 0;
+		updateTimer -= 1.0f;
+	}else{
+		fpsCurrent += 1.0f / deltaTime_;
+		frameCount++;
+	}
 }
 
 float EngineStats::GetFloat(std::string key_){
