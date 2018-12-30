@@ -99,8 +99,10 @@ double Debug::EndProfiling(const std::string profilerName){
 }
 
 Profiler* Debug::GetProfiler(const std::string profiler_){
-	//Make sure this key exists
-	_ASSERT(profilers.find(profiler_) != profilers.end());
+	if(profilers.find(profiler_) == profilers.end()){
+		return nullptr;
+	}
+
 	return profilers[profiler_];
 }
 
