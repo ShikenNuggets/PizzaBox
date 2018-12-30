@@ -180,7 +180,7 @@
     <ClCompile Include="Graphics\FBO\BlurFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MainFBO.cpp" />
     <ClCompile Include="Graphics\FBO\MultisampleFBO.cpp" />
-	<ClCompile Include="Graphics\LowLevel\Buffer.cpp" />
+    <ClCompile Include="Graphics\LowLevel\Buffer.cpp" />
     <ClCompile Include="Graphics\LowLevel\Uniform.cpp" />
     <ClCompile Include="Graphics\LowLevel\VAO.cpp" />
     <ClCompile Include="Graphics\Materials\ReflectiveMaterial.cpp" />
@@ -244,6 +244,7 @@
     <ClCompile Include="Script\ScriptManager.cpp" />
     <ClCompile Include="Graphics\Lighting\SpotLight.cpp" />
     <ClCompile Include="Tools\Debug.cpp" />
+    <ClCompile Include="Tools\EngineStats.cpp" />
     <ClCompile Include="Tools\Profiler.cpp" />
     <ClCompile Include="Tools\Random.cpp" />
   </ItemGroup>
@@ -262,7 +263,7 @@
     <ClInclude Include="Graphics\FBO\BlurFBO.h" />
     <ClInclude Include="Graphics\FBO\MainFBO.h" />
     <ClInclude Include="Graphics\FBO\MultisampleFBO.h" />
-	<ClInclude Include="Graphics\LowLevel\Buffer.h" />
+    <ClInclude Include="Graphics\LowLevel\Buffer.h" />
     <ClInclude Include="Graphics\LowLevel\Uniform.h" />
     <ClInclude Include="Graphics\LowLevel\VAO.h" />
     <ClInclude Include="Graphics\Materials\ReflectiveMaterial.h" />
@@ -336,6 +337,7 @@
     <ClInclude Include="Graphics\Sky\Sky.h" />
     <ClInclude Include="Graphics\Lighting\SpotLight.h" />
     <ClInclude Include="Tools\Debug.h" />
+    <ClInclude Include="Tools\EngineStats.h" />
     <ClInclude Include="Tools\Profiler.h" />
     <ClInclude Include="Tools\Random.h" />
   </ItemGroup>
