@@ -19,6 +19,9 @@ namespace PizzaBox{
 		
 		virtual void Render() override;
 
+		std::string GetText();
+		void SetText(std::string text_);
+
 	private:
 		std::string text;
 		std::string fontName;

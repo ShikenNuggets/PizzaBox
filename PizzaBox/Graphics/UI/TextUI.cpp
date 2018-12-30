@@ -110,3 +110,11 @@ void TextUI::Render(){
 	glBindTexture(GL_TEXTURE_2D, 0);
 
 }
+
+std::string TextUI::GetText(){
+	return text;
+}
+
+void TextUI::SetText(std::string text_){
+	text = text_;
+}

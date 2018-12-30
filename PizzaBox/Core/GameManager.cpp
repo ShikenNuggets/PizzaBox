@@ -2,6 +2,7 @@
 
 #include "Time.h"
 #include "Config.h"
+#include "../Tools/EngineStats.h"
 #include "../Tools/Random.h"
 
 using namespace PizzaBox;
@@ -78,6 +79,11 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	//Initialize the Debug system
 	if(Debug::Initialize() == false){
 		std::cout << "Error: Debug System could not be initialized!" << std::endl;
+		return false;
+	}
+
+	if(EngineStats::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "EngineStats could not be initialized!");
 		return false;
 	}
 
@@ -192,6 +198,7 @@ void GameManager::Destroy(){
 	RenderEngine::Destroy();
 	ResourceManager::Destroy();
 	Config::Destroy();
+	EngineStats::Destroy();
 	Debug::Destroy();
 
 	//The engine is no longer initialized, so we set this to false so that nobody can try to run the engine
@@ -249,10 +256,12 @@ void GameManager::RunGameLoop(){
 		Debug::EndProfiling("Main Game Loop");
 		#endif //_DEBUG
 
+		EngineStats::Update(Time::PureDeltaTime());
+
 		//Wait the appropriate amount of time before starting the next frame
 		//This should be the last thing that happens in the game loop
 		Time::Delay();
-
+		
 		//Other things that need to happen in the main game loop (no particular order)
 		//Test and resolve collision
 		//Update animation
