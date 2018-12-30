@@ -1,6 +1,7 @@
 #include "EngineStats.h"
 
 #include "Debug.h"
+#include "../Math/Math.h"
 
 using namespace PizzaBox;
 
@@ -16,6 +17,10 @@ bool EngineStats::Initialize(){
 	_ASSERT(intStats.size() == 0);
 	_ASSERT(stringStats.size() == 0);
 
+	SetFloat("FPS", 0.0f);
+	SetFloat("Average Frame Time", 0.0f);
+	SetInt("Total Frame Count", 0);
+
 	return true;
 }
 
@@ -30,20 +35,23 @@ void EngineStats::Destroy(){
 
 void EngineStats::Update(float deltaTime_){
 	EngineStats::AddToInt("Total Frame Count", 1);
-	EngineStats::SetFloat("Average Frame Time", static_cast<float>(Debug::GetProfiler("Main Game Loop")->GetAverage()));
 
-	if(floatStats.find("FPS") == floatStats.end()){
-		floatStats.insert(std::make_pair("FPS", 1.0f / deltaTime_));
-		return;
+	if(Debug::GetProfiler("Main Game Loop") != nullptr){
+		EngineStats::SetFloat("Average Frame Time", static_cast<float>(Debug::GetProfiler("Main Game Loop")->GetAverage()));
 	}
 
 	updateTimer += deltaTime_;
 	if(updateTimer >= 1.0f){
-		SetFloat("FPS", fpsCurrent / frameCount);
+		if(Math::NearZero(fpsCurrent) || frameCount <= 0){
+			SetFloat("FPS", 0.0f);
+		}else{
+			SetFloat("FPS", fpsCurrent / frameCount);
+		}
+		
 		fpsCurrent = 0.0f;
 		frameCount = 0;
 		updateTimer -= 1.0f;
-	}else{
+	}else if(!Math::NearZero(deltaTime_)){
 		fpsCurrent += 1.0f / deltaTime_;
 		frameCount++;
 	}
