@@ -1,11 +1,37 @@
 #ifndef ENGINE_STATS_H
 #define ENGINE_STATS_H
 
+#include <map>
+
 namespace PizzaBox{
 	class EngineStats{
 	public:
 		static bool Initialize();
 		static void Destroy();
+
+		static float GetFloat(std::string key_);
+		static long long GetInt(std::string key_);
+		static std::string GetString(std::string key_);
+
+		static void AddToFloat(std::string key_, float add_);
+		static void AddToInt(std::string key_, long long add_);
+
+		static void SetFloat(std::string key_, float value_);
+		static void SetInt(std::string key_, long long value_);
+		static void SetString(std::string key_, std::string value_);
+
+		//Delete unwanted compiler-generated constructors, destructors and assignment operators
+		EngineStats() = delete;
+		EngineStats(const EngineStats&) = delete;
+		EngineStats(EngineStats&&) = delete;
+		EngineStats& operator=(const EngineStats&) = delete;
+		EngineStats& operator=(EngineStats&&) = delete;
+		~EngineStats() = delete;
+
+	private:
+		static std::map<std::string, float> floatStats;
+		static std::map<std::string, long long> intStats;
+		static std::map<std::string, std::string> stringStats;
 	};
 }
 
