@@ -98,6 +98,12 @@ double Debug::EndProfiling(const std::string profilerName){
 	return timeInMilliseconds / 1000.0;
 }
 
+Profiler* Debug::GetProfiler(const std::string profiler_){
+	//Make sure this key exists
+	_ASSERT(profilers.find(profiler_) != profilers.end());
+	return profilers[profiler_];
+}
+
 void Debug::DrawRayCast(const Vector3& point1, const int length, const Color& color){
 	glColor3f(color.r, color.g, color.b);
 	glLineWidth(4);

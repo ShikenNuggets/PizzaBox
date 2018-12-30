@@ -88,6 +88,7 @@ namespace PizzaBox{
 
 		static void StartProfiling(const std::string profilerName_);
 		static double EndProfiling(const std::string profilerName_);
+		static Profiler* GetProfiler(const std::string profiler_);
 
 		static void DrawRayCast(const Vector3& point1, const int length = 20, const Color& color = Color(1.0f, 0.0f, 0.0f));
 
