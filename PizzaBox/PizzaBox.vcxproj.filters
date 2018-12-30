@@ -81,6 +81,7 @@
     <ClCompile Include="Tools\Profiler.cpp" />
     <ClCompile Include="Tools\Random.cpp" />
     <ClCompile Include="Tools\EngineStats.cpp" />
+    <ClCompile Include="Graphics\UI\StatsTextUI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -174,5 +175,6 @@
     <ClInclude Include="Tools\Profiler.h" />
     <ClInclude Include="Tools\Random.h" />
     <ClInclude Include="Tools\EngineStats.h" />
+    <ClInclude Include="Graphics\UI\StatsTextUI.h" />
   </ItemGroup>
 </Project>
