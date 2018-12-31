@@ -15,7 +15,7 @@ StatsTextUI::~StatsTextUI(){
 
 void StatsTextUI::Render(){
 	std::stringstream fpsStream;
-	fpsStream << std::fixed << std::setprecision(2) << EngineStats::GetFloat("FPS");
+	fpsStream << std::fixed << std::setprecision(2) << EngineStats::GetFloat("Average FPS");
 
 	std::stringstream aftStream;
 	aftStream << std::fixed << std::setprecision(2) << EngineStats::GetFloat("Average Frame Time");

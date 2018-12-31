@@ -17,7 +17,9 @@ bool EngineStats::Initialize(){
 	_ASSERT(intStats.size() == 0);
 	_ASSERT(stringStats.size() == 0);
 
-	SetFloat("FPS", 0.0f);
+	SetFloat("Current FPS", 0.0f);
+	SetFloat("Average FPS", 0.0f);
+	SetFloat("Current Frame Time", 0.0f);
 	SetFloat("Average Frame Time", 0.0f);
 	SetInt("Total Frame Count", 0);
 
@@ -34,18 +36,25 @@ void EngineStats::Destroy(){
 }
 
 void EngineStats::Update(float deltaTime_){
-	EngineStats::AddToInt("Total Frame Count", 1);
+	AddToInt("Total Frame Count", 1);
 
 	if(Debug::GetProfiler("Main Game Loop") != nullptr){
-		EngineStats::SetFloat("Average Frame Time", static_cast<float>(Debug::GetProfiler("Main Game Loop")->GetAverage()));
+		SetFloat("Current Frame Time", static_cast<float>(Debug::GetProfiler("Main Game Loop")->GetNewestValue()));
+		SetFloat("Average Frame Time", static_cast<float>(Debug::GetProfiler("Main Game Loop")->GetAverage()));
+	}
+
+	if(!Math::NearZero(deltaTime_)){
+		SetFloat("Current FPS", 1.0f / deltaTime_);
+	}else{
+		SetFloat("Current FPS", 0.0f);
 	}
 
 	updateTimer += deltaTime_;
 	if(updateTimer >= 1.0f){
 		if(Math::NearZero(fpsCurrent) || frameCount <= 0){
-			SetFloat("FPS", 0.0f);
+			SetFloat("Average FPS", 0.0f);
 		}else{
-			SetFloat("FPS", fpsCurrent / frameCount);
+			SetFloat("Average FPS", fpsCurrent / frameCount);
 		}
 		
 		fpsCurrent = 0.0f;
