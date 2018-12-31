@@ -11,16 +11,16 @@ namespace PizzaBox{
 
 		static void Update(float deltaTime_);
 
-		static float GetFloat(std::string key_);
-		static long long GetInt(std::string key_);
-		static std::string GetString(std::string key_);
+		static float GetFloat(const std::string& key_);
+		static long long GetInt(const std::string& key_);
+		static std::string GetString(const std::string& key_);
 
-		static void AddToFloat(std::string key_, float add_);
-		static void AddToInt(std::string key_, long long add_);
+		static void AddToFloat(const std::string& key_, float add_);
+		static void AddToInt(const std::string& key_, long long add_);
 
-		static void SetFloat(std::string key_, float value_);
-		static void SetInt(std::string key_, long long value_);
-		static void SetString(std::string key_, std::string value_);
+		static void SetFloat(const std::string& key_, float value_);
+		static void SetInt(const std::string& key_, long long value_);
+		static void SetString(const std::string& key_, const std::string& value_);
 
 		//Delete unwanted compiler-generated constructors, destructors and assignment operators
 		EngineStats() = delete;

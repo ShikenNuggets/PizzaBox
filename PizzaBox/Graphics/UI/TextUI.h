@@ -2,11 +2,11 @@
 #define TEXT_UI_H
 
 #include "UIElement.h"
-#include "../Text/Font.h"
-#include "../Shader.h"
 #include "../Color.h"
 #include "../LowLevel/VAO.h"
 #include "../LowLevel/Buffer.h"
+#include "../Shader.h"
+#include "../Text/Font.h"
 
 namespace PizzaBox{
 	class TextUI : public UIElement{

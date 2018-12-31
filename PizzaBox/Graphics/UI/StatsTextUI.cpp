@@ -7,7 +7,7 @@
 
 using namespace PizzaBox;
 
-StatsTextUI::StatsTextUI(std::string name_, const Rect& rect_, std::string fontName_, Color color_) : TextUI(name_, rect_, "FPS: 0", fontName_, color_, nullptr){
+StatsTextUI::StatsTextUI(std::string name_, const Rect& rect_, std::string fontName_, Color color_) : TextUI(name_, rect_, "FPS: 0.00", fontName_, color_, nullptr){
 }
 
 StatsTextUI::~StatsTextUI(){

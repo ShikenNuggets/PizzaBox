@@ -1,6 +1,6 @@
 #include "Time.h"
 
-#include "SDL.h"
+#include <SDL.h>
 
 #include "Config.h"
 

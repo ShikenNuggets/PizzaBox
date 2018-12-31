@@ -1,9 +1,12 @@
 #include "Debug.h"
 
+#include <iostream>
 #include <fstream>
-#include <signal.h>
+#include <csignal>
 
+#include <Windows.h>
 #include <SDL.h>
+#include <glew.h>
 
 #include "../Core/FileSystem.h"
 
@@ -50,7 +53,64 @@ void Debug::Destroy(){
 	profilers.clear();
 }
 
-void Debug::DisplayFatalErrorMessage(const std::string title, const std::string message){
+void Debug::Log(const std::string& log, const std::string& file, int line){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_GREEN);
+	std::string fileName = GetFileName(file);
+	std::cout << log << "\n\t\t\t || File:  " << fileName << ", Line: " << line << std::endl;
+	WriteLogFile(log, fileName, line);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::Log(const std::string& log){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN);
+	std::cout << log << std::endl;
+	WriteLogFile(log);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::LogWarning(const std::string& warning, const std::string& file, int line){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
+	std::string fileName = GetFileName(file);
+	std::cout << "Warning: " << warning << "\n\t\t\t || File:  " << fileName << ", Line: " << line << std::endl;
+	WriteLogFile("Warning: " + warning, fileName, line);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::LogWarning(const std::string& warning){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
+	std::cout << "Warning: " << warning << std::endl;
+	WriteLogFile("Warning: " + warning);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::LogError(const std::string& error, const std::string& file, int line){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_RED);
+	std::string fileName = GetFileName(file);
+	std::cout << "Error: " << error << "\n\t\t\t || File:  " << fileName << ", Line: " << line << std::endl;
+	WriteLogFile("Error: " + error, fileName, line);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::LogError(const std::string& error){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_RED);
+	std::cout << "Error: " << error << std::endl;
+	WriteLogFile("Error: " + error);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::DisplayFatalErrorMessage(const std::string& title, const std::string& message){
 	std::string spacedMessage = message + "         \n         "; //Extra spacing at the end to prevent text from getting cut off
 	int success = SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title.c_str(), spacedMessage.c_str(), NULL);
 	if(success != 0){
@@ -61,7 +121,7 @@ void Debug::DisplayFatalErrorMessage(const std::string title, const std::string 
 	WriteLogFile(title + ": " + message, fileName, __LINE__);
 }
 
-void Debug::WriteLogFile(const std::string& message, const std::string file, const int line){
+void Debug::WriteLogFile(const std::string& message, const std::string& file, int line){
 #ifdef _DEBUG
 	std::string newMessage = message;
 	newMessage.append("\t\t\t || File:  " + file);
@@ -77,7 +137,7 @@ void Debug::WriteLogFile(const std::string& message){
 #endif
 }
 
-void Debug::StartProfiling(const std::string profilerName){
+void Debug::StartProfiling(const std::string& profilerName){
 	if(profilers.find(profilerName) == profilers.end()){
 		//Key was not found, must create it first
 		profilers.insert(std::pair<std::string, Profiler*>(profilerName, new Profiler(profilerName)));
@@ -88,7 +148,7 @@ void Debug::StartProfiling(const std::string profilerName){
 	}
 }
 
-double Debug::EndProfiling(const std::string profilerName){
+double Debug::EndProfiling(const std::string& profilerName){
 	//Make sure this key exists
 	_ASSERT(profilers.find(profilerName) != profilers.end());
 	//Make sure the profiler is currently running
@@ -98,7 +158,7 @@ double Debug::EndProfiling(const std::string profilerName){
 	return timeInMilliseconds / 1000.0;
 }
 
-Profiler* Debug::GetProfiler(const std::string profiler_){
+Profiler* Debug::GetProfiler(const std::string& profiler_){
 	if(profilers.find(profiler_) == profilers.end()){
 		return nullptr;
 	}
@@ -116,7 +176,7 @@ void Debug::DrawRayCast(const Vector3& point1, const int length, const Color& co
 	glFlush();
 }
 
-std::string Debug::GetFileName(const std::string& s) {
+std::string Debug::GetFileName(const std::string& s){
 	char sep = '/';
 
 #ifdef _WIN32
@@ -130,7 +190,7 @@ std::string Debug::GetFileName(const std::string& s) {
 	return("");
 }
 
-void APIENTRY Debug::GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam){
+void __stdcall Debug::GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam){
 	//Suppress useless warnings by ID here
 	switch(id){
 		case 131169: //The driver allocated multisample storage for renderbuffer - Treated as low severity warning, should be info

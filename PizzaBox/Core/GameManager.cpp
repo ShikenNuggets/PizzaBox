@@ -1,7 +1,7 @@
 #include "GameManager.h"
 
-#include "Time.h"
 #include "Config.h"
+#include "Time.h"
 #include "../Tools/EngineStats.h"
 #include "../Tools/Random.h"
 
@@ -9,6 +9,7 @@ using namespace PizzaBox;
 
 //Static instance
 GameManager* GameManager::instance = nullptr;
+
 //Initialize all member variables to default values here
 //We don't necessarily need to do this for every variable, but it's generally a good idea to do it like this anyway
 GameManager::GameManager() : gameInterface(nullptr), isRunning(false){
@@ -29,7 +30,7 @@ void GameManager::Run(GameInterface* gameInterface_){
 		//If initialization is successful, run the game loop
 		if(instance->Initialize(gameInterface_) == true){
 			instance->RunGameLoop();
-		} else{
+		}else{
 			std::cout << std::endl << "Error: GameManager could not be initialized!" << std::endl;
 		}
 	}catch(std::exception& e){
@@ -255,9 +256,5 @@ void GameManager::RunGameLoop(){
 		//Wait the appropriate amount of time before starting the next frame
 		//This should be the last thing that happens in the game loop
 		Time::Delay();
-		
-		//Other things that need to happen in the main game loop (no particular order)
-		//Test and resolve collision
-		//Update animation
 	}
 }
