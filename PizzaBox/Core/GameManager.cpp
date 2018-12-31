@@ -214,10 +214,8 @@ void GameManager::RunGameLoop(){
 
 	//Main Game Loop
 	while(isRunning){
-		//Begin profiling the main game loop (only in Debug mode)
-		#ifdef _DEBUG
+		//Begin profiling the main game loop
 		Debug::StartProfiling("Main Game Loop");
-		#endif //_DEBUG
 
 		//Update the timer for this frame
 		//This should be the first thing that happens
@@ -248,13 +246,9 @@ void GameManager::RunGameLoop(){
 		//Render all renderable objects in the current scene and draw the rendered frame to the window
 		//This should be the last thing that happens before delaying the timer
 		RenderEngine::Render();
-
 		
 		//Stop measuring the length of the game loop before the Timer delay
-		//Again, only in Debug mode
-		#ifdef _DEBUG
 		Debug::EndProfiling("Main Game Loop");
-		#endif //_DEBUG
 
 		EngineStats::Update(Time::PureDeltaTime());
 
