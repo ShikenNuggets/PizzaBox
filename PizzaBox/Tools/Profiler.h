@@ -15,6 +15,7 @@ namespace PizzaBox{
 		double EndProfiling();
 
 		double GetAverage();
+		double GetNewestValue();
 		long long GetIterations();
 
 	private:

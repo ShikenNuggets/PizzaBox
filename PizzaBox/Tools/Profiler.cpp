@@ -75,6 +75,11 @@ double Profiler::GetAverage(){
 	return totalTime / static_cast<double>(GetIterations());
 }
 
+double Profiler::GetNewestValue(){
+	_ASSERT(times.size() > 0);
+	return times.back();
+}
+
 long long Profiler::GetIterations(){
 	return times.size();
 }
