@@ -1,8 +1,8 @@
 #include "TextUI.h"
 
-#include "../../Resource/ResourceManager.h"
 #include "../RenderEngine.h"
 #include "../../Math/Matrix.h"
+#include "../../Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
@@ -105,8 +105,16 @@ void TextUI::Render(){
 		
 		//textShader->BindTexture(GL_TEXTURE0, 0);
 	}
+
 	vao.Unbind();
 
 	glBindTexture(GL_TEXTURE_2D, 0);
+}
 
+std::string TextUI::GetText(){
+	return text;
+}
+
+void TextUI::SetText(std::string text_){
+	text = text_;
 }
