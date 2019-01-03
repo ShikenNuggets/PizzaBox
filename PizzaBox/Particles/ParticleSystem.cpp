@@ -163,6 +163,8 @@ void ParticleSystem::EmitParticle(){
 }
 
 void ParticleSystem::Update(){
+	GenerateParticle();
+
 	for(auto it = myParticles.begin(); it != myParticles.end();){
 		for(auto& p : it->second){
 			bool stillAlive = p->Update(Time::DeltaTime());
@@ -180,8 +182,6 @@ void ParticleSystem::Update(){
 			it++;
 		}
 	}
-	
-	GenerateParticle();
 }
 
 void ParticleSystem::AddParticle(Particle* particle_){

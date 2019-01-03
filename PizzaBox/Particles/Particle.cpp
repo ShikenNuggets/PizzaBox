@@ -5,7 +5,12 @@
 
 using namespace PizzaBox;
 
-Particle::Particle(ParticleTexture* texture_, const Vector3& position_, const Vector3& velocity_, float gravityEffect_, float lifeTime_, float rotation_, float scale_) : elapsedTime(0.0f), texture(texture_), position(position_), velocity(velocity_), gravityEffect(gravityEffect_), lifeTime(lifeTime_), rotation(rotation_), scale(scale_), modelMatrix(Matrix4::Identity()), blend(0.0f){
+Particle::Particle(ParticleTexture* texture_, const Vector3& position_, const Vector3& velocity_, float gravityEffect_, float lifeTime_, float rotation_, float scale_) : elapsedTime(0.0f), texture(texture_), position(position_), velocity(velocity_), gravityEffect(gravityEffect_), lifeTime(lifeTime_), rotation(rotation_), scale(scale_), blend(0.0f){
+	Matrix4 positionMatrix = Matrix4::Translate(position);
+	Matrix4 rotationMatrix = Matrix4::Rotate(rotation, Vector3(0.0f, 0.0f, 1.0f));
+	Matrix4 scaleMatrix = Matrix4::Scale(Vector3(scale, scale, scale));
+
+	modelMatrix = (positionMatrix * (rotationMatrix * scaleMatrix));
 }
  
 Particle::~Particle(){
