@@ -1,13 +1,14 @@
 #ifndef PARTICLE_H
 #define PARTICLE_H
 
-#include "../Math/Vector.h"
-#include "../Math/Quaternion.h"
 #include "ParticleTexture.h"
-namespace PizzaBox {
-	class Particle {
+#include "../Math/Quaternion.h"
+#include "../Math/Vector.h"
+
+namespace PizzaBox{
+	class Particle{
 	public:
-		Particle(ParticleTexture* texture_, Vector3 position_, Vector3 velocity_, float gravityEffect_, float lifeTime_, float rotation_, float scale_);
+		Particle(ParticleTexture* texture_, const Vector3& position_, const Vector3& velocity_, float gravityEffect_, float lifeTime_, float rotation_, float scale_);
 		~Particle();
 		 
 		bool Update(float deltaTime);
@@ -20,10 +21,11 @@ namespace PizzaBox {
 		inline Vector2 GetTexOffset1() const { return texOffset1; }
 		inline Vector2 GetTexOffset2() const { return texOffset2; }
 		inline float GetBlend() const { return blend; }
+
 	private:
 		float lifeTime, gravityEffect, rotation, scale;
 		Vector3 position, velocity; 
-		double elapsedTime;
+		float elapsedTime;
 		Matrix4 modelMatrix;
 		ParticleTexture* texture;
 
@@ -34,4 +36,5 @@ namespace PizzaBox {
 		void SetTexOffset(Vector2& offset, int index);
 	};
 }
+
 #endif //!PARTICLE_H

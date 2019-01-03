@@ -1,22 +1,26 @@
 #ifndef PARTICLE_TEXTURE_H
 #define PARTICLE_TEXTURE_H
 
-#include <glew.h>
 #include <string>
+
+#include <glew.h>
+
 #include "../Graphics/Texture.h"
 
-namespace PizzaBox {
-	class ParticleTexture {
+namespace PizzaBox{
+	class ParticleTexture{
 	public:
-		ParticleTexture(const std::string filePath_, int numOfTexture_);
+		ParticleTexture(const std::string& filePath_, int numOfTexture_);
 		~ParticleTexture();
 
-		inline GLuint GetTexture() const { return textureID; }
+		inline GLuint GetTexture() const { return texture->TextureID(); }
 		inline int GetNumOfTexture() const { return numOfTexture; }
+
 	private:
-		Texture* tex;
-		GLuint textureID;
+		std::string textureName;
+		Texture* texture;
 		int numOfTexture;
 	};
 }
+
 #endif //!PARTICLE_TEXTURE_H
