@@ -69,6 +69,7 @@ namespace PizzaBox{
 
 		static void ClearScreen();
 		static void SetClearColor(Color color);
+		static void SetViewport(ViewportRect v_);
 		 
 		static MultisampleFBO* MSfbo;	//Multisampling FBO
 		static MainFBO* fbo;	//Post-Processing FBO

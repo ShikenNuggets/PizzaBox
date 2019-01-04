@@ -215,8 +215,7 @@ void RenderEngine::Render(){
 	spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
 	
 	for(Camera* cam : cameras){
-		ViewportRect v = cam->GetViewportRect();
-		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height)); 
+		SetViewport(cam->GetViewportRect());
 		//Render the sky background if there is one
 		if(sky != nullptr){
 			sky->Render(cam);
@@ -234,9 +233,8 @@ void RenderEngine::Render(){
 
 	fbo->Bind();
 	for(Camera* cam : cameras){
-		ViewportRect v = cam->GetViewportRect();
-		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height));
-
+		SetViewport(cam->GetViewportRect());
+		
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera
 		//glClear(GL_DEPTH_BUFFER_BIT);
@@ -247,10 +245,7 @@ void RenderEngine::Render(){
 	}
 
 	//Reset the viewport to fullscreen before rendering UI
-	glViewport(	static_cast<GLint>(ViewportRect::fullScreen.x), 
-				static_cast<GLint>(ViewportRect::fullScreen.y), 
-				static_cast<GLint>(ViewportRect::fullScreen.width),
-				static_cast<GLint>(ViewportRect::fullScreen.height));
+	SetViewport(ViewportRect::fullScreen);
 	UIManager::Render();
 	UIManager::Update();
 
@@ -351,4 +346,11 @@ void RenderEngine::ClearScreen(){
 
 void RenderEngine::SetClearColor(Color color){
 	glClearColor(color.r, color.g, color.b, color.a);
+}
+
+void RenderEngine::SetViewport(ViewportRect v_){
+	glViewport(static_cast<GLint>(screenSize.x * v_.x),
+				static_cast<GLint>(screenSize.y * v_.y),
+				static_cast<GLsizei>(screenSize.x * v_.width),
+				static_cast<GLsizei>(screenSize.y * v_.height));
 }
