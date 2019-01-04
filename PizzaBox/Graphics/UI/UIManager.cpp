@@ -135,6 +135,30 @@ void UIManager::ToggleSet(std::string name_){
 	Debug::LogWarning("Attempted to toggle nonexistant UI Set " + name_ + "!");
 }
 
+bool UIManager::IsSetActive(std::string setName_){
+	for(const auto& set : activeSets){
+		if(set->name == setName_){
+			return true;
+		}
+	}
+
+	return false;
+}
+
+UIElement* UIManager::GetElementFromSet(std::string setName_, std::string elementName_){
+	for(const auto& set : activeSets){
+		if(set->name == setName_){
+			for(const auto& element : set->elements){
+				if(element->name == elementName_){
+					return element;
+				}
+			}
+		}
+	}
+
+	return nullptr;
+}
+
 void UIManager::MoveSetForward(std::string setName_){
 	_ASSERT(false); //This function has not been implemented yet - TODO
 
