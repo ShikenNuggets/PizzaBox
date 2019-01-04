@@ -35,6 +35,8 @@ void UISet::Destroy(){
 
 void UISet::Render(){
 	for(UIElement* e : elements){
-		e->Render();
+		if(e->GetEnable()){
+			e->Render();
+		}
 	}
 }
