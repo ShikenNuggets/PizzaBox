@@ -2,15 +2,16 @@
 
 #include <algorithm>
 
-#include "../Core/SceneManager.h"
-#include "../Graphics/MeshRender.h"
-#include "../Graphics/Text/TextRender.h"
-#include "../Graphics/Camera.h"
-#include "../Core/GameManager.h"
-#include "Sky/SkyBox.h"
-#include "../Core/Config.h"
+#include "Camera.h"
 #include "Effects/PostProcessing.h"
+#include "MeshRender.h"
+#include "Sky/SkyBox.h"
+#include "Text/TextRender.h"
 #include "UI/UIManager.h"
+
+#include "../Core/Config.h"
+#include "../Core/GameManager.h"
+#include "../Core/SceneManager.h"
 
 using namespace PizzaBox;
 
@@ -37,21 +38,22 @@ bool RenderEngine::Initialize(){
 		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
-	//print out the graphic card being used!
-	std::string GraphicCard = reinterpret_cast< char const * >(glGetString(GL_RENDERER));
-	Debug::Log("Active Graphic Card: " + GraphicCard);
 
-#ifdef _DEBUG
-	if (glDebugMessageCallback) {
+	//Print out the graphics card being used
+	std::string graphicsCard = reinterpret_cast<const char*>(glGetString(GL_RENDERER));
+	Debug::Log("Active Graphic Card: " + graphicsCard);
+
+	#ifdef _DEBUG
+	if(glDebugMessageCallback){
 		//Setup our debug callback if debug messages are available
 		glEnable(GL_DEBUG_OUTPUT);
 		glDebugMessageCallback((GLDEBUGPROC)Debug::GLDebugCallback, nullptr);
 		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, true);
 		Debug::Log("Registered OpenGL Debug Callback function", __FILE__, __LINE__);
-	} else {
+	}else{
 		Debug::LogWarning("Could not setup OpenGL Debug Callback");
 	}
-#endif //_DEBUG
+	#endif //_DEBUG
 
 	//Set OpenGL stuff
 	glFrontFace(GL_CCW);
@@ -82,9 +84,9 @@ bool RenderEngine::Initialize(){
 	SetClearColor(Color::Black);
 
 	//Set the clear color to dark gray if we're in the Debug configuration
-#ifdef _DEBUG
+	#ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
-#endif //_DEBUG
+	#endif //_DEBUG
 
 	if(UIManager::Initialize() == false){
 		Debug::LogError("UI Manager could not be initialized!");
@@ -109,7 +111,7 @@ void RenderEngine::Destroy(){
 	glDisable(GL_CULL_FACE);
 	glDisable(GL_MULTISAMPLE);
 
-	if (MSfbo != nullptr) {
+	if(MSfbo != nullptr){
 		MSfbo->Destroy();
 		delete MSfbo;
 		MSfbo = nullptr;
@@ -199,7 +201,7 @@ void RenderEngine::Render(){
 	Sky* sky = SceneManager::CurrentScene()->GetSky();
 
 	//Remove any disabled components since we don't need to do anything with them
-auto cameras = cams;
+	auto cameras = cams;
 	cameras.erase(std::remove_if(cameras.begin(), cameras.end(), [](const Camera* c){ return !c->GetEnable(); }), cameras.end());
 	auto mrList = mrs;
 	mrList.erase(std::remove_if(mrList.begin(), mrList.end(), [](const MeshRender* mr){ return !mr->GetEnable(); }), mrList.end());
@@ -223,22 +225,32 @@ auto cameras = cams;
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){
 			mr->Render(cam, dirList, pointList, spotList);
-		}   
-	}  
+		}
+	}
+
 	MSfbo->ResolveToFBO(fbo);
 	
 	glClear(GL_COLOR_BUFFER_BIT);
 
 	fbo->Bind();
-	for (Camera* cam : cameras) {
+	for(Camera* cam : cameras){
+		ViewportRect v = cam->GetViewportRect();
+		glViewport(static_cast<GLint>(screenSize.x * v.x), static_cast<GLint>(screenSize.y * v.y), static_cast<GLsizei>(screenSize.x * v.width), static_cast<GLsizei>(screenSize.y * v.height));
+
 		//Clear the depth buffer before drawing text
 		//This guarantees that text will always be visible no matter how close anything else is to the camera
 		//glClear(GL_DEPTH_BUFFER_BIT);
 		//Loop through all TextRender components in the scene and render them if they're enabled
-		for (TextRender* tr : trList) {
+		for(TextRender* tr : trList){
 			tr->Render(cam);
 		}
 	}
+
+	//Reset the viewport to fullscreen before rendering UI
+	glViewport(	static_cast<GLint>(ViewportRect::fullScreen.x), 
+				static_cast<GLint>(ViewportRect::fullScreen.y), 
+				static_cast<GLint>(ViewportRect::fullScreen.width),
+				static_cast<GLint>(ViewportRect::fullScreen.height));
 	UIManager::Render();
 	UIManager::Update();
 
@@ -267,6 +279,7 @@ void RenderEngine::OnResize(const int w_, const int h_){
 		delete MSfbo;
 		MSfbo = nullptr;
 	}
+
 	MSfbo = new MultisampleFBO(screenSize);
 	if(MSfbo->Initialize() == false){
 		Debug::LogError("Multi sampling FBO could not be initialized!", __FILE__, __LINE__);
@@ -277,6 +290,7 @@ void RenderEngine::OnResize(const int w_, const int h_){
 		delete fbo;
 		fbo = nullptr;
 	} 
+
 	fbo = new MainFBO(screenSize);
 	if(fbo->Initialize() == false){
 		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
@@ -301,7 +315,6 @@ bool RenderEngine::GetWindowFullscreen(){
 
 void RenderEngine::SetWindowFullscreen(bool fullscreen_){
 	window->SetFullscreen(fullscreen_);
-
 	Config::SetBool("Fullscreen", fullscreen_);
 }
 
