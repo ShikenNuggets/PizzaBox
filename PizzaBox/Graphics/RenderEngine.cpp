@@ -17,9 +17,8 @@ using namespace PizzaBox;
 
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
-ScreenCoordinate RenderEngine::screenSize = ScreenCoordinate(800, 600); 
-MultisampleFBO* RenderEngine::MSfbo = nullptr;
-MainFBO* RenderEngine::fbo = nullptr; 
+MultisampleFBO* RenderEngine::multisampleFBO = nullptr;
+MainFBO* RenderEngine::postProcessFBO = nullptr; 
 Color RenderEngine::baseAmbient = Color(0.1f,0.1f,0.1f);
 
 std::vector<Camera*> RenderEngine::cams;
@@ -30,7 +29,7 @@ std::vector<PointLight*> RenderEngine::points;
 std::vector<SpotLight*> RenderEngine::spots;
 
 bool RenderEngine::Initialize(){
-	screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
+	ScreenCoordinate screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
 
 	//Create and initialize a Window
 	window = new Window(GameManager::Name(), screenSize, Config::GetBool("Fullscreen"), Config::GetBool("Borderless"));
@@ -66,14 +65,14 @@ bool RenderEngine::Initialize(){
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-	MSfbo = new MultisampleFBO(screenSize);
-	if(MSfbo->Initialize() == false){
+	multisampleFBO = new MultisampleFBO(screenSize);
+	if(multisampleFBO->Initialize() == false){
 		Debug::LogError("Multisample FBO could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
 
-	fbo = new MainFBO(screenSize);
-	if(fbo->Initialize() == false){
+	postProcessFBO = new MainFBO(screenSize);
+	if(postProcessFBO->Initialize() == false){
 		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
@@ -111,16 +110,16 @@ void RenderEngine::Destroy(){
 	glDisable(GL_CULL_FACE);
 	glDisable(GL_MULTISAMPLE);
 
-	if(MSfbo != nullptr){
-		MSfbo->Destroy();
-		delete MSfbo;
-		MSfbo = nullptr;
+	if(multisampleFBO != nullptr){
+		multisampleFBO->Destroy();
+		delete multisampleFBO;
+		multisampleFBO = nullptr;
 	} 
 
-	if(fbo != nullptr){
-		fbo->Destroy();
-		delete fbo;
-		fbo = nullptr;
+	if(postProcessFBO != nullptr){
+		postProcessFBO->Destroy();
+		delete postProcessFBO;
+		postProcessFBO = nullptr;
 	}
 
 	PostProcessing::Destroy();
@@ -194,7 +193,7 @@ void RenderEngine::UnregisterSpotLight(SpotLight* spot_){
 
 void RenderEngine::Render(){  
 	ClearScreen();
-	MSfbo->Bind();
+	multisampleFBO->Bind();
 	ClearScreen();
 
 	//Get Sky component
@@ -227,11 +226,11 @@ void RenderEngine::Render(){
 		}
 	}
 
-	MSfbo->ResolveToFBO(fbo);
+	multisampleFBO->ResolveToFBO(postProcessFBO);
 	
 	glClear(GL_COLOR_BUFFER_BIT);
 
-	fbo->Bind();
+	postProcessFBO->Bind();
 	for(Camera* cam : cameras){
 		SetViewport(cam->GetViewportRect());
 		
@@ -249,8 +248,8 @@ void RenderEngine::Render(){
 	UIManager::Render();
 	UIManager::Update();
 
-	fbo->Unbind();
-	PostProcessing::DoPostProcessing(fbo->GetColorTexture());
+	postProcessFBO->Unbind();
+	PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
 
 	//print out the id of the frame buffer being used
 	/*GLint result;
@@ -262,32 +261,31 @@ void RenderEngine::Render(){
 }
 
 ScreenCoordinate RenderEngine::ScreenSize(){
-	return screenSize;
+	return window->GetSize();
 }
 
 void RenderEngine::OnResize(const int w_, const int h_){
-	screenSize = ScreenCoordinate(w_, h_);
 	window->SetSize(w_, h_);
 
-	if(MSfbo != nullptr){
-		MSfbo->Destroy();
-		delete MSfbo;
-		MSfbo = nullptr;
+	if(multisampleFBO != nullptr){
+		multisampleFBO->Destroy();
+		delete multisampleFBO;
+		multisampleFBO = nullptr;
 	}
 
-	MSfbo = new MultisampleFBO(screenSize);
-	if(MSfbo->Initialize() == false){
+	multisampleFBO = new MultisampleFBO(window->GetSize());
+	if(multisampleFBO->Initialize() == false){
 		Debug::LogError("Multi sampling FBO could not be initialized!", __FILE__, __LINE__);
 	}
 
-	if(fbo != nullptr){
-		fbo->Destroy();
-		delete fbo;
-		fbo = nullptr;
+	if(postProcessFBO != nullptr){
+		postProcessFBO->Destroy();
+		delete postProcessFBO;
+		postProcessFBO = nullptr;
 	} 
 
-	fbo = new MainFBO(screenSize);
-	if(fbo->Initialize() == false){
+	postProcessFBO = new MainFBO(window->GetSize());
+	if(postProcessFBO->Initialize() == false){
 		Debug::LogError("FBO could not be initialized!", __FILE__, __LINE__);
 	}
 
@@ -297,8 +295,8 @@ void RenderEngine::OnResize(const int w_, const int h_){
 
 	PostProcessing::OnResize();
 
-	Config::SetInt("WindowX", screenSize.x);
-	Config::SetInt("WindowY", screenSize.y);
+	Config::SetInt("WindowX", window->GetWidth());
+	Config::SetInt("WindowY", window->GetHeight());
 
 	ClearScreen();
 	window->UpdateWindow();
@@ -320,6 +318,10 @@ void RenderEngine::SetWindowResolution(ScreenCoordinate sc_){
 
 void RenderEngine::SetWindowResolution(unsigned int w_, unsigned int h_){
 	SetWindowResolution(ScreenCoordinate(w_, h_));
+}
+
+bool RenderEngine::GetWindowBorderless(){
+	return window->IsBorderless();
 }
 
 void RenderEngine::SetWindowBorderless(bool borderless_){
@@ -349,8 +351,8 @@ void RenderEngine::SetClearColor(Color color){
 }
 
 void RenderEngine::SetViewport(ViewportRect v_){
-	glViewport(static_cast<GLint>(screenSize.x * v_.x),
-				static_cast<GLint>(screenSize.y * v_.y),
-				static_cast<GLsizei>(screenSize.x * v_.width),
-				static_cast<GLsizei>(screenSize.y * v_.height));
+	glViewport(static_cast<GLint>(window->GetWidth() * v_.x),
+				static_cast<GLint>(window->GetHeight() * v_.y),
+				static_cast<GLsizei>(window->GetWidth() * v_.width),
+				static_cast<GLsizei>(window->GetHeight() * v_.height));
 }
