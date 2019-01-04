@@ -2,8 +2,9 @@
 #define RESOURCE_MANAGER_H
 
 #include <map>
-#include"../Tools/Debug.h"
+
 #include "Resource.h"
+#include"../Tools/Debug.h"
 
 namespace PizzaBox{
 	struct ResourceProfile{
@@ -45,6 +46,10 @@ namespace PizzaBox{
 					Debug::Log("Resource couldn't be loaded!", __FILE__, __LINE__);
 					return nullptr;
 				}
+
+				if(resources[resourceName_]->isPermanent){
+					resources[resourceName_]->loadCount++; //Add an extra load to the load count to ensure the permanent resource never gets reloaded
+				}
 			}
 
 			resources[resourceName_]->loadCount++;
@@ -53,9 +58,6 @@ namespace PizzaBox{
 		
 		static void UnloadResource(const std::string resourceName_);
 
-	private:
-		static std::map<const std::string, ResourceProfile*> resources;
-
 		//Delete unwanted compiler generated constructors, assignment operators and destructors
 		ResourceManager() = delete;
 		ResourceManager(const ResourceManager&) = delete;
@@ -63,8 +65,10 @@ namespace PizzaBox{
 		ResourceManager& operator=(const ResourceManager&) = delete;
 		ResourceManager& operator=(ResourceManager&&) = delete;
 		~ResourceManager() = delete;
-	};
 
+	private:
+		static std::map<const std::string, ResourceProfile*> resources;
+	};
 }
 
 #endif //!RESOURCE_MANAGER_H
