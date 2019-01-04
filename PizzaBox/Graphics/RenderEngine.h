@@ -22,6 +22,16 @@ namespace PizzaBox{
 
 		static void Render();
 
+		static ScreenCoordinate ScreenSize();
+		static void OnResize(int w_, int h_);
+		static bool GetWindowFullscreen();
+		static void SetWindowFullscreen(bool fullscreen_);
+		static void SetWindowResolution(const ScreenCoordinate& sc_);
+		static void SetWindowResolution(unsigned int w_, unsigned int h_);
+		static bool GetWindowBorderless();
+		static void SetWindowBorderless(bool borderless_);
+		static void ShowCursor(bool show_);
+
 		static void RegisterCamera(Camera* cam_);
 		static void RegisterMeshRender(MeshRender* mr_);
 		static void RegisterTextRender(TextRender* tr_);
@@ -35,18 +45,6 @@ namespace PizzaBox{
 		static void UnregisterDirectionalLight(DirectionalLight* dir_);
 		static void UnregisterPointLight(PointLight* point_);
 		static void UnregisterSpotLight(SpotLight* spot_);
-
-		static ScreenCoordinate ScreenSize();
-
-		static void OnResize(const int, const int);
-		static bool GetWindowFullscreen();
-		static void SetWindowFullscreen(bool fullscreen_);
-		static void SetWindowResolution(ScreenCoordinate sc_);
-		static void SetWindowResolution(unsigned int w_, unsigned int h_);
-		static bool GetWindowBorderless();
-		static void SetWindowBorderless(bool borderless_);
-
-		static void ShowCursor(bool show_);
 
 		static Color baseAmbient;
 
@@ -71,8 +69,8 @@ namespace PizzaBox{
 		static MainFBO* postProcessFBO;
 
 		static void ClearScreen();
-		static void SetClearColor(Color color);
-		static void SetViewport(ViewportRect v_);
+		static void SetClearColor(const Color& color_);
+		static void SetViewport(const ViewportRect& v_);
 	};
 }
 

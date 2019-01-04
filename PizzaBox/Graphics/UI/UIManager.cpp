@@ -2,8 +2,8 @@
 
 #include <algorithm>
 
-#include "../../Tools/Debug.h"
 #include "../../Core/GameManager.h"
+#include "../../Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -50,13 +50,14 @@ void UIManager::AddSet(UISet* set_){
 	sets.push_back(set_);
 }
 
-void UIManager::Update() { 
-	ScreenCoordinate temp = PizzaBox::InputManager::GetMousePosition();
-	//Convert mouse position from pixel space into UI space
-	float mX = static_cast<float>(temp.x) / static_cast<float>(RenderEngine::ScreenSize().x);
-	float mY = static_cast<float>(temp.y) / static_cast<float>(RenderEngine::ScreenSize().y);
+void UIManager::Update(){
+	ScreenCoordinate mousePos = PizzaBox::InputManager::GetMousePosition();
 
-	if (PizzaBox::InputManager::GetMouseDown(SDL_BUTTON_LEFT)) {
+	//Convert mouse position from pixel space into UI space
+	float mX = static_cast<float>(mousePos.x) / static_cast<float>(RenderEngine::ScreenSize().x);
+	float mY = static_cast<float>(mousePos.y) / static_cast<float>(RenderEngine::ScreenSize().y);
+
+	if(PizzaBox::InputManager::GetMouseDown(SDL_BUTTON_LEFT)){
 		for(UISet* set : activeSets){
 			for(UIElement* e : set->elements){
 				//Skip this button if it's not active
@@ -64,7 +65,7 @@ void UIManager::Update() {
 					continue;
 				}  
 				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
-					if (mY < (1.0f - e->rect.y) && mY >((1.0f - e->rect.y) - e->rect.h)) {
+					if(mY < (1.0f - e->rect.y) && mY >((1.0f - e->rect.y) - e->rect.h)){
 						e->OnClick();
 					} //end of y check
 				}// end of x check
@@ -81,7 +82,7 @@ void UIManager::Update() {
 				}
 
 				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
-					if (mY < (1.0f - e->rect.y) && mY >((1.0f - e->rect.y) - e->rect.h)) {
+					if (mY < (1.0f - e->rect.y) && mY >((1.0f - e->rect.y) - e->rect.h)){
 						//Debug::Log("Release");
 						e->OnRelease();
 					}//end of y check
@@ -92,6 +93,12 @@ void UIManager::Update() {
 }
 
 void UIManager::EnableSet(std::string name_){
+	for(UISet* s : activeSets){
+		if(s->name == name_){
+			return; //This set is already enabled
+		}
+	}
+
 	for(UISet* s : sets){
 		if(s->name == name_){
 			//This is the one we're looking for
@@ -102,7 +109,8 @@ void UIManager::EnableSet(std::string name_){
 			activeSets.push_back(s);
 			return;
 		}
-	} 
+	}
+
 	Debug::LogWarning("Invalid name passed into function, no UISet named " + name_ + " found!", __FILE__, __LINE__);
 }
 
@@ -115,8 +123,7 @@ void UIManager::DisableSet(std::string name_){
 	}
 
 	//Remove any sets that match the name passed in here
-	activeSets.erase( std::remove_if(activeSets.begin(), activeSets.end(),
-			[name_](UISet* s){ return s->name == name_; }), activeSets.end());
+	activeSets.erase( std::remove_if(activeSets.begin(), activeSets.end(), [name_](UISet* s){ return s->name == name_; }), activeSets.end());
 }
 
 void UIManager::ToggleSet(std::string name_){
@@ -125,13 +132,15 @@ void UIManager::ToggleSet(std::string name_){
 			DisableSet(name_);
 			return;
 		}
-	} 
+	}
+
 	for(UISet* s : sets){
 		if(s->name == name_){
 			EnableSet(name_);
 			return;
 		}
-	} 
+	}
+
 	Debug::LogWarning("Attempted to toggle nonexistant UI Set " + name_ + "!");
 }
 
@@ -161,24 +170,6 @@ UIElement* UIManager::GetElementFromSet(std::string setName_, std::string elemen
 
 void UIManager::MoveSetForward(std::string setName_){
 	_ASSERT(false); //This function has not been implemented yet - TODO
-
-	UISet* setToMove = nullptr;
-	for(UISet* s : activeSets){
-		if(s->name == setName_){
-			setToMove = s;
-		}
-	}
-
-	if(setToMove == nullptr){
-		Debug::LogWarning("", __FILE__, __LINE__);
-	}
-
-	//Remove any sets that match the name passed in here
-	activeSets.erase(
-		std::remove_if(activeSets.begin(), activeSets.end(),
-			[setName_](UISet* s){ return s->name == setName_; }),
-		activeSets.end()
-	);
 }
 
 void UIManager::MoveSetBack(std::string setName_){
