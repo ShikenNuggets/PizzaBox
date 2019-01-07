@@ -92,9 +92,9 @@ void Vector3::operator /=(const float s_){
 
 bool PizzaBox::Vector3::operator==(const Vector3 & v_){
 	bool xIs, yIs, zIs;
-	xIs = Math::NearZero(x - v_.x);
-	yIs = Math::NearZero(y - v_.y);
-	zIs = Math::NearZero(z - v_.z);
+	xIs = Math::NearZero(x - v_.x, 0.001f);
+	yIs = Math::NearZero(y - v_.y, 0.001f);
+	zIs = Math::NearZero(z - v_.z, 0.001f);
 	return xIs && yIs && zIs;
 }
 

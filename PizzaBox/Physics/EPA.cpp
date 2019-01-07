@@ -26,7 +26,7 @@ void EPA::DoEPA(colInfo* col) {
 		Plane p = Plane(closeFace.a, closeFace.b, closeFace.c);
 		Vector3 newPoint = col->simplex->Support(p.point);
 		// Do dot product comparison to see if newPoint is one of the ones in the face already
-		if (Vector3::Dot(newPoint, closeFace.a) != 0 && Vector3::Dot(newPoint, closeFace.b) != 0 && Vector3::Dot(newPoint, closeFace.c) != 0) {
+		if (!(newPoint == closeFace.a) && !(newPoint == closeFace.b) && !(newPoint == closeFace.c)) {
 			col->simplex->points.push_back(newPoint);
 			std::vector<Edge> fromRemovedFace;
 			for (Face f : faces) {
@@ -87,7 +87,7 @@ Vector3 Edge::GetVector3() {
 
 Face EPA::FindClosestFace() {
 	Plane p = Plane(Vector3(), std::numeric_limits<float>().max());
-	int indexOfClose;
+	int indexOfClose = 0;
 	for (int i = 0; i < faces.size(); i++) {
 		// Make plane out of face
 		Plane closePlane = Plane(faces[i].a, faces[i].b, faces[i].c);
@@ -144,15 +144,17 @@ std::vector<Vector3> PizzaBox::EPA::UniqueVerticiesInFaces(){
 	}
 	return u;
 }
-// TODO: LOOK AT AND FIX
 
+// TODO: LOOK AT AND FIX
+//This should remove from inEdges only if not in faceVerts
 std::vector<Vector3> PizzaBox::EPA::UsableVerticies(std::vector<Vector3> inEdges) {
 	std::vector<Vector3> faceVerts = UniqueVerticiesInFaces();
 	std::vector<Vector3> removeThese;
 	for (Vector3 faceV : faceVerts) {
 		for (Vector3 edgeV : inEdges) {
-			if ((Math::NearZero(edgeV.x - faceV.x) && Math::NearZero(edgeV.y - faceV.y) && Math::NearZero(edgeV.z - faceV.z)))
+			if(!(edgeV == faceV)){
 				removeThese.push_back(edgeV);
+			}
 		}
 	}
 	for (Vector3 f : removeThese) {

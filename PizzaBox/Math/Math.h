@@ -39,8 +39,9 @@ namespace PizzaBox{
 			return 1e-7f;
 		};
 
-		static inline constexpr bool NearZero(const float s){
-			if(s <= NearZero() && s >= -NearZero()){
+		static inline constexpr bool NearZero(const float s, float tolerance_ = NearZero()){
+			_ASSERT(tolerance_ > 0.0f);
+			if(s <= tolerance_ && s >= -tolerance_){
 				return true;
 			}else{
 				return false;
