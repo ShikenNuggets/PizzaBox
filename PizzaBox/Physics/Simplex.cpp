@@ -18,6 +18,7 @@ Simplex::Simplex(GameObject* aObject, GameObject* bObject){
 	for(Vector3& v : b){
 		v = bTransform * v;
 	}
+	int x = 5;
 }
 
 Simplex::~Simplex(){
@@ -137,4 +138,12 @@ bool Simplex::gjkCheckCollision() {
 
 	} while (finished == true/* && iteration < 20*/);
 	return false;
+}
+
+Vector3 Simplex::GetCenter1() {
+	return aCenter;
+}
+
+Vector3 Simplex::GetCenter2() {
+	return bCenter;
 }

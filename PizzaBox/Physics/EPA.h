@@ -13,6 +13,9 @@ namespace PizzaBox {
 		Edge(Vector3 o, Vector3 t) : one(o), two(t) {};
 		void Reverse();
 		Vector3 GetVector3();
+		bool operator==(const Edge e_) {
+			return one == e_.one && two == e_.two;
+		}
 	};
 
 	struct Face {
@@ -21,6 +24,9 @@ namespace PizzaBox {
 		Face(Edge one, Edge two, Edge three);
 		Face(Vector3 a_, Vector3 b_, Vector3 c_);
 		Vector3 GetNormal();
+		bool operator==(const Face f_){
+			return ab == f_.ab && bc == f_.bc && ca == f_.ca;
+		}
 	};
 
 	class EPA {

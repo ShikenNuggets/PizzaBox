@@ -2,18 +2,20 @@
 
 using namespace PizzaBox;
 
+#undef max
+
 EPA::~EPA() {
 	faces.clear();
 	faces.shrink_to_fit();
 }
 void EPA::DoEPA(colInfo* col) {
 	// Make Edges and Faces in already made simplex.
-	Edge e1 = Edge(col->simplex->points[0], col->simplex->points[1]));
-	Edge e2 = Edge(col->simplex->points[0], col->simplex->points[2]));
-	Edge e3 = Edge(col->simplex->points[0], col->simplex->points[3]));
-	Edge e4 = (Edge(col->simplex->points[1], col->simplex->points[2]));
-	Edge e5 = Edge(col->simplex->points[1], col->simplex->points[3]));
-	Edge e6 = Edge(col->simplex->points[2], col->simplex->points[3]));
+	Edge e1 = Edge(col->simplex->points[0], col->simplex->points[1]);
+	Edge e2 = Edge(col->simplex->points[0], col->simplex->points[2]);
+	Edge e3 = Edge(col->simplex->points[0], col->simplex->points[3]);
+	Edge e4 = Edge(col->simplex->points[1], col->simplex->points[2]);
+	Edge e5 = Edge(col->simplex->points[1], col->simplex->points[3]);
+	Edge e6 = Edge(col->simplex->points[2], col->simplex->points[3]);
 	faces.push_back(Face(e1, e2, e3));
 	faces.push_back(Face(e2, e3, e4));
 	faces.push_back(Face(e3, e4, e5));
@@ -42,6 +44,7 @@ void EPA::DoEPA(colInfo* col) {
 		else {
 			col->collisionNormal = p.point;
 			col->contactPoint = p.point * p.d;
+			break;
 		}
 	}
 }
@@ -67,7 +70,9 @@ Face::Face(Edge one, Edge two, Edge three) : ab(one), bc(two), ca(three){
 		b = bc.two;
 }
 Face::Face(Vector3 a_, Vector3 b_, Vector3 c_) : ab(Edge(a_, b_)), bc(Edge(b_, c_)), ca(Edge(c_, a_)) {
-	Face(ab, bc, ca);
+	a = a_;
+	b = b_;
+	c = c_;
 }
 
 void Edge::Reverse() {
@@ -81,7 +86,7 @@ Vector3 Edge::GetVector3() {
 }
 
 Face EPA::FindClosestFace() {
-	Plane p = Plane(Vector3(), std::numeric_limits<float>().max);
+	Plane p = Plane(Vector3(), std::numeric_limits<float>().max());
 	int indexOfClose;
 	for (int i = 0; i < faces.size(); i++) {
 		// Make plane out of face
@@ -91,7 +96,8 @@ Face EPA::FindClosestFace() {
 			indexOfClose = i;
 		}
 	}
-	return faces[indexOfClose];
+	Face faceToReturn = faces[indexOfClose];
+	return faceToReturn;
 }
 
 std::vector<Vector3> PizzaBox::EPA::UniqueVerticiesInEdges(std::vector<Edge> removed){
@@ -136,7 +142,9 @@ std::vector<Vector3> PizzaBox::EPA::UniqueVerticiesInFaces(){
 		if (addC)
 			u.push_back(e.c);
 	}
+	return u;
 }
+// TODO: LOOK AT AND FIX
 
 std::vector<Vector3> PizzaBox::EPA::UsableVerticies(std::vector<Vector3> inEdges) {
 	std::vector<Vector3> faceVerts = UniqueVerticiesInFaces();

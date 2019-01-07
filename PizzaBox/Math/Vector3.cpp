@@ -90,6 +90,14 @@ void Vector3::operator /=(const float s_){
 	*this = *this / s_;
 }
 
+bool PizzaBox::Vector3::operator==(const Vector3 & v_){
+	bool xIs, yIs, zIs;
+	xIs = Math::NearZero(x - v_.x);
+	yIs = Math::NearZero(y - v_.y);
+	zIs = Math::NearZero(z - v_.z);
+	return xIs && yIs && zIs;
+}
+
 Vector3 Vector3::TripleCross(const Vector3 b, const Vector3 c) {
 	Vector3 a = Vector3(x, y, z);
 	Vector3 temp1 = b * (Dot(a, c));

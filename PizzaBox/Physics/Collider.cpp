@@ -1,7 +1,7 @@
 #include "Collider.h"
 
-#include "Rigidbody.h"
 #include "../Script/Script.h"
+#include "EPA.h"
 
 using namespace PizzaBox;
 
@@ -21,12 +21,33 @@ bool Collider::Initialize(GameObject* go_){
 void Collider::Destroy(){
 }
 
-void Collider::HandleCollision(const Collider* const collider){
+void Collider::HandleCollision(Collider* collider, colInfo* col){
 	//Apply physics effect to Rigidbody if this object has one
 	Rigidbody* rb = gameObject->GetComponent<Rigidbody>();
-	if(rb != nullptr){
-		rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
+	Rigidbody* rb2 = collider->gameObject->GetComponent<Rigidbody>();
+	float coefficientOfRestitution = 1;
+	if(rb != nullptr && rb2 != nullptr){
+		EPA epa = EPA();
+		epa.DoEPA(col);
+		//rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
+		Matrix4 it1 = GenerateInertiaTensor(this, rb->GetMass()).Inverse().ToMatrix4();
+		Matrix4 it2 = GenerateInertiaTensor(collider, rb->GetMass()).Inverse().ToMatrix4();
+		float r1 = (col->simplex->GetCenter1() - col->contactPoint).Magnitude();
+		float r2 = (col->simplex->GetCenter2() - col->contactPoint).Magnitude();
 
+		float p1 = -Vector3::Dot(col->collisionNormal, (rb->GetLinearVelocity(), rb2->GetLinearVelocity())) * (coefficientOfRestitution + 1);
+		float p2 = rb->GetMass() + rb2->GetMass();
+		float p3 = Vector3::Dot(col->collisionNormal, (it1 * ((r1 * col->collisionNormal) * r1)));
+		float p4 = Vector3::Dot(col->collisionNormal, (it2 * ((r2 * col->collisionNormal) * r2)));
+		float j = p1 / (p2 + p3 + p4);
+		Vector3 v1f = rb->GetLinearVelocity() + (j * col->collisionNormal / rb->GetMass());
+		Vector3 v2f = rb2->GetLinearVelocity() + (-j * col->collisionNormal / rb2->GetMass());
+		Vector3 w1f = rb->GetAngularVelocity() + (it1 * (r1 * j * col->collisionNormal));
+		Vector3 w2f = rb2->GetAngularVelocity() + (it2 * (r2 * j * col->collisionNormal));
+		rb->SetLinearVelocity(v1f);
+		rb->SetAngularVelocity(w1f);
+		rb2->SetLinearVelocity(v2f);
+		rb2->SetAngularVelocity(w2f);
 	}
 
 	//Tell any scripts this object has about the collision
@@ -57,10 +78,17 @@ bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c
 
 // TODO: Convert to return simplex IF s.gjkCheckCollision is true. Use simplex for EPA
 bool Collider::GJKCheckCollision(const Collider * const c1_, const Collider * const c2_, colInfo* col){
-	col->simplex = &Simplex(c1_->GetGameObject(), c2_->GetGameObject());;
+	col->simplex = new Simplex(c1_->GetGameObject(), c2_->GetGameObject());;
 	return col->simplex->gjkCheckCollision();
 }
-
-void Collider::RunEPA(colInfo* col) {
-	
+// Hackey, assume everything is a box
+Matrix3 Collider::GenerateInertiaTensor(const Collider* const c1_, float mass) {
+	Matrix3 it;
+	Vector3 c1Pos = c1_->gameObject->GetTransform()->GlobalPosition() + c1_->offset;
+	AABB box = AABB(c1Pos, c1_->scale);
+	Vector3 size = box.upper - box.lower;
+	it[0] = 0.083f * mass * ((size.x * size.x) + (size.y * size.y));
+	it[4] = 0.083f * mass * ((size.z * size.z) + (size.y * size.y));
+	it[8] = 0.083f * mass * ((size.z * size.z) + (size.x * size.x));
+	return it;
 }

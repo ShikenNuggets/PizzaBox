@@ -80,6 +80,7 @@ namespace PizzaBox{
 		void operator -=(const Vector3& v_);
 		void operator *=(const float s_);
 		void operator /=(const float s_);
+		bool operator==(const Vector3& v_);
 
 		float Magnitude() const;
 		static float Magnitude(const Vector3& v_);

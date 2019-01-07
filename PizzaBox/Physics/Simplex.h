@@ -19,6 +19,8 @@ namespace PizzaBox {
 		std::deque<Vector3> points;
 
 		static Vector3 FarthestPoint(std::vector<Vector3> temp, Vector3 d);
+		Vector3 GetCenter1();
+		Vector3 GetCenter2();
 	private:
 		std::vector<Vector3> a, b;
 		Vector3 aCenter, bCenter;

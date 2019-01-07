@@ -5,14 +5,17 @@
 #include "../Object/GameObject.h"
 #include "AABB.h"
 #include "Simplex.h"
+#include "Rigidbody.h"
 
-struct colInfo {
-	Simplex* simplex;
-	Vector3 collisionNormal;
-	Vector3 contactPoint;
-};
 
 namespace PizzaBox{
+
+	struct colInfo {
+		Simplex* simplex;
+		Vector3 collisionNormal;
+		Vector3 contactPoint;
+	};
+
 	class Collider : public Component{
 	public:
 		Collider(const Vector3& scale_, const Vector3& offset_ = Vector3(0.0f, 0.0f, 0.0f));
@@ -21,11 +24,11 @@ namespace PizzaBox{
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		void HandleCollision(const Collider* const collider);
+		void HandleCollision(Collider* collider, colInfo* col);
 
 		static bool CheckCollision(const Collider* const c1_, const Collider* const c2_);
 		static bool GJKCheckCollision(const Collider* const c1_, const Collider* const c2_, colInfo* col);
-		static void RunEPA(colInfo* col);
+		static Matrix3 GenerateInertiaTensor(const Collider* const c1_, float mass);
 	private:
 		Vector3 scale;
 		Vector3 offset;
