@@ -17,6 +17,9 @@ namespace PizzaBox{
 		inline void SetEnable(bool isEnabled_) { isEnabled = isEnabled_; };
 		inline bool GetEnable() const{ return isEnabled; }; 
 
+		inline Script* GetScript(){ return script; };
+		inline void SetScript(Script* script_){ script = script_; };
+
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
 

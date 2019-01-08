@@ -52,6 +52,7 @@ void Config::SetDefaults(){
 	AddConfig("UserConfig.ini", "SystemSettings", "Fullscreen", false);
 	AddConfig("UserConfig.ini", "SystemSettings", "Borderless", false);
 	AddConfig("UserConfig.ini", "SystemSettings", "TargetFPS", 60);
+	AddConfig("UserConfig.ini", "SystemSettings", "VSYNC", 1);
 
 	CreateConfigSection("UserConfig.ini", "AudioSettings");
 	AddConfig("UserConfig.ini", "AudioSettings", "MasterVolume", 1.0f);
