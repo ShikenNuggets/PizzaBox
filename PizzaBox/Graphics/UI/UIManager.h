@@ -21,10 +21,10 @@ namespace PizzaBox{
 		static bool IsSetActive(std::string setName_);
 		static UIElement* GetElementFromSet(std::string setName_, std::string elementName_);
 
-		[[deprecated("Not implemented yet")]] static void MoveSetForward(std::string setName_);
-		[[deprecated("Not implemented yet")]] static void MoveSetBack(std::string setName_);
-		[[deprecated("Not implemented yet")]] static void MoveSetToFront(std::string setName_);
-		[[deprecated("Not implemented yet")]] static void MoveSetToBack(std::string setName_);
+		static void MoveSetUp(std::string setName_);
+		static void MoveSetDown(std::string setName_);
+		static void MoveSetToTop(std::string setName_);
+		static void MoveSetToBottom(std::string setName_);
 		
 	private:
 		static std::vector<UISet*> sets;

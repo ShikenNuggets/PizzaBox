@@ -168,18 +168,82 @@ UIElement* UIManager::GetElementFromSet(std::string setName_, std::string elemen
 	return nullptr;
 }
 
-void UIManager::MoveSetForward(std::string setName_){
-	_ASSERT(false); //This function has not been implemented yet - TODO
+void UIManager::MoveSetUp(std::string setName_){
+	UISet* setToMove = nullptr;
+	for(UISet* s : activeSets){
+		if(s->name == setName_){
+			setToMove = s;
+			break;
+		}
+	}
+
+	if(setToMove == nullptr){
+		Debug::LogWarning("Invalid name passed into function, no UISet named " + setName_ + " found!", __FILE__, __LINE__);
+		return;
+	}
+
+	if(setToMove == activeSets.back()){
+		return;
+	}
+
+	auto it = std::find(activeSets.begin(), activeSets.end(), setToMove);
+	std::iter_swap(it, it + 1);
 }
 
-void UIManager::MoveSetBack(std::string setName_){
-	_ASSERT(false); //This function has not been implemented yet - TODO
+void UIManager::MoveSetDown(std::string setName_){
+	UISet* setToMove = nullptr;
+	for(UISet* s : activeSets){
+		if(s->name == setName_){
+			setToMove = s;
+			break;
+		}
+	}
+
+	if(setToMove == nullptr){
+		Debug::LogWarning("Invalid name passed into function, no UISet named " + setName_ + " found!", __FILE__, __LINE__);
+		return;
+	}
+
+	if(setToMove == activeSets.front()){
+		return;
+	}
+
+	auto it = std::find(activeSets.begin(), activeSets.end(), setToMove);
+	std::iter_swap(it, it - 1);
 }
 
-void UIManager::MoveSetToFront(std::string setName_){
-	_ASSERT(false); //This function has not been implemented yet - TODO
+void UIManager::MoveSetToTop(std::string setName_){
+	UISet* setToMove = nullptr;
+	for(UISet* s : activeSets){
+		if(s->name == setName_){
+			setToMove = s;
+			break;
+		}
+	}
+
+	if(setToMove == nullptr){
+		Debug::LogWarning("Invalid name passed into function, no UISet named " + setName_ + " found!", __FILE__, __LINE__);
+		return;
+	}
+
+	activeSets.erase(std::remove(activeSets.begin(), activeSets.end(), setToMove), activeSets.end());
+	activeSets.push_back(setToMove); //Back of the list is the "top" of the UI rendering stack
 }
 
-void UIManager::MoveSetToBack(std::string setName_){
-	_ASSERT(false); //This function has not been implemented yet - TODO
+void UIManager::MoveSetToBottom(std::string setName_){
+	UISet* setToMove = nullptr;
+	for(UISet* s : activeSets){
+		if(s->name == setName_){
+			setToMove = s;
+			break;
+		}
+	}
+
+	if(setToMove == nullptr){
+		Debug::LogWarning("Invalid name passed into function, no UISet named " + setName_ + " found!", __FILE__, __LINE__);
+		return;
+	}
+
+	activeSets.erase(std::remove(activeSets.begin(), activeSets.end(), setToMove), activeSets.end());
+	activeSets.insert(activeSets.begin(), setToMove); //Front of the list is the "bottom" of the UI rendering stack
 }
