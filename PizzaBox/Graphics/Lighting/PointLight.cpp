@@ -1,7 +1,7 @@
 #include "PointLight.h"
 #include "../Shader.h"
 #include "../RenderEngine.h"
-
+#include "../../Math/Math.h"
 using namespace PizzaBox;
 
 PointLight::PointLight(float intensity_, Color lightColor_) : LightSource(intensity_, lightColor_), constant(1.0f), linear(0.09f), quadratic(0.032f){
@@ -28,7 +28,14 @@ void PointLight::Destroy(){
 	RenderEngine::UnregisterPointLight(this);
 	gameObject = nullptr;
 }
+void PointLight::SetDistance(float distance_) {
 
+	distance_ *= 10.0f;
+	linear = (constant / Math::Sqrt(distance_)) /distance_;
+	quadratic = ((constant - linear) / Math::Sqrt(distance_)) /distance_;
+	
+
+}
 void PointLight::HandleLight(Shader* shader, int id) {
 	shader->BindFloat("pointLights[" + std::to_string(id) + "].lightIntensity", intensity);
 	shader->BindColor(("pointLights[" + std::to_string(id) + "].lightColor").c_str(), lightColor);
