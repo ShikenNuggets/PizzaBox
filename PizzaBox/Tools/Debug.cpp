@@ -8,16 +8,19 @@
 #include <SDL.h>
 #include <glew.h>
 
+#include "../Graphics/Camera.h"
 #include "../Core/FileSystem.h"
+#include "RayManager.h"
 
 using namespace PizzaBox;
 
+RayManager* Debug::rayManager = nullptr;
 std::map<const std::string, Profiler*> Debug::profilers = std::map<const std::string, Profiler*>();
 const HANDLE Debug::hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 
 bool Debug::Initialize(){
 #ifdef _DEBUG
-	FileSystem::WriteToFile("log.txt", "PizzaBox Engine - Log\n", FileSystem::WriteType::clear);
+	FileSystem::WriteToFile("log.txt", "PizzaBox Engine - Log\n", FileSystem::WriteType::clear); 
 #endif //_DEBUG
 
 	//In the case of hardware signals that are errors, throw exceptions with relevant messages
@@ -37,6 +40,14 @@ bool Debug::Initialize(){
 		throw std::exception("Floating point error!");
 	});
 
+	if (rayManager == nullptr) {
+		rayManager = new RayManager();
+	}
+	if (rayManager->Initialize() == false) {
+		throw std::exception("Ray Manager Failed to init!");
+		return false;
+	}
+
 	return true;
 }
 
@@ -48,9 +59,9 @@ void Debug::Destroy(){
 
 		delete p.second;
 		p.second = nullptr;
-	}
-
-	profilers.clear();
+	} 
+	profilers.clear(); 
+	rayManager->Destroy();
 }
 
 void Debug::Log(const std::string& log, const std::string& file, int line){
@@ -166,14 +177,14 @@ Profiler* Debug::GetProfiler(const std::string& profiler_){
 	return profilers[profiler_];
 }
 
-void Debug::DrawRayCast(const Vector3& point1, const int length, const Color& color){
-	glColor3f(color.r, color.g, color.b);
-	glLineWidth(4);
-	glBegin(GL_LINES);
-	glVertex3f(point1.x, point1.y, point1.z);
-	glVertex3f(point1.x * length, point1.y* length, point1.z * length);
-	glEnd();
-	glFlush();
+void Debug::DrawRayCast(const Vector3& startPoint, const Vector3& direction, const float length, const Color& color) { 
+	Vector3 rayEnd = startPoint + (direction * length); 
+	rayManager->AddRay(RayCastRender(startPoint, rayEnd, color));
+}
+
+// This fuction does not get called unless you are in debug
+void Debug::DrawRayCast(Camera* cam) { 
+	rayManager->Render(cam);
 }
 
 std::string Debug::GetFileName(const std::string& s){

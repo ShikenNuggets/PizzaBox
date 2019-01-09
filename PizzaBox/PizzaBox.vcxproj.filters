@@ -82,6 +82,7 @@
     <ClCompile Include="Tools\Random.cpp" />
     <ClCompile Include="Tools\EngineStats.cpp" />
     <ClCompile Include="Graphics\UI\StatsTextUI.cpp" />
+    <ClCompile Include="Tools\RayManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -176,5 +177,6 @@
     <ClInclude Include="Tools\Random.h" />
     <ClInclude Include="Tools\EngineStats.h" />
     <ClInclude Include="Graphics\UI\StatsTextUI.h" />
+    <ClInclude Include="Tools\RayManager.h" />
   </ItemGroup>
 </Project>
