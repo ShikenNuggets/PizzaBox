@@ -143,9 +143,19 @@ void ParticleSystem::Render(const Camera* camera_){
 }
 
 void ParticleSystem::GenerateParticle(){
-	int particlesToGenerate = static_cast<int>(pps * Time::DeltaTime());
+	/*int particlesToGenerate = static_cast<int>(pps * Time::DeltaTime());
 	for(int i = 0; i < particlesToGenerate; i++){
 		EmitParticle();
+	}*/
+	float timer = pps;
+	float spawnInterval = 1.0f; //Spawn a particle every second
+
+	//In particle system update
+	timer += Time::DeltaTime();
+	while (timer >= spawnInterval) {
+		//Spawn particle
+		EmitParticle();
+		timer -= spawnInterval;
 	}
 }
 
