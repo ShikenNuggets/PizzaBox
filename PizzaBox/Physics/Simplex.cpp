@@ -39,6 +39,20 @@ Vector3 Simplex::Support(Vector3 d){
 	return p1 - p2;
 }
 
+Vector3 Simplex::Support(Vector3 d, std::vector<Vector3> notThese) {
+	while (true) {
+		//find furthest points in direction d for both objects (negative for second one for minkowski purposes)
+		Vector3 p1 = Simplex::FarthestPoint(a, d);
+		Vector3 p2 = Simplex::FarthestPoint(b, -d);
+		//subtract points from eachother to convert them to a point in minkowski space and returns
+		Vector3 isThisIt = p1 - p2;
+		auto it = std::find(notThese.begin(), notThese.end(), isThisIt);
+		if (it == notThese.end()) {
+			return isThisIt;
+		}
+	}
+}
+
 Vector3 Simplex::FarthestPoint(std::vector<Vector3> temp, Vector3 d) {
 	Vector3 big;
 	float bigNum = -std::numeric_limits<float>::infinity();
@@ -46,8 +60,28 @@ Vector3 Simplex::FarthestPoint(std::vector<Vector3> temp, Vector3 d) {
 	for (Vector3 vec : temp) {
 		//farthest point in direction would be largest value from dot product
 		float dot = Vector3::Dot(vec, d);
-		if (bigNum < dot) {
-			bigNum = dot;
+		if (bigNum < dot * vec.Magnitude()) {
+			bigNum = dot * vec.Magnitude();
+			big = vec;
+		}
+	}
+	//returns the furthest point found from mesh
+	return big;
+}
+
+Vector3 Simplex::FarthestPoint(std::vector<Vector3> temp, Vector3 d, std::vector<Vector3> notThese) {
+	Vector3 big;
+	float bigNum = -std::numeric_limits<float>::infinity();
+	//Loop through all verticies in mesh and find farthest point in direction
+	for (Vector3 vec : temp) {
+		auto it = std::find(notThese.begin(), notThese.end(), vec);
+		if (it != notThese.end()) {
+			continue;
+		}
+		//farthest point in direction would be largest value from dot product
+		float dot = Vector3::Dot(vec, d);
+		if (bigNum < dot * vec.Magnitude()) {
+			bigNum = dot * vec.Magnitude();
 			big = vec;
 		}
 	}

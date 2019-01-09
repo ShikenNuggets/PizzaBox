@@ -16,9 +16,11 @@ namespace PizzaBox {
 
 		bool gjkCheckCollision();
 		Vector3 Support(Vector3 d);
+		Vector3 Support(Vector3 d, std::vector<Vector3> notThese);
 		std::deque<Vector3> points;
 
 		static Vector3 FarthestPoint(std::vector<Vector3> temp, Vector3 d);
+		static Vector3 FarthestPoint(std::vector<Vector3> temp, Vector3 d, std::vector<Vector3> notThese);
 		Vector3 GetCenter1();
 		Vector3 GetCenter2();
 	private:

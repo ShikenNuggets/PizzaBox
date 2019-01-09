@@ -105,10 +105,10 @@ std::vector<Vector3> PizzaBox::EPA::UniqueVerticiesInEdges(std::vector<Edge> rem
 	bool addOne = true, addTwo = true;
 	for (Edge e : removed) {
 		for (int i = 0; i < u.size(); i++) {
-			if ((Math::NearZero(e.one.x - u[i].x) && Math::NearZero(e.one.y - u[i].y) && Math::NearZero(e.one.z - u[i].z))) {
+			if (e.one == u[i]) {
 				addOne = false;
 			}
-			if ((Math::NearZero(e.two.x - u[i].x) && Math::NearZero(e.two.y - u[i].y) && Math::NearZero(e.two.z - u[i].z))) {
+			if (e.one == u[i]) {
 				addTwo = false;
 			}
 		}
@@ -145,15 +145,16 @@ std::vector<Vector3> PizzaBox::EPA::UniqueVerticiesInFaces(){
 	return u;
 }
 
-// TODO: LOOK AT AND FIX
-//This should remove from inEdges only if not in faceVerts
 std::vector<Vector3> PizzaBox::EPA::UsableVerticies(std::vector<Vector3> inEdges) {
 	std::vector<Vector3> faceVerts = UniqueVerticiesInFaces();
 	std::vector<Vector3> removeThese;
-	for (Vector3 faceV : faceVerts) {
-		for (Vector3 edgeV : inEdges) {
-			if(!(edgeV == faceV)){
-				removeThese.push_back(edgeV);
+	for (Vector3 edgeV : inEdges) {
+		removeThese.push_back(edgeV);
+	}
+	for (Vector3 f : removeThese) {
+		for (Vector3 faceV : faceVerts) {
+			if (!(f == faceV)) {
+				removeThese.erase(std::remove(removeThese.begin(), removeThese.end(), f), removeThese.end());
 			}
 		}
 	}
@@ -164,17 +165,27 @@ std::vector<Vector3> PizzaBox::EPA::UsableVerticies(std::vector<Vector3> inEdges
 }
 
 void EPA::MakeFaces(std::vector<Vector3> use, Vector3 newPoint) {
-	for (int i = 0; i < use.size(); i++) {
+	std::vector<Vector3> notThese;
+	for (int i = 0; i < use.size(); i) {
 		Face newFace = Face(use[i], use[(i + 1) % use.size()], newPoint);
 		Plane p = Plane(newFace.a, newFace.b, newFace.c);
-		Vector3 temp = Simplex::FarthestPoint(use, p.point);
-		if ((Math::NearZero(temp.x - newFace.a.x) && Math::NearZero(temp.y - newFace.a.y) && Math::NearZero(temp.z - newFace.a.z)))
+		Vector3 temp = Simplex::FarthestPoint(use, p.point, notThese);
+		if (temp == newFace.a) {
+			notThese.push_back(temp);
 			continue;
-		if ((Math::NearZero(temp.x - newFace.b.x) && Math::NearZero(temp.y - newFace.b.y) && Math::NearZero(temp.z - newFace.b.z)))
+		}
+		else if (temp == newFace.b) {
+			notThese.push_back(temp);
 			continue;
-		if ((Math::NearZero(temp.x - newFace.c.x) && Math::NearZero(temp.y - newFace.c.y) && Math::NearZero(temp.z - newFace.c.z)))
+		}
+		else if (temp == newFace.c) {
+			notThese.push_back(temp);
 			continue;
-		faces.push_back(newFace);
+		}
+		else {
+			faces.push_back(newFace);
+			i++;
+		}
 	}
 }
 
