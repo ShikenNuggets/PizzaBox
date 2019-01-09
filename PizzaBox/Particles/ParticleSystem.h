@@ -25,6 +25,9 @@ namespace PizzaBox{
 		void Render(const Camera* camera_);
 		void Update();
 
+		inline void SetVelocityChange(Vector2 change) { velocityChange = change; }
+		inline void SetRotationChange(float change) { rotationChange = change; }
+		inline void SetSizeChange(float change) { sizeChange = change; }
 		inline void SetPPS(float particlesPerSecond) { pps = particlesPerSecond; }
 		inline void SetSpawnRate(float speed_) { speed = speed_; }
 		inline void SetGravityEffect(float gc) { gravityComplient = gc; } 
@@ -36,17 +39,13 @@ namespace PizzaBox{
 		inline void SetZMinMax(Vector2 dir) { DirZ = dir; }
 
 		inline Shader* GetShader() const { return shader; }
-		inline std::string GetShaderName() const { return shaderName; }
-
-		void GenerateParticle();
-		void EmitParticle();
+		inline std::string GetShaderName() const { return shaderName; } 
 	private:
 		VAO vao;
 		Buffer vbo;
 		Uniform* projectionMatrixID, *viewMatrixID, *modelMatrixID, *texOffset1ID, *texOffset2ID, *blendID;
 		std::string shaderName;
-		Shader* shader; 
-		
+		Shader* shader;  
 		//List of particles with given texture
 		 std::vector<Particle*> myParticles;
 		//Particle Properties
@@ -55,6 +54,12 @@ namespace PizzaBox{
 			//Random Direction min max;
 		Vector2 DirX, DirY, DirZ;
 		ParticleTexture* texture;
+		// OverTime values
+		Vector2 velocityChange;
+		float sizeChange, rotationChange;
+
+		void GenerateParticle();
+		void EmitParticle(); 
 	};
 }
 

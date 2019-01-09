@@ -13,6 +13,10 @@ namespace PizzaBox{
 		 
 		bool Update(float deltaTime);
 
+		void VelocityOverTime(Vector2 change);
+		void RotationOverTime(float change);
+		void SizeOverTime(float change);
+
 		inline Vector3 GetPosition() const { return position; }
 		inline float GetRotation() const { return rotation; }
 		inline float GetScale() const { return scale; }
@@ -33,7 +37,7 @@ namespace PizzaBox{
 		float blend;
 
 		void UpdateTexture();
-		void SetTexOffset(Vector2& offset, int index);
+		void SetTexOffset(Vector2& offset, int index); 
 	};
 }
 

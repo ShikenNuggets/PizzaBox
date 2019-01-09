@@ -12,8 +12,8 @@
 using namespace PizzaBox;
 
 ParticleSystem::ParticleSystem(ParticleTexture* texture_, float pps_, float speed_, float gravity_, float life_, std::string shaderName_) : Component(), 
-shaderName(shaderName_), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER), texture(texture_), pps(pps_), speed(speed_), gravityComplient(gravity_), lifeLength(life_),
-rotation(45.0f), scale(1.0f), DirX(Vector2(-10.0f, 10.0f)), DirY(Vector2(10.0f, 30.0f)), DirZ(Vector2(-10.0f, 10.0f)){
+shaderName(shaderName_), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER), texture(texture_), pps(pps_), speed(speed_), gravityComplient(gravity_), lifeLength(life_), rotation(0.0f),
+scale(1.0f), DirX(Vector2(-10.0f, 10.0f)), DirY(Vector2(10.0f, 30.0f)), DirZ(Vector2(-10.0f, 10.0f)), velocityChange(Vector2(0.0f, 0.0f)), sizeChange(0.0f), rotationChange(0.0f) {
 	projectionMatrixID = nullptr;
 	viewMatrixID = nullptr;
 	modelMatrixID = nullptr;
@@ -165,11 +165,15 @@ void ParticleSystem::Update(){
 
 	for(auto& p : myParticles){
 		bool stillAlive = p->Update(Time::DeltaTime());
+		p->VelocityOverTime(velocityChange);
+		p->RotationOverTime(rotationChange);
+		p->SizeOverTime(sizeChange);
 		if(!stillAlive){
 			delete p;
 			p = nullptr;
-		}
+		} 
 	}
 
 	myParticles.erase(std::remove(myParticles.begin(), myParticles.end(), nullptr), myParticles.end());
 }
+
