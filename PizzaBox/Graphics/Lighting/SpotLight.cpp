@@ -1,7 +1,7 @@
 #include "SpotLight.h"
 #include "../Shader.h"
 #include "../RenderEngine.h"
-
+#include "../../Math/Math.h"
 using namespace PizzaBox;
 
 SpotLight::SpotLight(float intensity_, Color lightColor_) : LightSource(intensity_, lightColor_), cutOff(12.5f), outerCutOff(0.91f), constant(1.0f), linear(0.09f), quadratic(0.032f) {
@@ -27,6 +27,17 @@ bool SpotLight::Initialize(GameObject* go_) {
 void SpotLight::Destroy() {
 	RenderEngine::UnregisterSpotLight(this);
 	gameObject = nullptr;
+}
+
+
+void SpotLight::SetDistance(float distance_) {
+
+	distance_ *= 10.0f;
+
+	linear = (constant / Math::Sqrt(distance_)) /distance_;
+	quadratic = ((constant - linear) / Math::Sqrt(distance_)) /distance_;
+
+
 }
 
 void SpotLight::HandleLight(Shader* shader, int id) {

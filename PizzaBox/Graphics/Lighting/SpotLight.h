@@ -25,7 +25,7 @@ namespace PizzaBox{
 		inline void SetConstant(float constant_){ constant = constant_; }
 		inline void SetLinear(float linear_){ linear = linear_; }
 		inline void SetQuadratic(float quadratic_){ quadratic = quadratic_; }
-
+		void SetDistance(float distance_);
 	private:
 		float cutOff;
 		float outerCutOff;
