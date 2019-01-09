@@ -178,8 +178,12 @@ void RenderEngine::Render(){
 		for(TextRender* tr : trList){
 			tr->Render(cam);
 		}
+		//Render raycast if we're in the Debug configuration
+	#ifdef _DEBUG
+		Debug::DrawRayCast(cam);
+	#endif //_DEBUG
 	}
-
+	 
 	//Reset the viewport to fullscreen before rendering UI
 	SetViewport(ViewportRect::fullScreen);
 	UIManager::Update();
