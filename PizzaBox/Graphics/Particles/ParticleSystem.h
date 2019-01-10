@@ -6,12 +6,12 @@
 
 #include "Particle.h"
 #include "ParticleTexture.h"
-#include "../Graphics/Camera.h"
-#include "../Graphics/Shader.h"
-#include "../Graphics/LowLevel/Buffer.h"
-#include "../Graphics/LowLevel/Uniform.h"
-#include "../Graphics/LowLevel/VAO.h"
-#include "../Object/Component.h"
+#include "../Camera.h"
+#include "../Shader.h"
+#include "../LowLevel/Buffer.h"
+#include "../LowLevel/Uniform.h"
+#include "../LowLevel/VAO.h"
+#include "../../Object/Component.h"
 
 namespace PizzaBox{
 	class ParticleSystem : public Component{

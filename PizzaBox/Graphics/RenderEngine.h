@@ -13,7 +13,7 @@
 #include "Lighting/SpotLight.h"
 #include "Text/TextRender.h"
 #include "../Core/Window.h"
-#include "../Particles/ParticleSystem.h"
+#include "Particles/ParticleSystem.h"
 
 namespace PizzaBox{ 
 	class RenderEngine{

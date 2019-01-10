@@ -1,8 +1,8 @@
 #include "Particle.h"
 
-#include "../Core/Time.h"
-#include "../Math/Math.h"
-#include "../Physics/PhysicsEngine.h"
+#include "../../Core/Time.h"
+#include "../../Math/Math.h"
+#include "../../Physics/PhysicsEngine.h"
 
 using namespace PizzaBox;
 

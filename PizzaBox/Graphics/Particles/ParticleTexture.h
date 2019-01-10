@@ -5,7 +5,7 @@
 
 #include <glew.h>
 
-#include "../Graphics/Texture.h"
+#include "../Texture.h"
 
 namespace PizzaBox{
 	class ParticleTexture{

@@ -2,8 +2,8 @@
 #define PARTICLE_H
 
 #include "ParticleTexture.h"
-#include "../Math/Quaternion.h"
-#include "../Math/Vector.h"
+#include "../../Math/Quaternion.h"
+#include "../../Math/Vector.h"
 
 namespace PizzaBox{
 	class Particle{

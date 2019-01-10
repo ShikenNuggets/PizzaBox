@@ -1,6 +1,6 @@
 #include "ParticleTexture.h"
 
-#include "../Resource/ResourceManager.h"
+#include "../../Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 

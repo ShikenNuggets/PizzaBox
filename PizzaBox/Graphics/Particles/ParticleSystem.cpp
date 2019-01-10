@@ -2,12 +2,12 @@
 
 #include <algorithm>
 
-#include "../Core/Time.h"
-#include "../Graphics/RenderEngine.h"
-#include "../Object/GameObject.h"
-#include "../Resource/ResourceManager.h"
-#include "../Tools/Debug.h"
-#include "../Tools/Random.h"
+#include "../RenderEngine.h"
+#include "../../Core/Time.h"
+#include "../../Object/GameObject.h"
+#include "../../Resource/ResourceManager.h"
+#include "../../Tools/Debug.h"
+#include "../../Tools/Random.h"
 
 using namespace PizzaBox;
 
