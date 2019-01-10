@@ -71,7 +71,7 @@ vec3 waveNormal(float x, float y){
 void main(){
 	vec4 pos = vVertex;
 	
-	pos.y = waterHeight + waveHeight(pos.x, pos.y);
+	pos.z = waterHeight + waveHeight(pos.x, pos.y);
 	
 	texCoords = vTexture;
 	
