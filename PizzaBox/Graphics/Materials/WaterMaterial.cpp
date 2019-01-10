@@ -99,9 +99,7 @@ bool WaterMaterial::Initialize(){
 	directionList.reserve(4);
 
 	for(unsigned int i = 0; i < 4; i++){
-		//amplitude of wave height
-		amplitude /= (i + 1);
-		//the distance between waves
+
 		waveLength *= Math::PI() / (i + 1);
 		//speed of the waves
 		speed += 2 * i;
@@ -109,8 +107,13 @@ bool WaterMaterial::Initialize(){
 		constexpr float max = Math::PI() / 3.0f;
 
 		float angle = Random::Range(min, max);
-		direction = Vector3(cos(angle), 0, sin(angle));
-	
+		
+		direction = Vector3(sin(angle) * i, cos(angle) * i, cos(angle)  * i);
+		amplitude /= (i + 1);
+		waveLength *= Math::PI() / (i + 1);
+		speed += 2 * i;
+
+
 		amplitudeList.push_back(amplitude);
 		waveLengthList.push_back(waveLength);
 		speedList.push_back(speed);
@@ -197,6 +200,24 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 
 void WaterMaterial::Update(){
 	time += Time::RealDeltaTime();
+	waveLengthList[0] = 25.0f;
+	waveLengthList[1] = 15.0f;
+	waveLengthList[2] = 35.0f;
+	waveLengthList[3] = 45.0f;
+	speedList[0] = 2.25f;
+	speedList[1] = 2.05f;
+	speedList[2] = 2.20f;
+	speedList[3] = 2.25f;
+	amplitudeList[0] = 0.45f;
+	amplitudeList[1] = 0.40f;
+	amplitudeList[2] = 0.41f;
+	amplitudeList[3] = 0.42f;
+
+	directionList[0] = Vector3(2.0f/10, -222222.0f  , 0.0f);
+	directionList[1] = Vector3(-22.0f / 10, 222222.0f , 0.0f);
+	directionList[2] = Vector3(5.0f, -722222.0f , 0.0f);
+	directionList[3] = Vector3(25.0f, 52222.0f , 0.0f);
+
 }
 
 void WaterMaterial::SetupUniforms(){
