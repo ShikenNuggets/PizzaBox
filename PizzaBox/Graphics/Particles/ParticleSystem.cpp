@@ -4,6 +4,7 @@
 
 #include "../RenderEngine.h"
 #include "../../Core/Time.h"
+#include "../../Math/Math.h"
 #include "../../Object/GameObject.h"
 #include "../../Resource/ResourceManager.h"
 #include "../../Tools/Debug.h"
@@ -14,7 +15,7 @@ using namespace PizzaBox;
 ParticleSystem::ParticleSystem(ParticleTexture* texture_, float pps_, float speed_, float gravity_, float life_, const std::string& shaderName_) : Component(),
 	shaderName(shaderName_), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER), texture(texture_), spawnTimer(0.0f), particleSpawnRate(pps_), initialSpeed(speed_), gravityScale(gravity_), lifeLength(life_), rotation(0.0f),
 	scale(1.0f), dirX(Vector2(-10.0f, 10.0f)), dirY(Vector2(10.0f, 30.0f)), dirZ(Vector2(-10.0f, 10.0f)), velocityChange(Vector2(0.0f, 0.0f)), sizeChange(0.0f), rotationChange(0.0f){
-	
+
 	projectionMatrixID = nullptr;
 	viewMatrixID = nullptr;
 	modelMatrixID = nullptr;
@@ -159,9 +160,14 @@ void ParticleSystem::Render(const Camera* camera_){
 
 void ParticleSystem::GenerateParticle(){
 	spawnTimer += Time::DeltaTime();
-	while(spawnTimer >= particleSpawnRate){
+
+	if(Math::NearZero(particleSpawnRate)){
+		return; //This prevents divide by zero errors below
+	}
+
+	while(spawnTimer >= 1.0f / particleSpawnRate){
 		EmitParticle();
-		spawnTimer -= particleSpawnRate;
+		spawnTimer -= 1.0f / particleSpawnRate;
 	}
 }
 
