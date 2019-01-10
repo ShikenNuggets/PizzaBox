@@ -1,18 +1,19 @@
 #include "Window.h"
 
-#include "../Tools/Debug.h"
+#include "Config.h"
 #include "GameManager.h"
+#include "../Tools/Debug.h"
 
 using namespace PizzaBox;
 
 //Initialize all variables
-Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_, bool fullscreen_, bool borderless_) : name(name_), size(width_, height_), isFullscreen(fullscreen_), isBorderless(borderless_), window(nullptr), glContext(){
+Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_, bool fullscreen_, bool borderless_) : name(name_), size(width_, height_), isFullscreen(fullscreen_), isBorderless(borderless_), sync(VSYNC::On), window(nullptr), glContext(){
 	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(width_ != 0);
 	_ASSERT(height_ != 0);
 }
 
-Window::Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_, bool borderless_) : name(name_), size(sc), isFullscreen(fullscreen_), isBorderless(borderless_), window(nullptr), glContext(){
+Window::Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_, bool borderless_) : name(name_), size(sc), isFullscreen(fullscreen_), isBorderless(borderless_), sync(VSYNC::On), window(nullptr), glContext(){
 	//Why the hell are you making a zero width / zero height window?
 	_ASSERT(sc.x != 0);
 	_ASSERT(sc.y != 0);
@@ -48,6 +49,8 @@ bool Window::Initialize(){
 	glContext = SDL_GL_CreateContext(window);
 	//Setup OpenGL Attributes
 	SetGLAttributes();
+	
+	SetVSYNC(static_cast<VSYNC>(Config::GetInt("VSYNC")));
 
 	//Initialize GLEW
 	GLenum err = glewInit();
@@ -167,4 +170,19 @@ void Window::SetBorderless(bool borderless_){
 	}
 	SDL_SetWindowBordered(window, flag);
 	SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+}
+
+Window::VSYNC Window::GetVSYNC() const{
+	return sync;
+}
+
+void Window::SetVSYNC(VSYNC sync_){
+	sync = sync_;
+	if(SDL_GL_SetSwapInterval(static_cast<int>(sync)) == -1){
+		Debug::LogWarning("Adaptive VSYNC not supported on this hardware! Defaulting to regular VSYNC!");
+		sync = VSYNC::On;
+		SDL_GL_SetSwapInterval(static_cast<int>(VSYNC::On));
+	}
+
+	Config::SetInt("VSYNC", static_cast<int>(sync));
 }

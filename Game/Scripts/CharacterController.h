@@ -11,6 +11,7 @@ namespace GamePackage{
 		void Update(const float deltaTime_) override;
 		void OnDestroy() override;
 
+	private:
 		bool toggle;
 	};
 }

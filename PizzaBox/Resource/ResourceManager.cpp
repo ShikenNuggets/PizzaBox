@@ -33,13 +33,10 @@ void ResourceManager::Destroy(){
 }
 
 void ResourceManager::AddResource(const std::string resourceName_, Resource* resource_){
-	//Try to find a resource with this name in the map
-	auto search = resources.find(resourceName_);
-
 	//This assertion will trigger if a resource with this name is already in the map
-	_ASSERT(search == resources.end());
+	_ASSERT(resources.find(resourceName_) == resources.end());
 
-	if(search == resources.end()){
+	if(resources.find(resourceName_) == resources.end()){
 		//If there isn't a resource with this name in the map then create one
 		ResourceProfile* r = new ResourceProfile(resource_, false);
 		resources.insert(std::make_pair(resourceName_, r));
@@ -47,13 +44,10 @@ void ResourceManager::AddResource(const std::string resourceName_, Resource* res
 }
 
 void ResourceManager::AddPermanentResource(const std::string resourceName_,Resource* resource_){
-	//Try to find a resource with this name in the map
-	auto search = resources.find(resourceName_);
-
 	//This assertion will trigger if a resource with this name is already in the map
-	_ASSERT(search == resources.end());
+	_ASSERT(resources.find(resourceName_) == resources.end());
 
-	if(search == resources.end()){
+	if(resources.find(resourceName_) == resources.end()){
 		//If there isn't a resource with this name in the map then create one
 		ResourceProfile* r = new ResourceProfile(resource_, true);
 		resources.insert(std::make_pair(resourceName_, r));
@@ -61,21 +55,15 @@ void ResourceManager::AddPermanentResource(const std::string resourceName_,Resou
 }
 
 void ResourceManager::UnloadResource(const std::string resourceName_){
-	//look through map for the key
-	auto search = resources.find(resourceName_);
-
 	//This assertion will trigger if the resource name is invalid
-	_ASSERT(search != resources.end());
-
-	//This is just so we don't have to reference the iterator to get the ResourceProfile
-	ResourceProfile* profile = search->second;
+	_ASSERT(resources.find(resourceName_) != resources.end());
 	
-	if(profile->loadCount > 0){
-		profile->loadCount--;
+	if(resources[resourceName_]->loadCount > 0){
+		resources[resourceName_]->loadCount--;
 	}
 
-	if(profile->loadCount == 0 && profile->isPermanent == false){
+	if(resources[resourceName_]->loadCount == 0 && resources[resourceName_]->isPermanent == false){
 		//If this resource isn't being used anywhere and isn't a permanent resource then we unload it
-		profile->resourcePtr->Unload();
+		resources[resourceName_]->resourcePtr->Unload();
 	}
 }

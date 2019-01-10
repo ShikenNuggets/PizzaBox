@@ -66,40 +66,37 @@ void MergeSkyBox::Destroy(){
 
 void MergeSkyBox::Render(Camera* camera){
 	glDepthFunc(GL_LEQUAL);
-	glEnable(GL_BLEND);
-	shader->Use(); 
+	shader->Use();
 
-	Matrix4 viewMatrix = Matrix4(Matrix3(camera->GetViewMatrix())); 
+	Matrix4 viewMatrix = Matrix4(Matrix3(camera->GetViewMatrix()));
 	//handles rotation
 	rotation += rotateSpeed * Time::DeltaTime();
 	viewMatrix *= Matrix4::Rotate(rotation, Vector3(0.0f, 1.0f, 0.0f));
 	//end of rotation
 
 	//handles Scale 
-	if (camera->GetRenderMode() == Camera::RenderMode::Orthographic && size > 20.0f) {
+	if(camera->GetRenderMode() == Camera::RenderMode::Orthographic && size > 20.0f){
 		SetSize(20.0f);
-	}
-	else if (camera->GetRenderMode() == Camera::RenderMode::Perspective && size < 1000.0f) {
+	}else if(camera->GetRenderMode() == Camera::RenderMode::Perspective && size < 1000.0f){
 		SetSize(1000.0f);
 	}
 	viewMatrix *= Matrix4::Scale(Vector3(size, size, size));
 	//end of Scale
 
 	shader->BindMatrix4(projectionMatrixID->id, camera->GetProjectionMatrix());
-	shader->BindMatrix4(viewMatrixID->id, viewMatrix); 
+	shader->BindMatrix4(viewMatrixID->id, viewMatrix);
 
 	vao.Bind();
 
 	BindTexture();
 
-	glDrawArrays(GL_TRIANGLES, 0, 36); 
+	glDrawArrays(GL_TRIANGLES, 0, 36);
 
 	vao.Unbind();
 
 	shader->UnbindCubeMap(GL_TEXTURE0);
 	shader->UnbindCubeMap(GL_TEXTURE1);
-
-	glDisable(GL_BLEND);
+	 
 	glDepthFunc(GL_LESS);
 }
 

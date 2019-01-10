@@ -41,14 +41,23 @@ void Config::Destroy(){
 }
 
 void Config::SetDefaults(){
+	CreateConfigFile("EngineConfig.ini");
+	CreateConfigSection("EngineConfig.ini", "EngineSettings");
+	AddConfig("EngineConfig.ini", "EngineSettings", "MaxAudioChannels", 1024);
+
 	CreateConfigFile("UserConfig.ini");
 	CreateConfigSection("UserConfig.ini", "SystemSettings");
-
 	AddConfig("UserConfig.ini", "SystemSettings", "WindowX", 800);
 	AddConfig("UserConfig.ini", "SystemSettings", "WindowY", 600);
 	AddConfig("UserConfig.ini", "SystemSettings", "Fullscreen", false);
 	AddConfig("UserConfig.ini", "SystemSettings", "Borderless", false);
 	AddConfig("UserConfig.ini", "SystemSettings", "TargetFPS", 60);
+	AddConfig("UserConfig.ini", "SystemSettings", "VSYNC", 1);
+
+	CreateConfigSection("UserConfig.ini", "AudioSettings");
+	AddConfig("UserConfig.ini", "AudioSettings", "MasterVolume", 1.0f);
+	AddConfig("UserConfig.ini", "AudioSettings", "SFXVolume", 1.0f);
+	AddConfig("UserConfig.ini", "AudioSettings", "MusicVolume", 1.0f);
 }
 
 void Config::ReadINI(std::string file_){

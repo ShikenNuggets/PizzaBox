@@ -7,11 +7,11 @@ const Vector3 Transform::worldForward = Vector3(0.0f, 0.0f, -1.0f);
 const Vector3 Transform::worldUp =		Vector3(0.0f, 1.0f, 0.0f);
 const Vector3 Transform::worldRight =	Vector3(1.0f, 0.0f, 0.0f);
 
-Transform::Transform(Vector3 pos, Euler rot, Vector3 scale) : parent(nullptr), localPosition(pos), localRotation(rot), localScale(scale){
+Transform::Transform(Vector3 pos, Euler rot, Vector3 scale) : parent(nullptr), localPosition(pos), localRotation(rot.ToQuaternion()), localScale(scale){
 	CalculateDirectionVectors();
 }
 
-Transform::Transform(Transform* parent_, Vector3 pos, Euler rot, Vector3 scale) : parent(parent_), localPosition(pos), localRotation(rot), localScale(scale){
+Transform::Transform(Transform* parent_, Vector3 pos, Euler rot, Vector3 scale) : parent(parent_), localPosition(pos), localRotation(rot.ToQuaternion()), localScale(scale){
 	CalculateDirectionVectors();
 }
 
@@ -40,12 +40,12 @@ void Transform::Translate(const Vector3& translation_){
 }
 
 void Transform::Rotate(const Euler& rotation_){
-	localRotation += rotation_;
+	localRotation *= rotation_.ToQuaternion();
 	CalculateDirectionVectors();
 }
 
 void Transform::Rotate(const Matrix3& rotation_){
-	localRotation += rotation_.ToEuler();
+	localRotation *= rotation_.ToQuaternion();
 	CalculateDirectionVectors();
 }
 
@@ -59,9 +59,17 @@ Vector3 Transform::GlobalPosition() const{
 
 Euler Transform::GlobalRotation() const{
 	if(parent == nullptr){
+		return localRotation.ToEuler();
+	}else{
+		return (localRotation * parent->GlobalQuaternion()).ToEuler();
+	}
+}
+
+Quaternion Transform::GlobalQuaternion() const{
+	if(parent == nullptr){
 		return localRotation;
 	}else{
-		return localRotation + parent->GlobalRotation();
+		return localRotation * parent->GlobalQuaternion();
 	}
 }
 
@@ -83,7 +91,7 @@ Vector3 Transform::GetPosition() const{
 }
 
 Euler Transform::GetRotation() const{
-	return localRotation;
+	return localRotation.ToEuler();
 }
 
 Vector3 Transform::GetScale() const{
@@ -115,7 +123,7 @@ void Transform::SetPosition(const float x, const float y, const float z){
 }
 
 void Transform::SetRotation(const Euler& rotation_){
-	localRotation = rotation_;
+	localRotation = rotation_.ToQuaternion();
 	CalculateDirectionVectors();
 }
 
