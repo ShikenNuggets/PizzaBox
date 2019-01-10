@@ -7,7 +7,7 @@
 namespace PizzaBox{
 	class TexturedMaterial : public MeshMaterial{
 	public:
-		TexturedMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_= "", const float shiny_ = 32.0f, const float resizeTexture_ = 1.0f);
+		TexturedMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_= "", const float shiny_ = 32.0f, const float textureScale_ = 1.0f);
 		virtual ~TexturedMaterial() override;
 
 		virtual bool Initialize() override;
@@ -30,8 +30,8 @@ namespace PizzaBox{
 		Texture* specularMap;
 		Texture* normalMap;
 		float shininess;
-		float resizeTexture;
-		Uniform* resizeTextureID;
+		float textureScale;
+
 		Uniform* projectionMatrixID;
 		Uniform* viewMatrixID;
 		Uniform* modelMatrixID;
@@ -42,6 +42,7 @@ namespace PizzaBox{
 		Uniform* pointLightCountID;
 		Uniform* spotLightCountID;
 		Uniform* materialShininessID;
+		Uniform* resizeTextureID;
 
 		virtual void SetupUniforms() override;
 		virtual void CleanupUniforms() override;
