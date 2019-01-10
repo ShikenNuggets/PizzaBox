@@ -6,22 +6,24 @@
 
 using namespace PizzaBox;
 
-Particle::Particle(ParticleTexture* texture_, const Vector3& position_, const Vector3& velocity_, float gravityEffect_, float lifeTime_, float rotation_, float scale_) : 
-	elapsedTime(0.0f), texture(texture_), position(position_), velocity(velocity_), gravityEffect(gravityEffect_), lifeTime(lifeTime_), rotation(rotation_), scale(scale_), 
-	blend(0.0f){
+Particle::Particle(ParticleTexture* texture_, const Vector3& position_, const Vector3& velocity_, float gravityEffect_, float lifeTime_, float rotation_, float scale_) : elapsedTime(0.0f), texture(texture_), position(position_), velocity(velocity_), gravityEffect(gravityEffect_), lifeTime(lifeTime_), rotation(rotation_), scale(scale_), blend(0.0f){
 	Matrix4 positionMatrix = Matrix4::Translate(position);
 	Matrix4 rotationMatrix = Matrix4::Rotate(rotation, Vector3(0.0f, 0.0f, 1.0f));
 	Matrix4 scaleMatrix = Matrix4::Scale(Vector3(scale, scale, scale));
 
 	modelMatrix = (positionMatrix * (rotationMatrix * scaleMatrix));
 }
- 
+
 Particle::~Particle(){
 }
 
-bool Particle::Update(float deltaTime){
+bool Particle::Update(float deltaTime, const Vector2& acceleration_, float angularAcc, float sizeChange_){
+	velocity += acceleration_ * deltaTime;
+	rotation += angularAcc * deltaTime;
+	scale += sizeChange_ * deltaTime;
+
 	velocity.y += PhysicsEngine::gravity.y * gravityEffect * deltaTime; //Gravity is a change in seconds
-	position += (velocity * deltaTime) + 0.5f * PhysicsEngine::gravity * Math::Pow(deltaTime, 2); 
+	position += (velocity * deltaTime) + 0.5f * PhysicsEngine::gravity * Math::Pow(deltaTime, 2);
 
 	Matrix4 positionMatrix = Matrix4::Translate(position);
 	Matrix4 rotationMatrix = Matrix4::Rotate(rotation, Vector3(0.0f, 0.0f, 1.0f));
@@ -35,13 +37,13 @@ bool Particle::Update(float deltaTime){
 	return elapsedTime < lifeTime;
 }
 
-void Particle::UpdateTexture(){ 
+void Particle::UpdateTexture(){
 	float lifeFactor = elapsedTime / lifeTime;
 	int stageCount = texture->GetNumOfTexture() * texture->GetNumOfTexture();
 	int atLasProgression = static_cast<int>(floor(lifeFactor * stageCount));
 	int index1 = atLasProgression;
 	int index2 = index1 < stageCount - 1 ? index1 + 1 : index1;
-	blend = static_cast<float>(atLasProgression % 1); 
+	blend = static_cast<float>(atLasProgression % 1);
 	SetTexOffset(texOffset1, index1);
 	SetTexOffset(texOffset2, index2);
 }
@@ -53,16 +55,4 @@ void Particle::SetTexOffset(Vector2& offset, int index){
 	float newY = static_cast<float>(row) / static_cast<float>(texture->GetNumOfTexture());
 	offset.x = newX;
 	offset.y = newY;
-}
-
-void Particle::VelocityOverTime(Vector2 change) {
-	velocity += change * Time::DeltaTime();
-}
-
-void Particle::RotationOverTime(float change) {
-	rotation += change * Time::DeltaTime();
-}
-
-void Particle::SizeOverTime(float change) {
-	scale += change * Time::DeltaTime();
 }

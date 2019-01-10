@@ -15,8 +15,7 @@ uniform vec2 texOffset2;
 uniform vec2 texCoordInfo;
 
 void main(){
-	
-	vec2 texCoords = vVertex.xy + vec2(0.5,0.5); 
+	vec2 texCoords = vVertex.xy + vec2(0.5,0.5);
 	texCoords.y = 1.0 - texCoords.y; //Flip the y
 	texCoords /= texCoordInfo.x;
 	
@@ -25,5 +24,5 @@ void main(){
 	blend = texCoordInfo.y;
 	
 	mat4 modelViewMatrix = viewMatrix * modelMatrix;
-    gl_Position =  projection * modelViewMatrix * vVertex;
+	gl_Position =  projection * modelViewMatrix * vVertex;
 }
