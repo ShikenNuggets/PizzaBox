@@ -85,6 +85,7 @@
     <ClCompile Include="Graphics\Particles\Particle.cpp" />
     <ClCompile Include="Graphics\Particles\ParticleSystem.cpp" />
     <ClCompile Include="Graphics\Particles\ParticleTexture.cpp" />
+    <ClCompile Include="Animation\Skeleton.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -183,5 +184,6 @@
     <ClInclude Include="Graphics\Particles\ParticleSystem.h" />
     <ClInclude Include="Graphics\Particles\ParticleTexture.h" />
     <ClInclude Include="Animation\Joint.h" />
+    <ClInclude Include="Animation\Skeleton.h" />
   </ItemGroup>
 </Project>
