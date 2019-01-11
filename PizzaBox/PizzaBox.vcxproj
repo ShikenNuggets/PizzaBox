@@ -253,6 +253,7 @@
     <ClCompile Include="Tools\Random.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Animation\Joint.h" />
     <ClInclude Include="Audio\AudioListener.h" />
     <ClInclude Include="Audio\AudioManager.h" />
     <ClInclude Include="Audio\AudioResource.h" />
