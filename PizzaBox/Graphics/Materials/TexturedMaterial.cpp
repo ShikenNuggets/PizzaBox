@@ -5,7 +5,7 @@
 
 using namespace PizzaBox;
 
-TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, const float shiny_) : MeshMaterial("DefaultShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_),normalMap(nullptr), shininess(shiny_){
+TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, const float shiny_,const float resizeTexture_) : MeshMaterial("DefaultShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_),normalMap(nullptr), shininess(shiny_),textureScale(resizeTexture_){
 	_ASSERT(!diffuseMapName.empty());
 
 	if(specMap_.empty()){
@@ -20,16 +20,17 @@ TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string
 		normalMapName = normalMap_;
 	}
 
-	projectionMatrixID = 0;
-	viewMatrixID = 0;
-	modelMatrixID = 0;
-	normalMatrixID = 0;
-	viewPosID = 0;
-	baseAmbientID = 0;
-	dirLightCountID = 0;
-	pointLightCountID = 0;
-	spotLightCountID = 0;
-	materialShininessID = 0;
+	projectionMatrixID = nullptr;
+	viewMatrixID = nullptr;
+	modelMatrixID = nullptr;
+	normalMatrixID = nullptr;
+	viewPosID = nullptr;
+	baseAmbientID = nullptr;
+	dirLightCountID = nullptr;
+	pointLightCountID = nullptr;
+	spotLightCountID = nullptr;
+	materialShininessID = nullptr;
+	resizeTextureID = nullptr;
 }
 
 TexturedMaterial::~TexturedMaterial(){
@@ -97,7 +98,7 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	shader->BindMatrix4(modelMatrixID->id, model_);
 	shader->BindMatrix3(normalMatrixID->id, model_.ToMatrix3());
 	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
-
+	shader->BindFloat(resizeTextureID->id, textureScale);
 	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);
 
 	shader->BindInt(dirLightCountID->id, static_cast<GLint>(dirLights_.size()));
@@ -133,6 +134,7 @@ void TexturedMaterial::SetupUniforms(){
 	pointLightCountID = new Uniform(shader, "NumPntLight");
 	spotLightCountID = new Uniform(shader, "NumSPLight");
 	materialShininessID = new Uniform(shader, "material.shininess");
+	resizeTextureID = new Uniform(shader, "resizeTexture");
 }
 
 void TexturedMaterial::CleanupUniforms(){
@@ -184,5 +186,10 @@ void TexturedMaterial::CleanupUniforms(){
 	if(materialShininessID != nullptr){
 		delete materialShininessID;
 		materialShininessID = nullptr;
+	}
+
+	if(resizeTextureID != nullptr){
+		delete resizeTextureID;
+		resizeTextureID = nullptr;
 	}
 }

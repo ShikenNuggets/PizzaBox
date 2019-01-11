@@ -7,7 +7,7 @@
 namespace PizzaBox{
 	class TexturedMaterial : public MeshMaterial{
 	public:
-		TexturedMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_= "", const float shiny_ = 32.0f);
+		TexturedMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_= "", const float shiny_ = 32.0f, const float textureScale_ = 1.0f);
 		virtual ~TexturedMaterial() override;
 
 		virtual bool Initialize() override;
@@ -15,12 +15,14 @@ namespace PizzaBox{
 
 		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const;
 
-		Texture* GetDiffuseMap(){ return diffuseMap; }
-		Texture* GetSpecularMap(){ return specularMap; }
-		Texture* GetNormalMap() { return normalMap; }
-		float GetShininess(){ return shininess; }
+		inline Texture* GetDiffuseMap(){ return diffuseMap; }
+		inline Texture* GetSpecularMap(){ return specularMap; }
+		inline Texture* GetNormalMap() { return normalMap; }
+		inline float GetShininess(){ return shininess; }
+		inline float GetTextureScale(){ return textureScale; }
 
-		void SetShininess(const float s_){ shininess = s_; }
+		inline void SetShininess(const float s_){ shininess = s_; }
+		inline void SetTextureScale(float scale_){ textureScale = scale_; }
 
 	private:
 		std::string diffuseMapName;
@@ -30,6 +32,7 @@ namespace PizzaBox{
 		Texture* specularMap;
 		Texture* normalMap;
 		float shininess;
+		float textureScale;
 
 		Uniform* projectionMatrixID;
 		Uniform* viewMatrixID;
@@ -41,6 +44,7 @@ namespace PizzaBox{
 		Uniform* pointLightCountID;
 		Uniform* spotLightCountID;
 		Uniform* materialShininessID;
+		Uniform* resizeTextureID;
 
 		virtual void SetupUniforms() override;
 		virtual void CleanupUniforms() override;
