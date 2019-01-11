@@ -6,7 +6,7 @@
 namespace PizzaBox{
 	class PointLight : public LightSource{
 	public:
-		PointLight(float intensity_ = 1.0f, Color lightColor_ = Color::White);
+		PointLight(float intensity_ = 1.0f, const Color& lightColor_ = Color::White, float range_ = 10.0f);
 		~PointLight();
 
 		bool Initialize(GameObject* go_) override;
@@ -18,12 +18,12 @@ namespace PizzaBox{
 		inline float GetLinear() const{ return linear; }
 		inline float GetQuadratic() const{ return quadratic; }
 
-		inline void SetConstant(float constant_){ constant = constant_; }
 		inline void SetLinear(float linear_){ linear = linear_; }
 		inline void SetQuadratic(float quadratic_){ quadratic = quadratic_; }
-
+		void SetRange(float range_);
+	
 	private:
-		float constant;
+		static constexpr float constant = 1.0f;
 		float linear;
 		float quadratic;
 	};
