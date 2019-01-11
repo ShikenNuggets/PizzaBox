@@ -17,7 +17,7 @@ using namespace PizzaBox;
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
 MultisampleFBO* RenderEngine::multisampleFBO = nullptr;
-MainFBO* RenderEngine::postProcessFBO = nullptr; 
+MainFBO* RenderEngine::postProcessFBO = nullptr;
 Color RenderEngine::baseAmbient = Color(0.1f,0.1f,0.1f);
 std::vector<Camera*> RenderEngine::cams;
 std::vector<MeshRender*> RenderEngine::mrs;
@@ -25,6 +25,7 @@ std::vector<TextRender*> RenderEngine::trs;
 std::vector<DirectionalLight*> RenderEngine::dirs;
 std::vector<PointLight*> RenderEngine::points;
 std::vector<SpotLight*> RenderEngine::spots;
+std::vector<ParticleSystem*> RenderEngine::pSystems;
 
 bool RenderEngine::Initialize(){
 	//Create and initialize a Window
@@ -111,7 +112,7 @@ void RenderEngine::Destroy(){
 		multisampleFBO->Destroy();
 		delete multisampleFBO;
 		multisampleFBO = nullptr;
-	} 
+	}
 
 	if(postProcessFBO != nullptr){
 		postProcessFBO->Destroy();
@@ -149,6 +150,8 @@ void RenderEngine::Render(){
 	pointList.erase(std::remove_if(pointList.begin(), pointList.end(), [](const PointLight* pl) { return !pl->GetEnable(); }), pointList.end());
 	auto spotList = spots;
 	spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
+	auto particleSystemList = pSystems;
+	particleSystemList.erase(std::remove_if(particleSystemList.begin(), particleSystemList.end(), [](const ParticleSystem* ps) { return !ps->GetEnable(); }), particleSystemList.end());
 	
 	for(Camera* cam : cameras){
 		SetViewport(cam->GetViewportRect());
@@ -161,10 +164,14 @@ void RenderEngine::Render(){
 		for(MeshRender* mr : mrList){
 			mr->Render(cam, dirList, pointList, spotList);
 		}
+		//Loop through all ParticleSystem's in the scene and render them (if they're enabled)
+		for (ParticleSystem* ps : particleSystemList) {
+			ps->Update();
+			ps->Render(cam);
+		}
 	}
-
 	multisampleFBO->ResolveToFBO(postProcessFBO);
-	
+
 	glClear(GL_COLOR_BUFFER_BIT);
 
 	postProcessFBO->Bind();
@@ -194,7 +201,7 @@ void RenderEngine::Render(){
 	std::cout << "FrameBuffer being used: " << result << std::endl;*/
 
 	//Update the window to show the new rendered frame
-	window->UpdateWindow(); 
+	window->UpdateWindow();
 }
 
 ScreenCoordinate RenderEngine::ScreenSize(){
@@ -219,7 +226,7 @@ void RenderEngine::OnResize(int w_, int h_){
 		postProcessFBO->Destroy();
 		delete postProcessFBO;
 		postProcessFBO = nullptr;
-	} 
+	}
 
 	postProcessFBO = new MainFBO(window->GetSize());
 	if(postProcessFBO->Initialize() == false){
@@ -309,6 +316,11 @@ void RenderEngine::RegisterSpotLight(SpotLight* spot_){
 	spots.push_back(spot_);
 }
 
+void RenderEngine::RegisterParticleSystem(ParticleSystem* particles_){
+	_ASSERT(particles_ != nullptr);
+	pSystems.push_back(particles_);
+}
+
 void RenderEngine::UnregisterCamera(Camera* cam_){
 	_ASSERT(cam_ != nullptr);
 	cams.erase(std::remove(cams.begin(), cams.end(), cam_), cams.end());
@@ -337,6 +349,11 @@ void RenderEngine::UnregisterPointLight(PointLight* point_){
 void RenderEngine::UnregisterSpotLight(SpotLight* spot_){
 	_ASSERT(spot_ != nullptr);
 	spots.erase(std::remove(spots.begin(), spots.end(), spot_), spots.end());
+}
+
+void RenderEngine::UnregisterParticleSystem(ParticleSystem* particles_){
+	_ASSERT(particles_ != nullptr);
+	pSystems.erase(std::remove(pSystems.begin(), pSystems.end(), particles_), pSystems.end());
 }
 
 void RenderEngine::ClearScreen(){

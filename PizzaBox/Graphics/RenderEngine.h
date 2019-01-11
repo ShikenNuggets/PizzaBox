@@ -13,6 +13,7 @@
 #include "Lighting/SpotLight.h"
 #include "Text/TextRender.h"
 #include "../Core/Window.h"
+#include "Particles/ParticleSystem.h"
 
 namespace PizzaBox{ 
 	class RenderEngine{
@@ -38,6 +39,7 @@ namespace PizzaBox{
 		static void RegisterDirectionalLight(DirectionalLight* dir_);
 		static void RegisterPointLight(PointLight* point_);
 		static void RegisterSpotLight(SpotLight* spot_);
+		static void RegisterParticleSystem(ParticleSystem* sys_);
 
 		static void UnregisterCamera(Camera* cam_);
 		static void UnregisterMeshRender(MeshRender* mr_);
@@ -45,6 +47,7 @@ namespace PizzaBox{
 		static void UnregisterDirectionalLight(DirectionalLight* dir_);
 		static void UnregisterPointLight(PointLight* point_);
 		static void UnregisterSpotLight(SpotLight* spot_);
+		static void UnregisterParticleSystem(ParticleSystem* sys_);
 
 		static Color baseAmbient;
 
@@ -63,6 +66,7 @@ namespace PizzaBox{
 		static std::vector<DirectionalLight*> dirs;
 		static std::vector<PointLight*> points;
 		static std::vector<SpotLight*> spots;
+		static std::vector<ParticleSystem*> pSystems;
 
 		static Window* window;
 		static MultisampleFBO* multisampleFBO;
