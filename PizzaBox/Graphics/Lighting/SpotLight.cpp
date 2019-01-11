@@ -6,10 +6,12 @@
 
 using namespace PizzaBox;
 
-SpotLight::SpotLight(float intensity_, Color lightColor_) : LightSource(intensity_, lightColor_), cutOff(12.5f), outerCutOff(0.91f), constant(1.0f), linear(0.09f), quadratic(0.032f){
+SpotLight::SpotLight(float intensity_, const Color& lightColor_, float range_) : LightSource(intensity_, lightColor_), cutOff(12.5f), outerCutOff(0.91f), linear(0.09f), quadratic(0.032f){
 	ambient = Color(0.0f, 0.0f, 0.0f);
 	diffuse = Color(1.0f, 1.0f, 1.0f);
 	specular = Color(1.0f, 1.0f, 1.0f);
+
+	SetRange(range_);
 }
 
 SpotLight::~SpotLight(){
@@ -29,11 +31,11 @@ void SpotLight::Destroy(){
 	gameObject = nullptr;
 }
 
-void SpotLight::SetDistance(float distance_){
-	distance_ *= 10.0f;
+void SpotLight::SetRange(float range_){
+	range_ *= 10.0f;
 
-	linear = (constant / Math::Sqrt(distance_)) /distance_;
-	quadratic = ((constant - linear) / Math::Sqrt(distance_)) /distance_;
+	linear = (constant / Math::Sqrt(range_)) /range_;
+	quadratic = ((constant - linear) / Math::Sqrt(range_)) /range_;
 }
 
 void SpotLight::HandleLight(Shader* shader, int id){

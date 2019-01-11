@@ -6,7 +6,7 @@
 namespace PizzaBox{
 	class SpotLight : public LightSource{
 	public:
-		SpotLight(float intensity_ = 1.0f, Color lightColor_ = Color::White);
+		SpotLight(float intensity_ = 1.0f, const Color& lightColor_ = Color::White, float range_ = 1.0f);
 		~SpotLight();
 
 		bool Initialize(GameObject* go_) override;
@@ -22,16 +22,15 @@ namespace PizzaBox{
 
 		inline void SetCutOff(float cutOff_){ cutOff = cutOff_; }
 		inline void SetOuterCutOff(float outerCutOff_){ outerCutOff = outerCutOff_; }
-		inline void SetConstant(float constant_){ constant = constant_; }
 		inline void SetLinear(float linear_){ linear = linear_; }
 		inline void SetQuadratic(float quadratic_){ quadratic = quadratic_; }
-		void SetDistance(float distance_);
+		void SetRange(float range_);
 
 	private:
 		float cutOff;
 		float outerCutOff;
 
-		float constant;
+		static constexpr float constant = 1.0f;
 		float linear;
 		float quadratic; 
 	};
