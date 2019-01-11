@@ -177,9 +177,9 @@ Profiler* Debug::GetProfiler(const std::string& profiler_){
 	return profilers[profiler_];
 }
 
-void Debug::DrawRayCast(const Vector3& startPoint, const Vector3& direction, const float length, const Color& color) { 
+void Debug::DrawRayCast(const Vector3& startPoint, const Vector3& direction, RayMode mode, const float length, const Color& color) {
 	Vector3 rayEnd = startPoint + (direction * length); 
-	rayManager->AddRay(RayCastRender(startPoint, rayEnd, color));
+	rayManager->AddRay(RayCastRender(startPoint, rayEnd, color), mode);
 }
 
 // This fuction does not get called unless you are in debug

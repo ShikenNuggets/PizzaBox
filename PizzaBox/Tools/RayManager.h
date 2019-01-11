@@ -7,13 +7,19 @@
 #include "../Graphics/LowLevel/VAO.h"
 #include "../Graphics/Shader.h"
 #include "../Graphics/Camera.h"
-
+#include <map>
 namespace PizzaBox {
 	struct RayCastRender {
 		Vector3 rayStart, rayEnd;
 		Color rayColor;
 		// constructor
 		RayCastRender(Vector3 startPoint, Vector3 endPoint, Color color_) : rayStart(startPoint), rayEnd(endPoint), rayColor(color_) {  }
+	};
+
+	// How many times the Ray gets set / how many times Debug::DrawRayCast() gets called
+	enum class RayMode {
+		Permanent,
+		Repeat
 	};
 
 	class RayManager {
@@ -25,7 +31,7 @@ namespace PizzaBox {
 		void Destroy();
 
 		void Render(Camera* cam);
-		void AddRay(RayCastRender ray_);
+		void AddRay(RayCastRender ray_, RayMode mode);
 
 		//Delete unwanted compiler generated constructors, destructor and assignment operators
 		/*RayManager() = delete;
@@ -35,12 +41,13 @@ namespace PizzaBox {
 		RayManager& operator=(RayManager&&) = delete;
 		~RayManager() = delete;*/
 	private:
-		Uniform *projectionMatrixID, *viewMatrixID, *colorID;
-		std::vector<RayCastRender> rays;
+		Uniform *projectionMatrixID, *viewMatrixID, *colorID; 
 		Shader* rayShader;
 		std::string rayShaderName;
 		VAO vao;
 		Buffer vbo;
+
+		std::map<RayMode, std::vector<RayCastRender>> rays;
 	};
 }
 #endif //!RAY_MANAGER_H

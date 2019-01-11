@@ -36,7 +36,7 @@ namespace PizzaBox{
 		static double EndProfiling(const std::string& profilerName_);
 		static Profiler* GetProfiler(const std::string& profiler_);
 
-		static void DrawRayCast(const Vector3& startPoint, const Vector3& direction, const float length = 20.0f, const Color& color = Color::White);
+		static void DrawRayCast(const Vector3& startPoint, const Vector3& direction, RayMode mode, const float length = 20.0f, const Color& color = Color::White);
 		static void DrawRayCast(class Camera* cam);
 
 		static void __stdcall GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam);
