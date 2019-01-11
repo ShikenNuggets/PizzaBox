@@ -15,7 +15,7 @@ namespace PizzaBox{
 		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const; 
 
 		void Update() override;
-	
+		void SetWaveParamaters(const Vector4 waveLengthList_ = Vector4(12.0f, 12.0f, 12.0f, 12.0f),  const Vector4 amplitudeList_ = Vector4(0.4f, 0.4f, 0.4f, 0.4f), const Vector4 speedList_ =  Vector4(0.5225f, 0.555f, 0.5425f, 0.25550f), const Vector3 waveDirection1 = Vector3(-1.0f, 1.51f, 0.0f) , const Vector3 waveDirection2 = Vector3(-1.0f, 1.58f, 0.0f) , const Vector3 waveDirection3 = Vector3(1.0f, 1.52f, 0.0f), const Vector3 waveDirection4 = Vector3(1.50f, 1.58f, 0.0f));
 	private:
 		float waterHeight;
 		int waveAmount;
@@ -95,6 +95,7 @@ For what each variable does
 	a feature brought over from textured material is setting how shiny you want the water to be but yea
 	
 
+	ADDING IN WAVE PARAMETER SET FUNCTION
 
 TODO LIST
 -ADD NORMAL MAPPING TO WATER

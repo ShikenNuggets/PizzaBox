@@ -122,6 +122,7 @@ bool WaterMaterial::Initialize(){
 
 	SetupUniforms();
 
+	SetWaveParamaters();
 	return true;
 }
 
@@ -198,28 +199,46 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
 }
 
-void WaterMaterial::Update(){
-	time += Time::RealDeltaTime();
-	waveLengthList[0] = 25.0f;
-	waveLengthList[1] = 15.0f;
-	waveLengthList[2] = 35.0f;
-	waveLengthList[3] = 45.0f;
-	speedList[0] = 2.25f;
-	speedList[1] = 2.05f;
-	speedList[2] = 2.20f;
-	speedList[3] = 2.25f;
-	amplitudeList[0] = 0.45f;
-	amplitudeList[1] = 0.40f;
-	amplitudeList[2] = 0.41f;
-	amplitudeList[3] = 0.42f;
+void WaterMaterial::SetWaveParamaters(Vector4 waveLengthList_, Vector4 amplitudeList_, Vector4 speedList_, Vector3 waveDirection1, Vector3 waveDirection2, Vector3 waveDirection3, Vector3 waveDirection4) {
 
-	directionList[0] = Vector3(2.0f/10, -222222.0f  , 0.0f);
-	directionList[1] = Vector3(-22.0f / 10, 222222.0f , 0.0f);
-	directionList[2] = Vector3(5.0f, -722222.0f , 0.0f);
-	directionList[3] = Vector3(25.0f, 52222.0f , 0.0f);
+	waveLengthList[0] = waveLengthList_.x;
+	speedList[0] = speedList_.x;
+	amplitudeList[0] = amplitudeList_.x;
+	directionList[0] = waveDirection1;
+
+	if (waveAmount == 2) {
+		waveLengthList[1] = waveLengthList_.y;
+		speedList[1] = speedList_.y;
+		amplitudeList[1] = amplitudeList_.y;
+		directionList[1] = waveDirection2;
+
+		if (waveAmount == 3) {
+			waveLengthList[2] = waveLengthList_.z;
+			speedList[2] = speedList_.z;
+			amplitudeList[2] = amplitudeList_.z;
+			directionList[2] = waveDirection3;
+
+		}
+
+		if (waveAmount == 4) {
+			waveLengthList[3] = waveLengthList_.w;
+			speedList[3] = speedList_.w;
+			amplitudeList[3] = amplitudeList_.w;
+			directionList[3] = waveDirection4;
+
+		}
+		
+
+	}
 
 }
 
+
+
+void WaterMaterial::Update() {
+	time += Time::RealDeltaTime();
+
+}
 void WaterMaterial::SetupUniforms(){
 	projectionMatrixID = new Uniform(shader, "projectionMatrix");
 	viewMatrixID = new Uniform(shader, "viewMatrix");
