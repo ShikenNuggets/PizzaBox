@@ -18,7 +18,6 @@ Simplex::Simplex(GameObject* aObject, GameObject* bObject){
 	for(Vector3& v : b){
 		v = bTransform * v;
 	}
-	int x = 5;
 }
 
 Simplex::~Simplex(){
@@ -39,18 +38,42 @@ Vector3 Simplex::Support(Vector3 d){
 	return p1 - p2;
 }
 
-Vector3 Simplex::Support(Vector3 d, std::vector<Vector3> notThese) {
+//Figure out how to return a unique support point
+Vector3 Simplex::Support(Vector3 d, std::deque<Vector3> notThese) {
+	//find furthest points in direction d for both objects (negative for second one for minkowski purposes)
+	Vector3 p1 = Simplex::FarthestPoint(a, d);
+	Vector3 p2 = Simplex::FarthestPoint(b, -d);
+	//subtract points from eachother to convert them to a point in minkowski space and returns
+	Vector3 isThisIt = p1 - p2;
+	auto it = std::find(notThese.begin(), notThese.end(), isThisIt);
+	if (it == notThese.end()) {
+		return isThisIt;
+	}
+	std::vector<WeightedPoint> expandedSimplexSearch;
+	std::vector<Vector3> expandedMeshSearchA, expandedMeshSearchB;
+	expandedMeshSearchA.push_back(p1);
+	expandedMeshSearchB.push_back(p2);
+	expandedSimplexSearch.push_back(WeightedPoint(isThisIt, d));
 	while (true) {
-		//find furthest points in direction d for both objects (negative for second one for minkowski purposes)
-		Vector3 p1 = Simplex::FarthestPoint(a, d);
-		Vector3 p2 = Simplex::FarthestPoint(b, -d);
-		//subtract points from eachother to convert them to a point in minkowski space and returns
-		Vector3 isThisIt = p1 - p2;
-		auto it = std::find(notThese.begin(), notThese.end(), isThisIt);
-		if (it == notThese.end()) {
-			return isThisIt;
+		expandedMeshSearchA.push_back(FarthestPoint(a, d, expandedMeshSearchA));
+		expandedMeshSearchB.push_back(FarthestPoint(b, -d, expandedMeshSearchB));
+		for (Vector3 vA : expandedMeshSearchA) {
+			for (Vector3 vB : expandedMeshSearchB) {
+				WeightedPoint newPoint = WeightedPoint(vA - vB, d);
+				auto it = std::find(expandedSimplexSearch.begin(), expandedSimplexSearch.end(), newPoint);
+				if (it == expandedSimplexSearch.end())
+					expandedSimplexSearch.push_back(newPoint);
+			}
+		}
+		std::sort(expandedSimplexSearch.begin(), expandedSimplexSearch.end(), [](const WeightedPoint pr1, const WeightedPoint pr2) {return pr1.weightedDistance > pr2.weightedDistance; });
+		for (WeightedPoint po : expandedSimplexSearch) {
+			auto it = std::find(notThese.begin(), notThese.end(), po.position);
+			if (it == notThese.end()) {
+				return po.position;
+			}
 		}
 	}
+	return Vector3();
 }
 
 Vector3 Simplex::FarthestPoint(std::vector<Vector3> temp, Vector3 d) {

@@ -24,7 +24,7 @@ void EPA::DoEPA(colInfo* col) {
 	while (true) {
 		Face closeFace = FindClosestFace();
 		Plane p = Plane(closeFace.a, closeFace.b, closeFace.c);
-		Vector3 newPoint = col->simplex->Support(p.point);
+		Vector3 newPoint = col->simplex->Support(p.point, col->simplex->points);
 		// Do dot product comparison to see if newPoint is one of the ones in the face already
 		if (!(newPoint == closeFace.a) && !(newPoint == closeFace.b) && !(newPoint == closeFace.c)) {
 			col->simplex->points.push_back(newPoint);
