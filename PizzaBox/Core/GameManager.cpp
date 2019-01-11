@@ -1,7 +1,8 @@
 #include "GameManager.h"
 
-#include "Time.h"
 #include "Config.h"
+#include "Time.h"
+#include "../Tools/EngineStats.h"
 #include "../Tools/Random.h"
 
 using namespace PizzaBox;
@@ -29,7 +30,7 @@ void GameManager::Run(GameInterface* gameInterface_){
 		//If initialization is successful, run the game loop
 		if(instance->Initialize(gameInterface_) == true){
 			instance->RunGameLoop();
-		} else{
+		}else{
 			std::cout << std::endl << "Error: GameManager could not be initialized!" << std::endl;
 		}
 	}catch(std::exception& e){
@@ -79,6 +80,11 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	//Initialize the Debug system
 	if(Debug::Initialize() == false){
 		std::cout << "Error: Debug System could not be initialized!" << std::endl;
+		return false;
+	}
+
+	if(EngineStats::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "EngineStats could not be initialized!");
 		return false;
 	}
 
@@ -193,6 +199,7 @@ void GameManager::Destroy(){
 	RenderEngine::Destroy();
 	ResourceManager::Destroy();
 	Config::Destroy();
+	EngineStats::Destroy();
 	Debug::Destroy();
 
 	//The engine is no longer initialized, so we set this to false so that nobody can try to run the engine
@@ -208,10 +215,8 @@ void GameManager::RunGameLoop(){
 
 	//Main Game Loop
 	while(isRunning){
-		//Begin profiling the main game loop (only in Debug mode)
-		#ifdef _DEBUG
+		//Begin profiling the main game loop
 		Debug::StartProfiling("Main Game Loop");
-		#endif //_DEBUG
 
 		//Update the timer for this frame
 		//This should be the first thing that happens
@@ -242,19 +247,14 @@ void GameManager::RunGameLoop(){
 		//Render all renderable objects in the current scene and draw the rendered frame to the window
 		//This should be the last thing that happens before delaying the timer
 		RenderEngine::Render();
-
+		
 		//Stop measuring the length of the game loop before the Timer delay
-		//Again, only in Debug mode
-		#ifdef _DEBUG
 		Debug::EndProfiling("Main Game Loop");
-		#endif //_DEBUG
+
+		EngineStats::Update(Time::PureDeltaTime());
 
 		//Wait the appropriate amount of time before starting the next frame
 		//This should be the last thing that happens in the game loop
 		Time::Delay();
-
-		//Other things that need to happen in the main game loop (no particular order)
-		//Test and resolve collision
-		//Update animation
 	}
 }

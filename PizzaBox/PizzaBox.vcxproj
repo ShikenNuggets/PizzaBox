@@ -114,11 +114,15 @@
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <BrowseInformation>true</BrowseInformation>
     </ClCompile>
     <Lib>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>%(AdditionalDependencies)</AdditionalDependencies>
     </Lib>
+    <Bscmake>
+      <PreserveSbr>true</PreserveSbr>
+    </Bscmake>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -181,8 +185,14 @@
     <ClCompile Include="Graphics\LowLevel\VAO.cpp" />
     <ClCompile Include="Graphics\Materials\ReflectiveMaterial.cpp" />
     <ClCompile Include="Graphics\ModelLoader.cpp" />
+    <ClCompile Include="Graphics\UI\StatsTextUI.cpp" />
     <ClCompile Include="Input\InputParser.cpp" />
     <ClCompile Include="Graphics\Materials\WaterMaterial.cpp" />
+    <ClCompile Include="Graphics\UI\ButtonUI.cpp" />
+    <ClCompile Include="Graphics\UI\ImageUI.cpp" />
+    <ClCompile Include="Graphics\UI\TextUI.cpp" />
+    <ClCompile Include="Graphics\UI\UIManager.cpp" />
+    <ClCompile Include="Graphics\UI\UISet.cpp" />
     <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Core\SceneManager.cpp" />
     <ClCompile Include="Core\ScreenCoordinate.cpp" />
@@ -235,6 +245,7 @@
     <ClCompile Include="Script\ScriptManager.cpp" />
     <ClCompile Include="Graphics\Lighting\SpotLight.cpp" />
     <ClCompile Include="Tools\Debug.cpp" />
+    <ClCompile Include="Tools\EngineStats.cpp" />
     <ClCompile Include="Tools\Profiler.cpp" />
     <ClCompile Include="Tools\Random.cpp" />
   </ItemGroup>
@@ -258,8 +269,15 @@
     <ClInclude Include="Graphics\LowLevel\VAO.h" />
     <ClInclude Include="Graphics\Materials\ReflectiveMaterial.h" />
     <ClInclude Include="Graphics\ModelLoader.h" />
+    <ClInclude Include="Graphics\UI\StatsTextUI.h" />
     <ClInclude Include="Input\InputParser.h" />
     <ClInclude Include="Graphics\Materials\WaterMaterial.h" />
+    <ClInclude Include="Graphics\UI\ButtonUI.h" />
+    <ClInclude Include="Graphics\UI\ImageUI.h" />
+    <ClInclude Include="Graphics\UI\TextUI.h" />
+    <ClInclude Include="Graphics\UI\UIElement.h" />
+    <ClInclude Include="Graphics\UI\UIManager.h" />
+    <ClInclude Include="Graphics\UI\UISet.h" />
     <ClInclude Include="Input\InputManager.h" />
     <ClInclude Include="Core\Scene.h" />
     <ClInclude Include="Core\SceneManager.h" />
@@ -298,6 +316,7 @@
     <ClInclude Include="Math\Matrix.h" />
     <ClInclude Include="Math\Plane.h" />
     <ClInclude Include="Math\Quaternion.h" />
+    <ClInclude Include="Math\Rect.h" />
     <ClInclude Include="Math\Sphere.h" />
     <ClInclude Include="Math\Math.h" />
     <ClInclude Include="Math\Vector.h" />
@@ -320,6 +339,7 @@
     <ClInclude Include="Graphics\Sky\Sky.h" />
     <ClInclude Include="Graphics\Lighting\SpotLight.h" />
     <ClInclude Include="Tools\Debug.h" />
+    <ClInclude Include="Tools\EngineStats.h" />
     <ClInclude Include="Tools\Profiler.h" />
     <ClInclude Include="Tools\Random.h" />
   </ItemGroup>

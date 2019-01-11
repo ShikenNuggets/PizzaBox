@@ -9,8 +9,14 @@
 #include "ScreenCoordinate.h"
 
 namespace PizzaBox{
-	class Window {
+	class Window{
 	public:
+		enum class VSYNC{
+			Adaptive = -1,
+			Off = 0,
+			On = 1
+		};
+
 		explicit Window(const std::string name_ = "PizzaBox Engine", const unsigned int width_ = 800, const unsigned int height_ = 600, bool fullscreen_ = false, bool borderless_ = false);
 		Window(const std::string name_, const ScreenCoordinate& sc, bool fullscreen_ = false, bool borderless_ = false);
 		~Window();
@@ -29,12 +35,15 @@ namespace PizzaBox{
 		void SetFullscreen(bool fullscreen_);
 		bool IsBorderless() const;
 		void SetBorderless(bool borderless_);
+		VSYNC GetVSYNC() const;
+		void SetVSYNC(VSYNC sync_);
 
 	private:
 		std::string name;
 		ScreenCoordinate size;
 		bool isFullscreen;
 		bool isBorderless;
+		VSYNC sync;
 
 		SDL_Window* window;
 		SDL_GLContext glContext;

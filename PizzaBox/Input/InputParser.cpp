@@ -96,7 +96,13 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 	Button* button = new Button();
 
 	auto lastPoint = argsEnd;
+	bool isLastArg = false;
+	
 	for(unsigned int i = 0; i < args; i++){
+		if(i == args - 1){
+			isLastArg = true;
+		}
+
 		//------------Handles Type------------------------------------
 		auto typeStart = fullEntry.find_first_of("=", lastPoint + 1);
 		#ifdef _DEBUG
@@ -134,7 +140,13 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 			}
 			#endif //_DEBUG
 
-			std::string key = fullEntry.substr(Start + 2, End - Start - 3); 
+			std::string key;
+			if(!isLastArg){
+				key = fullEntry.substr(Start + 2, End - Start - 3);
+			}else{
+				key = fullEntry.substr(Start + 2, End - Start - 4);
+			}
+
 			//Update lastPoint
 			lastPoint = End;
 			//Adds to button
@@ -156,7 +168,13 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 			}
 			#endif //_DEBUG
 
-			std::string Mouse = fullEntry.substr(Start + 1, End - Start - 1);
+			std::string Mouse;
+			if(!isLastArg){
+				Mouse = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				Mouse = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
 			//Update lastPoint
 			lastPoint = End;
 			//Adds to button
@@ -199,7 +217,14 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 			}
 			#endif //_DEBUG
 
-			unsigned int Gamepad = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			std::string gpString;
+			if(!isLastArg){
+				gpString = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				gpString = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
+			unsigned int Gamepad = stoi(gpString);
 			//------------Handles Gamepad------------------------------------
 
 			//Update lastPoint
@@ -260,7 +285,12 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 	Axis* axis = new Axis();
 	
 	auto lastPoint = argsEnd;
+	bool isLastArg = false;
 	for(unsigned int i = 0; i < args; i++){
+		if(i == args - 1){
+			isLastArg = true;
+		}
+
 		//------------Handles Type------------------------------------
 		auto typeStart = fullEntry.find_first_of("=", lastPoint + 1);
 		#ifdef _DEBUG
@@ -319,7 +349,12 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			}
 			#endif //_DEBUG
 
-			std::string key2 = fullEntry.substr(Start + 2, End - Start - 3);
+			std::string key2;
+			if(!isLastArg){
+				key2 = fullEntry.substr(Start + 2, End - Start - 3);
+			}else{
+				key2 = fullEntry.substr(Start + 2, End - Start - 4);
+			}
 			//Update lastPoint
 			lastPoint = End;
 			//------------Handles Key2------------------------------------
@@ -342,7 +377,14 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			}
 			#endif //_DEBUG
 
-			unsigned int mouse = stoi(fullEntry.substr(Start + 1, End - Start - 1));  
+			std::string mouseString;
+			if(!isLastArg){
+				mouseString = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				mouseString = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
+			unsigned int mouse = stoi(mouseString);
 			//Update lastPoint
 			lastPoint = End;
 			//Adds to button
@@ -364,7 +406,14 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			}
 			#endif //_DEBUG
 
-			unsigned int scroll = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			std::string scrString;
+			if(!isLastArg){
+				scrString = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				scrString = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
+			unsigned int scroll = stoi(scrString);
 			//Update lastPoint
 			lastPoint = End;
 			//Adds to button
@@ -406,7 +455,14 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			}
 			#endif //_DEBUG
 
-			unsigned int gamepadAxis = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			std::string gpString;
+			if(!isLastArg){
+				gpString = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				gpString = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
+			unsigned int gamepadAxis = stoi(gpString);
 			//------------Handles GamepadAxis------------------------------------
 
 			//Update lastPoint
@@ -450,7 +506,14 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			}
 			#endif //_DEBUG
 
-			unsigned int gamepad = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			std::string gpString;
+			if(!isLastArg){
+				gpString = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				gpString = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
+			unsigned int gamepad = stoi(gpString);
 			//------------Handles Gamepad------------------------------------
 
 			//Update lastPoint

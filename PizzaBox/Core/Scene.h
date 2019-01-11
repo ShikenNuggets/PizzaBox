@@ -14,7 +14,7 @@ namespace PizzaBox{
 		virtual ~Scene();
 
 		virtual bool Initialize() = 0;
-		virtual void Destroy() = 0;
+		virtual void Destroy();
 
 		bool Update();
 
@@ -23,16 +23,23 @@ namespace PizzaBox{
 			return CreateObject<T>(nullptr, pos_, rot_, scale_);
 		}
 
-		template <class T> T* CreateObject(Transform* parent_, const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
+		template <class T> T* CreateObject(GameObject* parent_, const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
 			static_assert(std::is_base_of<GameObject, T>::value, "T must inherit from GameObject");
 
 			T* t = new T();
-			t->GetTransform()->SetParent(parent_);
+
+			if(parent_ != nullptr){
+				parent_->AddChild(t);
+			}
+
+			//t->GetTransform()->SetParent(parent_);
 			t->GetTransform()->SetPosition(pos_);
 			t->GetTransform()->SetRotation(rot_);
 			t->GetTransform()->SetScale(scale_);
 
-			createQueue.push(t);
+			if(parent_ == nullptr){
+				createQueue.push(t);
+			}
 			return t;
 		}
 
@@ -79,10 +86,9 @@ namespace PizzaBox{
 		Sky* GetSky();
 		void SetSky(Sky* sky_);
 
-		std::vector<GameObject*> gameObjectList;
-		Sky* sky;
-
 	private:
+		std::vector<GameObject*> gameObjectList;
+		Sky *sky;
 		std::queue<GameObject*> createQueue;
 		std::queue<GameObject*> destroyQueue;
 		std::queue<Sky*> skyQueue;
