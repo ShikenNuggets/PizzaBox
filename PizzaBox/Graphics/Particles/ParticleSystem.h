@@ -28,15 +28,18 @@ namespace PizzaBox{
 		inline void SetVelocityChange(const Vector2& change){ velocityChange = change; }
 		inline void SetRotationChange(float change){ rotationChange = change; }
 		inline void SetSizeChange(float change){ sizeChange = change; }
-		inline void SetPPS(float particlesPerSecond){ particleSpawnRate = particlesPerSecond; }
-		inline void SetSpawnRate(float speed_){ initialSpeed = speed_; }
+		inline void SetSpawnRate(float particlesPerSecond){ particleSpawnRate = particlesPerSecond; }
+		inline void SetInitialSpeed(float speed_){ initialSpeed = speed_; }
 		inline void SetGravityEffect(float gc){ gravityScale = gc; }
 		inline void SetLifeSpan(float time){ lifeLength = time; }
 		inline void SetRotation(float angle){ rotation = angle; }
 		inline void SetScale(float scale_){ scale = scale_; }
-		inline void SetXMinMax(const Vector2& dir){ dirX = dir; }
-		inline void SetYMinMax(const Vector2& dir){ dirY = dir; }
-		inline void SetZMinMax(const Vector2& dir){ dirZ = dir; }
+		inline void SetDirectionRangeX(const Vector2& dir){ dirX = dir; }
+		inline void SetDirectionRangeX(float min_, float max_){ dirX = Vector2(min_, max_); }
+		inline void SetDirectionRangeY(const Vector2& dir){ dirY = dir; }
+		inline void SetDirectionRangeY(float min_, float max_){ dirY = Vector2(min_, max_); }
+		inline void SetDirectionRangeZ(const Vector2& dir){ dirZ = dir; }
+		inline void SetDirectionRangeZ(float min_, float max_){ dirZ = Vector2(min_, max_); }
 		inline void Translate(const Vector3& offset){ positionOffset = offset; }
 		inline void Rotate(const Euler& offset){ rotationOffset = offset; }
 		inline Shader* GetShader() const{ return shader; }
