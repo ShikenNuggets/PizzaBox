@@ -25,22 +25,22 @@ namespace PizzaBox{
 		void Update();
 		void Render(const Camera* camera_);
 
-		inline void SetVelocityChange(const Vector2& change) { velocityChange = change; }
-		inline void SetRotationChange(float change) { rotationChange = change; }
-		inline void SetSizeChange(float change) { sizeChange = change; }
-		inline void SetPPS(float particlesPerSecond) { particleSpawnRate = particlesPerSecond; }
-		inline void SetSpawnRate(float speed_) { initialSpeed = speed_; }
-		inline void SetGravityEffect(float gc) { gravityScale = gc; }
-		inline void SetLifeSpan(float time) { lifeLength = time; }
-		inline void SetRotation(float angle) { rotation = angle; }
-		inline void SetScale(float scale_) { scale = scale_; }
-		inline void SetXMinMax(const Vector2 dir) { dirX = dir; }
-		inline void SetYMinMax(const Vector2 dir) { dirY = dir; }
-		inline void SetZMinMax(const Vector2 dir) { dirZ = dir; }
-		inline void Translate(const Vector3 offset) { positionOffset = offset; }
-		inline void Rotate(const Euler offset) { rotationOffset = offset; }
-		inline Shader* GetShader() const { return shader; }
-		inline std::string GetShaderName() const { return shaderName; }
+		inline void SetVelocityChange(const Vector2& change){ velocityChange = change; }
+		inline void SetRotationChange(float change){ rotationChange = change; }
+		inline void SetSizeChange(float change){ sizeChange = change; }
+		inline void SetPPS(float particlesPerSecond){ particleSpawnRate = particlesPerSecond; }
+		inline void SetSpawnRate(float speed_){ initialSpeed = speed_; }
+		inline void SetGravityEffect(float gc){ gravityScale = gc; }
+		inline void SetLifeSpan(float time){ lifeLength = time; }
+		inline void SetRotation(float angle){ rotation = angle; }
+		inline void SetScale(float scale_){ scale = scale_; }
+		inline void SetXMinMax(const Vector2& dir){ dirX = dir; }
+		inline void SetYMinMax(const Vector2& dir){ dirY = dir; }
+		inline void SetZMinMax(const Vector2& dir){ dirZ = dir; }
+		inline void Translate(const Vector3& offset){ positionOffset = offset; }
+		inline void Rotate(const Euler& offset){ rotationOffset = offset; }
+		inline Shader* GetShader() const{ return shader; }
+		inline std::string GetShaderName() const{ return shaderName; }
 
 	private:
 		VAO vao;
@@ -52,16 +52,16 @@ namespace PizzaBox{
 		float spawnTimer;
 		Vector3 positionOffset;		// Move spawnPoint of particle system
 		Euler rotationOffset;		// Rotate entire particle system, not particles
-		// List of particles with given texture
+		//List of particles with given texture
 		std::vector<Particle*> myParticles;
 
-		// Particle Properties
+		//Particle Properties
 		float particleSpawnRate, initialSpeed, gravityScale, lifeLength, rotation, scale;
 		
-		// Random Direction min max
+		//Random Direction min max
 		Vector2 dirX, dirY, dirZ;
 
-		// Change over time values
+		//Change over time values
 		Vector2 velocityChange;
 		float sizeChange, rotationChange;
 
