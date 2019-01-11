@@ -178,6 +178,9 @@ void ParticleSystem::EmitParticle(){
 	
 	Vector3 velocity = Vector3(dx, dy, dz).Normalized();
 	velocity *= initialSpeed;
+	velocity = rotationOffset.ToMatrix4() * velocity;
 
-	myParticles.push_back(new Particle(texture, gameObject->GetPosition(), velocity, gravityScale, lifeLength, rotation, scale));
+	Vector3 spawnPoint = gameObject->GetPosition() + positionOffset;
+
+	myParticles.push_back(new Particle(texture, spawnPoint, velocity, gravityScale, lifeLength, rotation, scale));
 }
