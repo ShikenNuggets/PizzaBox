@@ -57,14 +57,10 @@ bool AnimClip::HasKeysForJoint(std::string name_){
 }
 
 Matrix4 AnimClip::GetTransformAtTime(std::string name_, float time_){
-	Debug::StartProfiling("AnimClip - GetTransformAtTime");
-
 	Matrix4 m = Matrix4::Identity();
 	m *= Matrix4::Translate(GetTranslateAtTime(name_, time_));
 	m *= GetRotateAtTime(name_, time_).ToMatrix4();
 	m *= Matrix4::Scale(GetScaleAtTime(name_, time_));
-
-	Debug::EndProfiling("AnimClip - GetTransformAtTime");
 
 	return m;
 }
@@ -156,7 +152,7 @@ Vector3 AnimClip::GetScaleAtTime(std::string name_, float time_){
 		return scaleKeys[name_].back().value;
 	}
 
-	unsigned int keyIndex = FindRotationKey(name_, time_);
+	unsigned int keyIndex = FindScaleKey(name_, time_);
 
 	_ASSERT(keyIndex < scaleKeys[name_].size());
 
