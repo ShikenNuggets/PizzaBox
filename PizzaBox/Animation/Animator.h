@@ -12,13 +12,14 @@ namespace PizzaBox{
 		Animator();
 		virtual ~Animator();
 
-		virtual bool Initialize(AnimModel* model_, Skeleton* skeleton_);
+		virtual bool Initialize(AnimModel* model_, Skeleton* skeleton_, Shader* shader_);
 		virtual void Destroy();
 
 		virtual void Update(float deltaTime_);
-		void BindJointMatrices(Shader* shader_);
+		void BindJointMatrices();
 
 		void AddClip(const std::string& clipName_);
+		void SetShader(Shader* shader_);
 
 	protected:
 		bool isInitialized;
@@ -28,6 +29,8 @@ namespace PizzaBox{
 		AnimModel* model;
 		std::vector<std::string> clipNames;
 		std::vector<AnimClip*> clips;
+		Shader* shader;
+		std::vector<Uniform> jointUniforms;
 
 		virtual void UpdateSkeletonInstance(AnimClip* clip_, float time_);
 	};

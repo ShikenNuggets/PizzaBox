@@ -50,7 +50,7 @@ bool AnimMeshRender::Initialize(GameObject* go_){
 		return false;
 	}
 
-	if(animator != nullptr && animator->Initialize(model, model->meshList[0]->skeleton) == false){
+	if(animator != nullptr && animator->Initialize(model, model->meshList[0]->skeleton, material->GetShader()) == false){
 		Debug::LogError("Animator could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
@@ -103,7 +103,7 @@ void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*
 	material->Render(camera_, modelMatrix, dirLights, pointLights, spotLights);
 
 	if(animator != nullptr){
-		animator->BindJointMatrices(material->GetShader());
+		animator->BindJointMatrices();
 	}
 
 	for(AnimMesh* mesh : model->meshList){
@@ -126,4 +126,6 @@ void AnimMeshRender::SetMaterial(MeshMaterial* material_){
 		Debug::DisplayFatalErrorMessage("Material Initialization Error", "New material could not be initialized!");
 		GameManager::Stop();
 	}
+
+	animator->SetShader(material->GetShader());
 }

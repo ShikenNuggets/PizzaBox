@@ -12,16 +12,22 @@
 
 using namespace PizzaBox;
 
-Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(){
+Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(), shader(nullptr){
 }
 
 Animator::~Animator(){
 }
 
-bool Animator::Initialize(AnimModel* model_, Skeleton* skeleton_){
+bool Animator::Initialize(AnimModel* model_, Skeleton* skeleton_, Shader* shader_){
+	_ASSERT(model_ != nullptr);
+	_ASSERT(skeleton_ != nullptr);
+	_ASSERT(shader_ != nullptr);
+
 	model = model_;
 	skeleton = skeleton_;
 	skeletonInstance = skeleton->CreateInstance();
+
+	SetShader(shader_);
 
 	for(const auto& name : clipNames){
 		AnimClip* temp = ResourceManager::LoadResource<AnimClip>(name);
@@ -83,9 +89,11 @@ void Animator::UpdateSkeletonInstance(AnimClip* clip_, float time_){
 	}
 }
 
-void Animator::BindJointMatrices(Shader* shader_){
+void Animator::BindJointMatrices(){
+	_ASSERT(jointUniforms.size() == skeletonInstance.size());
+
 	for(unsigned int i = 0; i < skeletonInstance.size(); i++){
-		shader_->BindMatrix4("bones[" + std::to_string(i) + "]", skeletonInstance[i]);
+		shader->BindMatrix4(jointUniforms[i], skeletonInstance[i]);
 	}
 }
 
@@ -99,4 +107,20 @@ void Animator::AddClip(const std::string& clipName_){
 
 		clips.push_back(temp);
 	}
+}
+
+void Animator::SetShader(Shader* shader_){
+	_ASSERT(shader_ != nullptr);
+
+	//We don't own the shader so we don't have to worry about cleaning it up
+	shader = shader_;
+	
+	jointUniforms.clear();
+	jointUniforms.reserve(skeletonInstance.size());
+
+	for(unsigned int i = 0; i < skeletonInstance.size(); i++){
+		jointUniforms.push_back(Uniform(shader, "bones[" + std::to_string(i) + "]"));
+	}
+
+	jointUniforms.shrink_to_fit();
 }
