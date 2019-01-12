@@ -3,6 +3,7 @@
 #include <map>
 
 #include "../Animation/AnimModel.h"
+#include "../Animation/AnimClip.h"
 #include "../Core/FileSystem.h"
 #include "ResourceManager.h"
 #include "../Graphics/Shader.h"
@@ -65,6 +66,8 @@ bool ResourceParser::ParseGameResources(){
 				ResourceManager::AddResource(resource.first, new Model(filePath));
 			}else if(entry.first == "AnimModels"){
 				ResourceManager::AddResource(resource.first, new AnimModel(filePath));
+			}else if(entry.first == "AnimClips"){
+				ResourceManager::AddResource(resource.first, new AnimClip(filePath));
 			}else if(entry.first == "Fonts"){
 				ResourceManager::AddResource(resource.first, new Font(filePath));
 			}else if(entry.first == "Audio"){
@@ -84,6 +87,8 @@ bool ResourceParser::ParseGameResources(){
 				ResourceManager::AddPermanentResource(resource.first, new Model(filePath));
 			}else if(entry.first == "PermanentAnimModels"){
 				ResourceManager::AddPermanentResource(resource.first, new AnimModel(filePath));
+			}else if(entry.first == "PermanentAnimClips"){
+				ResourceManager::AddPermanentResource(resource.first, new AnimClip(filePath));
 			}else if(entry.first == "PermanentFonts"){
 				ResourceManager::AddPermanentResource(resource.first, new Font(filePath));
 			}else if(entry.first == "PermanentAudio"){
