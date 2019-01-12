@@ -89,6 +89,7 @@
     <ClCompile Include="Animation\AnimMesh.cpp" />
     <ClCompile Include="Animation\AnimModel.cpp" />
     <ClCompile Include="Animation\AnimMeshRender.cpp" />
+    <ClCompile Include="Animation\AnimEngine.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -193,5 +194,6 @@
     <ClInclude Include="Animation\AnimMesh.h" />
     <ClInclude Include="Animation\AnimMeshRender.h" />
     <ClInclude Include="Animation\AnimModel.h" />
+    <ClInclude Include="Animation\AnimEngine.h" />
   </ItemGroup>
 </Project>

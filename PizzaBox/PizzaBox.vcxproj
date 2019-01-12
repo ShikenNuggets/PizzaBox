@@ -167,6 +167,7 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Animation\AnimEngine.cpp" />
     <ClCompile Include="Animation\AnimMesh.cpp" />
     <ClCompile Include="Animation\AnimMeshRender.cpp" />
     <ClCompile Include="Animation\AnimModel.cpp" />
@@ -257,6 +258,7 @@
     <ClCompile Include="Tools\Random.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Animation\AnimEngine.h" />
     <ClInclude Include="Animation\AnimMesh.h" />
     <ClInclude Include="Animation\AnimMeshRender.h" />
     <ClInclude Include="Animation\AnimModel.h" />
