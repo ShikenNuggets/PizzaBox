@@ -167,6 +167,7 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Animation\AnimMesh.cpp" />
     <ClCompile Include="Animation\Skeleton.cpp" />
     <ClCompile Include="Audio\AudioListener.cpp" />
     <ClCompile Include="Audio\AudioManager.cpp" />
@@ -254,6 +255,7 @@
     <ClCompile Include="Tools\Random.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Animation\AnimMesh.h" />
     <ClInclude Include="Animation\AnimVertex.h" />
     <ClInclude Include="Animation\Joint.h" />
     <ClInclude Include="Animation\Skeleton.h" />
