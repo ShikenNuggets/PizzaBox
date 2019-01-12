@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 
+#include <assimp/vector3.h>
 #include <fmod.h>
 
 namespace PizzaBox{
@@ -59,6 +60,7 @@ namespace PizzaBox{
 		float z;
 
 		explicit Vector3(const float x_ = 0.0f, const float y_ = 0.0f, const float z_ = 0.0f); //Constructor
+		explicit Vector3(const aiVector3D& v_);
 		~Vector3(); //Destructor
 
 					//Various operator overloads for performing math operations with Vectors

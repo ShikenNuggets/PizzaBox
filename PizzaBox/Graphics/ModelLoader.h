@@ -7,12 +7,14 @@
 
 #include "Mesh.h"
 #include "../Animation/AnimMesh.h"
+#include "../Animation/AnimClip.h"
 
 namespace PizzaBox{
 	class ModelLoader{
 	public:
 		static std::vector<Mesh*> LoadSimpleModel(std::string filePath_);
 		static std::vector<AnimMesh*> LoadAnimModel(std::string filePath_);
+		static bool LoadAnimClips(const std::string& filePath_, AnimClip& clip_, unsigned int clipID_ = 0);
 
 	private:
 		static void ProcessSimpleNode(const aiNode* node, const aiScene* scene, std::vector<Mesh*>& meshList_);

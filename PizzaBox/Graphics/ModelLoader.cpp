@@ -38,6 +38,50 @@ std::vector<AnimMesh*> ModelLoader::LoadAnimModel(std::string filePath_){
 	return meshList;
 }
 
+bool ModelLoader::LoadAnimClips(const std::string& filePath_, AnimClip& clip_, unsigned int clipID_){
+	Assimp::Importer importer;
+	const aiScene* scene = importer.ReadFile(filePath_, aiProcess_ValidateDataStructure | aiProcess_FindInvalidData | aiProcess_ImproveCacheLocality);
+	if(!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode){
+		Debug::LogError("AssImp could not load model! AssImp Error: " + std::string(importer.GetErrorString()));
+		return false;
+	}
+
+	if(scene->HasAnimations() == false || scene->mNumAnimations <= clipID_){
+		Debug::LogError("This file has no (or not enough) animations!", __FILE__, __LINE__);
+		return false;
+	}
+
+	auto anim = scene->mAnimations[clipID_];
+
+	clip_.SetLength(static_cast<float>(anim->mDuration / anim->mTicksPerSecond));
+
+	unsigned int totalKeyFrames = 0;
+
+	for(unsigned int i = 0; i < anim->mNumChannels; i++){
+		for(unsigned int j = 0; j < anim->mChannels[i]->mNumPositionKeys; j++){
+			clip_.AddPosKey(anim->mChannels[i]->mNodeName.C_Str(), PosKeyFrame(static_cast<float>(anim->mChannels[i]->mPositionKeys[j].mTime / anim->mTicksPerSecond),
+				Vector3(anim->mChannels[i]->mPositionKeys[j].mValue)));
+			totalKeyFrames++;
+		}
+
+		for(unsigned int j = 0; j < anim->mChannels[i]->mNumRotationKeys; j++){
+			clip_.AddRotKey(anim->mChannels[i]->mNodeName.C_Str(), RotKeyFrame(static_cast<float>(anim->mChannels[i]->mRotationKeys[j].mTime / anim->mTicksPerSecond),
+				Quaternion(anim->mChannels[i]->mRotationKeys[j].mValue)));
+			totalKeyFrames++;
+		}
+
+		for(unsigned int j = 0; j < anim->mChannels[i]->mNumScalingKeys; j++){
+			clip_.AddScaleKey(anim->mChannels[i]->mNodeName.C_Str(), ScaleKeyFrame(static_cast<float>(anim->mChannels[i]->mScalingKeys[j].mTime / anim->mTicksPerSecond),
+				Vector3(anim->mChannels[i]->mScalingKeys[j].mValue)));
+			totalKeyFrames++;
+		}
+	}
+
+	Debug::Log("Total Key Frames for this animation: " + std::to_string(totalKeyFrames), __FILE__, __LINE__);
+
+	return true;
+}
+
 void ModelLoader::ProcessSimpleNode(const aiNode* node, const aiScene* scene, std::vector<Mesh*>& meshList_){
 	//Reserve the appropriate capacity for the number of meshes on this node
 	meshList_.reserve(meshList_.size() + node->mNumMeshes);

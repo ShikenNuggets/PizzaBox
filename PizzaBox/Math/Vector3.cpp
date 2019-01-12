@@ -14,6 +14,9 @@ using namespace PizzaBox;
 //Initialize all Vector components
 Vector3::Vector3(const float x_, const float y_, const float z_) : x(x_), y(y_), z(z_){}
 
+Vector3::Vector3(const aiVector3D& v_) : x(v_.x), y(v_.y), z(v_.z){
+}
+
 //Destructor
 //The Vector3 class has no pointers so this doesn't need to do anything
 Vector3::~Vector3(){}

@@ -3,6 +3,7 @@
 using namespace PizzaBox;
 
 bool AnimEngine::Initialize(){
+	return true;
 }
 
 void AnimEngine::Destroy(){

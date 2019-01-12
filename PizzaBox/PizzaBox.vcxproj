@@ -167,6 +167,7 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Animation\AnimClip.cpp" />
     <ClCompile Include="Animation\AnimEngine.cpp" />
     <ClCompile Include="Animation\AnimMesh.cpp" />
     <ClCompile Include="Animation\AnimMeshRender.cpp" />
@@ -258,12 +259,14 @@
     <ClCompile Include="Tools\Random.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Animation\AnimClip.h" />
     <ClInclude Include="Animation\AnimEngine.h" />
     <ClInclude Include="Animation\AnimMesh.h" />
     <ClInclude Include="Animation\AnimMeshRender.h" />
     <ClInclude Include="Animation\AnimModel.h" />
     <ClInclude Include="Animation\AnimVertex.h" />
     <ClInclude Include="Animation\Joint.h" />
+    <ClInclude Include="Animation\KeyFrame.h" />
     <ClInclude Include="Animation\Skeleton.h" />
     <ClInclude Include="Animation\SkinningData.h" />
     <ClInclude Include="Audio\AudioListener.h" />
