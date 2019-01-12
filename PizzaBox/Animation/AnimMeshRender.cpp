@@ -1,0 +1,99 @@
+#include "AnimMeshRender.h"
+
+#include "../Core/GameManager.h"
+#include "../Graphics/Materials/ColorMaterial.h"
+#include "../Graphics/Materials/TexturedMaterial.h"
+#include "../Resource/ResourceManager.h"
+#include "../Tools/Debug.h"
+
+using namespace PizzaBox;
+
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::string& textureName_) : Component(), modelName(modelName_), model(nullptr), material(nullptr){
+	_ASSERT(!modelName.empty());
+	_ASSERT(!textureName_.empty());
+
+	material = new TexturedMaterial(textureName_);
+}
+
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, const Color& color_) : Component(), modelName(modelName_), model(nullptr), material(nullptr){
+	_ASSERT(!modelName_.empty());
+
+	material = new ColorMaterial(color_);
+}
+
+AnimMeshRender::~AnimMeshRender(){
+}
+
+bool AnimMeshRender::Initialize(GameObject* go_){
+	//Makes sure the GameObject is a valid pointer
+	_ASSERT(go_ != nullptr);
+
+	gameObject = go_;
+
+	model = ResourceManager::LoadResource<AnimModel>(modelName);
+	if(model == nullptr || model->meshList.size() == 0){
+		Debug::LogError("Model was not loaded correctly", __FILE__, __LINE__);
+		return false;
+	}
+
+	if(material->Initialize() == false){
+		Debug::LogError("Material could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+
+	return true;
+}
+
+void AnimMeshRender::Destroy(){
+	if(model != nullptr){
+		ResourceManager::UnloadResource(modelName);
+		model = nullptr;
+	}
+
+	if(material != nullptr){
+		material->Destroy();
+		delete material;
+		material = nullptr;
+	}
+
+	gameObject = nullptr;
+}
+
+void AnimMeshRender::Update(float clipTime_){
+}
+
+void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const{
+	//Make sure we're getting a valid Camera pointer
+	_ASSERT(camera_ != nullptr);
+	//Make sure we have a model to render
+	_ASSERT(model != nullptr);
+	//Make sure we have a material
+	_ASSERT(material != nullptr);
+
+	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
+
+	material->Update();
+
+	material->Render(camera_, modelMatrix, dirLights, pointLights, spotLights);
+
+	for(AnimMesh* mesh : model->meshList){
+		mesh->Render();
+	}
+}
+
+void AnimMeshRender::SetMaterial(MeshMaterial* material_){
+	//Must be a valid AnimMaterial pointer
+	_ASSERT(material_ != nullptr);
+
+	if(material != nullptr){
+		material->Destroy();
+		delete material;
+		material = nullptr;
+	}
+
+	material = material_;
+	if(material->Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Material Initialization Error", "New material could not be initialized!");
+		GameManager::Stop();
+	}
+}
