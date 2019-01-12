@@ -20,6 +20,24 @@ std::vector<Mesh*> ModelLoader::LoadSimpleModel(std::string filePath_){
 	return meshList;
 }
 
+std::vector<AnimMesh*> ModelLoader::LoadAnimModel(std::string filePath_){
+	std::vector<AnimMesh*> meshList;
+
+	Assimp::Importer importer;
+	const aiScene* scene = importer.ReadFile(filePath_, aiProcess_ValidateDataStructure | aiProcess_FindInvalidData | aiProcess_Triangulate | aiProcess_FlipUVs | aiProcess_JoinIdenticalVertices | aiProcess_ImproveCacheLocality | aiProcess_LimitBoneWeights);
+	if(!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode){
+		Debug::LogError("AssImp could not load model! AssImp Error: " + std::string(importer.GetErrorString()));
+		return meshList;
+	}
+
+	Skeleton* skeleton = MakeSkeleton(scene);
+	SkinningData skinningData = LoadSkinningData(scene);
+	unsigned int meshCount = 0;
+	ProcessAnimNode(meshCount, scene->mRootNode, scene, meshList, skeleton, skinningData);
+
+	return meshList;
+}
+
 void ModelLoader::ProcessSimpleNode(const aiNode* node, const aiScene* scene, std::vector<Mesh*>& meshList_){
 	//Reserve the appropriate capacity for the number of meshes on this node
 	meshList_.reserve(meshList_.size() + node->mNumMeshes);
@@ -52,5 +70,166 @@ void ModelLoader::ProcessSimpleNode(const aiNode* node, const aiScene* scene, st
 	
 	for(unsigned int i = 0; i < node->mNumChildren; i++){
 		ProcessSimpleNode(node->mChildren[i], scene, meshList_);
+	}
+}
+
+void ModelLoader::ProcessAnimNode(unsigned int& meshIndex_, const aiNode* node_, const aiScene* scene_, std::vector<AnimMesh*>& meshList_, Skeleton* skeleton_, const SkinningData& skinningData_){
+	//Reserve the appropriate capacity for the number of meshes on this node
+	meshList_.reserve(meshList_.size() + node_->mNumMeshes);
+
+	for(unsigned int i = 0; i < node_->mNumMeshes; i++){
+		aiMesh* mesh = scene_->mMeshes[node_->mMeshes[i]];
+
+		std::vector<AnimVertex> verts;
+		std::vector<unsigned int> indices;
+
+		verts.reserve(mesh->mNumVertices);
+		indices.reserve(mesh->mNumFaces * 3);
+
+		for(unsigned int j = 0; j < mesh->mNumVertices; j++){
+			verts.push_back(AnimVertex(
+				Vector3(mesh->mVertices[j].x, mesh->mVertices[j].y, mesh->mVertices[j].z),
+				Vector3(mesh->mNormals[j].x, mesh->mNormals[j].y, mesh->mNormals[j].z),
+				Vector2(mesh->mTextureCoords[0][j].x, mesh->mTextureCoords[0][j].y)
+			));
+		}
+
+		for(unsigned int j = 0; j < mesh->mNumFaces; j++){
+			for(unsigned int k = 0; k < mesh->mFaces[j].mNumIndices; k++){
+				indices.push_back(mesh->mFaces[j].mIndices[k]);
+			}
+		}
+
+		AnimMesh* animMesh = new AnimMesh(verts, indices, skeleton_, Matrix4(scene_->mRootNode->mTransformation).Inverse(), skinningData_, meshIndex_);
+		meshList_.push_back(animMesh);
+		meshIndex_++;
+	}
+
+	for(unsigned int i = 0; i < node_->mNumChildren; i++){
+		ProcessAnimNode(meshIndex_, node_->mChildren[i], scene_, meshList_, skeleton_, skinningData_);
+	}
+}
+
+Skeleton* ModelLoader::MakeSkeleton(const aiScene* scene_){
+	std::vector<Joint> joints;
+
+	for(unsigned int i = 0; i < scene_->mNumMeshes; i++){
+		const auto& mesh = scene_->mMeshes[i];
+		for(unsigned int j = 0; j < mesh->mNumBones; j++){
+			const auto& bone = mesh->mBones[j];
+
+			if(HasJoint(joints, bone->mName.C_Str())){
+				continue;
+			}
+
+			Joint joint;
+			joint.name = bone->mName.C_Str();
+			joint.inverseBindPose = Matrix4(bone->mOffsetMatrix);
+
+			joints.push_back(joint);
+		}
+	}
+
+	return BuildSkeleton(joints, scene_);
+}
+
+SkinningData ModelLoader::LoadSkinningData(const aiScene* scene_){
+	SkinningData data = SkinningData();
+
+	std::map<std::string, unsigned int> foundBones;
+
+	for(unsigned int h = 0; h < scene_->mNumMeshes; h++){
+		const aiMesh* mesh = scene_->mMeshes[h];
+
+		for(unsigned int i = 0; i < mesh->mNumBones; i++){
+			const aiBone* bone = mesh->mBones[i];
+
+			if(foundBones.find(bone->mName.C_Str()) != foundBones.end()){
+				unsigned int joint = foundBones[bone->mName.C_Str()];
+
+				while(data.GetDataForJoint(joint).meshVertexWeights.size() <= h){
+					data.GetDataForJoint(joint).meshVertexWeights.push_back(PerMeshData());
+				}
+
+				for(unsigned int j = 0; j < bone->mNumWeights; j++){
+					data.GetVertexWeights(joint, h).push_back(VertexWeight(bone->mWeights[j].mVertexId, bone->mWeights[j].mWeight));
+				}
+
+				continue;
+			}else{
+				foundBones[bone->mName.C_Str()] = i;
+			}
+
+			while(data.GetJoints() <= i){
+				data.jointVertexWeights.push_back(PerJointData());
+			}
+
+			while(data.GetMeshes(i) <= h){
+				data.GetDataForJoint(i).meshVertexWeights.push_back(PerMeshData());
+			}
+
+			for(unsigned int j = 0; j < bone->mNumWeights; j++){
+				data.GetVertexWeights(i, h).push_back(VertexWeight(bone->mWeights[j].mVertexId, bone->mWeights[j].mWeight));
+			}
+		}
+	}
+
+	return data;
+}
+
+bool ModelLoader::HasJoint(const std::vector<Joint>& joints, std::string name_){
+	for(const Joint& j : joints){
+		if(j.name == name_){
+			return true;
+		}
+	}
+
+	return false;
+}
+
+Joint& ModelLoader::GetJoint(std::vector<Joint>& joints, std::string name_){
+	for(Joint& j : joints){
+		if(j.name == name_){
+			return j;
+		}
+	}
+
+	throw std::exception("Invalid joint access!");
+}
+
+Skeleton* ModelLoader::BuildSkeleton(std::vector<Joint>& joints, const aiScene* scene){
+	aiNode* rootBoneNode = nullptr;
+	Joint rootJoint;
+
+	for(Joint& j : joints){
+		aiNode* node = scene->mRootNode->FindNode(j.name.c_str());
+		if(node != nullptr && (node->mParent == nullptr || HasJoint(joints, node->mParent->mName.C_Str()) == false)){
+			j.parentID = -1; //-1 denotes that this is the root node
+			rootBoneNode = node;
+			rootJoint = j;
+			break;
+		}
+	}
+
+	Skeleton* skeleton = new Skeleton();
+	skeleton->AddJoint(rootJoint);
+
+	BuildSkeletonChildren(joints, skeleton, rootBoneNode, 0);
+
+	return skeleton;
+}
+
+void ModelLoader::BuildSkeletonChildren(std::vector<Joint>& joints, Skeleton* skeleton, const aiNode* node, unsigned int parentID_){
+	for(unsigned int i = 0; i < node->mNumChildren; i++){
+		for(Joint& j : joints){
+			if(node->mChildren[i]->mName.C_Str() == j.name){
+				j.parentID = parentID_;
+				j.transform = Matrix4(node->mTransformation);
+
+				skeleton->AddJoint(j);
+
+				BuildSkeletonChildren(joints, skeleton, node->mChildren[i], skeleton->GetJointCount() - 1);
+			}
+		}
 	}
 }
