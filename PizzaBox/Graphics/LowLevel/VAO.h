@@ -15,6 +15,7 @@ namespace PizzaBox{
 		void Unbind() const;
 
 		void SetupVertexAttribute(unsigned int id_, unsigned int num_, const unsigned int stride_, const GLvoid* offset_);
+		void SetupVertexIntAttribute(unsigned int id_, unsigned int num_, unsigned int stride_, const GLvoid* offset_);
 	};
 }
 
