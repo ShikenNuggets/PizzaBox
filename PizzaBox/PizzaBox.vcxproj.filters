@@ -186,5 +186,6 @@
     <ClInclude Include="Animation\Joint.h" />
     <ClInclude Include="Animation\Skeleton.h" />
     <ClInclude Include="Animation\AnimVertex.h" />
+    <ClInclude Include="Animation\SkinningData.h" />
   </ItemGroup>
 </Project>
