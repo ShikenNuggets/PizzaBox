@@ -185,5 +185,6 @@
     <ClInclude Include="Graphics\Particles\ParticleTexture.h" />
     <ClInclude Include="Animation\Joint.h" />
     <ClInclude Include="Animation\Skeleton.h" />
+    <ClInclude Include="Animation\AnimVertex.h" />
   </ItemGroup>
 </Project>
