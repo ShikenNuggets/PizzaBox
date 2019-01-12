@@ -42,6 +42,14 @@ Matrix4::Matrix4(const Matrix3& m_) {
 	this->m[3] = 0.0f;  this->m[7] = 0.0f;		this->m[11] = 0.0f;  this->m[15] = 1.0f;
 }
 
+Matrix4::Matrix4(const aiMatrix4x4& m_){
+	m[0] = m_.a1;	m[4] = m_.b1;	m[8] = m_.c1;	m[12] = m_.d1;
+	m[1] = m_.a2;   m[5] = m_.b2;   m[9] = m_.c2;   m[13] = m_.d2;
+	m[2] = m_.a3;   m[6] = m_.b3;   m[10] = m_.c3;   m[14] = m_.d3;
+	m[3] = m_.a4;   m[7] = m_.b4;   m[11] = m_.c4;   m[15] = m_.d4;
+	*this = this->Transpose();
+}
+
 Matrix4::~Matrix4(){
 }
 

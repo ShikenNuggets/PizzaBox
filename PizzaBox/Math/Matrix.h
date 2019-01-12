@@ -1,6 +1,8 @@
 #ifndef MATRIX_H
 #define MATRIX_H
 
+#include <assimp/matrix4x4.h>
+
 #include "Euler.h"
 #include "Vector.h"
 
@@ -124,6 +126,7 @@ namespace PizzaBox{
 		explicit Matrix4(const float fillValue);
 		explicit Matrix4(const Matrix2& m_);
 		explicit Matrix4(const Matrix3& m_);
+		explicit Matrix4(const aiMatrix4x4& m_);
 		~Matrix4();
 
 		const float operator [](const int i) const; //This allows us to get elements
