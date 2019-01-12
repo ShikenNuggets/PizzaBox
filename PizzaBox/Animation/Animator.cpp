@@ -1,0 +1,87 @@
+#include "Animator.h"
+
+#include "../Graphics/RenderEngine.h"
+#include "../Math/Matrix.h"
+#include "../Tools/Debug.h"
+#include "../Resource/ResourceManager.h"
+#include "../Graphics/Color.h"
+#include "../Core/GameManager.h"
+#include "AnimEngine.h"
+#include "../Graphics/ModelLoader.h"
+#include "../Tools/Random.h"
+
+using namespace PizzaBox;
+
+Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(){
+}
+
+Animator::~Animator(){
+}
+
+bool Animator::Initialize(AnimModel* model_, Skeleton* skeleton_){
+	model = model_;
+	skeleton = skeleton_;
+	skeletonInstance = skeleton->CreateInstance();
+
+	for(const auto& name : clipNames){
+		AnimClip* temp = ResourceManager::LoadResource<AnimClip>(name);
+		if(temp == nullptr){
+			return false;
+		}
+
+		clips.push_back(temp);
+	}
+
+	isInitialized = true;
+	return true;
+}
+
+void Animator::Destroy(){
+	isInitialized = false;
+
+	for(auto& name : clipNames){
+		ResourceManager::UnloadResource(name);
+	}
+
+	if(skeleton != nullptr){
+		delete skeleton;
+		skeleton = nullptr;
+	}
+}
+
+void Animator::Update(float deltaTime_){
+	if(skeleton == nullptr || model == nullptr || model->meshList.size() == 0 || clips.size() == 0){
+		return;
+	}
+
+	globalTime += deltaTime_;
+	while(globalTime >= clips[0]->GetLength()){
+		globalTime -= clips[0]->GetLength();
+	}
+
+	UpdateSkeletonInstance(clips[0], globalTime);
+}
+
+void Animator::UpdateSkeletonInstance(AnimClip* clip_, float time_){
+	std::vector<Matrix4> globalTransforms;
+
+	for(unsigned int i = 0; i < skeletonInstance.size(); i++){
+		Matrix4 transform = clip_->GetTransformAtTime(skeleton->GetJoint(i).name, time_);
+
+		int parentID = skeleton->GetJoint(i).parentID;
+		Matrix4 parentTransform = Matrix4::Identity();
+		if(parentID >= 0){
+			parentTransform = globalTransforms[parentID];
+		}
+		
+		Matrix4 globalTransform = parentTransform * transform;
+		globalTransforms.push_back(globalTransform);
+		skeletonInstance[i] = model->meshList[0]->GlobalInverse() * globalTransform * skeleton->GetJoint(i).inverseBindPose;
+	}
+}
+
+void Animator::BindJointMatrices(Shader* shader_){
+	for(unsigned int i = 0; i < skeletonInstance.size(); i++){
+		shader_->BindMatrix4("bones[" + std::to_string(i) + "]", skeletonInstance[i]);
+	}
+}
