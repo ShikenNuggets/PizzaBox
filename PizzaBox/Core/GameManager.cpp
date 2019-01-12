@@ -2,6 +2,7 @@
 
 #include "Config.h"
 #include "Time.h"
+#include "../Animation/AnimEngine.h"
 #include "../Tools/EngineStats.h"
 #include "../Tools/Random.h"
 
@@ -106,6 +107,12 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
+	//Initialize the AnimEngine
+	if(AnimEngine::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "Animation System could not be initialized!");
+		return false;
+	}
+
 	//Initialize the FontEngine
 	if(FontEngine::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "FontEngine could not be initialized!");
@@ -196,6 +203,7 @@ void GameManager::Destroy(){
 	PhysicsEngine::Destroy();
 	InputManager::Destroy();
 	FontEngine::Destroy();
+	AnimEngine::Destroy();
 	RenderEngine::Destroy();
 	ResourceManager::Destroy();
 	Config::Destroy();
@@ -243,6 +251,8 @@ void GameManager::RunGameLoop(){
 
 		//Update the Audio Engine
 		AudioManager::Update();
+
+		AnimEngine::Update(Time::DeltaTime());
 
 		//Render all renderable objects in the current scene and draw the rendered frame to the window
 		//This should be the last thing that happens before delaying the timer

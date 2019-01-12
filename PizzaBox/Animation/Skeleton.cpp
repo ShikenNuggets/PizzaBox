@@ -41,7 +41,7 @@ const Joint& Skeleton::GetJoint(const std::string& jointName_) const{
 }
 
 const Joint& Skeleton::GetJoint(unsigned int id_) const{
-	_ASSERT(id_ >= joints.size());
+	_ASSERT(id_ < joints.size());
 	return joints[id_];
 }
 

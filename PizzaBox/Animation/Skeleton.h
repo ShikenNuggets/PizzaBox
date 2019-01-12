@@ -11,7 +11,7 @@ namespace PizzaBox{
 		Skeleton();
 
 		void AddJoint(const Joint& joint_);
-		unsigned int GetJointCount(){ return joints.size(); }
+		unsigned int GetJointCount(){ return static_cast<unsigned int>(joints.size()); }
 		bool HasJoint(const std::string& name_) const;
 		const Joint& GetJoint(const std::string& name_) const;
 		const Joint& GetJoint(unsigned int id_) const;

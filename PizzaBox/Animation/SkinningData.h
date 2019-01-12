@@ -24,18 +24,18 @@ namespace PizzaBox{
 		std::vector<PerJointData> jointVertexWeights;
 
 		unsigned int GetJoints() const{
-			return jointVertexWeights.size();
+			return static_cast<unsigned int>(jointVertexWeights.size());
 		}
 
 		unsigned int GetMeshes(unsigned int joint_) const{
 			_ASSERT(jointVertexWeights.size() > joint_);
-			return jointVertexWeights[joint_].meshVertexWeights.size();
+			return static_cast<unsigned int>(jointVertexWeights[joint_].meshVertexWeights.size());
 		}
 
 		unsigned int GetVerts(unsigned int joint_, unsigned int mesh_) const{
 			_ASSERT(jointVertexWeights.size() > joint_);
 			_ASSERT(jointVertexWeights[joint_].meshVertexWeights.size() > mesh_);
-			return jointVertexWeights[joint_].meshVertexWeights[mesh_].vertexWeights.size();
+			return static_cast<unsigned int>(jointVertexWeights[joint_].meshVertexWeights[mesh_].vertexWeights.size());
 		}
 
 		const PerJointData& GetDataForJoint(unsigned int joint_) const{
