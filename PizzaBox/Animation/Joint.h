@@ -9,7 +9,7 @@ namespace PizzaBox{
 	struct Joint{
 		std::string name;
 		int parentID;
-		Matrix4 inverseBindPos;
+		Matrix4 inverseBindPose;
 		Matrix4 transform;
 	};
 }
