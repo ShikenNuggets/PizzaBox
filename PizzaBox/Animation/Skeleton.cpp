@@ -9,6 +9,10 @@ using namespace PizzaBox;
 Skeleton::Skeleton() : joints(){
 }
 
+void Skeleton::AddJoint(const Joint& joint_){
+	joints.push_back(joint_);
+}
+
 bool Skeleton::HasJoint(const std::string& jointName_) const{
 	for(const auto& j : joints){
 		if(j.name == jointName_){

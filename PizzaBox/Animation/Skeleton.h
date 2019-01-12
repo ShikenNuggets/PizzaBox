@@ -10,6 +10,7 @@ namespace PizzaBox{
 	public:
 		Skeleton();
 
+		void AddJoint(const Joint& joint_);
 		bool HasJoint(const std::string& name_) const;
 		const Joint& GetJoint(const std::string& name_) const;
 		const Joint& GetJoint(unsigned int id_) const;
