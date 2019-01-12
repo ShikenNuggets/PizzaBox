@@ -32,12 +32,15 @@ bool Animator::Initialize(AnimModel* model_, Skeleton* skeleton_){
 		clips.push_back(temp);
 	}
 
+	AnimEngine::RegisterAnimator(this);
+
 	isInitialized = true;
 	return true;
 }
 
 void Animator::Destroy(){
 	isInitialized = false;
+	AnimEngine::UnregisterAnimator(this);
 
 	for(auto& name : clipNames){
 		ResourceManager::UnloadResource(name);

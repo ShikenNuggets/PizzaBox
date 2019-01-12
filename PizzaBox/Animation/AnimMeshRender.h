@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "Animator.h"
 #include "AnimModel.h"
 #include "../Graphics/Camera.h"
 #include "../Graphics/Color.h"
@@ -15,8 +16,8 @@
 namespace PizzaBox{
 	class AnimMeshRender : public Component{
 	public:
-		AnimMeshRender(const std::string& modelName_, const std::string& textureName_);
-		AnimMeshRender(const std::string& modelName_, const Color& textureName_);
+		AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_ = nullptr);
+		AnimMeshRender(const std::string& modelName_, const Color& textureName_, Animator* animator_ = nullptr);
 		virtual ~AnimMeshRender() override;
 
 		virtual bool Initialize(GameObject* go_) override;
@@ -31,6 +32,7 @@ namespace PizzaBox{
 		std::string modelName;
 		AnimModel* model;
 		MeshMaterial* material;
+		Animator* animator;
 	};
 }
 

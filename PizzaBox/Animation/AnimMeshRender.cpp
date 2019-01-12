@@ -9,14 +9,14 @@
 
 using namespace PizzaBox;
 
-AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::string& textureName_) : Component(), modelName(modelName_), model(nullptr), material(nullptr){
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), material(nullptr), animator(animator_){
 	_ASSERT(!modelName.empty());
 	_ASSERT(!textureName_.empty());
 
 	material = new TexturedMaterial(textureName_);
 }
 
-AnimMeshRender::AnimMeshRender(const std::string& modelName_, const Color& color_) : Component(), modelName(modelName_), model(nullptr), material(nullptr){
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, const Color& color_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), material(nullptr), animator(animator_){
 	_ASSERT(!modelName_.empty());
 
 	material = new ColorMaterial(color_);
@@ -42,6 +42,11 @@ bool AnimMeshRender::Initialize(GameObject* go_){
 		return false;
 	}
 
+	if(animator != nullptr && animator->Initialize(model, model->meshList[0]->skeleton) == false){
+		Debug::LogError("Animator could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+
 	RenderEngine::RegisterAnimMeshRender(this);
 
 	return true;
@@ -50,6 +55,12 @@ bool AnimMeshRender::Initialize(GameObject* go_){
 void AnimMeshRender::Destroy(){
 	RenderEngine::UnregisterAnimMeshRender(this);
 	
+	if(animator != nullptr){
+		animator->Destroy();
+		delete animator;
+		animator = nullptr;
+	}
+
 	if(model != nullptr){
 		ResourceManager::UnloadResource(modelName);
 		model = nullptr;
@@ -64,7 +75,10 @@ void AnimMeshRender::Destroy(){
 	gameObject = nullptr;
 }
 
-void AnimMeshRender::Update(float clipTime_){
+void AnimMeshRender::Update(float deltaTime_){
+	if(animator != nullptr){
+		animator->Update(deltaTime_);
+	}
 }
 
 void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const{
@@ -78,8 +92,11 @@ void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 
 	material->Update();
-
 	material->Render(camera_, modelMatrix, dirLights, pointLights, spotLights);
+
+	if(animator != nullptr){
+		animator->BindJointMatrices(material->GetShader());
+	}
 
 	for(AnimMesh* mesh : model->meshList){
 		mesh->Render();
