@@ -38,12 +38,23 @@ namespace PizzaBox{
 			return jointVertexWeights[joint_].meshVertexWeights[mesh_].vertexWeights.size();
 		}
 
-		const PerJointData GetDataForJoint(unsigned int joint_) const{
+		const PerJointData& GetDataForJoint(unsigned int joint_) const{
 			_ASSERT(jointVertexWeights.size() > joint_);
 			return jointVertexWeights[joint_];
 		}
 
-		const std::vector<VertexWeight> GetVertexWeights(unsigned int joint_, unsigned int mesh_) const{
+		PerJointData& GetDataForJoint(unsigned int joint_){
+			_ASSERT(jointVertexWeights.size() > joint_);
+			return jointVertexWeights[joint_];
+		}
+
+		const std::vector<VertexWeight>& GetVertexWeights(unsigned int joint_, unsigned int mesh_) const{
+			_ASSERT(jointVertexWeights.size() > joint_);
+			_ASSERT(jointVertexWeights[joint_].meshVertexWeights.size() > mesh_);
+			return jointVertexWeights[joint_].meshVertexWeights[mesh_].vertexWeights;
+		}
+
+		std::vector<VertexWeight>& GetVertexWeights(unsigned int joint_, unsigned int mesh_){
 			_ASSERT(jointVertexWeights.size() > joint_);
 			_ASSERT(jointVertexWeights[joint_].meshVertexWeights.size() > mesh_);
 			return jointVertexWeights[joint_].meshVertexWeights[mesh_].vertexWeights;
