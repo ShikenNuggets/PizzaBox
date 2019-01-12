@@ -1,6 +1,7 @@
 #include "AnimMeshRender.h"
 
 #include "../Core/GameManager.h"
+#include "../Graphics/RenderEngine.h"
 #include "../Graphics/Materials/ColorMaterial.h"
 #include "../Graphics/Materials/TexturedMaterial.h"
 #include "../Resource/ResourceManager.h"
@@ -41,10 +42,14 @@ bool AnimMeshRender::Initialize(GameObject* go_){
 		return false;
 	}
 
+	RenderEngine::RegisterAnimMeshRender(this);
+
 	return true;
 }
 
 void AnimMeshRender::Destroy(){
+	RenderEngine::UnregisterAnimMeshRender(this);
+	
 	if(model != nullptr){
 		ResourceManager::UnloadResource(modelName);
 		model = nullptr;
