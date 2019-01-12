@@ -13,13 +13,21 @@ AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::string&
 	_ASSERT(!modelName.empty());
 	_ASSERT(!textureName_.empty());
 
-	material = new TexturedMaterial(textureName_);
+	if(animator != nullptr){
+		material = new TexturedMaterial(textureName_, true);
+	}else{
+		material = new TexturedMaterial(textureName_);
+	}
 }
 
 AnimMeshRender::AnimMeshRender(const std::string& modelName_, const Color& color_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), material(nullptr), animator(animator_){
 	_ASSERT(!modelName_.empty());
 
-	material = new ColorMaterial(color_);
+	if(animator != nullptr){
+		material = new ColorMaterial(color_, true);
+	}else{
+		material = new ColorMaterial(color_);
+	}
 }
 
 AnimMeshRender::~AnimMeshRender(){

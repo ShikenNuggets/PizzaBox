@@ -8,7 +8,11 @@ using namespace PizzaBox;
 #include "../../Tools/Debug.h"
 #include "../RenderEngine.h"
 
-ColorMaterial::ColorMaterial(const Color& color_, float shiny_) : MeshMaterial("ColorShader"), color(color_), shininess(shiny_){
+ColorMaterial::ColorMaterial(const Color& color_, bool animated_, float shiny_) : MeshMaterial("ColorShader"), color(color_), shininess(shiny_){
+	if(animated_){
+		shaderName = "AnimColorShader";
+	}
+
 	projectionMatrixID = nullptr;
 	viewMatrixID = nullptr;
 	modelMatrixID = nullptr;

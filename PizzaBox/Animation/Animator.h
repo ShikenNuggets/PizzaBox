@@ -18,6 +18,8 @@ namespace PizzaBox{
 		virtual void Update(float deltaTime_);
 		void BindJointMatrices(Shader* shader_);
 
+		void AddClip(const std::string& clipName_);
+
 	protected:
 		bool isInitialized;
 		float globalTime;

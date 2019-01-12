@@ -7,7 +7,7 @@
 namespace PizzaBox{
 	class TexturedMaterial : public MeshMaterial{
 	public:
-		TexturedMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_= "", const float shiny_ = 32.0f, const float textureScale_ = 1.0f);
+		TexturedMaterial(const std::string diffMap_, bool animated_ = false, const std::string specMap_ = "", const std::string normalMap_= "", const float shiny_ = 32.0f, const float textureScale_ = 1.0f);
 		virtual ~TexturedMaterial() override;
 
 		virtual bool Initialize() override;

@@ -88,3 +88,15 @@ void Animator::BindJointMatrices(Shader* shader_){
 		shader_->BindMatrix4("bones[" + std::to_string(i) + "]", skeletonInstance[i]);
 	}
 }
+
+void Animator::AddClip(const std::string& clipName_){
+	clipNames.push_back(clipName_);
+	if(isInitialized){
+		AnimClip* temp = ResourceManager::LoadResource<AnimClip>(clipName_);
+		if(temp == nullptr){
+			throw std::exception("Could not load AnimClip");
+		}
+
+		clips.push_back(temp);
+	}
+}
