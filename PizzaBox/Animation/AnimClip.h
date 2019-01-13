@@ -31,6 +31,10 @@ namespace PizzaBox{
 		bool HasKeysForJoint(std::string name_);
 		Matrix4 GetTransformAtTime(std::string jointName_, float time_);
 
+		Vector3 GetTranslateAtTime(std::string jointName_, float time_);
+		Quaternion GetRotateAtTime(std::string jointName_, float time_);
+		Vector3 GetScaleAtTime(std::string jointName_, float time_);
+
 	private:
 		float length;
 		std::map<std::string, std::vector<PosKeyFrame>> posKeys;
@@ -40,10 +44,6 @@ namespace PizzaBox{
 		size_t FindPositionKey(std::string jointName_, float time);
 		size_t FindRotationKey(std::string jointName_, float time);
 		size_t FindScaleKey(std::string jointName_, float time);
-
-		Vector3 GetTranslateAtTime(std::string jointName_, float time_);
-		Quaternion GetRotateAtTime(std::string jointName_, float time_);
-		Vector3 GetScaleAtTime(std::string jointName_, float time_);
 
 		Vector3 CalculateTranslation(const PosKeyFrame* prevKey_, const PosKeyFrame* nextKey_, float time_);
 		Quaternion CalculateRotation(const RotKeyFrame* prevKey_, const RotKeyFrame* nextKey_, float time_);
