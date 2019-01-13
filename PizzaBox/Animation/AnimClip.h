@@ -37,9 +37,9 @@ namespace PizzaBox{
 		std::map<std::string, std::vector<RotKeyFrame>> rotKeys;
 		std::map<std::string, std::vector<ScaleKeyFrame>> scaleKeys;
 
-		unsigned int FindPositionKey(std::string jointName_, float time);
-		unsigned int FindRotationKey(std::string jointName_, float time);
-		unsigned int FindScaleKey(std::string jointName_, float time);
+		size_t FindPositionKey(std::string jointName_, float time);
+		size_t FindRotationKey(std::string jointName_, float time);
+		size_t FindScaleKey(std::string jointName_, float time);
 
 		Vector3 GetTranslateAtTime(std::string jointName_, float time_);
 		Quaternion GetRotateAtTime(std::string jointName_, float time_);
@@ -50,8 +50,8 @@ namespace PizzaBox{
 		Vector3 CalculateScale(const ScaleKeyFrame* prevKey_, const ScaleKeyFrame* nextKey_, float time_);
 
 		template <class T>
-		unsigned int ForwardSearch(const std::vector<T>& keyFrames_, float time_){
-			for(unsigned int i = 0; i < keyFrames_.size() - 1; i++){
+		size_t ForwardSearch(const std::vector<T>& keyFrames_, float time_){
+			for(size_t i = 0; i < keyFrames_.size() - 1; i++){
 				if(time_ < keyFrames_[i + 1].time){
 					return i;
 				}
@@ -61,8 +61,8 @@ namespace PizzaBox{
 		}
 
 		template <class T>
-		unsigned int BackSearch(const std::vector<T>& keyFrames_, float time_){
-			for(int i = static_cast<int>(keyFrames_.size() - 1); i > 0; i--){
+		size_t BackSearch(const std::vector<T>& keyFrames_, float time_){
+			for(size_t i = keyFrames_.size() - 1; i > 0; i--){
 				if(time_ > keyFrames_[i - 1].time){
 					return i - 1;
 				}

@@ -65,7 +65,7 @@ Matrix4 AnimClip::GetTransformAtTime(std::string name_, float time_){
 	return m;
 }
 
-unsigned int AnimClip::FindPositionKey(std::string jointName_, float time){
+size_t AnimClip::FindPositionKey(std::string jointName_, float time){
 	_ASSERT(posKeys.find(jointName_) != posKeys.end());
 
 	if(time > length / 2.0f){
@@ -75,7 +75,7 @@ unsigned int AnimClip::FindPositionKey(std::string jointName_, float time){
 	}
 }
 
-unsigned int AnimClip::FindRotationKey(std::string jointName_, float time){
+size_t AnimClip::FindRotationKey(std::string jointName_, float time){
 	_ASSERT(rotKeys.find(jointName_) != rotKeys.end());
 
 	if(time > length / 2.0f){
@@ -85,7 +85,7 @@ unsigned int AnimClip::FindRotationKey(std::string jointName_, float time){
 	}
 }
 
-unsigned int AnimClip::FindScaleKey(std::string jointName_, float time){
+size_t AnimClip::FindScaleKey(std::string jointName_, float time){
 	_ASSERT(scaleKeys.find(jointName_) != scaleKeys.end());
 
 	if(time > length / 2.0f){
@@ -104,7 +104,7 @@ Vector3 AnimClip::GetTranslateAtTime(std::string name_, float time_){
 		return posKeys[name_].back().value;
 	}
 
-	unsigned int keyIndex = FindPositionKey(name_, time_);
+	size_t keyIndex = FindPositionKey(name_, time_);
 
 	_ASSERT(keyIndex < posKeys[name_].size());
 
@@ -128,7 +128,7 @@ Quaternion AnimClip::GetRotateAtTime(std::string name_, float time_){
 		return rotKeys[name_].back().value;
 	}
 
-	unsigned int keyIndex = FindRotationKey(name_, time_);
+	size_t keyIndex = FindRotationKey(name_, time_);
 
 	_ASSERT(keyIndex < rotKeys[name_].size());
 
@@ -152,7 +152,7 @@ Vector3 AnimClip::GetScaleAtTime(std::string name_, float time_){
 		return scaleKeys[name_].back().value;
 	}
 
-	unsigned int keyIndex = FindScaleKey(name_, time_);
+	size_t keyIndex = FindScaleKey(name_, time_);
 
 	_ASSERT(keyIndex < scaleKeys[name_].size());
 
