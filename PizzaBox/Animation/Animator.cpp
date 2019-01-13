@@ -1,13 +1,13 @@
 #include "Animator.h"
 
+#include "AnimEngine.h"
+#include "../Core/GameManager.h"
+#include "../Graphics/Color.h"
+#include "../Graphics/ModelLoader.h"
 #include "../Graphics/RenderEngine.h"
 #include "../Math/Matrix.h"
-#include "../Tools/Debug.h"
 #include "../Resource/ResourceManager.h"
-#include "../Graphics/Color.h"
-#include "../Core/GameManager.h"
-#include "AnimEngine.h"
-#include "../Graphics/ModelLoader.h"
+#include "../Tools/Debug.h"
 #include "../Tools/Random.h"
 
 using namespace PizzaBox;
@@ -87,6 +87,27 @@ void Animator::UpdateSkeletonInstance(AnimClip* clip_, float time_){
 		globalTransforms.push_back(globalTransform);
 		skeletonInstance[i] = model->meshList[0]->GlobalInverse() * globalTransform * skeleton->GetJoint(i).inverseBindPose;
 	}
+}
+
+Matrix4 Animator::GetBlendedTransform(const std::string& joint_, AnimClip* clip1_, AnimClip* clip2_, float clip1Time_, float clip2Time_, float blendFactor){
+	Vector3 clip1Translate = clip1_->GetTranslateAtTime(joint_, clip1Time_);
+	Quaternion clip1Rotate = clip1_->GetRotateAtTime(joint_, clip1Time_);
+	Vector3 clip1Scale = clip1_->GetScaleAtTime(joint_, clip1Time_);
+
+	Vector3 clip2Translate = clip2_->GetTranslateAtTime(joint_, clip2Time_);
+	Quaternion clip2Rotate = clip2_->GetRotateAtTime(joint_, clip2Time_);
+	Vector3 clip2Scale = clip2_->GetScaleAtTime(joint_, clip2Time_);
+
+	Vector3 finalTranslate = Vector3::Lerp(clip1Translate, clip2Translate, blendFactor);
+	Quaternion finalRotate = Quaternion::Lerp(clip1Rotate, clip2Rotate, blendFactor);
+	Vector3 finalScale = Vector3::Lerp(clip1Scale, clip2Scale, blendFactor);
+
+	Matrix4 finalTransform = Matrix4::Identity();
+	finalTransform *= Matrix4::Translate(finalTranslate);
+	finalTransform *= finalRotate.ToMatrix4();
+	finalTransform *= Matrix4::Scale(finalScale);
+
+	return finalTransform;
 }
 
 void Animator::BindJointMatrices(){

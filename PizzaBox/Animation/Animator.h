@@ -33,6 +33,7 @@ namespace PizzaBox{
 		std::vector<Uniform> jointUniforms;
 
 		virtual void UpdateSkeletonInstance(AnimClip* clip_, float time_);
+		Matrix4 GetBlendedTransform(const std::string& joint_, AnimClip* clip1_, AnimClip* clip2_, float clip1Time_, float clip2Time_, float blendFactor);
 	};
 }
 
