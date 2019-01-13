@@ -90,6 +90,7 @@ namespace PizzaBox{
 		static Vector3 Normalized(const Vector3& v_);
 		static float Dot(const Vector3& a, const Vector3& b);
 		static Vector3 Cross(const Vector3& a, const Vector3& b);
+		static Vector3 Lerp(const Vector3& a_, const Vector3& b_, float t_);
 
 		static Vector3 Rotate(const Vector3& n, const float theta, const Vector3& v);
 		//Reflect off a normal  

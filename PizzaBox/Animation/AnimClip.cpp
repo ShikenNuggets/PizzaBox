@@ -176,8 +176,11 @@ Vector3 AnimClip::CalculateTranslation(const PosKeyFrame* prevKey_, const PosKey
 
 	const Vector3& Start = prevKey_->value;
 	const Vector3& End = nextKey_->value;
-	Vector3 Delta = End - Start;
-	return Start + Factor * Delta;
+	
+	return Vector3::Lerp(Start, End, Factor);
+	
+	//Vector3 Delta = End - Start;
+	//return Start + Factor * Delta;
 }
 
 Quaternion AnimClip::CalculateRotation(const RotKeyFrame* prevKey_, const RotKeyFrame* nextKey_, float time_){
@@ -201,6 +204,9 @@ Vector3 AnimClip::CalculateScale(const ScaleKeyFrame* prevKey_, const ScaleKeyFr
 
 	const Vector3& Start = prevKey_->value;
 	const Vector3& End = nextKey_->value;
-	Vector3 Delta = End - Start;
-	return Start + Factor * Delta;
+
+	return Vector3::Lerp(Start, End, Factor);
+
+	//Vector3 Delta = End - Start;
+	//return Start + Factor * Delta;
 }

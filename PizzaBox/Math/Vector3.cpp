@@ -161,6 +161,10 @@ Vector3 Vector3::Cross(const Vector3& a, const Vector3& b){
 					a.x * b.y - a.y * b.x);
 }
 
+Vector3 Vector3::Lerp(const Vector3& a_, const Vector3& b_, float t_){
+	return a_ + t_ * (b_ - a_);
+}
+
 Vector3::operator const float* () const{
 	return static_cast<const float*>(&x);
 }
