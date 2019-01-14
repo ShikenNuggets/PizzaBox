@@ -18,6 +18,8 @@ namespace PizzaBox{
 		virtual void Update(float deltaTime_);
 		void BindJointMatrices();
 
+		inline Skeleton* GetSkeleton(){ return skeleton; }
+		inline Matrix4 GetJointTransform(size_t jointID_){ return skeletonInstance[jointID_]; }
 		void AddClip(const std::string& clipName_);
 		void SetShader(Shader* shader_);
 
