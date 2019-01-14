@@ -22,13 +22,17 @@ void EPA::DoEPA(colInfo* col) {
 	faces.push_back(Face(e4, e5, e6));
 	// Faces = Planes. Distance to planes, go direction = closest
 	while (true) {
+		// Find closes face to origin
 		Face closeFace = FindClosestFace();
 		Plane p = Plane(closeFace.a, closeFace.b, closeFace.c);
+		// Find new point based on normal from closest face
 		Vector3 newPoint = col->simplex->Support(p.point, col->simplex->points);
-		// Do dot product comparison to see if newPoint is one of the ones in the face already
+		// Do dot product comparison to see if newPoint is one of the ones in the face already POSSIBLY CAUSE OF INFINITE LOOP
 		if (!(newPoint == closeFace.a) && !(newPoint == closeFace.b) && !(newPoint == closeFace.c)) {
+			//Add new point to list
 			col->simplex->points.push_back(newPoint);
 			std::vector<Edge> fromRemovedFace;
+			//Remove any face with a normal pointing in the direction of the new point, keep edges from removed faces for future use
 			for (Face f : faces) {
 				Plane testPlane = Plane(f.a, f.b, f.c);
 				if (Vector3::Dot(testPlane.point, newPoint) > 0) {
@@ -38,10 +42,13 @@ void EPA::DoEPA(colInfo* col) {
 					faces.erase(std::remove(faces.begin(), faces.end(), f), faces.end());
 				}
 			}
+			// determine which verticies from the removed faces can be used for generating new faces while maintaining convexivity
 			std::vector<Vector3> usable = UsableVerticies(UniqueVerticiesInEdges(fromRemovedFace));
+			// make faces using said verticies and the new point
 			MakeFaces(usable, newPoint);
 		}
 		else {
+			// IF no more new points can be found, exit and return the collision normal and contact point (normal of contacted face on object 1 and where it happened
 			col->collisionNormal = p.point;
 			col->contactPoint = p.point * p.d;
 			break;
@@ -103,12 +110,13 @@ Face EPA::FindClosestFace() {
 std::vector<Vector3> PizzaBox::EPA::UniqueVerticiesInEdges(std::vector<Edge> removed){
 	std::vector<Vector3> u;
 	bool addOne = true, addTwo = true;
+	// copy all verticies in removed edges that are unique
 	for (Edge e : removed) {
 		for (int i = 0; i < u.size(); i++) {
 			if (e.one == u[i]) {
 				addOne = false;
 			}
-			if (e.one == u[i]) {
+			if (e.two == u[i]) {
 				addTwo = false;
 			}
 		}
@@ -123,6 +131,7 @@ std::vector<Vector3> PizzaBox::EPA::UniqueVerticiesInEdges(std::vector<Edge> rem
 std::vector<Vector3> PizzaBox::EPA::UniqueVerticiesInFaces(){
 	std::vector<Vector3> u;
 	bool addA = true, addB = true, addC = true;
+	// Find all unique verticies in faces and keep them
 	for (Face e : faces) {
 		for (int i = 0; i < u.size(); i++) {
 			if (!(Math::NearZero(e.a.x - u[i].x) && Math::NearZero(e.a.y - u[i].y) && Math::NearZero(e.a.z - u[i].z))) {
@@ -146,6 +155,7 @@ std::vector<Vector3> PizzaBox::EPA::UniqueVerticiesInFaces(){
 }
 
 std::vector<Vector3> PizzaBox::EPA::UsableVerticies(std::vector<Vector3> inEdges) {
+	// determine which verticies from the list are still connected to the simplex, fully disconnected ones are discarded
 	std::vector<Vector3> faceVerts = UniqueVerticiesInFaces();
 	std::vector<Vector3> removeThese;
 	for (Vector3 edgeV : inEdges) {
@@ -165,6 +175,7 @@ std::vector<Vector3> PizzaBox::EPA::UsableVerticies(std::vector<Vector3> inEdges
 }
 
 void EPA::MakeFaces(std::vector<Vector3> use, Vector3 newPoint) {
+	// Make new faces using the usbale verticies from Usable Verticies and the new point.
 	std::vector<Vector3> notThese;
 	for (int i = 0; i < use.size(); i) {
 		Face newFace = Face(use[i], use[(i + 1) % use.size()], newPoint);
