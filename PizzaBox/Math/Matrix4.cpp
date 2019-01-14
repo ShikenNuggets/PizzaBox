@@ -306,6 +306,18 @@ Matrix4 Matrix4::Scale(const Vector3& v_){
 		0.0f, 0.0f, 0.0f, 1.0f);
 }
 
+Vector3 Matrix4::GetTranslation(){
+	return Vector3(m[12], m[13], m[14]);
+}
+
+Quaternion Matrix4::GetRotation(){
+	return ToQuaternion();
+}
+
+Vector3 Matrix4::GetScale(){
+	return Vector3(m[0], m[5], m[10]);
+}
+
 Matrix4 Matrix4::Orthographic(const float left_, const float right_, const float bottom_, const float top_) {
 	Matrix4 ortho = Matrix4(0);
 

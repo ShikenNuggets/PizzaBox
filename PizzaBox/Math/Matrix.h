@@ -158,6 +158,10 @@ namespace PizzaBox{
 		static Matrix4 Rotate(const float angle_, const Vector3& v_);
 		static Matrix4 Scale(const Vector3& v_);
 
+		Vector3 GetTranslation();
+		Quaternion GetRotation();
+		Vector3 GetScale();
+
 		static Matrix4 LookAt(float eyeX, float eyeY, float eyeZ, float atX, float atY, float atZ, float upX, float upY, float upZ);
 		static Matrix4 LookAt(const Vector3& eye, const Vector3& at, const Vector3& up);
 
