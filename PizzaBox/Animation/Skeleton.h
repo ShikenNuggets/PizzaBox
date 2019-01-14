@@ -13,6 +13,7 @@ namespace PizzaBox{
 		void AddJoint(const Joint& joint_);
 		unsigned int GetJointCount(){ return static_cast<unsigned int>(joints.size()); }
 		bool HasJoint(const std::string& name_) const;
+		size_t GetJointID(const std::string& name_) const;
 		const Joint& GetJoint(const std::string& name_) const;
 		const Joint& GetJoint(unsigned int id_) const;
 

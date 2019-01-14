@@ -23,6 +23,24 @@ bool Skeleton::HasJoint(const std::string& jointName_) const{
 	return false;
 }
 
+size_t Skeleton::GetJointID(const std::string& jointName_) const{
+	#ifdef _DEBUG
+	if(HasJoint(jointName_) == false){
+		Debug::LogError("Attempted to access invalid joint " + jointName_ + "!");
+		throw std::exception("Invalid Joint Access!");
+	}
+	#endif //_DEBUG
+
+	for(size_t i = 0; i < joints.size(); i++){
+		if(joints[i].name == jointName_){
+			return i;
+		}
+	}
+
+	Debug::LogError("Attempted to access invalid joint " + jointName_ + "!");
+	throw std::exception("Invalid Joint Access!");
+}
+
 const Joint& Skeleton::GetJoint(const std::string& jointName_) const{
 	#ifdef _DEBUG
 	if(HasJoint(jointName_) == false){
@@ -37,6 +55,7 @@ const Joint& Skeleton::GetJoint(const std::string& jointName_) const{
 		}
 	}
 
+	Debug::LogError("Attempted to access invalid joint " + jointName_ + "!");
 	throw std::exception("Invalid Joint Access!");
 }
 
