@@ -12,7 +12,7 @@
 
 using namespace PizzaBox;
 
-Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(){
+Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(), transitions(), currentTransition(nullptr), transitionStartTime(0.0f), currentClip(0){
 }
 
 Animator::~Animator(){
@@ -56,16 +56,30 @@ void Animator::Destroy(){
 }
 
 void Animator::Update(float deltaTime_){
-	if(skeleton == nullptr || model == nullptr || model->meshList.size() == 0 || clips.size() == 0){
+	globalTime += deltaTime_;
+
+	if(skeleton == nullptr || model == nullptr || model->meshList.size() == 0 || clips.size() <= currentClip){
 		return;
 	}
 
-	globalTime += deltaTime_;
-	while(globalTime >= clips[0]->GetLength()){
-		globalTime -= clips[0]->GetLength();
-	}
+	if(currentTransition == nullptr){
+		while(globalTime >= clips[currentClip]->GetLength()){
+			globalTime -= clips[currentClip]->GetLength();
+		}
 
-	UpdateSkeletonInstance(clips[0], globalTime);
+		UpdateSkeletonInstance(clips[currentClip], globalTime);
+	}else{
+		float blendFactor = (globalTime - transitionStartTime) / currentTransition->GetDuration();
+
+		UpdateSkeletonInstance(clips[GetClipID(currentTransition->GetStartClip())], clips[GetClipID(currentTransition->GetEndClip())], globalTime, globalTime - transitionStartTime, blendFactor);
+
+		if(blendFactor >= 1.0f){
+			globalTime = currentTransition->GetDuration();
+			currentClip = GetClipID(currentTransition->GetEndClip());
+			delete currentTransition;
+			currentTransition = nullptr;
+		}
+	}
 }
 
 void Animator::UpdateSkeletonInstance(AnimClip* clip_, float time_){
@@ -81,6 +95,32 @@ void Animator::UpdateSkeletonInstance(AnimClip* clip_, float time_){
 		}
 		
 		Matrix4 globalTransform = parentTransform * transform;
+		globalTransforms.push_back(globalTransform);
+		skeletonInstance[i] = model->meshList[0]->GlobalInverse() * globalTransform * skeleton->GetJoint(i).inverseBindPose;
+	}
+}
+
+void Animator::UpdateSkeletonInstance(AnimClip* clipA_, AnimClip* clipB_, float timeA_, float timeB_, float blendFactor_){
+	while(timeA_ > clipA_->GetLength()){
+		timeA_ -= clipA_->GetLength();
+	}
+
+	while(timeB_ > clipB_->GetLength()){
+		timeB_ -= clipB_->GetLength();
+	}
+
+	std::vector<PizzaBox::Matrix4> globalTransforms;
+
+	for(unsigned int i = 0; i < skeletonInstance.size(); i++){
+		PizzaBox::Matrix4 transform = GetBlendedTransform(skeleton->GetJoint(i).name, clipA_, clipB_, timeA_, timeB_, blendFactor_);
+
+		int parentID = skeleton->GetJoint(i).parentID;
+		PizzaBox::Matrix4 parentTransform = PizzaBox::Matrix4::Identity();
+		if(parentID >= 0){
+			parentTransform = globalTransforms[parentID];
+		}
+
+		PizzaBox::Matrix4 globalTransform = parentTransform * transform;
 		globalTransforms.push_back(globalTransform);
 		skeletonInstance[i] = model->meshList[0]->GlobalInverse() * globalTransform * skeleton->GetJoint(i).inverseBindPose;
 	}
@@ -117,4 +157,43 @@ void Animator::AddClip(const std::string& clipName_){
 
 		clips.push_back(temp);
 	}
+}
+
+void Animator::AddTransition(const Transition& transition_){
+	if(std::find(clipNames.begin(), clipNames.end(), transition_.GetStartClip()) == clipNames.end()){
+		Debug::LogError("Attempted to create transition for nonexistent clip " + transition_.GetStartClip() + "!", __FILE__, __LINE__);
+		throw std::exception("Invalid Animation Transition!");
+	}
+
+	if(std::find(clipNames.begin(), clipNames.end(), transition_.GetEndClip()) == clipNames.end()){
+		Debug::LogError("Attempted to create transition for nonexistent clip " + transition_.GetEndClip() + "!", __FILE__, __LINE__);
+		throw std::exception("Invalid Animation Transition!");
+	}
+
+	transitions.push_back(transition_);
+}
+
+void Animator::BeginTransition(const std::string& transitionName_){
+	for(const auto& t : transitions){
+		if(t.GetName() == transitionName_){
+			if(currentTransition != nullptr){
+				delete currentTransition;
+				currentTransition = nullptr;
+			}
+
+			currentTransition = new Transition(t);
+			transitionStartTime = globalTime;
+		}
+	}
+}
+
+unsigned int Animator::GetClipID(const std::string& clipName_){
+	for(unsigned int i = 0; i < clipNames.size(); i++){
+		if(clipNames[i] == clipName_){
+			return i;
+		}
+	}
+
+	Debug::LogError("Invalid Clip Name!", __FILE__, __LINE__);
+	throw std::exception("Invalid Animation Clip!");
 }

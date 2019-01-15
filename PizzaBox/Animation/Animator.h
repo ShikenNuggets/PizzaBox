@@ -4,6 +4,7 @@
 #include "AnimClip.h"
 #include "AnimModel.h"
 #include "Skeleton.h"
+#include "Transition.h"
 #include "../Graphics/Shader.h"
 
 namespace PizzaBox{
@@ -20,6 +21,11 @@ namespace PizzaBox{
 		inline Skeleton* GetSkeleton(){ return skeleton; }
 		inline Matrix4 GetJointTransform(size_t jointID_){ return skeletonInstance[jointID_]; }
 		void AddClip(const std::string& clipName_);
+		void AddTransition(const Transition& transition_);
+
+		void BeginTransition(const std::string& transitionName_);
+
+		bool IsTransitioning(){ return (currentTransition != nullptr); }
 
 	protected:
 		bool isInitialized;
@@ -29,9 +35,17 @@ namespace PizzaBox{
 		AnimModel* model;
 		std::vector<std::string> clipNames;
 		std::vector<AnimClip*> clips;
+		std::vector<Transition> transitions;
+		Transition* currentTransition;
+		float transitionStartTime;
+		unsigned int currentClip;
 
 		virtual void UpdateSkeletonInstance(AnimClip* clip_, float time_);
+		void UpdateSkeletonInstance(AnimClip* clipA_, AnimClip* clipB_, float timeA_, float timeB_, float blendFactor_);
+
 		Matrix4 GetBlendedTransform(const std::string& joint_, AnimClip* clip1_, AnimClip* clip2_, float clip1Time_, float clip2Time_, float blendFactor);
+
+		unsigned int GetClipID(const std::string& clipName_);
 	};
 }
 
