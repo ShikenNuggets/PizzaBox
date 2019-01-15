@@ -50,10 +50,12 @@ bool AnimMeshRender::Initialize(GameObject* go_){
 		return false;
 	}
 
-	if(animator != nullptr && animator->Initialize(model, model->meshList[0]->skeleton, material->GetShader()) == false){
+	if(animator != nullptr && animator->Initialize(model, model->meshList[0]->skeleton) == false){
 		Debug::LogError("Animator could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
+
+	SetupJointUniforms();
 
 	RenderEngine::RegisterAnimMeshRender(this);
 
@@ -102,8 +104,8 @@ void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*
 	material->Update();
 	material->Render(camera_, modelMatrix, dirLights, pointLights, spotLights);
 
-	if(animator != nullptr){
-		animator->BindJointMatrices();
+	for(unsigned int i = 0; i < animator->GetSkeleton()->GetJointCount(); i++){
+		material->GetShader()->BindMatrix4(jointUniforms[i], animator->GetJointTransform(i));
 	}
 
 	for(AnimMesh* mesh : model->meshList){
@@ -127,5 +129,15 @@ void AnimMeshRender::SetMaterial(MeshMaterial* material_){
 		GameManager::Stop();
 	}
 
-	animator->SetShader(material->GetShader());
+	SetupJointUniforms();
+}
+
+void AnimMeshRender::SetupJointUniforms(){
+	jointUniforms.reserve(animator->GetSkeleton()->GetJointCount());
+
+	for(unsigned int i = 0; i < animator->GetSkeleton()->GetJointCount(); i++){
+		jointUniforms.push_back(Uniform(material->GetShader(), "bones[" + std::to_string(i) + "]"));
+	}
+
+	jointUniforms.shrink_to_fit();
 }

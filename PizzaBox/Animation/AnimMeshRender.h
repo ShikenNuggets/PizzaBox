@@ -33,6 +33,9 @@ namespace PizzaBox{
 		AnimModel* model;
 		MeshMaterial* material;
 		Animator* animator;
+		std::vector<Uniform> jointUniforms;
+
+		void SetupJointUniforms();
 	};
 }
 
