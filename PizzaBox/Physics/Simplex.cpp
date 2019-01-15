@@ -36,45 +36,7 @@ Vector3 Simplex::Support(Vector3 d){
 	Vector3 p2 = Simplex::FarthestPoint(b, -d);
 	//subtract points from eachother to convert them to a point in minkowski space and returns
 	return p1 - p2;
-}
-
-//Figure out how to return a unique support point
-Vector3 Simplex::Support(Vector3 d, std::deque<Vector3> notThese) {
-	//find furthest points in direction d for both objects (negative for second one for minkowski purposes)
-	Vector3 p1 = Simplex::FarthestPoint(a, d);
-	Vector3 p2 = Simplex::FarthestPoint(b, -d);
-	//subtract points from eachother to convert them to a point in minkowski space and returns
-	Vector3 isThisIt = p1 - p2;
-	auto it = std::find(notThese.begin(), notThese.end(), isThisIt);
-	if (it == notThese.end()) {
-		return isThisIt;
-	}
-	std::vector<WeightedPoint> expandedSimplexSearch;
-	std::vector<Vector3> expandedMeshSearchA, expandedMeshSearchB;
-	expandedMeshSearchA.push_back(p1);
-	expandedMeshSearchB.push_back(p2);
-	expandedSimplexSearch.push_back(WeightedPoint(isThisIt, d));
-	while (true) {
-		expandedMeshSearchA.push_back(FarthestPoint(a, d, expandedMeshSearchA));
-		expandedMeshSearchB.push_back(FarthestPoint(b, -d, expandedMeshSearchB));
-		for (Vector3 vA : expandedMeshSearchA) {
-			for (Vector3 vB : expandedMeshSearchB) {
-				WeightedPoint newPoint = WeightedPoint(vA - vB, d);
-				auto it = std::find(expandedSimplexSearch.begin(), expandedSimplexSearch.end(), newPoint);
-				if (it == expandedSimplexSearch.end())
-					expandedSimplexSearch.push_back(newPoint);
-			}
-		}
-		std::sort(expandedSimplexSearch.begin(), expandedSimplexSearch.end(), [](const WeightedPoint pr1, const WeightedPoint pr2) {return pr1.weightedDistance > pr2.weightedDistance; });
-		for (WeightedPoint po : expandedSimplexSearch) {
-			auto it = std::find(notThese.begin(), notThese.end(), po.position);
-			if (it == notThese.end()) {
-				return po.position;
-			}
-		}
-	}
-	return Vector3();
-}
+} 
 
 Vector3 Simplex::FarthestPoint(std::vector<Vector3> temp, Vector3 d) {
 	Vector3 big;
@@ -91,27 +53,7 @@ Vector3 Simplex::FarthestPoint(std::vector<Vector3> temp, Vector3 d) {
 	//returns the furthest point found from mesh
 	return big;
 }
-
-Vector3 Simplex::FarthestPoint(std::vector<Vector3> temp, Vector3 d, std::vector<Vector3> notThese) {
-	Vector3 big;
-	float bigNum = -std::numeric_limits<float>::infinity();
-	//Loop through all verticies in mesh and find farthest point in direction
-	for (Vector3 vec : temp) {
-		auto it = std::find(notThese.begin(), notThese.end(), vec);
-		if (it != notThese.end()) {
-			continue;
-		}
-		//farthest point in direction would be largest value from dot product
-		float dot = Vector3::Dot(vec, d);
-		if (bigNum < dot * vec.Magnitude()) {
-			bigNum = dot * vec.Magnitude();
-			big = vec;
-		}
-	}
-	//returns the furthest point found from mesh
-	return big;
-}
-
+ 
 bool Simplex::gjkCheckCollision() {
 	Vector3 d;
 	Vector3 ab, aO, temp, ac, da, db, dc, d0, abdNorm, bcdNorm, cadNorm;
@@ -195,12 +137,4 @@ bool Simplex::gjkCheckCollision() {
 
 	} while (finished == true/* && iteration < 20*/);
 	return false;
-}
-
-Vector3 Simplex::GetCenter1() {
-	return aCenter;
-}
-
-Vector3 Simplex::GetCenter2() {
-	return bCenter;
-}
+} 

@@ -1,191 +1,115 @@
 #include "EPA.h"
 
+#include "../Math/Math.h"
+#include <algorithm>
+
 using namespace PizzaBox;
 
-#undef max
+#undef max 
+#define TOLERANCE 0.00001f
+Face::Face(const Vector3 &a, const Vector3 &b, const Vector3 &c) {
+	points[0] = a;
+	points[1] = b;
+	points[2] = c;
+	n = (Vector3::Cross((b - a), (c - a))).Normalized();
+	d = Vector3::Dot(a, b);
+}
+
+Edge::Edge(const Vector3 &a, const Vector3 &b) {
+	points[0] = a;
+	points[1] = b;
+};
+
+Edge Edge::Reverse() { 
+	std::swap(points[0], points[1]);
+	return Edge(points[0], points[1]);
+}
 
 EPA::~EPA() {
-	faces.clear();
-	faces.shrink_to_fit();
+	vec_Faces.clear();
+	vec_Faces.shrink_to_fit();
+	
+	vec_Edges.clear();
+	vec_Edges.shrink_to_fit();
 }
-void EPA::DoEPA(colInfo* col) {
-	// Make Edges and Faces in already made simplex.
-	Edge e1 = Edge(col->simplex->points[0], col->simplex->points[1]);
-	Edge e2 = Edge(col->simplex->points[0], col->simplex->points[2]);
-	Edge e3 = Edge(col->simplex->points[0], col->simplex->points[3]);
-	Edge e4 = Edge(col->simplex->points[1], col->simplex->points[2]);
-	Edge e5 = Edge(col->simplex->points[1], col->simplex->points[3]);
-	Edge e6 = Edge(col->simplex->points[2], col->simplex->points[3]);
-	faces.push_back(Face(e1, e2, e3));
-	faces.push_back(Face(e2, e3, e4));
-	faces.push_back(Face(e3, e4, e5));
-	faces.push_back(Face(e4, e5, e6));
-	// Faces = Planes. Distance to planes, go direction = closest
-	while (true) {
-		Face closeFace = FindClosestFace();
-		Plane p = Plane(closeFace.a, closeFace.b, closeFace.c);
-		Vector3 newPoint = col->simplex->Support(p.point, col->simplex->points);
-		// Do dot product comparison to see if newPoint is one of the ones in the face already
-		if (!(newPoint == closeFace.a) && !(newPoint == closeFace.b) && !(newPoint == closeFace.c)) {
-			col->simplex->points.push_back(newPoint);
-			std::vector<Edge> fromRemovedFace;
-			for (Face f : faces) {
-				Plane testPlane = Plane(f.a, f.b, f.c);
-				if (Vector3::Dot(testPlane.point, newPoint) > 0) {
-					fromRemovedFace.push_back(f.ab);
-					fromRemovedFace.push_back(f.bc);
-					fromRemovedFace.push_back(f.ca);
-					faces.erase(std::remove(faces.begin(), faces.end(), f), faces.end());
+
+void EPA::DoEPA(colInfo* col) { 
+	Vector3 a = col->simplex->points[0];
+	Vector3 b = col->simplex->points[1];
+	Vector3 c = col->simplex->points[2];
+	Vector3 d = col->simplex->points[3];
+	
+	vec_Faces.push_back(Face(a, b, c));
+	vec_Faces.push_back(Face(a, c, d));
+	vec_Faces.push_back(Face(a, d, b));
+	vec_Faces.push_back(Face(b, d, c));
+	
+	vec_Edges.push_back(Edge(a, b));
+	vec_Edges.push_back(Edge(a, c));
+	vec_Edges.push_back(Edge(a, d));
+	vec_Edges.push_back(Edge(b, c));
+	vec_Edges.push_back(Edge(b, d));
+	vec_Edges.push_back(Edge(c, d)); 
+
+	// Extending the polytrope
+	while (true) { 
+		Face f = FindClosestFace();
+		Vector3 newPoint = col->simplex->Support(f.n);
+		float d = Vector3::Dot(newPoint, f.n);
+		if (d - f.d < TOLERANCE) {
+			for (Edge e : vec_Edges) {
+				// Reverse edges account for winding order
+				Edge edge = e.Reverse();
+				auto it = std::find(vec_Edges.begin(), vec_Edges.end(), edge);
+				if (it != vec_Edges.end() ) {
+					// The Reverse Edge was found in list
+					deq_Edge.push_back(std::distance(vec_Edges.begin(), it));
+				} else {
+					vec_Edges.push_back(edge);
 				}
 			}
-			std::vector<Vector3> usable = UsableVerticies(UniqueVerticiesInEdges(fromRemovedFace));
-			MakeFaces(usable, newPoint);
-		}
-		else {
-			col->collisionNormal = p.point;
-			col->contactPoint = p.point * p.d;
+			std::sort(deq_Edge.begin(), deq_Edge.end(), [](const int &pr1, const int &pr2) { return pr1 > pr2; });
+			auto last = std::unique(deq_Edge.begin(), deq_Edge.end());
+			deq_Edge.erase(last, deq_Edge.end()); 
+			//Remove Edges from vec_Edges
+			for (int it : deq_Edge) {
+				vec_Edges.erase(vec_Edges.begin() + it);
+			}
+			deq_Edge.clear();
+			deq_Edge.shrink_to_fit();
+			for (Edge e : vec_Edges) {
+				// add to polytope
+				AddFace(Face(e.points[0], e.points[1], newPoint));
+				 
+			}
+		} else {
+			col->contactPoint = newPoint;
+			col->collisionNormal = f.n;
+			col->penDepth = d;
 			break;
 		}
 	}
 }
 
-Vector3 Face::GetNormal(){
-	Vector3 normal = Vector3::Cross(ab.GetVector3(), bc.GetVector3());
-	if (Vector3::Dot(normal, Vector3(0, 0, 0)) < 0) {
-		normal *= -1;
-	}
-	return normal;
-}
-
-Face::Face(Edge one, Edge two, Edge three) : ab(one), bc(two), ca(three){
-	a = one.one;
-	if (!(Math::NearZero(ca.one.x - a.x) && Math::NearZero(ca.one.y - a.y) && Math::NearZero(ca.one.z - a.z)))
-		c = ca.one;
-	else
-		c = ca.two;
-	if (!(Math::NearZero(bc.one.x - a.x) && Math::NearZero(bc.one.y - a.y) && Math::NearZero(bc.one.z - a.z)) &&
-	!(Math::NearZero(bc.one.x - c.x) && Math::NearZero(bc.one.y - c.y) && Math::NearZero(bc.one.z - c.z)))
-		b = bc.one;
-	else
-		b = bc.two;
-}
-Face::Face(Vector3 a_, Vector3 b_, Vector3 c_) : ab(Edge(a_, b_)), bc(Edge(b_, c_)), ca(Edge(c_, a_)) {
-	a = a_;
-	b = b_;
-	c = c_;
-}
-
-void Edge::Reverse() {
-	Vector3 temp = one;
-	one = two;
-	two = temp;
-}
-
-Vector3 Edge::GetVector3() {
-	return two - one;
-}
-
 Face EPA::FindClosestFace() {
-	Plane p = Plane(Vector3(), std::numeric_limits<float>().max());
+	Face f = Face(Vector3(), Vector3(), Vector3());
+	f.d = std::numeric_limits<float>().max();
 	int indexOfClose = 0;
-	for (int i = 0; i < faces.size(); i++) {
+	for (int i = 0; i < vec_Faces.size(); i++) {
 		// Make plane out of face
-		Plane closePlane = Plane(faces[i].a, faces[i].b, faces[i].c);
-		if (closePlane.d < p.d) {
-			p = closePlane;
+		if (vec_Faces[i].d < f.d) {
+			f = vec_Faces[i];
 			indexOfClose = i;
 		}
 	}
-	Face faceToReturn = faces[indexOfClose];
+	Face faceToReturn = vec_Faces[indexOfClose];
 	return faceToReturn;
 }
 
-std::vector<Vector3> PizzaBox::EPA::UniqueVerticiesInEdges(std::vector<Edge> removed){
-	std::vector<Vector3> u;
-	bool addOne = true, addTwo = true;
-	for (Edge e : removed) {
-		for (int i = 0; i < u.size(); i++) {
-			if (e.one == u[i]) {
-				addOne = false;
-			}
-			if (e.one == u[i]) {
-				addTwo = false;
-			}
-		}
-		if (addOne)
-			u.push_back(e.one);
-		if (addTwo)
-			u.push_back(e.two);
-	}
-	return u;
-}
-
-std::vector<Vector3> PizzaBox::EPA::UniqueVerticiesInFaces(){
-	std::vector<Vector3> u;
-	bool addA = true, addB = true, addC = true;
-	for (Face e : faces) {
-		for (int i = 0; i < u.size(); i++) {
-			if (!(Math::NearZero(e.a.x - u[i].x) && Math::NearZero(e.a.y - u[i].y) && Math::NearZero(e.a.z - u[i].z))) {
-				addA = false;
-			}
-			if (!(Math::NearZero(e.b.x - u[i].x) && Math::NearZero(e.b.y - u[i].y) && Math::NearZero(e.b.z - u[i].z))) {
-				addB = false;
-			}
-			if (!(Math::NearZero(e.c.x - u[i].x) && Math::NearZero(e.c.y - u[i].y) && Math::NearZero(e.c.z - u[i].z))) {
-				addC = false;
-			}
-		}
-		if (addA)
-			u.push_back(e.a);
-		if (addB)
-			u.push_back(e.b);
-		if (addC)
-			u.push_back(e.c);
-	}
-	return u;
-}
-
-std::vector<Vector3> PizzaBox::EPA::UsableVerticies(std::vector<Vector3> inEdges) {
-	std::vector<Vector3> faceVerts = UniqueVerticiesInFaces();
-	std::vector<Vector3> removeThese;
-	for (Vector3 edgeV : inEdges) {
-		removeThese.push_back(edgeV);
-	}
-	for (Vector3 f : removeThese) {
-		for (Vector3 faceV : faceVerts) {
-			if (!(f == faceV)) {
-				removeThese.erase(std::remove(removeThese.begin(), removeThese.end(), f), removeThese.end());
-			}
-		}
-	}
-	for (Vector3 f : removeThese) {
-		inEdges.erase(std::remove(inEdges.begin(), inEdges.end(), f), inEdges.end());
-	}
-	return inEdges;
-}
-
-void EPA::MakeFaces(std::vector<Vector3> use, Vector3 newPoint) {
-	std::vector<Vector3> notThese;
-	for (int i = 0; i < use.size(); i) {
-		Face newFace = Face(use[i], use[(i + 1) % use.size()], newPoint);
-		Plane p = Plane(newFace.a, newFace.b, newFace.c);
-		Vector3 temp = Simplex::FarthestPoint(use, p.point, notThese);
-		if (temp == newFace.a) {
-			notThese.push_back(temp);
-			continue;
-		}
-		else if (temp == newFace.b) {
-			notThese.push_back(temp);
-			continue;
-		}
-		else if (temp == newFace.c) {
-			notThese.push_back(temp);
-			continue;
-		}
-		else {
-			faces.push_back(newFace);
-			i++;
-		}
+void EPA::AddFace(Face face_) {
+	auto it = std::find(vec_Faces.begin(), vec_Faces.end(), face_); 
+	if (it == vec_Faces.end()) {
+		// The face was not found
+		vec_Faces.push_back(face_);
 	}
 }
-

@@ -14,6 +14,7 @@ namespace PizzaBox{
 		Simplex* simplex;
 		Vector3 collisionNormal;
 		Vector3 contactPoint;
+		float penDepth;
 	};
 
 	class Collider : public Component{

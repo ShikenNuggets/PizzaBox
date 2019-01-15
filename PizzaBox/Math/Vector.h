@@ -73,6 +73,9 @@ namespace PizzaBox{
 		inline friend Vector3 operator *(const float s_, const Vector3& v_){
 			return v_ * s_;
 		}
+		inline Vector3 operator *(const Vector3& v_) {
+			return Vector3(x * v_.x, y * v_.y, z * v_.z);
+		}
 
 		void operator +=(const Vector2& v_);
 		void operator +=(const Vector3& v_);

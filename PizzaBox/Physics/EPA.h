@@ -1,46 +1,44 @@
 #ifndef EPA_H
 #define EPA_H
 
-#include "Collider.h"
-#include "../Math/Plane.h"
-#include <algorithm>
-#include "../Math/Math.h"
+#include "Collider.h" 
+
 
 namespace PizzaBox {
-
 	struct Edge {
-		Vector3 one, two;
-		Edge(Vector3 o, Vector3 t) : one(o), two(t) {};
-		void Reverse();
-		Vector3 GetVector3();
-		bool operator==(const Edge e_) {
-			return one == e_.one && two == e_.two;
+		Vector3 points[2];
+
+		Edge(const Vector3 &a, const Vector3 &b);
+		Edge Reverse();
+		inline bool operator == (const Edge& e) {
+			return points[0] == e.points[0] && points[1] == e.points[1];
 		}
 	};
 
-	struct Face {
-		Edge ab, bc, ca;
-		Vector3 a, b, c;
-		Face(Edge one, Edge two, Edge three);
-		Face(Vector3 a_, Vector3 b_, Vector3 c_);
-		Vector3 GetNormal();
-		bool operator==(const Face f_){
-			return ab == f_.ab && bc == f_.bc && ca == f_.ca;
+	struct Face { 
+		Vector3 points[3];
+		Vector3 n;					// Normal
+		float d;					// Distance
+
+		Face(const Vector3 &a, const Vector3 &b, const Vector3 &c);
+		inline bool operator == (const Face& f) {
+			return points[0] == f.points[0] && points[1] == f.points[1] && points[2] == f.points[2];
 		}
 	};
 
 	class EPA {
 	public:
 		~EPA();
+
 		void DoEPA(colInfo* col);
 		Face FindClosestFace();
 
-		std::vector<Vector3> UniqueVerticiesInEdges(std::vector<Edge> removed);
-		std::vector<Vector3> UniqueVerticiesInFaces();
-		std::vector<Vector3> UsableVerticies(std::vector<Vector3> inEdges);
-		void MakeFaces(std::vector<Vector3> use, Vector3 newPoint);
+	private:
+		std::vector<Face> vec_Faces;
+		std::vector<Edge> vec_Edges;
+		std::vector<int> deq_Edge;
 
-		std::vector<Face> faces;
+		void AddFace(Face face);
 	};
 }
 #endif // !EPA_H
