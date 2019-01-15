@@ -268,7 +268,7 @@ void ModelLoader::BuildSkeletonChildren(std::vector<Joint>& joints, Skeleton* sk
 		for(Joint& j : joints){
 			if(node->mChildren[i]->mName.C_Str() == j.name){
 				j.parentID = parentID_;
-				j.transform = Matrix4(node->mTransformation);
+				//j.transform = Matrix4(node->mTransformation);
 
 				skeleton->AddJoint(j);
 

@@ -69,7 +69,7 @@ std::vector<Matrix4> Skeleton::CreateInstance() const{
 	instance.reserve(joints.size());
 
 	for(const Joint& j : joints){
-		instance.push_back(j.transform);
+		instance.push_back(Matrix4::Identity());
 	}
 
 	return instance;

@@ -10,7 +10,7 @@ namespace PizzaBox{
 		std::string name;
 		int parentID;
 		Matrix4 inverseBindPose;
-		Matrix4 transform;
+		//Matrix4 transform;
 	};
 }
 
