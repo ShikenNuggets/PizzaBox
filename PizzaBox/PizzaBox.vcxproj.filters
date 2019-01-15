@@ -200,5 +200,6 @@
     <ClInclude Include="Animation\AnimClip.h" />
     <ClInclude Include="Animation\KeyFrame.h" />
     <ClInclude Include="Animation\Animator.h" />
+    <ClInclude Include="Animation\Transition.h" />
   </ItemGroup>
 </Project>

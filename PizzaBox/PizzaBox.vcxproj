@@ -271,6 +271,7 @@
     <ClInclude Include="Animation\KeyFrame.h" />
     <ClInclude Include="Animation\Skeleton.h" />
     <ClInclude Include="Animation\SkinningData.h" />
+    <ClInclude Include="Animation\Transition.h" />
     <ClInclude Include="Audio\AudioListener.h" />
     <ClInclude Include="Audio\AudioManager.h" />
     <ClInclude Include="Audio\AudioResource.h" />
