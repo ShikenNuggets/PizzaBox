@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-#include "../Tools/Debug.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -68,7 +68,7 @@ std::vector<Matrix4> Skeleton::CreateInstance() const{
 	std::vector<Matrix4> instance;
 	instance.reserve(joints.size());
 
-	for(const Joint& j : joints){
+	for(unsigned int i = 0; i < joints.size(); i++){
 		instance.push_back(Matrix4::Identity());
 	}
 

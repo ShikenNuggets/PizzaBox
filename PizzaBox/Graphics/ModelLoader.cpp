@@ -20,22 +20,22 @@ std::vector<Mesh*> ModelLoader::LoadSimpleModel(std::string filePath_){
 	return meshList;
 }
 
-std::vector<AnimMesh*> ModelLoader::LoadAnimModel(std::string filePath_){
-	std::vector<AnimMesh*> meshList;
-
+bool ModelLoader::LoadAnimModel(std::string filePath_, AnimModel& model_){
 	Assimp::Importer importer;
 	const aiScene* scene = importer.ReadFile(filePath_, aiProcess_ValidateDataStructure | aiProcess_FindInvalidData | aiProcess_Triangulate | aiProcess_FlipUVs | aiProcess_JoinIdenticalVertices | aiProcess_ImproveCacheLocality | aiProcess_LimitBoneWeights);
 	if(!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode){
 		Debug::LogError("AssImp could not load model! AssImp Error: " + std::string(importer.GetErrorString()));
-		return meshList;
+		return false;
 	}
 
 	Skeleton* skeleton = MakeSkeleton(scene);
 	SkinningData skinningData = LoadSkinningData(scene);
-	unsigned int meshCount = 0;
-	ProcessAnimNode(meshCount, scene->mRootNode, scene, meshList, skeleton, skinningData);
+	ProcessAnimNode(scene, model_.meshList, skinningData);
 
-	return meshList;
+	model_.skeleton = skeleton;
+	model_.globalInverse = Matrix4(scene->mRootNode->mTransformation).Inverse();
+
+	return true;
 }
 
 bool ModelLoader::LoadAnimClips(const std::string& filePath_, AnimClip& clip_, unsigned int clipID_){
@@ -117,11 +117,37 @@ void ModelLoader::ProcessSimpleNode(const aiNode* node, const aiScene* scene, st
 	}
 }
 
-void ModelLoader::ProcessAnimNode(unsigned int& meshIndex_, const aiNode* node_, const aiScene* scene_, std::vector<AnimMesh*>& meshList_, Skeleton* skeleton_, const SkinningData& skinningData_){
+void ModelLoader::ProcessAnimNode(const aiScene* scene_, std::vector<AnimMesh*>& meshList_, const SkinningData& skinningData_){
 	//Reserve the appropriate capacity for the number of meshes on this node
-	meshList_.reserve(meshList_.size() + node_->mNumMeshes);
+	meshList_.reserve(meshList_.size() + scene_->mNumMeshes);
 
-	for(unsigned int i = 0; i < node_->mNumMeshes; i++){
+	for(unsigned int i = 0; i < scene_->mNumMeshes; i++){
+		aiMesh* mesh = scene_->mMeshes[i];
+
+		std::vector<AnimVertex> verts;
+		std::vector<unsigned int> indices;
+
+		verts.reserve(mesh->mNumVertices);
+		indices.reserve(mesh->mNumFaces * 3);
+
+		for(unsigned int j = 0; j < mesh->mNumVertices; j++){
+			verts.push_back(AnimVertex(
+				Vector3(mesh->mVertices[j].x, mesh->mVertices[j].y, mesh->mVertices[j].z),
+				Vector3(mesh->mNormals[j].x, mesh->mNormals[j].y, mesh->mNormals[j].z),
+				Vector2(mesh->mTextureCoords[0][j].x, mesh->mTextureCoords[0][j].y)
+			));
+		}
+
+		for(unsigned int j = 0; j < mesh->mNumFaces; j++){
+			for(unsigned int k = 0; k < mesh->mFaces[j].mNumIndices; k++){
+				indices.push_back(mesh->mFaces[j].mIndices[k]);
+			}
+		}
+
+		meshList_.push_back(new AnimMesh(verts, indices, skinningData_, i));
+	}
+
+	/*for(unsigned int i = 0; i < node_->mNumMeshes; i++){
 		aiMesh* mesh = scene_->mMeshes[node_->mMeshes[i]];
 
 		std::vector<AnimVertex> verts;
@@ -144,23 +170,22 @@ void ModelLoader::ProcessAnimNode(unsigned int& meshIndex_, const aiNode* node_,
 			}
 		}
 
-		AnimMesh* animMesh = new AnimMesh(verts, indices, skeleton_, Matrix4(scene_->mRootNode->mTransformation).Inverse(), skinningData_, meshIndex_);
+		AnimMesh* animMesh = new AnimMesh(verts, indices, skinningData_, meshIndex_);
 		meshList_.push_back(animMesh);
 		meshIndex_++;
 	}
 
 	for(unsigned int i = 0; i < node_->mNumChildren; i++){
-		ProcessAnimNode(meshIndex_, node_->mChildren[i], scene_, meshList_, skeleton_, skinningData_);
-	}
+		ProcessAnimNode(meshIndex_, node_->mChildren[i], scene_, meshList_, skinningData_);
+	}*/
 }
 
 Skeleton* ModelLoader::MakeSkeleton(const aiScene* scene_){
 	std::vector<Joint> joints;
 
 	for(unsigned int i = 0; i < scene_->mNumMeshes; i++){
-		const auto& mesh = scene_->mMeshes[i];
-		for(unsigned int j = 0; j < mesh->mNumBones; j++){
-			const auto& bone = mesh->mBones[j];
+		for(unsigned int j = 0; j < scene_->mMeshes[i]->mNumBones; j++){
+			const auto& bone = scene_->mMeshes[i]->mBones[j];
 
 			if(HasJoint(joints, bone->mName.C_Str())){
 				continue;

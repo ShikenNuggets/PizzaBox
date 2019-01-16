@@ -3,14 +3,13 @@
 
 #include <string>
 
-#include "../Math/Matrix.h"
+#include "Math/Matrix.h"
 
 namespace PizzaBox{
 	struct Joint{
 		std::string name;
 		int parentID;
 		Matrix4 inverseBindPose;
-		//Matrix4 transform;
 	};
 }
 

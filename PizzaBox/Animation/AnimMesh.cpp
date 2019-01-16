@@ -4,7 +4,7 @@
 
 using namespace PizzaBox;
 
-AnimMesh::AnimMesh(const std::vector<AnimVertex>& verts_, const std::vector<unsigned int>& indices_, Skeleton* skeleton_, const Matrix4& globalInverse_, const SkinningData& skinningData_, unsigned int meshIndex_) : vertices(verts_), indices(indices_), skeleton(skeleton_), vao(), vbo(GL_ARRAY_BUFFER), ebo(GL_ELEMENT_ARRAY_BUFFER){
+AnimMesh::AnimMesh(const std::vector<AnimVertex>& verts_, const std::vector<unsigned int>& indices_, const SkinningData& skinningData_, unsigned int meshIndex_) : vertices(verts_), indices(indices_), vao(), vbo(GL_ARRAY_BUFFER), ebo(GL_ELEMENT_ARRAY_BUFFER){
 	SetVertexWeights(skinningData_, meshIndex_);
 	GenerateBuffers();
 }
@@ -26,6 +26,8 @@ void AnimMesh::Render() const{
 }
 
 void AnimMesh::SetVertexWeights(const SkinningData& skinningData_, unsigned int meshIndex_){
+	//This algorithm sucks
+	//There's probably a more efficient way to do this... TODO
 	for(unsigned int i = 0; i < vertices.size(); i++){
 		std::vector<VertexWeight> allPairsForVertex;
 

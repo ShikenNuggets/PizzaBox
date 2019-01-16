@@ -8,9 +8,9 @@
 #include "Sky/SkyBox.h"
 #include "Text/TextRender.h"
 #include "UI/UIManager.h"
-#include "../Core/Config.h"
-#include "../Core/GameManager.h"
-#include "../Core/SceneManager.h"
+#include "Core/Config.h"
+#include "Core/GameManager.h"
+#include "Core/SceneManager.h"
 
 using namespace PizzaBox;
 

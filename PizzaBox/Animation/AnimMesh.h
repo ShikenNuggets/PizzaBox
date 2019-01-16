@@ -12,16 +12,13 @@
 namespace PizzaBox{
 	class AnimMesh{
 	public:
-		AnimMesh(const std::vector<AnimVertex>& verts_, const std::vector<unsigned int>& indices_, Skeleton* skeleton_, const Matrix4& globalInverse_, const SkinningData& skinningData_, unsigned int meshIndex_);
+		AnimMesh(const std::vector<AnimVertex>& verts_, const std::vector<unsigned int>& indices_, const SkinningData& skinningData_, unsigned int meshIndex_);
 		~AnimMesh();
 
 		std::vector<AnimVertex> vertices;
 		std::vector<unsigned int> indices;
-		Skeleton* skeleton;
 
 		void Render() const;
-
-		inline Matrix4 GlobalInverse() const{ return globalInverse; }
 
 	private:
 		VAO vao;
@@ -30,8 +27,6 @@ namespace PizzaBox{
 
 		void SetVertexWeights(const SkinningData& skinningData_, unsigned int meshIndex_);
 		void GenerateBuffers();
-		
-		Matrix4 globalInverse;
 	};
 }
 

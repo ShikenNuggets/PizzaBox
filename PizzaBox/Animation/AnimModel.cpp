@@ -1,19 +1,24 @@
 #include "AnimModel.h"
 
-#include "../Graphics/ModelLoader.h"
-#include "../Tools/Debug.h"
+#include "Graphics/ModelLoader.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
-AnimModel::AnimModel(const std::string& filePath_) : Resource(filePath_){
+AnimModel::AnimModel(const std::string& filePath_) : Resource(filePath_), skeleton(nullptr), globalInverse(Matrix4::Identity()){
 }
 
 AnimModel::~AnimModel(){
+	#ifdef _DEBUG
+	if(meshList.size() > 0){
+		Debug::LogError("Memory Leak Detected in AnimModel!", __FILE__, __LINE__);
+		Unload();
+	}
+	#endif //_DEBUG
 }
 
 bool AnimModel::Load(){
-	meshList = ModelLoader::LoadAnimModel(fileName);
-	if(meshList.empty()){
+	if(ModelLoader::LoadAnimModel(fileName, *this) == false){
 		Debug::LogError(fileName + " could not be loaded!", __FILE__, __LINE__);
 		return false;
 	}

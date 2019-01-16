@@ -272,7 +272,6 @@
     <ClInclude Include="Animation\AnimModel.h" />
     <ClInclude Include="Animation\AnimVertex.h" />
     <ClInclude Include="Animation\Joint.h" />
-    <ClInclude Include="Animation\KeyFrame.h" />
     <ClInclude Include="Animation\Skeleton.h" />
     <ClInclude Include="Animation\SkinningData.h" />
     <ClInclude Include="Animation\Transition.h" />

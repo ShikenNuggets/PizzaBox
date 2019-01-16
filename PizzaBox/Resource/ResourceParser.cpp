@@ -2,16 +2,16 @@
 
 #include <map>
 
-#include "../Animation/AnimModel.h"
-#include "../Animation/AnimClip.h"
-#include "../Core/FileSystem.h"
 #include "ResourceManager.h"
-#include "../Graphics/Shader.h"
-#include "../Graphics/Texture.h"
-#include "../Graphics/Sky/SkyBoxResource.h"
-#include "../Graphics/Model.h"
-#include "../Graphics/Text/Font.h"
-#include "../Audio/AudioResource.h"
+#include "Animation/AnimModel.h"
+#include "Animation/AnimClip.h"
+#include "Audio/AudioResource.h"
+#include "Core/FileSystem.h"
+#include "Graphics/Shader.h"
+#include "Graphics/Texture.h"
+#include "Graphics/Model.h"
+#include "Graphics/Sky/SkyBoxResource.h"
+#include "Graphics/Text/Font.h"
  
 using namespace PizzaBox;
 

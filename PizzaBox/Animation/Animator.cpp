@@ -96,7 +96,7 @@ void Animator::UpdateSkeletonInstance(AnimClip* clip_, float time_){
 		
 		Matrix4 globalTransform = parentTransform * transform;
 		globalTransforms.push_back(globalTransform);
-		skeletonInstance[i] = model->meshList[0]->GlobalInverse() * globalTransform * skeleton->GetJoint(i).inverseBindPose;
+		skeletonInstance[i] = model->globalInverse * globalTransform * skeleton->GetJoint(i).inverseBindPose;
 	}
 }
 
@@ -122,7 +122,7 @@ void Animator::UpdateSkeletonInstance(AnimClip* clipA_, AnimClip* clipB_, float 
 
 		PizzaBox::Matrix4 globalTransform = parentTransform * transform;
 		globalTransforms.push_back(globalTransform);
-		skeletonInstance[i] = model->meshList[0]->GlobalInverse() * globalTransform * skeleton->GetJoint(i).inverseBindPose;
+		skeletonInstance[i] = model->globalInverse * globalTransform * skeleton->GetJoint(i).inverseBindPose;
 	}
 }
 

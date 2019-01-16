@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "AnimMesh.h"
-#include "../Resource/Resource.h"
+#include "Resource/Resource.h"
 
 namespace PizzaBox{
 	class AnimModel : public Resource{
@@ -14,6 +14,8 @@ namespace PizzaBox{
 		virtual ~AnimModel() override;
 
 		std::vector<AnimMesh*> meshList;
+		Skeleton* skeleton;
+		Matrix4 globalInverse;
 
 		virtual bool Load() override;
 		virtual void Unload() override;

@@ -14,6 +14,14 @@ namespace PizzaBox{
 		static void RegisterAnimator(Animator* animator_);
 		static void UnregisterAnimator(Animator* animator_);
 
+		//Delete unwanted compiler generated constructors, destructors and assignment operators
+		AnimEngine() = delete;
+		AnimEngine(const AnimEngine&) = delete;
+		AnimEngine(AnimEngine&&) = delete;
+		AnimEngine& operator=(const AnimEngine&) = delete;
+		AnimEngine& operator=(AnimEngine&&) = delete;
+		~AnimEngine() = delete;
+
 	private:
 		static std::vector<Animator*> animators;
 	};

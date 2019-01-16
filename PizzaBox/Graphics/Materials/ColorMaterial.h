@@ -2,7 +2,7 @@
 #define COLOR_MATERIAL_H
 
 #include "MeshMaterial.h"
-#include "../Color.h"
+#include "Graphics/Color.h"
 
 namespace PizzaBox{
 	class ColorMaterial : public MeshMaterial{
@@ -14,8 +14,6 @@ namespace PizzaBox{
 		virtual void Destroy() override;
 
 		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const override;
-
-		void Update() override;
 
 	private:
 		Color color;

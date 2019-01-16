@@ -1,10 +1,10 @@
 #include "VAO.h"
 
-#include "../Vertex.h"
+#include "Graphics/Vertex.h"
 
 using namespace PizzaBox;
 
-VAO::VAO(){
+VAO::VAO() : id(0){
 	glGenVertexArrays(1, &id);
 }
 
