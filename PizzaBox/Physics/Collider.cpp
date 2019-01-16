@@ -30,16 +30,16 @@ void Collider::HandleCollision(Collider* collider, colInfo* col){
 		EPA epa = EPA();
 		epa.DoEPA(col);
 
-		Debug::Log("Normal       : " + col->collisionNormal.ToString());
+	/*	Debug::Log("Normal       : " + col->collisionNormal.ToString());
 		Debug::Log("ContactPoint : " + col->contactPoint.ToString());
-		Debug::Log("Depth        : " + std::to_string(col->penDepth));
-		rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * col->collisionNormal);
+		Debug::Log("Depth        : " + std::to_string(col->penDepth));*/
+		//rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * col->collisionNormal);
 		//int x = 5;
 		// Pure Reflection
 		//rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
 
 		// Jared response to collsion
-		/*Matrix4 it1 = GenerateInertiaTensor(this, rb->GetMass()).Inverse().ToMatrix4();
+		Matrix4 it1 = GenerateInertiaTensor(this, rb->GetMass()).Inverse().ToMatrix4();
 		Matrix4 it2 = GenerateInertiaTensor(collider, rb->GetMass()).Inverse().ToMatrix4();
 		float r1 = (col->simplex->GetCenter1() - col->contactPoint).Magnitude();
 		float r2 = (col->simplex->GetCenter2() - col->contactPoint).Magnitude();
@@ -53,10 +53,10 @@ void Collider::HandleCollision(Collider* collider, colInfo* col){
 		Vector3 v2f = rb2->GetLinearVelocity() + (-j * col->collisionNormal / rb2->GetMass());
 		Vector3 w1f = rb->GetAngularVelocity() + (it1 * (r1 * j * col->collisionNormal));
 		Vector3 w2f = rb2->GetAngularVelocity() + (it2 * (r2 * j * col->collisionNormal));
-		rb->SetLinearVelocity(v1f);
+		rb->SetLinearVelocity(-v1f);
 		rb->SetAngularVelocity(w1f);
-		rb2->SetLinearVelocity(v2f);
-		rb2->SetAngularVelocity(w2f);*/
+		rb2->SetLinearVelocity(-v2f);
+		rb2->SetAngularVelocity(w2f);
 	}
 
 	//Tell any scripts this object has about the collision
