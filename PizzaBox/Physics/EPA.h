@@ -19,7 +19,7 @@ namespace PizzaBox {
 		Vector3 points[3];
 		Vector3 n;					// Normal
 		float d;					// Distance
-
+		Face() {};
 		Face(const Vector3 &a, const Vector3 &b, const Vector3 &c);
 		inline bool operator == (const Face& f) {
 			return points[0] == f.points[0] && points[1] == f.points[1] && points[2] == f.points[2];

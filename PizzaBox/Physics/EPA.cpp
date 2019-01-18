@@ -52,25 +52,38 @@ void EPA::DoEPA(colInfo* col) {
 	vec_Edges.push_back(Edge(c, d)); 
 
 	// Extending the polytrope
-	while (true) { 
-		Face f = FindClosestFace();
-		Vector3 newPoint = col->simplex->Support(f.n);
-		float d = Vector3::Dot(newPoint, f.n);
-		if (d - f.d < TOLERANCE) {
+	Face f = Face();
+	Vector3 newPoint;
+
+	// Extending the polytrope
+	int MaxIteration = 20;
+	for (int i = 0; i < MaxIteration; i++) {
+		f = FindClosestFace();
+		newPoint = col->simplex->Support(f.n);
+		float projection = Vector3::Dot(newPoint, f.n);
+		float check = projection - f.d;
+		if (check < TOLERANCE) {
+			col->contactPoint = newPoint;
+			col->collisionNormal = f.n;
+			col->penDepth = Vector3::Dot(newPoint, f.n);
+			break;
+		}
+		else {
 			for (Edge e : vec_Edges) {
 				// Reverse edges account for winding order
 				Edge edge = e.Reverse();
 				auto it = std::find(vec_Edges.begin(), vec_Edges.end(), edge);
-				if (it != vec_Edges.end() ) {
+				if (it != vec_Edges.end()) {
 					// The Reverse Edge was found in list
 					deq_Edge.push_back(std::distance(vec_Edges.begin(), it));
-				} else {
+				}
+				else {
 					vec_Edges.push_back(edge);
 				}
 			}
 			std::sort(deq_Edge.begin(), deq_Edge.end(), [](const int &pr1, const int &pr2) { return pr1 > pr2; });
 			auto last = std::unique(deq_Edge.begin(), deq_Edge.end());
-			deq_Edge.erase(last, deq_Edge.end()); 
+			deq_Edge.erase(last, deq_Edge.end());
 			//Remove Edges from vec_Edges
 			for (int it : deq_Edge) {
 				vec_Edges.erase(vec_Edges.begin() + it);
@@ -80,19 +93,17 @@ void EPA::DoEPA(colInfo* col) {
 			for (Edge e : vec_Edges) {
 				// add to polytope
 				AddFace(Face(e.points[0], e.points[1], newPoint));
-				 
+
 			}
-		} else {
-			col->contactPoint = newPoint;
-			col->collisionNormal = f.n;
-			col->penDepth = d;
-			break;
 		}
 	}
+	col->contactPoint = newPoint;
+	col->collisionNormal = f.n;
+	col->penDepth = Vector3::Dot(newPoint, f.n);
 }
 
 Face EPA::FindClosestFace() {
-	Face f = Face(Vector3(), Vector3(), Vector3());
+	Face f = Face();
 	f.d = std::numeric_limits<float>().max();
 	int indexOfClose = 0;
 	for (int i = 0; i < vec_Faces.size(); i++) {
