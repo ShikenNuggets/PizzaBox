@@ -9,8 +9,17 @@
 
 
 namespace PizzaBox{
+	struct colInfo{
+		colInfo() : simplex(nullptr), collisionNormal(), contactPoint(), penDepth(0.0f){
+		}
 
-	struct colInfo {
+		~colInfo(){
+			if(simplex != nullptr){
+				delete simplex;
+				simplex = nullptr;
+			}
+		}
+
 		Simplex* simplex;
 		Vector3 collisionNormal;
 		Vector3 contactPoint;

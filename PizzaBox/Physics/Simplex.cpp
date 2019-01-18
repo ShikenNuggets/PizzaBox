@@ -21,7 +21,16 @@ Simplex::Simplex(GameObject* aObject, GameObject* bObject){
 }
 
 Simplex::~Simplex(){
+	a.clear();
+	a.shrink_to_fit();
+
+	b.clear();
+	b.shrink_to_fit();
+
+	points.clear();
+	points.shrink_to_fit();
 }
+
 //Adds new point to simplex, remembers last point for future reference
 bool Simplex::Add(Vector3 d){
 	Vector3 point_ = Support(d);
