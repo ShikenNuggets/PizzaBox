@@ -45,8 +45,8 @@ Vector3 Simplex::FarthestPoint(std::vector<Vector3> temp, Vector3 d) {
 	for (Vector3 vec : temp) {
 		//farthest point in direction would be largest value from dot product
 		float dot = Vector3::Dot(vec, d);
-		if (bigNum < dot * vec.Magnitude()) {
-			bigNum = dot * vec.Magnitude();
+		if (bigNum < dot) {
+			bigNum = dot;
 			big = vec;
 		}
 	}
@@ -71,11 +71,17 @@ bool Simplex::gjkCheckCollision() {
 			break;
 		case 2:
 			//Find normal of current 'line' to make a triangle
-			ab = points[1] - points[0];
-			aO = -points[0];
+			//ab = points[1] - points[0];
+			//aO = -points[0];
 
-			temp = ab.TripleCross(aO, Vector3(1.0f, 1.0f, 1.0f));
-			d = temp.TripleCross(ab, d);
+			ab = Vector3::Cross(points[0], points[1]);
+			if(Vector3::Dot(ab, Vector3()) < 0.0f){
+				ab = -ab;
+			}
+			d = ab;
+
+			//temp = ab.TripleCross(aO, Vector3(1.0f, 1.0f, 1.0f));
+			//d = temp.TripleCross(ab, d);
 			break;
 		case 3:
 			//Find normal of current 'triangle' to make a tetrahedron
@@ -96,12 +102,18 @@ bool Simplex::gjkCheckCollision() {
 			da = points[3] - points[0];
 			db = points[3] - points[1];
 			dc = points[3] - points[2];
+
+			//The rest of this does not work if any of these are 0 (or close enough to 0)
+			if(da == Vector3() || db == Vector3() || dc == Vector3()){
+				return false;
+			}
+
 			//line to origin from newest point
 			d0 = -points[3];
 			//make normals from triangles
-			abdNorm = Vector3::Cross(da, db);
-			bcdNorm = Vector3::Cross(db, dc);
-			cadNorm = Vector3::Cross(dc, da);
+			abdNorm = Vector3::Cross(da, db).Normalized();
+			bcdNorm = Vector3::Cross(db, dc).Normalized();
+			cadNorm = Vector3::Cross(dc, da).Normalized();
 			//check the normals
 			//if origin is anywhere outside these triangles then delete point opposite from triangle to make a new one
 			if (Vector3::Dot(abdNorm, d0) > 0) {
@@ -110,11 +122,11 @@ bool Simplex::gjkCheckCollision() {
 			}
 			else if (Vector3::Dot(bcdNorm, d0) > 0) {
 				points.erase(points.begin());
-				d = abdNorm;
+				d = bcdNorm;
 			}
 			else if (Vector3::Dot(cadNorm, d0) > 0) {
 				points.erase(points.begin() + 1);
-				d = abdNorm;
+				d = cadNorm;
 			}
 			else {
 				//it's inside
@@ -132,7 +144,7 @@ bool Simplex::gjkCheckCollision() {
 
 		if(iteration >= 20){
 			Debug::Log("Also Hit!");
-			return true;
+			return false;
 		}
 
 	} while (finished == true/* && iteration < 20*/);
