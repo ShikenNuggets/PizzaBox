@@ -64,7 +64,7 @@ namespace PizzaBox{
 				}
 			}
 
-			return static_cast<size_t>(keyFrames_.size() - 2);
+			return keyFrames_.size() - 2;
 		}
 
 		template <class T>

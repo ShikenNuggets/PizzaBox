@@ -31,6 +31,12 @@ AnimMeshRender::AnimMeshRender(const std::string& modelName_, const Color& color
 }
 
 AnimMeshRender::~AnimMeshRender(){
+	#ifdef _DEBUG
+	if(model != nullptr || material != nullptr || animator != nullptr || !jointUniforms.empty()){
+		Debug::LogWarning("Memory leak detected in AnimMeshRender!", __FILE__, __LINE__);
+		Destroy();
+	}
+	#endif //_DEBUG
 }
 
 bool AnimMeshRender::Initialize(GameObject* go_){
@@ -50,7 +56,7 @@ bool AnimMeshRender::Initialize(GameObject* go_){
 		return false;
 	}
 
-	if(animator != nullptr && animator->Initialize(model, model->skeleton) == false){
+	if(animator != nullptr && animator->Initialize(model) == false){
 		Debug::LogError("Animator could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
@@ -65,6 +71,9 @@ bool AnimMeshRender::Initialize(GameObject* go_){
 void AnimMeshRender::Destroy(){
 	RenderEngine::UnregisterAnimMeshRender(this);
 	
+	jointUniforms.clear();
+	jointUniforms.shrink_to_fit();
+
 	if(animator != nullptr){
 		animator->Destroy();
 		delete animator;
@@ -132,6 +141,24 @@ void AnimMeshRender::SetMaterial(MeshMaterial* material_){
 	}
 
 	SetupJointUniforms();
+}
+
+void AnimMeshRender::SetAnimator(Animator* animator_){
+	if(animator != nullptr){
+		animator->Destroy();
+		delete animator;
+		animator = nullptr;
+	}
+
+	if(animator_ == nullptr){
+		return;
+	}
+
+	animator = animator_;
+	if(animator->Initialize(model) == false){
+		Debug::DisplayFatalErrorMessage("Material Initialization Error", "New material could not be initialized!");
+		GameManager::Stop();
+	}
 }
 
 void AnimMeshRender::SetupJointUniforms(){

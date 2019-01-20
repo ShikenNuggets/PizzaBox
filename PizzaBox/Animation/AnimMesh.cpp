@@ -1,6 +1,6 @@
 #include "AnimMesh.h"
 
-#include "../Tools/Debug.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 

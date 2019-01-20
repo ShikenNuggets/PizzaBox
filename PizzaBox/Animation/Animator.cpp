@@ -1,29 +1,29 @@
 #include "Animator.h"
 
 #include "AnimEngine.h"
-#include "../Core/GameManager.h"
-#include "../Graphics/Color.h"
-#include "../Graphics/ModelLoader.h"
-#include "../Graphics/RenderEngine.h"
-#include "../Math/Matrix.h"
-#include "../Resource/ResourceManager.h"
-#include "../Tools/Debug.h"
-#include "../Tools/Random.h"
+#include "Resource/ResourceManager.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
-Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(), transitions(), transitionHandler(nullptr){
+Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(), transitions(), transitionHandler(nullptr), currentClip(0){
 }
 
 Animator::~Animator(){
+	#ifdef _DEBUG
+	if(skeleton != nullptr || !skeletonInstance.empty() || model != nullptr || !clipNames.empty() ||
+		!clips.empty() || !transitions.empty() || transitionHandler != nullptr){
+		Debug::LogWarning("Memory leak detected in Animator!", __FILE__, __LINE__);
+		Destroy();
+	}
+	#endif //_DEBUG
 }
 
-bool Animator::Initialize(AnimModel* model_, Skeleton* skeleton_){
+bool Animator::Initialize(AnimModel* model_){
 	_ASSERT(model_ != nullptr);
-	_ASSERT(skeleton_ != nullptr);
 
 	model = model_;
-	skeleton = skeleton_;
+	skeleton = model_->skeleton;
 	skeletonInstance = skeleton->CreateInstance();
 
 	for(const auto& name : clipNames){
@@ -49,16 +49,38 @@ void Animator::Destroy(){
 		ResourceManager::UnloadResource(name);
 	}
 
+	skeletonInstance.clear();
+	skeletonInstance.shrink_to_fit();
+
+	clipNames.clear();
+	clipNames.shrink_to_fit();
+
+	clips.clear();
+	clips.shrink_to_fit();
+
+	transitions.clear();
+	transitions.shrink_to_fit();
+
 	if(skeleton != nullptr){
-		//delete skeleton;
+		//We don't own the skeleton
 		skeleton = nullptr;
+	}
+
+	if(model != nullptr){
+		//We don't own the model
+		model = nullptr;
+	}
+
+	if(transitionHandler != nullptr){
+		delete transitionHandler;
+		transitionHandler = nullptr;
 	}
 }
 
 void Animator::Update(float deltaTime_){
 	globalTime += deltaTime_;
 
-	if(skeleton == nullptr || model == nullptr || model->meshList.size() == 0 || clips.size() <= currentClip){
+	if(skeleton == nullptr || model == nullptr || clips.size() <= currentClip){
 		return;
 	}
 
@@ -126,7 +148,7 @@ void Animator::UpdateSkeletonInstance(AnimClip* clipA_, AnimClip* clipB_, float 
 	}
 }
 
-Matrix4 Animator::GetBlendedTransform(const std::string& joint_, AnimClip* clip1_, AnimClip* clip2_, float clip1Time_, float clip2Time_, float blendFactor){
+Matrix4 Animator::GetBlendedTransform(const std::string& joint_, AnimClip* clip1_, AnimClip* clip2_, float clip1Time_, float clip2Time_, float blendFactor) const{
 	Vector3 clip1Translate = clip1_->GetTranslateAtTime(joint_, clip1Time_);
 	Quaternion clip1Rotate = clip1_->GetRotateAtTime(joint_, clip1Time_);
 	Vector3 clip1Scale = clip1_->GetScaleAtTime(joint_, clip1Time_);
@@ -152,6 +174,7 @@ void Animator::AddClip(const std::string& clipName_){
 	if(isInitialized){
 		AnimClip* temp = ResourceManager::LoadResource<AnimClip>(clipName_);
 		if(temp == nullptr){
+			Debug::LogError("Could not load AnimClip " + clipName_ + "!");
 			throw std::exception("Could not load AnimClip");
 		}
 
@@ -186,7 +209,7 @@ void Animator::BeginTransition(const std::string& transitionName_){
 	}
 }
 
-unsigned int Animator::GetClipID(const std::string& clipName_){
+unsigned int Animator::GetClipID(const std::string& clipName_) const{
 	for(unsigned int i = 0; i < clipNames.size(); i++){
 		if(clipNames[i] == clipName_){
 			return i;

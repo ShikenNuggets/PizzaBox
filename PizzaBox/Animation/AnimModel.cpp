@@ -11,7 +11,7 @@ AnimModel::AnimModel(const std::string& filePath_) : Resource(filePath_), skelet
 AnimModel::~AnimModel(){
 	#ifdef _DEBUG
 	if(meshList.size() > 0){
-		Debug::LogError("Memory Leak Detected in AnimModel!", __FILE__, __LINE__);
+		Debug::LogWarning("Memory Leak Detected in AnimModel!", __FILE__, __LINE__);
 		Unload();
 	}
 	#endif //_DEBUG

@@ -15,7 +15,7 @@ namespace PizzaBox{
 		inline float StartTime() const{ return startTime; }
 
 	private:
-		Transition transition;
+		const Transition& transition;
 		float startTime;
 	};
 }

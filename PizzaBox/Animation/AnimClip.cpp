@@ -10,6 +10,12 @@ AnimClip::AnimClip(const std::string& filePath_) : Resource(filePath_), length(0
 }
 
 AnimClip::~AnimClip(){
+	#ifdef _DEBUG
+	if(!posKeys.empty() || !rotKeys.empty() || !scaleKeys.empty()){
+		Debug::LogWarning("Memory leak detected in AnimClip!", __FILE__, __LINE__);
+		Unload();
+	}
+	#endif //_DEBUG
 }
 
 bool AnimClip::Load(){
