@@ -12,7 +12,7 @@
 
 using namespace PizzaBox;
 
-Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(), transitions(), currentTransition(nullptr), transitionStartTime(0.0f), currentClip(0){
+Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(), transitions(), transitionHandler(nullptr){
 }
 
 Animator::~Animator(){
@@ -62,22 +62,22 @@ void Animator::Update(float deltaTime_){
 		return;
 	}
 
-	if(currentTransition == nullptr){
+	if(transitionHandler == nullptr){
 		while(globalTime >= clips[currentClip]->GetLength()){
 			globalTime -= clips[currentClip]->GetLength();
 		}
 
 		UpdateSkeletonInstance(clips[currentClip], globalTime);
 	}else{
-		float blendFactor = (globalTime - transitionStartTime) / currentTransition->GetDuration();
+		float blendFactor = (globalTime - transitionHandler->StartTime()) / transitionHandler->Duration();
 
-		UpdateSkeletonInstance(clips[GetClipID(currentTransition->GetStartClip())], clips[GetClipID(currentTransition->GetEndClip())], globalTime, globalTime - transitionStartTime, blendFactor);
+		UpdateSkeletonInstance(clips[GetClipID(transitionHandler->StartClip())], clips[GetClipID(transitionHandler->EndClip())], globalTime, globalTime - transitionHandler->StartTime(), blendFactor);
 
 		if(blendFactor >= 1.0f){
-			globalTime = currentTransition->GetDuration();
-			currentClip = GetClipID(currentTransition->GetEndClip());
-			delete currentTransition;
-			currentTransition = nullptr;
+			globalTime = transitionHandler->Duration();
+			currentClip = GetClipID(transitionHandler->EndClip());
+			delete transitionHandler;
+			transitionHandler = nullptr;
 		}
 	}
 }
@@ -176,13 +176,12 @@ void Animator::AddTransition(const Transition& transition_){
 void Animator::BeginTransition(const std::string& transitionName_){
 	for(const auto& t : transitions){
 		if(t.GetName() == transitionName_){
-			if(currentTransition != nullptr){
-				delete currentTransition;
-				currentTransition = nullptr;
+			if(transitionHandler != nullptr){
+				delete transitionHandler;
+				transitionHandler = nullptr;
 			}
 
-			currentTransition = new Transition(t);
-			transitionStartTime = globalTime;
+			transitionHandler = new TransitionHandler(t, globalTime);
 		}
 	}
 }

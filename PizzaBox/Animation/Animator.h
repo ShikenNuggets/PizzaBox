@@ -5,7 +5,7 @@
 #include "AnimModel.h"
 #include "Skeleton.h"
 #include "Transition.h"
-#include "../Graphics/Shader.h"
+#include "TransitionHandler.h"
 
 namespace PizzaBox{
 	class Animator{
@@ -19,13 +19,18 @@ namespace PizzaBox{
 		virtual void Update(float deltaTime_);
 
 		inline Skeleton* GetSkeleton(){ return skeleton; }
-		inline Matrix4 GetJointTransform(size_t jointID_){ return skeletonInstance[jointID_]; }
+		
+		inline Matrix4 GetJointTransform(size_t jointID_){
+			_ASSERT(jointID_ < skeletonInstance.size());
+			return skeletonInstance[jointID_];
+		}
+		
 		void AddClip(const std::string& clipName_);
 		void AddTransition(const Transition& transition_);
 
 		void BeginTransition(const std::string& transitionName_);
 
-		bool IsTransitioning(){ return (currentTransition != nullptr); }
+		bool IsTransitioning(){ return (transitionHandler != nullptr); }
 
 	protected:
 		bool isInitialized;
@@ -36,8 +41,7 @@ namespace PizzaBox{
 		std::vector<std::string> clipNames;
 		std::vector<AnimClip*> clips;
 		std::vector<Transition> transitions;
-		Transition* currentTransition;
-		float transitionStartTime;
+		TransitionHandler* transitionHandler;
 		unsigned int currentClip;
 
 		virtual void UpdateSkeletonInstance(AnimClip* clip_, float time_);
