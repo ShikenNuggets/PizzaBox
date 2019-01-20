@@ -50,7 +50,7 @@ void Animator::Destroy(){
 	}
 
 	if(skeleton != nullptr){
-		delete skeleton;
+		//delete skeleton;
 		skeleton = nullptr;
 	}
 }
