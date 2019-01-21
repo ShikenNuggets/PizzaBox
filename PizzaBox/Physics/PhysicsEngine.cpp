@@ -42,6 +42,12 @@ void PhysicsEngine::RegisterRigidbody(Rigidbody* rb_){
 void PhysicsEngine::RegisterCollider(Collider* col_){
 	_ASSERT(col_ != nullptr);
 	cols.push_back(col_);
+
+	col_->externalBody = world->createRigidBody(SetupTransform(col_->GetGameObject()));
+	col_->externalBody->enableGravity(false);
+	col_->externalBody->setIsActive(col_->GetEnable());
+	col_->externalBody->setMass(0.0f);
+	col_->externalBody->setType(rp3d::BodyType::STATIC);
 }
 
 void PhysicsEngine::UnregisterRigidbody(Rigidbody* rb_){

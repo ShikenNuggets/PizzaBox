@@ -17,6 +17,9 @@ bool Collider::Initialize(GameObject* go_){
 
 	gameObject = go_;
 	PhysicsEngine::RegisterCollider(this);
+
+	externalBody->addCollisionShape(new rp3d::BoxShape(rp3d::Vector3(scale.x, scale.y, scale.z)), rp3d::Transform(), 0.0f);
+
 	return true;
 }
 
