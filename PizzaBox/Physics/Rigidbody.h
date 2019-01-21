@@ -1,6 +1,8 @@
 #ifndef RIGIDBODY_H
 #define RIGIDBODY_H
 
+#include <reactphysics3d.h>
+
 #include "../Object/Component.h"
 #include "../Object/GameObject.h"
 
@@ -13,6 +15,7 @@ namespace PizzaBox{
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
+		void PreUpdate();
 		void Update(const float deltaTime);
 		void Impulse(const Vector3& impulse);
 		void AngularImpulse(const Vector3& impulse);
@@ -33,11 +36,18 @@ namespace PizzaBox{
 		//Freeze Rotation of 
 		//bool FreezeRotAxis(const Vector3& axis, const bool isFrozen);
 	private:
+		friend class PhysicsEngine;
+
 		Vector3 force, acceleration, angularAcceleration;
 		Vector3 linearVelocity, angularVelocity;
 		float mass;
 		bool useGravity;
+		rp3d::RigidBody* externalBody;
 
+		Vector3 linearImpulse;
+		Vector3 angularImpulse;
+
+		void ApplyTransform(const rp3d::Transform& transform_);
 		void LinearMotion(const float deltaTime);
 		void AngularMotion(const float deltaTime);
 
