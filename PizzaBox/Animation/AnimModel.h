@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "AnimMesh.h"
+#include "Skeleton.h"
 #include "Resource/Resource.h"
 
 namespace PizzaBox{

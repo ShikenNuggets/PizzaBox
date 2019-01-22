@@ -6,8 +6,8 @@
 #include <assimp/postprocess.h>
 
 #include "Mesh.h"
-#include "../Animation/AnimModel.h"
-#include "../Animation/AnimClip.h"
+#include "Animation/AnimModel.h"
+#include "Animation/AnimClip.h"
 
 namespace PizzaBox{
 	class ModelLoader{

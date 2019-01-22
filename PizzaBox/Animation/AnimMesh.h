@@ -4,7 +4,6 @@
 #include <vector>
 
 #include "AnimVertex.h"
-#include "Skeleton.h"
 #include "SkinningData.h"
 #include "Graphics/LowLevel/VAO.h"
 #include "Graphics/LowLevel/Buffer.h"

@@ -129,6 +129,8 @@ void AnimMeshRender::SetMaterial(MeshMaterial* material_){
 	_ASSERT(material_ != nullptr);
 
 	if(material != nullptr){
+		jointUniforms.clear();
+		
 		material->Destroy();
 		delete material;
 		material = nullptr;

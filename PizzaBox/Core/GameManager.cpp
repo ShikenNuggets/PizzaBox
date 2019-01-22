@@ -2,9 +2,9 @@
 
 #include "Config.h"
 #include "Time.h"
-#include "../Animation/AnimEngine.h"
-#include "../Tools/EngineStats.h"
-#include "../Tools/Random.h"
+#include "Animation/AnimEngine.h"
+#include "Tools/EngineStats.h"
+#include "Tools/Random.h"
 
 using namespace PizzaBox;
 

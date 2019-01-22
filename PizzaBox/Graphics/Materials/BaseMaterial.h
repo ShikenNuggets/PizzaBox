@@ -4,7 +4,7 @@
 #include <string>
 
 #include "Graphics/Shader.h"
-#include <Tools/Debug.h>
+#include "Tools/Debug.h"
 
 namespace PizzaBox{
 	class BaseMaterial{
