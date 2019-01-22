@@ -6,13 +6,13 @@
 
 using namespace PizzaBox;
 
-Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(), transitions(), transitionHandler(nullptr), currentClip(0){
+Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(), transitionHandler(nullptr), currentClip(0){
 }
 
 Animator::~Animator(){
 	#ifdef _DEBUG
-	if(skeleton != nullptr || !skeletonInstance.empty() || model != nullptr || !clipNames.empty() ||
-		!clips.empty() || !transitions.empty() || transitionHandler != nullptr){
+	if(skeleton != nullptr || !skeletonInstance.empty() || model != nullptr || 
+		!clipNames.empty() || !clips.empty() || transitionHandler != nullptr){
 		Debug::LogWarning("Memory leak detected in Animator!", __FILE__, __LINE__);
 		Destroy();
 	}
@@ -57,9 +57,6 @@ void Animator::Destroy(){
 
 	clips.clear();
 	clips.shrink_to_fit();
-
-	transitions.clear();
-	transitions.shrink_to_fit();
 
 	if(skeleton != nullptr){
 		//We don't own the skeleton
@@ -182,31 +179,14 @@ void Animator::AddClip(const std::string& clipName_){
 	}
 }
 
-void Animator::AddTransition(const Transition& transition_){
-	if(std::find(clipNames.begin(), clipNames.end(), transition_.GetStartClip()) == clipNames.end()){
-		Debug::LogError("Attempted to create transition for nonexistent clip " + transition_.GetStartClip() + "!", __FILE__, __LINE__);
-		throw std::exception("Invalid Animation Transition!");
+void Animator::BeginTransition(const std::string& newClip_, float duration_){
+	if(transitionHandler != nullptr){
+		delete transitionHandler;
+		transitionHandler = nullptr;
 	}
 
-	if(std::find(clipNames.begin(), clipNames.end(), transition_.GetEndClip()) == clipNames.end()){
-		Debug::LogError("Attempted to create transition for nonexistent clip " + transition_.GetEndClip() + "!", __FILE__, __LINE__);
-		throw std::exception("Invalid Animation Transition!");
-	}
-
-	transitions.push_back(transition_);
-}
-
-void Animator::BeginTransition(const std::string& transitionName_){
-	for(const auto& t : transitions){
-		if(t.GetName() == transitionName_){
-			if(transitionHandler != nullptr){
-				delete transitionHandler;
-				transitionHandler = nullptr;
-			}
-
-			transitionHandler = new TransitionHandler(t, globalTime);
-		}
-	}
+	Transition t = Transition(GetClipName(currentClip), newClip_, duration_);
+	transitionHandler = new TransitionHandler(t, globalTime);
 }
 
 unsigned int Animator::GetClipID(const std::string& clipName_) const{
@@ -218,4 +198,9 @@ unsigned int Animator::GetClipID(const std::string& clipName_) const{
 
 	Debug::LogError("Invalid Clip Name!", __FILE__, __LINE__);
 	throw std::exception("Invalid Animation Clip!");
+}
+
+std::string Animator::GetClipName(unsigned int id_) const{
+	_ASSERT(id_ < clipNames.size());
+	return clipNames[id_];
 }

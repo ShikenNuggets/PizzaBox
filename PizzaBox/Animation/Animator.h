@@ -26,9 +26,8 @@ namespace PizzaBox{
 		}
 		
 		void AddClip(const std::string& clipName_);
-		void AddTransition(const Transition& transition_);
 
-		void BeginTransition(const std::string& transitionName_);
+		void BeginTransition(const std::string& newClip_, float duration_);
 
 		bool IsTransitioning() const{ return (transitionHandler != nullptr); }
 
@@ -40,7 +39,6 @@ namespace PizzaBox{
 		AnimModel* model;
 		std::vector<std::string> clipNames;
 		std::vector<AnimClip*> clips;
-		std::vector<Transition> transitions;
 		TransitionHandler* transitionHandler;
 		unsigned int currentClip;
 
@@ -50,6 +48,7 @@ namespace PizzaBox{
 		Matrix4 GetBlendedTransform(const std::string& joint_, AnimClip* clip1_, AnimClip* clip2_, float clip1Time_, float clip2Time_, float blendFactor) const;
 
 		unsigned int GetClipID(const std::string& clipName_) const;
+		std::string GetClipName(unsigned int id_) const;
 	};
 }
 
