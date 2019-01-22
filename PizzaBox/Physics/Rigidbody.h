@@ -3,6 +3,7 @@
 
 #include <reactphysics3d.h>
 
+#include "ColliderTypes.h"
 #include "../Object/Component.h"
 #include "../Object/GameObject.h"
 
@@ -19,6 +20,8 @@ namespace PizzaBox{
 		void Update(const float deltaTime);
 		void Impulse(const Vector3& impulse);
 		void AngularImpulse(const Vector3& impulse);
+
+		void AddCollider(BaseCollider* collider_);
 
 		//Getters
 		Vector3 GetLinearVelocity();
@@ -43,6 +46,9 @@ namespace PizzaBox{
 		float mass;
 		bool useGravity;
 		rp3d::RigidBody* externalBody;
+		std::vector<rp3d::CollisionShape*> colliders;
+
+		std::queue<BaseCollider*> colliderAddQueue;
 
 		Vector3 linearImpulse;
 		Vector3 angularImpulse;

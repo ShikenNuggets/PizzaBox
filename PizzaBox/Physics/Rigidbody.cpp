@@ -38,6 +38,28 @@ void Rigidbody::PreUpdate(){
 	externalBody->applyTorque(rp3d::Vector3(a.x, a.y, a.z));
 	angularImpulse = Vector3();
 
+	while(!colliderAddQueue.empty()){
+		BaseCollider* col = colliderAddQueue.front();
+
+		PizzaBox::Vector3 scale;
+		float radius = 0.0f;
+
+		switch(col->shape){
+			case BaseCollider::Shape::Box:
+				scale = static_cast<BoxCollider*>(col)->scale;
+				externalBody->addCollisionShape(new rp3d::BoxShape(rp3d::Vector3(scale.x, scale.y, scale.z)), rp3d::Transform(), mass);
+				break;
+			case BaseCollider::Shape::Sphere:
+				radius = static_cast<SphereCollider*>(col)->radius;
+				externalBody->addCollisionShape(new rp3d::SphereShape(radius), rp3d::Transform(), mass);
+				break;
+			default:
+				break;
+		}
+
+		colliderAddQueue.pop();
+	}
+
 	externalBody->setIsActive(GetEnable());
 }
 
@@ -63,6 +85,10 @@ void Rigidbody::Impulse(const Vector3& impulse){
 
 void Rigidbody::AngularImpulse(const Vector3& impulse) {
 	angularImpulse += impulse;
+}
+
+void Rigidbody::AddCollider(BaseCollider* collider_){
+	colliderAddQueue.push(collider_);
 }
 
 Vector3 Rigidbody::GetLinearVelocity(){

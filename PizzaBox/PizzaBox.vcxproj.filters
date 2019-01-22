@@ -182,5 +182,6 @@
     <ClInclude Include="Graphics\Particles\Particle.h" />
     <ClInclude Include="Graphics\Particles\ParticleSystem.h" />
     <ClInclude Include="Graphics\Particles\ParticleTexture.h" />
+    <ClInclude Include="Physics\ColliderTypes.h" />
   </ItemGroup>
 </Project>

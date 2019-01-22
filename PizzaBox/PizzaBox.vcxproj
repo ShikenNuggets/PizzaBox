@@ -337,6 +337,7 @@
     <ClInclude Include="Graphics\Particles\ParticleTexture.h" />
     <ClInclude Include="Physics\AABB.h" />
     <ClInclude Include="Physics\Collider.h" />
+    <ClInclude Include="Physics\ColliderTypes.h" />
     <ClInclude Include="Physics\PhysicsEngine.h" />
     <ClInclude Include="Physics\Rigidbody.h" />
     <ClInclude Include="Graphics\Effects\PostProcessing.h" />
