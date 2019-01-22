@@ -14,6 +14,9 @@ using namespace PizzaBox;
 //Initialize all Vector components
 Vector3::Vector3(const float x_, const float y_, const float z_) : x(x_), y(y_), z(z_){}
 
+Vector3::Vector3(const aiVector3D& v_) : x(v_.x), y(v_.y), z(v_.z){
+}
+
 //Destructor
 //The Vector3 class has no pointers so this doesn't need to do anything
 Vector3::~Vector3(){}
@@ -156,6 +159,10 @@ Vector3 Vector3::Cross(const Vector3& a, const Vector3& b){
 	return Vector3(	a.y * b.z - a.z * b.y,
 					a.z * b.x - a.x * b.z,
 					a.x * b.y - a.y * b.x);
+}
+
+Vector3 Vector3::Lerp(const Vector3& a_, const Vector3& b_, float t_){
+	return a_ + t_ * (b_ - a_);
 }
 
 Vector3::operator const float* () const{

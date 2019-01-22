@@ -2,12 +2,12 @@
 #define TEXTURED_MATERIAL_H
 
 #include "MeshMaterial.h"
-#include "../Texture.h"
+#include "Graphics/Texture.h"
 
 namespace PizzaBox{
 	class TexturedMaterial : public MeshMaterial{
 	public:
-		TexturedMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_= "", const float shiny_ = 32.0f, const float textureScale_ = 1.0f);
+		TexturedMaterial(const std::string& diffMap_, bool animated_ = false, const std::string& specMap_ = "", const std::string& normalMap_= "", float shiny_ = 32.0f, float textureScale_ = 1.0f);
 		virtual ~TexturedMaterial() override;
 
 		virtual bool Initialize() override;
@@ -21,7 +21,7 @@ namespace PizzaBox{
 		inline float GetShininess(){ return shininess; }
 		inline float GetTextureScale(){ return textureScale; }
 
-		inline void SetShininess(const float s_){ shininess = s_; }
+		inline void SetShininess(float s_){ shininess = s_; }
 		inline void SetTextureScale(float scale_){ textureScale = scale_; }
 
 	private:
