@@ -82,6 +82,8 @@ bool RenderEngine::Initialize(){
 	//Set the clear color to dark gray if we're in the Debug configuration
 	#ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
+
+	Debug::InitializeRays();
 	#endif //_DEBUG
 
 	if(UIManager::Initialize() == false){
@@ -120,6 +122,11 @@ void RenderEngine::Destroy(){
 	}
 
 	PostProcessing::Destroy();
+
+#ifdef _DEBUG
+	Debug::DestroyRays();
+#endif //_DEBUG
+	
 
 	if(window != nullptr){
 		window->Destroy();

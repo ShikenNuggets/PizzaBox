@@ -38,16 +38,7 @@ bool Debug::Initialize(){
 
 	signal(SIGFPE, [](int signal_){
 		throw std::exception("Floating point error!");
-	});
-
-	if (rayManager == nullptr) {
-		rayManager = new RayManager();
-	}
-	if (rayManager->Initialize() == false) {
-		throw std::exception("Ray Manager Failed to init!");
-		return false;
-	}
-
+	}); 
 	return true;
 }
 
@@ -60,8 +51,7 @@ void Debug::Destroy(){
 		delete p.second;
 		p.second = nullptr;
 	} 
-	profilers.clear(); 
-	rayManager->Destroy();
+	profilers.clear();  
 }
 
 void Debug::Log(const std::string& log, const std::string& file, int line){
@@ -177,7 +167,18 @@ Profiler* Debug::GetProfiler(const std::string& profiler_){
 	return profilers[profiler_];
 }
 
-void Debug::DrawRayCast(const Vector3& startPoint, const Vector3& direction, RayMode mode, const float length, const Color& color) {
+bool Debug::InitializeRays() {
+	if (rayManager == nullptr) {
+		rayManager = new RayManager();
+	}
+	if (rayManager->Initialize() == false) {
+		throw std::exception("Ray Manager Failed to init!");
+		return false;
+	}
+	return true;
+}
+
+void Debug::CastRay(const Vector3& startPoint, const Vector3& direction, RayMode mode, const float length, const Color& color) {
 	Vector3 rayEnd = startPoint + (direction * length); 
 	rayManager->AddRay(RayCastRender(startPoint, rayEnd, color), mode);
 }
@@ -185,6 +186,10 @@ void Debug::DrawRayCast(const Vector3& startPoint, const Vector3& direction, Ray
 // This fuction does not get called unless you are in debug
 void Debug::DrawRayCast(Camera* cam) { 
 	rayManager->Render(cam);
+}
+
+void Debug::DestroyRays() {
+	rayManager->Destroy();
 }
 
 std::string Debug::GetFileName(const std::string& s){

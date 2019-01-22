@@ -4,7 +4,7 @@
 #include <string>
 #include <map>
 
-#include "Profiler.h"
+#include "Profiler.h" 
 #include "../Graphics/Color.h"
 #include "../Math/Vector.h"
  
@@ -16,6 +16,12 @@ typedef int GLsizei;
 typedef char GLchar;
  
 namespace PizzaBox{ 
+	// How many times the Ray gets set / how many times Debug::DrawRayCast() gets called
+	enum RayMode {
+		Permanent,					// Only get called once such as scene init
+		Repeat						// Gets called in an update or render
+	};
+
 	class Debug{
 	public:
 		static bool Initialize();
@@ -36,8 +42,10 @@ namespace PizzaBox{
 		static double EndProfiling(const std::string& profilerName_);
 		static Profiler* GetProfiler(const std::string& profiler_);
 
-		static void DrawRayCast(const Vector3& startPoint, const Vector3& direction, RayMode mode, const float length = 20.0f, const Color& color = Color::White);
+		static bool InitializeRays();
+		static void CastRay(const Vector3& startPoint, const Vector3& direction, RayMode mode, const float length = 20.0f, const Color& color = Color::White);
 		static void DrawRayCast(class Camera* cam);
+		static void DestroyRays();
 
 		static void __stdcall GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam);
 
