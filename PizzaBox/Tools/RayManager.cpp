@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-RayManager::RayManager() : vao(), vbo(GL_ARRAY_BUFFER), rayShaderName("") {
+RayManager::RayManager() : vao(), vbo(GL_ARRAY_BUFFER), rayShaderName("RayShader") {
 	projectionMatrixID = nullptr;
 	viewMatrixID = nullptr; 
 	colorID = nullptr;
@@ -27,8 +27,8 @@ bool RayManager::Initialize() {
 
 	projectionMatrixID = new Uniform(rayShader, "projectionMatrix");
 	viewMatrixID = new Uniform(rayShader, "viewMatrix");
-	colorID = new Uniform(rayShader, "modelMatrix");
-
+	colorID = new Uniform(rayShader, "color");
+	
 	rays.insert(std::make_pair<RayMode, std::vector<RayCastRender>>(RayMode::Permanent, std::vector<RayCastRender>()));
 	rays.insert(std::make_pair<RayMode, std::vector<RayCastRender>>(RayMode::Repeat, std::vector<RayCastRender>()));
 
@@ -54,38 +54,36 @@ void RayManager::Destroy() {
 	}
 }
 
-void RayManager::Render(Camera* cam) {
-	vao.Bind();
-	vbo.Bind();
-	//vbo.SetBufferData(2, &vertices[0], GL_DYNAMIC_DRAW);
+void RayManager::Render(Camera* cam) {  
+	for (auto it = rays.begin(); it != rays.end(); ++it) {
+		for (RayCastRender ray : it->second) { 
+			rayShader->Use();
+			rayShader->BindMatrix4(projectionMatrixID->id, cam->GetProjectionMatrix());
+			rayShader->BindMatrix4(viewMatrixID->id, cam->GetViewMatrix());
+			rayShader->BindColor(colorID->id, ray.rayColor);
+			vao.Bind();
+			vbo.Bind();
 
-	//vao.SetupVertexAttribute(0, 3, sizeof(Vertex), (GLvoid*)(0)); 
+			vbo.SetBufferData(2 * sizeof(Vector3), &ray.vertices[0], GL_STREAM_DRAW);
+			vao.SetupVertexAttribute(0, 3, sizeof(Vector3), (GLvoid*)(0));
+			 
+			vbo.Unbind();
+			vao.Unbind();
 
-	vbo.Unbind();
-	vao.Unbind();
+			vao.Bind();
+			glDrawArrays(GL_LINES, 0, 2);
+			vao.Unbind();
+		}
+	} 
 
-	rayShader->Use();
-	for (RayCastRender ray : rays[RayMode::Permanent]) {
-		rayShader->BindMatrix4(projectionMatrixID->id, cam->GetProjectionMatrix());
-		rayShader->BindMatrix4(viewMatrixID->id, cam->GetViewMatrix());
-		rayShader->BindColor(colorID->id, ray.rayColor);
-	}
-
-	for (RayCastRender ray : rays[RayMode::Repeat]) {
-		rayShader->BindMatrix4(projectionMatrixID->id, cam->GetProjectionMatrix());
-		rayShader->BindMatrix4(viewMatrixID->id, cam->GetViewMatrix());
-		rayShader->BindColor(colorID->id, ray.rayColor);
-	}
 	rays[RayMode::Repeat].clear();
-	rays[RayMode::Repeat].shrink_to_fit();
-
+	rays[RayMode::Repeat].shrink_to_fit(); 
 }
 
 void RayManager::AddRay(RayCastRender ray_, RayMode mode) {
 	if (mode == RayMode::Repeat) {
 		rays[RayMode::Repeat].push_back(ray_);
-	}
-	else if (mode == RayMode::Permanent) {
+	} else if (mode == RayMode::Permanent) {
 		rays[RayMode::Permanent].push_back(ray_);
 	} 
 }
