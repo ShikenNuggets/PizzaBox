@@ -1,12 +1,12 @@
 #include "Collider.h"
 
 #include "Rigidbody.h"
-#include "../Script/Script.h"
 #include "PhysicsEngine.h"
+#include "Script/Script.h"
 
 using namespace PizzaBox;
 
-Collider::Collider(const Vector3& scale_, const Vector3& offset_) : Component(), scale(scale_), offset(offset_){
+Collider::Collider(const Vector3& scale_, const Vector3& offset_) : Component(), scale(scale_), offset(offset_), externalBody(nullptr){
 }
 
 Collider::~Collider(){
@@ -17,6 +17,9 @@ bool Collider::Initialize(GameObject* go_){
 
 	gameObject = go_;
 	PhysicsEngine::RegisterCollider(this);
+
+	externalBody->addCollisionShape(new rp3d::BoxShape(rp3d::Vector3(scale.x, scale.y, scale.z)), rp3d::Transform(), 0.0f);
+
 	return true;
 }
 
@@ -24,7 +27,7 @@ void Collider::Destroy(){
 	PhysicsEngine::UnregisterCollider(this);
 }
 
-void Collider::HandleCollision(const Collider* const collider){
+void Collider::HandleCollision(const Collider* const collider_){
 	//Apply physics effect to Rigidbody if this object has one
 	Rigidbody* rb = gameObject->GetComponent<Rigidbody>();
 	if(rb != nullptr){
@@ -34,7 +37,7 @@ void Collider::HandleCollision(const Collider* const collider){
 	//Tell any scripts this object has about the collision
 	std::vector<Script*> scripts = gameObject->GetComponents<Script>();
 	for(Script* s : scripts){
-		s->OnCollision(collider->gameObject);
+		s->OnCollision(collider_->gameObject);
 	}
 }
 

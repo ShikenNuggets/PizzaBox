@@ -1,9 +1,11 @@
 #ifndef COLLIDER_H
 #define COLLIDER_H
 
-#include "../Object/Component.h"
-#include "../Object/GameObject.h"
+#include <reactphysics3d.h>
+
 #include "AABB.h"
+#include "Object/Component.h"
+#include "Object/GameObject.h"
 
 namespace PizzaBox{
 	class Collider : public Component{
@@ -14,13 +16,16 @@ namespace PizzaBox{
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		void HandleCollision(const Collider* const collider);
+		void HandleCollision(const Collider* const collider_);
 
 		static bool CheckCollision(const Collider* const c1_, const Collider* const c2_);
 
 	private:
+		friend class PhysicsEngine;
+
 		Vector3 scale;
 		Vector3 offset;
+		rp3d::RigidBody* externalBody;
 	};
 }
 

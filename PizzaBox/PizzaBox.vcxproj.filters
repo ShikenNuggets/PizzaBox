@@ -85,13 +85,14 @@
     <ClCompile Include="Graphics\Particles\Particle.cpp" />
     <ClCompile Include="Graphics\Particles\ParticleSystem.cpp" />
     <ClCompile Include="Graphics\Particles\ParticleTexture.cpp" />
-    <ClCompile Include="Animation\Skeleton.cpp" />
+	<ClCompile Include="Animation\Skeleton.cpp" />
     <ClCompile Include="Animation\AnimMesh.cpp" />
     <ClCompile Include="Animation\AnimModel.cpp" />
     <ClCompile Include="Animation\AnimMeshRender.cpp" />
     <ClCompile Include="Animation\AnimEngine.cpp" />
     <ClCompile Include="Animation\AnimClip.cpp" />
     <ClCompile Include="Animation\Animator.cpp" />
+    <ClCompile Include="Physics\ColliderTypes.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -189,7 +190,7 @@
     <ClInclude Include="Graphics\Particles\Particle.h" />
     <ClInclude Include="Graphics\Particles\ParticleSystem.h" />
     <ClInclude Include="Graphics\Particles\ParticleTexture.h" />
-    <ClInclude Include="Animation\Joint.h" />
+	<ClInclude Include="Animation\Joint.h" />
     <ClInclude Include="Animation\Skeleton.h" />
     <ClInclude Include="Animation\AnimVertex.h" />
     <ClInclude Include="Animation\SkinningData.h" />
@@ -201,5 +202,6 @@
     <ClInclude Include="Animation\Animator.h" />
     <ClInclude Include="Animation\Transition.h" />
     <ClInclude Include="Animation\TransitionHandler.h" />
+    <ClInclude Include="Physics\ColliderTypes.h" />
   </ItemGroup>
 </Project>
