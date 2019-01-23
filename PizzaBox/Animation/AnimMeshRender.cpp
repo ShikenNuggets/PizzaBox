@@ -161,9 +161,16 @@ void AnimMeshRender::SetAnimator(Animator* animator_){
 		Debug::DisplayFatalErrorMessage("Material Initialization Error", "New material could not be initialized!");
 		GameManager::Stop();
 	}
+
+	SetupJointUniforms();
 }
 
 void AnimMeshRender::SetupJointUniforms(){
+	if(animator == nullptr){
+		return;
+	}
+
+	jointUniforms.clear();
 	jointUniforms.reserve(model->skeleton->GetJointCount());
 
 	for(unsigned int i = 0; i < model->skeleton->GetJointCount(); i++){
