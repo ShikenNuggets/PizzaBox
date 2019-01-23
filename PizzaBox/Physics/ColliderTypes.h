@@ -29,6 +29,13 @@ namespace PizzaBox{
 
 		float radius;
 	};
+
+	struct CapsuleCollider : public BaseCollider{
+		CapsuleCollider(float radius_, float height_) : BaseCollider(Shape::Capsule), radius(radius_), height(height_){}
+
+		float radius;
+		float height;
+	};
 }
 
 #endif //!COLLIDER_TYPES_H

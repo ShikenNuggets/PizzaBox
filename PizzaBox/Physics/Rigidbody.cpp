@@ -41,8 +41,9 @@ void Rigidbody::PreUpdate(){
 	while(!colliderAddQueue.empty()){
 		BaseCollider* col = colliderAddQueue.front();
 
-		PizzaBox::Vector3 scale;
+		PizzaBox::Vector3 scale = Vector3();
 		float radius = 0.0f;
+		float height = 0.0f;
 
 		switch(col->shape){
 			case BaseCollider::Shape::Box:
@@ -52,6 +53,11 @@ void Rigidbody::PreUpdate(){
 			case BaseCollider::Shape::Sphere:
 				radius = static_cast<SphereCollider*>(col)->radius;
 				externalBody->addCollisionShape(new rp3d::SphereShape(radius), rp3d::Transform(), mass);
+				break;
+			case BaseCollider::Shape::Capsule:
+				radius = static_cast<CapsuleCollider*>(col)->radius;
+				height = static_cast<CapsuleCollider*>(col)->radius;
+				externalBody->addCollisionShape(new rp3d::CapsuleShape(radius, height), rp3d::Transform(), mass);
 				break;
 			default:
 				break;
