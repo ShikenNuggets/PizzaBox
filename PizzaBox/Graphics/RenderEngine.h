@@ -5,7 +5,7 @@
 
 #include "Camera.h"
 #include "Color.h" 
-#include "MeshRender.h"
+#include "Models/MeshRender.h"
 #include "FBO/MainFBO.h"
 #include "FBO/MultisampleFBO.h"
 #include "Lighting/DirectionalLight.h"

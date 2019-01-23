@@ -3,7 +3,7 @@
 #include <algorithm>
 
 #include "Camera.h"
-#include "MeshRender.h"
+#include "Models/MeshRender.h"
 #include "Effects/PostProcessing.h"
 #include "Sky/SkyBox.h"
 #include "Text/TextRender.h"

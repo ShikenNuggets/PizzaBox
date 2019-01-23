@@ -2,7 +2,7 @@
 
 #include <Audio/AudioListener.h>
 #include <Graphics/Camera.h>
-#include <Graphics/MeshRender.h>
+#include <Graphics/Models/MeshRender.h>
 #include <Graphics/Lighting/PointLight.h>
 #include <Graphics/Sky/SkyBox.h>
 #include <Graphics/Text/TextRender.h>

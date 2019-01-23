@@ -1,9 +1,9 @@
 #ifndef MESH_RENDER_H
 #define MESH_RENDER_H
 
-#include "../Object/Component.h"
 #include "Model.h"
-#include "Materials/MeshMaterial.h"
+#include "Graphics/Materials/MeshMaterial.h"
+#include "Object/Component.h"
 
 namespace PizzaBox{
 	class MeshRender : public Component{

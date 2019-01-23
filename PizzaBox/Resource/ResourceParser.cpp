@@ -9,7 +9,7 @@
 #include "Core/FileSystem.h"
 #include "Graphics/Shader.h"
 #include "Graphics/Texture.h"
-#include "Graphics/Model.h"
+#include "Graphics/Models/Model.h"
 #include "Graphics/Sky/SkyBoxResource.h"
 #include "Graphics/Text/Font.h"
  

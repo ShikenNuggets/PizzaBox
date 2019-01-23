@@ -1,8 +1,8 @@
 #ifndef MODEL_H
 #define MODEL_H
 
-#include "../Resource/Resource.h"
 #include "Mesh.h"
+#include "Resource/Resource.h"
 
 namespace PizzaBox{
 	class Model : public Resource {

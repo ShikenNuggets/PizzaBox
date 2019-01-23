@@ -101,7 +101,7 @@
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-	  <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Lib>
@@ -117,7 +117,7 @@
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <BrowseInformation>true</BrowseInformation>
-	  <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Lib>
@@ -139,7 +139,7 @@
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-	  <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
@@ -162,7 +162,7 @@
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-	  <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
@@ -199,7 +199,7 @@
     <ClCompile Include="Graphics\LowLevel\Uniform.cpp" />
     <ClCompile Include="Graphics\LowLevel\VAO.cpp" />
     <ClCompile Include="Graphics\Materials\ReflectiveMaterial.cpp" />
-    <ClCompile Include="Graphics\ModelLoader.cpp" />
+    <ClCompile Include="Graphics\Models\ModelLoader.cpp" />
     <ClCompile Include="Graphics\UI\StatsTextUI.cpp" />
     <ClCompile Include="Input\InputParser.cpp" />
     <ClCompile Include="Graphics\Materials\WaterMaterial.cpp" />
@@ -217,9 +217,9 @@
     <ClCompile Include="Graphics\Color.cpp" />
     <ClCompile Include="Graphics\Materials\ColorMaterial.cpp" />
     <ClCompile Include="Graphics\Materials\TexturedMaterial.cpp" />
-    <ClCompile Include="Graphics\Mesh.cpp" />
-    <ClCompile Include="Graphics\MeshRender.cpp" />
-    <ClCompile Include="Graphics\Model.cpp" />
+    <ClCompile Include="Graphics\Models\Mesh.cpp" />
+    <ClCompile Include="Graphics\Models\MeshRender.cpp" />
+    <ClCompile Include="Graphics\Models\Model.cpp" />
     <ClCompile Include="Graphics\RenderEngine.cpp" />
     <ClCompile Include="Graphics\Shader.cpp" />
     <ClCompile Include="Graphics\Sky\SkyBox.cpp" />
@@ -299,7 +299,7 @@
     <ClInclude Include="Graphics\LowLevel\Uniform.h" />
     <ClInclude Include="Graphics\LowLevel\VAO.h" />
     <ClInclude Include="Graphics\Materials\ReflectiveMaterial.h" />
-    <ClInclude Include="Graphics\ModelLoader.h" />
+    <ClInclude Include="Graphics\Models\ModelLoader.h" />
     <ClInclude Include="Graphics\UI\StatsTextUI.h" />
     <ClInclude Include="Input\InputParser.h" />
     <ClInclude Include="Graphics\Materials\WaterMaterial.h" />
@@ -321,9 +321,9 @@
     <ClInclude Include="Graphics\Materials\ColorMaterial.h" />
     <ClInclude Include="Graphics\Materials\MeshMaterial.h" />
     <ClInclude Include="Graphics\Materials\TexturedMaterial.h" />
-    <ClInclude Include="Graphics\Mesh.h" />
-    <ClInclude Include="Graphics\MeshRender.h" />
-    <ClInclude Include="Graphics\Model.h" />
+    <ClInclude Include="Graphics\Models\Mesh.h" />
+    <ClInclude Include="Graphics\Models\MeshRender.h" />
+    <ClInclude Include="Graphics\Models\Model.h" />
     <ClInclude Include="Graphics\RenderEngine.h" />
     <ClInclude Include="Graphics\Shader.h" />
     <ClInclude Include="Graphics\Sky\SkyBox.h" />

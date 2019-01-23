@@ -1,7 +1,7 @@
 #include "Model.h"
 
 #include "ModelLoader.h"
-#include "../Tools/Debug.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 

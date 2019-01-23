@@ -1,6 +1,6 @@
 #include "AnimClip.h"
 
-#include "Graphics/ModelLoader.h"
+#include "Graphics/Models/ModelLoader.h"
 #include "Math/Math.h"
 #include "Tools/Debug.h"
 

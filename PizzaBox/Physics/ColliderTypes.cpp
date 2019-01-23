@@ -1,6 +1,6 @@
 #include "ColliderTypes.h"
 
-#include "Graphics/Model.h"
+#include "Graphics/Models/Model.h"
 #include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
