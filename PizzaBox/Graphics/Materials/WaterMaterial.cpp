@@ -8,7 +8,7 @@
 
 using namespace PizzaBox;																																																																											  						
 																																																											
-WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_),specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_),  waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f){
+WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f),transparency(0.90f) {
 	_ASSERT(!diffuseMapName.empty());
 
 #ifdef _DEBUG
@@ -119,10 +119,10 @@ bool WaterMaterial::Initialize(){
 		speedList.push_back(speed);
 		directionList.push_back(direction);
 	}
-
+	
 	SetupUniforms();
-
 	SetWaveParamaters();
+	
 	return true;
 }
 
@@ -239,8 +239,7 @@ void WaterMaterial::SetWaveParamaters(Vector4 waveLengthList_, Vector4 amplitude
 
 
 void WaterMaterial::Update() {
-	time += Time::RealDeltaTime();
-
+	time += Time::RealDeltaTime();	
 }
 void WaterMaterial::SetupUniforms(){
 	projectionMatrixID = new Uniform(shader, "projectionMatrix");
