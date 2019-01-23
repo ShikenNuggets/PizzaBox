@@ -74,7 +74,7 @@ void main(){
 	pos.y = waterHeight + waveHeight(pos.x, pos.z);
 	
 	texCoords = vTexture;
-	
+	//changed the old lighting to handle the pos x and z through the wave normal function
 	vertNormal = normalize(normalMatrix * vNormal.y * waveNormal(pos.x,pos.z)); //Rotate the normal to the correct orientation 
 	
 	mat4 modelViewMatrix = viewMatrix * modelMatrix; 
