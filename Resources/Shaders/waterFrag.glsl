@@ -64,7 +64,7 @@ uniform SpotLight spotLights[32];
 uniform int NumPntLight;
 uniform int NumDirLight;
 uniform int NumSPLight;
- 
+uniform float transparency;
 out vec4 fragColor;
 
 //Prototype Functions
@@ -90,7 +90,7 @@ void main(){
 	for(int l = 0; l < NumSPLight; l++){
 		totalLight += CalculateSpotLighting(spotLights[l], vertPos, viewDir, norm);
 	} 
-	//totalLight.w = 0.4;
+	totalLight.w = transparency;
 	
 	//End Result
 	fragColor = totalLight;
