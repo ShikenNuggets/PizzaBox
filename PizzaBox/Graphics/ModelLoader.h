@@ -6,14 +6,25 @@
 #include <assimp/postprocess.h>
 
 #include "Mesh.h"
+#include "Animation/AnimModel.h"
+#include "Animation/AnimClip.h"
 
 namespace PizzaBox{
 	class ModelLoader{
 	public:
 		static std::vector<Mesh*> LoadSimpleModel(std::string filePath_);
+		static bool LoadAnimModel(std::string filePath_, AnimModel& model_);
+		static bool LoadAnimClips(const std::string& filePath_, AnimClip& clip_, unsigned int clipID_ = 0);
 
 	private:
 		static void ProcessSimpleNode(const aiNode* node, const aiScene* scene, std::vector<Mesh*>& meshList_);
+		static void ProcessAnimNode(const aiScene* scene_, std::vector<AnimMesh*>& meshList_, const SkinningData& data_);	
+		static Skeleton* MakeSkeleton(const aiScene* scene_);
+		static SkinningData LoadSkinningData(const aiScene* scene_);
+		static bool HasJoint(const std::vector<Joint>& joints, std::string name_);
+		static Joint& GetJoint(std::vector<Joint>& joints, std::string name_);
+		static Skeleton* BuildSkeleton(std::vector<Joint>& joints, const aiScene* scene);
+		static void BuildSkeletonChildren(std::vector<Joint>& joints, Skeleton* skeleton, const aiNode* node, unsigned int parentID_);
 	};
 }
 

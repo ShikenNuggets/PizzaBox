@@ -101,6 +101,7 @@
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+	  <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Lib>
@@ -116,6 +117,7 @@
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <BrowseInformation>true</BrowseInformation>
+	  <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Lib>
@@ -137,6 +139,7 @@
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+	  <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
@@ -159,6 +162,7 @@
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+	  <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
@@ -171,6 +175,13 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Animation\Animator.cpp" />
+    <ClCompile Include="Animation\AnimClip.cpp" />
+    <ClCompile Include="Animation\AnimEngine.cpp" />
+    <ClCompile Include="Animation\AnimMesh.cpp" />
+    <ClCompile Include="Animation\AnimMeshRender.cpp" />
+    <ClCompile Include="Animation\AnimModel.cpp" />
+    <ClCompile Include="Animation\Skeleton.cpp" />
     <ClCompile Include="Audio\AudioListener.cpp" />
     <ClCompile Include="Audio\AudioManager.cpp" />
     <ClCompile Include="Audio\AudioResource.cpp" />
@@ -258,6 +269,18 @@
     <ClCompile Include="Tools\Random.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Animation\Animator.h" />
+    <ClInclude Include="Animation\AnimClip.h" />
+    <ClInclude Include="Animation\AnimEngine.h" />
+    <ClInclude Include="Animation\AnimMesh.h" />
+    <ClInclude Include="Animation\AnimMeshRender.h" />
+    <ClInclude Include="Animation\AnimModel.h" />
+    <ClInclude Include="Animation\AnimVertex.h" />
+    <ClInclude Include="Animation\Joint.h" />
+    <ClInclude Include="Animation\Skeleton.h" />
+    <ClInclude Include="Animation\SkinningData.h" />
+    <ClInclude Include="Animation\Transition.h" />
+    <ClInclude Include="Animation\TransitionHandler.h" />
     <ClInclude Include="Audio\AudioListener.h" />
     <ClInclude Include="Audio\AudioManager.h" />
     <ClInclude Include="Audio\AudioResource.h" />

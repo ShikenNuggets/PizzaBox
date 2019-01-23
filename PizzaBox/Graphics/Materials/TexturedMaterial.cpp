@@ -1,12 +1,16 @@
 #include "TexturedMaterial.h"
 
-#include "../../Resource/ResourceManager.h"
-#include "../RenderEngine.h"
+#include "Graphics/RenderEngine.h"
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
-TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, const float shiny_,const float resizeTexture_) : MeshMaterial("DefaultShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_),normalMap(nullptr), shininess(shiny_),textureScale(resizeTexture_){
+TexturedMaterial::TexturedMaterial(const std::string& diffMap_, bool animated_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float resizeTexture_) : MeshMaterial("DefaultShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(resizeTexture_){
 	_ASSERT(!diffuseMapName.empty());
+
+	if(animated_){
+		shaderName = "AnimTextureShader";
+	}
 
 	if(specMap_.empty()){
 		specularMapName = diffuseMapName;
@@ -34,6 +38,17 @@ TexturedMaterial::TexturedMaterial(const std::string diffMap_, const std::string
 }
 
 TexturedMaterial::~TexturedMaterial(){
+	#ifdef _DEBUG
+	if(projectionMatrixID != nullptr || viewMatrixID != nullptr || modelMatrixID != nullptr ||
+		normalMatrixID != nullptr || viewPosID != nullptr || baseAmbientID != nullptr ||
+		dirLightCountID != nullptr || pointLightCountID != nullptr || spotLightCountID != nullptr ||
+		materialShininessID != nullptr || resizeTextureID != nullptr || diffuseMap != nullptr ||
+		specularMap != nullptr || normalMap != nullptr){
+
+		Debug::LogError("Memory Leak Detected in TexturedMaterial!", __FILE__, __LINE__);
+		Destroy();
+	}
+	#endif //_DEBUG
 }
 
 bool TexturedMaterial::Initialize(){

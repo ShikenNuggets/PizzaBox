@@ -8,9 +8,9 @@
 #include "Sky/SkyBox.h"
 #include "Text/TextRender.h"
 #include "UI/UIManager.h"
-#include "../Core/Config.h"
-#include "../Core/GameManager.h"
-#include "../Core/SceneManager.h"
+#include "Core/Config.h"
+#include "Core/GameManager.h"
+#include "Core/SceneManager.h"
 
 using namespace PizzaBox;
 
@@ -26,6 +26,7 @@ std::vector<DirectionalLight*> RenderEngine::dirs;
 std::vector<PointLight*> RenderEngine::points;
 std::vector<SpotLight*> RenderEngine::spots;
 std::vector<ParticleSystem*> RenderEngine::pSystems;
+std::vector<AnimMeshRender*> RenderEngine::animMeshRenders;
 
 bool RenderEngine::Initialize(){
 	//Create and initialize a Window
@@ -151,8 +152,10 @@ void RenderEngine::Render(){
 	auto spotList = spots;
 	spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
 	auto particleSystemList = pSystems;
-	particleSystemList.erase(std::remove_if(particleSystemList.begin(), particleSystemList.end(), [](const ParticleSystem* ps) { return !ps->GetEnable(); }), particleSystemList.end());
-	
+	particleSystemList.erase(std::remove_if(particleSystemList.begin(), particleSystemList.end(), [](const ParticleSystem* ps) { return !ps->GetEnable(); }), particleSystemList.end());	
+	auto amrList = animMeshRenders;
+	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
+
 	for(Camera* cam : cameras){
 		SetViewport(cam->GetViewportRect());
 		//Render the sky background if there is one
@@ -164,8 +167,14 @@ void RenderEngine::Render(){
 		for(MeshRender* mr : mrList){
 			mr->Render(cam, dirList, pointList, spotList);
 		}
+
+		//Do the same for all AnimMeshRenders
+		for(AnimMeshRender* amr : amrList){
+			amr->Render(cam, dirList, pointList, spotList);
+		}
+
 		//Loop through all ParticleSystem's in the scene and render them (if they're enabled)
-		for (ParticleSystem* ps : particleSystemList) {
+		for(ParticleSystem* ps : particleSystemList){
 			ps->Update();
 			ps->Render(cam);
 		}
@@ -321,6 +330,11 @@ void RenderEngine::RegisterParticleSystem(ParticleSystem* particles_){
 	pSystems.push_back(particles_);
 }
 
+void RenderEngine::RegisterAnimMeshRender(AnimMeshRender* amr_){
+	_ASSERT(amr_ != nullptr);
+	animMeshRenders.push_back(amr_);
+}
+
 void RenderEngine::UnregisterCamera(Camera* cam_){
 	_ASSERT(cam_ != nullptr);
 	cams.erase(std::remove(cams.begin(), cams.end(), cam_), cams.end());
@@ -354,6 +368,11 @@ void RenderEngine::UnregisterSpotLight(SpotLight* spot_){
 void RenderEngine::UnregisterParticleSystem(ParticleSystem* particles_){
 	_ASSERT(particles_ != nullptr);
 	pSystems.erase(std::remove(pSystems.begin(), pSystems.end(), particles_), pSystems.end());
+}
+
+void RenderEngine::UnregisterAnimMeshRender(AnimMeshRender* amr_){
+	_ASSERT(amr_ != nullptr);
+	animMeshRenders.erase(std::remove(animMeshRenders.begin(), animMeshRenders.end(), amr_), animMeshRenders.end());
 }
 
 void RenderEngine::ClearScreen(){
