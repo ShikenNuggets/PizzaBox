@@ -183,11 +183,22 @@ void Debug::CastRay(const Vector3& startPoint, const Vector3& direction, RayMode
 	rayManager->AddRay(RayCastRender(startPoint, rayEnd, color), mode);
 }
 
+void Debug::CastRay(const Vector3& startPoint, const Vector3& endPoint, RayMode mode, const Color& color = Color::White) {
+	rayManager->AddRay(RayCastRender(startPoint, endPoint, color), mode);
+}
+
 // This fuction does not get called unless you are in debug
 void Debug::DrawRayCast(Camera* cam) { 
 	rayManager->Render(cam);
 }
 
+// Clear Permanent rays on scene change
+void Debug::SceneChange() {
+	rayManager->ClearPermanent();
+}
+
+// Destroys the rayManager in render engine so doesnt cause bugs				
+// Not to be used for clear rays list
 void Debug::DestroyRays() {
 	rayManager->Destroy();
 }

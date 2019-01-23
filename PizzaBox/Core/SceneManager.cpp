@@ -152,5 +152,7 @@ bool SceneManager::ChangeToNewScene(){
 		return false;
 	}
 
+	Debug::SceneChange();
+
 	return true;
 }

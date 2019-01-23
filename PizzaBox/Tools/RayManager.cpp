@@ -61,6 +61,7 @@ void RayManager::Render(Camera* cam) {
 			rayShader->BindMatrix4(projectionMatrixID->id, cam->GetProjectionMatrix());
 			rayShader->BindMatrix4(viewMatrixID->id, cam->GetViewMatrix());
 			rayShader->BindColor(colorID->id, ray.rayColor);
+
 			vao.Bind();
 			vbo.Bind();
 
@@ -86,4 +87,9 @@ void RayManager::AddRay(RayCastRender ray_, RayMode mode) {
 	} else if (mode == RayMode::Permanent) {
 		rays[RayMode::Permanent].push_back(ray_);
 	} 
+}
+
+void RayManager::ClearPermanent() {
+	rays[RayMode::Permanent].clear();
+	rays[RayMode::Permanent].shrink_to_fit();
 }

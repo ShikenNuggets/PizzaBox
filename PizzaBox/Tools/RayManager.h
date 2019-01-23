@@ -30,6 +30,7 @@ namespace PizzaBox {
 
 		void Render(Camera* cam);
 		void AddRay(RayCastRender ray_, RayMode mode);
+		void ClearPermanent();
 		/*//Delete unwanted compiler generated constructors, destructor and assignment operators
 		RayManager() = delete;
 		RayManager(const RayManager&) = delete;
