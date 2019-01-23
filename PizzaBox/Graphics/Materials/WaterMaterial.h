@@ -13,9 +13,9 @@ namespace PizzaBox{
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
 		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const; 
-
+		inline void SetTransparency(float transparency_ = 0.90f) {transparency = transparency_; }
 		void Update() override;
-		void SetWaveParamaters(const Vector4 waveLengthList_ = Vector4(12.0f, 12.0f, 12.0f, 12.0f),  const Vector4 amplitudeList_ = Vector4(0.4f, 0.4f, 0.4f, 0.4f), const Vector4 speedList_ =  Vector4(0.5225f, 0.555f, 0.5425f, 0.25550f), const Vector3 waveDirection1 = Vector3(-1.0f, 1.51f, 0.0f) , const Vector3 waveDirection2 = Vector3(-1.0f, 1.58f, 0.0f) , const Vector3 waveDirection3 = Vector3(1.0f, 1.52f, 0.0f), const Vector3 waveDirection4 = Vector3(1.50f, 1.58f, 0.0f));
+		void SetWaveParamaters(const Vector4 waveLengthList_ = Vector4(12.0f, 12.0f, 12.0f, 12.0f),  const Vector4 amplitudeList_ = Vector4(0.4f, 0.4f, 0.4f, 0.4f), const Vector4 speedList_ =  Vector4(0.5225f, 0.555f, 0.5425f, 0.25550f), const Vector3 waveDirection1 = Vector3(-5.0f, 1.51f, 0.0f) , const Vector3 waveDirection2 = Vector3(12.0f, -4.58f, 0.0f) , const Vector3 waveDirection3 = Vector3(-12.0f, 4.52f, 0.0f), const Vector3 waveDirection4 = Vector3(-12.50f, 5.58f, 0.0f));
 	private:
 		float waterHeight;
 		int waveAmount;
@@ -27,7 +27,7 @@ namespace PizzaBox{
 		Texture* specularMap;
 		Texture* normalMap;
 		float shininess;
-
+		float transparency;
 		std::vector<float> amplitudeList;
 		std::vector<float> speedList;
 		std::vector<float> waveLengthList;
@@ -46,6 +46,7 @@ namespace PizzaBox{
 		Uniform* spotLightCountID;
 		Uniform* materialShininessID;
 		Uniform* viewPosID;
+		Uniform* transparencyID;
 
 		std::vector<Uniform*> amplitudeIDs;
 		std::vector<Uniform*> waveLengthIDs;

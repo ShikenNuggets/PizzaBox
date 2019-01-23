@@ -192,11 +192,14 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 
 	//Material
 	shader->BindFloat(materialShininessID->id, shininess);
+	//Transparency
+	shader->BindFloat(transparencyID->id, transparency);
 	//Texture
 	shader->BindTexture(GL_TEXTURE0, diffuseMap->TextureID());
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 	shader->BindTexture(GL_TEXTURE2, normalMap->TextureID());
 	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
+	
 }
 
 void WaterMaterial::SetWaveParamaters(Vector4 waveLengthList_, Vector4 amplitudeList_, Vector4 speedList_, Vector3 waveDirection1, Vector3 waveDirection2, Vector3 waveDirection3, Vector3 waveDirection4) {
@@ -253,7 +256,7 @@ void WaterMaterial::SetupUniforms(){
 	spotLightCountID = new Uniform(shader, "NumSPLight");
 	materialShininessID = new Uniform(shader, "material.shininess");
 	viewPosID = new Uniform(shader, "viewPos");
-
+	transparencyID = new Uniform(shader, "transparency");
 	amplitudeIDs.reserve(amplitudeList.size());
 	waveLengthIDs.reserve(amplitudeList.size());
 	speedIDs.reserve(amplitudeList.size());
@@ -326,6 +329,11 @@ void WaterMaterial::CleanupUniforms(){
 	if(materialShininessID != nullptr){
 		delete materialShininessID;
 		materialShininessID = nullptr;
+	}
+	
+	if (transparencyID != nullptr) {
+		delete transparencyID;
+		transparencyID = nullptr;
 	}
 
 	if(viewPosID != nullptr){
