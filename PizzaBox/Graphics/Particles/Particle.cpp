@@ -22,8 +22,8 @@ bool Particle::Update(float deltaTime_, const Vector2& acceleration_, float angu
 	rotation += angularAcc_ * deltaTime_;
 	scale += sizeChange_ * deltaTime_;
 
-	velocity.y += PhysicsEngine::Gravity().y * gravityEffect * deltaTime_; //Gravity is a change in seconds
 	position += (velocity * deltaTime_) + 0.5f * PhysicsEngine::Gravity() * Math::Pow(deltaTime_, 2);
+	velocity.y += PhysicsEngine::Gravity().y * gravityEffect * deltaTime_; //Gravity is a change in seconds
 
 	Matrix4 positionMatrix = Matrix4::Translate(position);
 	Matrix4 rotationMatrix = Matrix4::Rotate(rotation, Vector3(0.0f, 0.0f, 1.0f));
