@@ -44,7 +44,7 @@ namespace PizzaBox{
 
 		static bool InitializeRays();
 		static void CastRay(const Vector3& startPoint, const Vector3& direction, RayMode mode, const float length = 20.0f, const Color& color = Color::White);
-		static void CastRay(const Vector3& startPoint, const Vector3& endPoint, RayMode mode, const Color& color = Color::White);
+		static void CastRayPoints(const Vector3& startPoint, const Vector3& endPoint, RayMode mode, const Color& color = Color::White);
 		static void DrawRayCast(class Camera* cam);
 		static void SceneChange();						//Updates anything thats need during scene changes
 		static void DestroyRays();

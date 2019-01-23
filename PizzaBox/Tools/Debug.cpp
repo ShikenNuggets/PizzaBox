@@ -183,7 +183,7 @@ void Debug::CastRay(const Vector3& startPoint, const Vector3& direction, RayMode
 	rayManager->AddRay(RayCastRender(startPoint, rayEnd, color), mode);
 }
 
-void Debug::CastRay(const Vector3& startPoint, const Vector3& endPoint, RayMode mode, const Color& color = Color::White) {
+void Debug::CastRayPoints(const Vector3& startPoint, const Vector3& endPoint, RayMode mode, const Color& color) {
 	rayManager->AddRay(RayCastRender(startPoint, endPoint, color), mode);
 }
 
