@@ -1,6 +1,11 @@
 #ifndef COLLIDER_TYPES_H
 #define COLLIDER_TYPES_H
 
+#include <string>
+#include <vector>
+
+#include <reactphysics3d.h>
+
 #include "../Math/Vector.h"
 
 namespace PizzaBox{
@@ -35,6 +40,22 @@ namespace PizzaBox{
 
 		float radius;
 		float height;
+	};
+
+	struct ConvexCollider : public BaseCollider{
+		ConvexCollider(const std::string& modelName_);
+
+		rp3d::ConvexMeshShape* shape;
+	};
+
+	struct ConcaveCollider : public BaseCollider{
+		ConcaveCollider(const std::string& modelName_);
+
+		std::vector<float> vertices;
+		std::vector<int> indices;
+		rp3d::TriangleVertexArray* triangleArray;
+		rp3d::TriangleMesh* mesh;
+		rp3d::ConcaveShape* shape;
 	};
 }
 

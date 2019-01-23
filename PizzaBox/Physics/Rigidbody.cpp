@@ -44,6 +44,8 @@ void Rigidbody::PreUpdate(){
 		PizzaBox::Vector3 scale = Vector3();
 		float radius = 0.0f;
 		float height = 0.0f;
+		rp3d::ConvexMeshShape* cvShape = nullptr;
+		rp3d::ConcaveShape* ccShape = nullptr;
 
 		switch(col->shape){
 			case BaseCollider::Shape::Box:
@@ -59,6 +61,13 @@ void Rigidbody::PreUpdate(){
 				height = static_cast<CapsuleCollider*>(col)->radius;
 				externalBody->addCollisionShape(new rp3d::CapsuleShape(radius, height), rp3d::Transform(), mass);
 				break;
+			case BaseCollider::Shape::Convex:
+				cvShape = static_cast<ConvexCollider*>(col)->shape;
+				externalBody->addCollisionShape(cvShape, rp3d::Transform(), mass);
+				break;
+			case BaseCollider::Shape::Concave:
+				ccShape = static_cast<ConcaveCollider*>(col)->shape;
+				externalBody->addCollisionShape(ccShape, rp3d::Transform(), mass);
 			default:
 				break;
 		}

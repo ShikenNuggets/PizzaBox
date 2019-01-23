@@ -242,6 +242,7 @@
     <ClCompile Include="Graphics\Particles\Particle.cpp" />
     <ClCompile Include="Graphics\Particles\ParticleTexture.cpp" />
     <ClCompile Include="Physics\Collider.cpp" />
+    <ClCompile Include="Physics\ColliderTypes.cpp" />
     <ClCompile Include="Physics\PhysicsEngine.cpp" />
     <ClCompile Include="Physics\Rigidbody.cpp" />
     <ClCompile Include="Graphics\Effects\PostProcessing.cpp" />
