@@ -32,6 +32,8 @@ namespace PizzaBox{
 		static void SetWindowResolution(unsigned int w_, unsigned int h_);
 		static bool GetWindowBorderless();
 		static void SetWindowBorderless(bool borderless_);
+		static Window::VSYNC GetVSYNC();
+		static void SetVSYNC(Window::VSYNC vsync_);
 		static void ShowCursor(bool show_);
 
 		static void RegisterCamera(Camera* cam_);

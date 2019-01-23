@@ -282,6 +282,14 @@ void RenderEngine::SetWindowBorderless(bool borderless_){
 	Config::SetBool("Borderless", borderless_);
 }
 
+Window::VSYNC RenderEngine::GetVSYNC(){
+	return window->GetVSYNC();
+}
+
+void RenderEngine::SetVSYNC(Window::VSYNC vsync_){
+	window->SetVSYNC(vsync_);
+}
+
 void RenderEngine::ShowCursor(bool show_){
 	int result;
 	if(show_){
