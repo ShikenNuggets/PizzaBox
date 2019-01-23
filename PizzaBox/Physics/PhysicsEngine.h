@@ -3,8 +3,8 @@
 
 #include <reactphysics3d.h>
 
-#include "Rigidbody.h"
 #include "Collider.h"
+#include "Rigidbody.h"
 
 namespace PizzaBox{
 	class PhysicsEngine{
@@ -20,11 +20,13 @@ namespace PizzaBox{
 		
 		static void Update(const float deltaTime_);
 
-		static Vector3 gravity;
+		
+		static Vector3 Gravity(){ return gravity; }
 		static void SetGravity(const Vector3& vec);
 		static rp3d::Transform SetupTransform(const GameObject* go_);
 
 	private:
+		static Vector3 gravity;
 		static std::vector<Rigidbody*> rbs;
 		static std::vector<Collider*> cols;
 		static rp3d::DynamicsWorld* world;

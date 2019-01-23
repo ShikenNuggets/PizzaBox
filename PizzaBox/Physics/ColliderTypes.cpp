@@ -1,7 +1,7 @@
 #include "ColliderTypes.h"
 
-#include "../Resource/ResourceManager.h"
-#include "../Graphics/Model.h"
+#include "Graphics/Model.h"
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
@@ -43,6 +43,8 @@ ConvexCollider::ConvexCollider(const std::string& modelName_) : BaseCollider(Sha
 
 	auto polyhedronMesh = new rp3d::PolyhedronMesh(polygonVertexArray);
 	shape = new rp3d::ConvexMeshShape(polyhedronMesh);
+
+	ResourceManager::UnloadResource(modelName_);
 }
 
 ConcaveCollider::ConcaveCollider(const std::string& modelName_) : BaseCollider(Shape::Concave), vertices(), indices(), triangleArray(nullptr), mesh(nullptr), shape(nullptr){
@@ -78,4 +80,6 @@ ConcaveCollider::ConcaveCollider(const std::string& modelName_) : BaseCollider(S
 	mesh->addSubpart(triangleArray);
 	// Create the concave mesh shape
 	shape = new rp3d::ConcaveMeshShape(mesh);
+
+	ResourceManager::UnloadResource(modelName_);
 }

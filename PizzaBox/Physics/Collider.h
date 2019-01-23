@@ -3,9 +3,9 @@
 
 #include <reactphysics3d.h>
 
-#include "../Object/Component.h"
-#include "../Object/GameObject.h"
 #include "AABB.h"
+#include "Object/Component.h"
+#include "Object/GameObject.h"
 
 namespace PizzaBox{
 	class Collider : public Component{
@@ -16,7 +16,7 @@ namespace PizzaBox{
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		void HandleCollision(const Collider* const collider);
+		void HandleCollision(const Collider* const collider_);
 
 		static bool CheckCollision(const Collider* const c1_, const Collider* const c2_);
 

@@ -1,8 +1,8 @@
 #include "Particle.h"
 
-#include "../../Core/Time.h"
-#include "../../Math/Math.h"
-#include "../../Physics/PhysicsEngine.h"
+#include "Core/Time.h"
+#include "Math/Math.h"
+#include "Physics/PhysicsEngine.h"
 
 using namespace PizzaBox;
 
@@ -17,13 +17,13 @@ Particle::Particle(ParticleTexture* texture_, const Vector3& position_, const Ve
 Particle::~Particle(){
 }
 
-bool Particle::Update(float deltaTime, const Vector2& acceleration_, float angularAcc, float sizeChange_){
-	velocity += acceleration_ * deltaTime;
-	rotation += angularAcc * deltaTime;
-	scale += sizeChange_ * deltaTime;
+bool Particle::Update(float deltaTime_, const Vector2& acceleration_, float angularAcc_, float sizeChange_){
+	velocity += acceleration_ * deltaTime_;
+	rotation += angularAcc_ * deltaTime_;
+	scale += sizeChange_ * deltaTime_;
 
-	velocity.y += PhysicsEngine::gravity.y * gravityEffect * deltaTime; //Gravity is a change in seconds
-	position += (velocity * deltaTime) + 0.5f * PhysicsEngine::gravity * Math::Pow(deltaTime, 2);
+	velocity.y += PhysicsEngine::Gravity().y * gravityEffect * deltaTime_; //Gravity is a change in seconds
+	position += (velocity * deltaTime_) + 0.5f * PhysicsEngine::Gravity() * Math::Pow(deltaTime_, 2);
 
 	Matrix4 positionMatrix = Matrix4::Translate(position);
 	Matrix4 rotationMatrix = Matrix4::Rotate(rotation, Vector3(0.0f, 0.0f, 1.0f));
@@ -33,7 +33,7 @@ bool Particle::Update(float deltaTime, const Vector2& acceleration_, float angul
 
 	UpdateTexture();
 
-	elapsedTime += deltaTime;
+	elapsedTime += deltaTime_;
 	return elapsedTime < lifeTime;
 }
 
@@ -48,11 +48,11 @@ void Particle::UpdateTexture(){
 	SetTexOffset(texOffset2, index2);
 }
 
-void Particle::SetTexOffset(Vector2& offset, int index){
-	int column = index % texture->GetNumOfTexture();
-	int row = index / texture->GetNumOfTexture();
+void Particle::SetTexOffset(Vector2& offset_, int index_){
+	int column = index_ % texture->GetNumOfTexture();
+	int row = index_ / texture->GetNumOfTexture();
 	float newX = static_cast<float>(column) / static_cast<float>(texture->GetNumOfTexture());
 	float newY = static_cast<float>(row) / static_cast<float>(texture->GetNumOfTexture());
-	offset.x = newX;
-	offset.y = newY;
+	offset_.x = newX;
+	offset_.y = newY;
 }

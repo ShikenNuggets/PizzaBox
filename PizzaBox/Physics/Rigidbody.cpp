@@ -1,6 +1,7 @@
 #include "Rigidbody.h"
-#include "../Math/Euler.h"
+
 #include "PhysicsEngine.h"
+#include "Math/Euler.h"
 
 using namespace PizzaBox;
 
@@ -78,9 +79,9 @@ void Rigidbody::PreUpdate(){
 	externalBody->setIsActive(GetEnable());
 }
 
-void Rigidbody::Update(const float deltaTime){
+void Rigidbody::Update(const float deltaTime_){
 	//Make sure deltaTime is greater than 0
-	_ASSERT(deltaTime >= 0.0f);
+	_ASSERT(deltaTime_ >= 0.0f);
 
 	const auto& newLV = externalBody->getLinearVelocity();
 	const auto& newAV = externalBody->getAngularVelocity();
@@ -90,16 +91,16 @@ void Rigidbody::Update(const float deltaTime){
 
 	ApplyTransform(externalBody->getTransform());
 
-	//LinearMotion(deltaTime);
-	//AngularMotion(deltaTime);
+	//LinearMotion(deltaTime_);
+	//AngularMotion(deltaTime_);
 }
 
-void Rigidbody::Impulse(const Vector3& impulse){
-	linearImpulse += impulse;
+void Rigidbody::Impulse(const Vector3& impulse_){
+	linearImpulse += impulse_;
 }
 
-void Rigidbody::AngularImpulse(const Vector3& impulse) {
-	angularImpulse += impulse;
+void Rigidbody::AngularImpulse(const Vector3& impulse_){
+	angularImpulse += impulse_;
 }
 
 void Rigidbody::AddCollider(BaseCollider* collider_){
@@ -110,27 +111,27 @@ Vector3 Rigidbody::GetLinearVelocity(){
 	return linearVelocity;
 }
 
-Vector3 Rigidbody::GetAngularVelocity() {
+Vector3 Rigidbody::GetAngularVelocity(){
 	return angularVelocity;
 }
 
-Vector3 Rigidbody::GetAcceleration() {
+Vector3 Rigidbody::GetAcceleration(){
 	return acceleration;
 }
 
-float Rigidbody::GetMass() {
+float Rigidbody::GetMass(){
 	return mass;
 }
 
-void Rigidbody::SetLinearVelocity(const Vector3& vel) {
-	linearVelocity = vel;
+void Rigidbody::SetLinearVelocity(const Vector3& vel_){
+	linearVelocity = vel_;
 }
 
-void Rigidbody::SetAngularVelocity(const Vector3& vel) {
-	angularVelocity = vel;
+void Rigidbody::SetAngularVelocity(const Vector3& vel_){
+	angularVelocity = vel_;
 }
-void Rigidbody::SetAcceleration(const Vector3& accel) {
-	acceleration = accel;
+void Rigidbody::SetAcceleration(const Vector3& accel_){
+	acceleration = accel_;
 }
 
 void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
@@ -141,24 +142,16 @@ void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
 	gameObject->SetRotation(Quaternion(newRot.w, newRot.x, newRot.y, newRot.z).ToEuler());
 }
 
-void Rigidbody::LinearMotion(const float deltaTime) {
-	if (useGravity) {
-
-		gameObject->GetTransform()->SetPosition(
-			gameObject->GetTransform()->GetPosition() + linearVelocity * deltaTime + 0.5f * (acceleration + PhysicsEngine::gravity) * deltaTime * deltaTime
-		);
-
-		linearVelocity += (acceleration + PhysicsEngine::gravity) * deltaTime;
-	}
-	else {
-		gameObject->GetTransform()->SetPosition(
-			gameObject->GetTransform()->GetPosition() + linearVelocity * deltaTime + 0.5f * acceleration  * deltaTime * deltaTime
-		);
+void Rigidbody::LinearMotion(const float deltaTime){
+	if(useGravity){
+		gameObject->GetTransform()->Translate(linearVelocity * deltaTime + 0.5f * (acceleration + PhysicsEngine::Gravity()) * deltaTime * deltaTime);
+		linearVelocity += (acceleration + PhysicsEngine::Gravity()) * deltaTime;
+	}else{
+		gameObject->GetTransform()->Translate(linearVelocity * deltaTime + 0.5f * acceleration  * deltaTime * deltaTime);
 		linearVelocity += acceleration * deltaTime;
 	}
 }
 
-void Rigidbody::AngularMotion(const float deltaTime) {
+void Rigidbody::AngularMotion(const float deltaTime){
 	gameObject->GetTransform()->Rotate(Euler(angularVelocity) * (deltaTime / 2.0f));
 }
-

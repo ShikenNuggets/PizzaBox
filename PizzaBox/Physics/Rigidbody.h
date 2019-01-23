@@ -4,22 +4,22 @@
 #include <reactphysics3d.h>
 
 #include "ColliderTypes.h"
-#include "../Object/Component.h"
-#include "../Object/GameObject.h"
+#include "Object/Component.h"
+#include "Object/GameObject.h"
 
 namespace PizzaBox{
 	class Rigidbody : public Component{
 	public:
 		explicit Rigidbody(const float mass_ = 1.0f, bool useGravity_ = true);
-		~Rigidbody();
+		virtual ~Rigidbody() override;
 
-		bool Initialize(GameObject* go_) override;
-		void Destroy() override;
+		virtual bool Initialize(GameObject* go_) override;
+		virtual void Destroy() override;
 
 		void PreUpdate();
-		void Update(const float deltaTime);
-		void Impulse(const Vector3& impulse);
-		void AngularImpulse(const Vector3& impulse);
+		void Update(const float deltaTime_);
+		void Impulse(const Vector3& impulse_);
+		void AngularImpulse(const Vector3& impulse_);
 
 		void AddCollider(BaseCollider* collider_);
 
@@ -30,9 +30,9 @@ namespace PizzaBox{
 		float GetMass();
 
 		//Setters
-		void SetLinearVelocity(const Vector3& vel);
-		void SetAngularVelocity(const Vector3& vel);
-		void SetAcceleration(const Vector3& accel);
+		void SetLinearVelocity(const Vector3& vel_);
+		void SetAngularVelocity(const Vector3& vel_);
+		void SetAcceleration(const Vector3& accel_);
 
 		//Freeze translation of 
 		//bool FreezePosAxis(const Vector3& axis, const bool isFrozen);
@@ -54,15 +54,9 @@ namespace PizzaBox{
 		Vector3 angularImpulse;
 
 		void ApplyTransform(const rp3d::Transform& transform_);
-		void LinearMotion(const float deltaTime);
-		void AngularMotion(const float deltaTime);
-
-		//Delete unwanted constructors and assignment operators
-		Rigidbody(const Rigidbody&) = delete;
-		Rigidbody(Rigidbody&&) = delete;
-		Rigidbody& operator=(const Rigidbody&) = delete;
-		Rigidbody& operator=(Rigidbody&&) = delete;
-
+		void LinearMotion(const float deltaTime_);
+		void AngularMotion(const float deltaTime_);
 	};
 }
+
 #endif //!RIGIDBODY_H

@@ -6,7 +6,7 @@
 
 #include <reactphysics3d.h>
 
-#include "../Math/Vector.h"
+#include "Math/Vector.h"
 
 namespace PizzaBox{
 	struct BaseCollider{

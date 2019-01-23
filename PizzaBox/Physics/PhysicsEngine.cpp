@@ -2,10 +2,6 @@
 
 #include <algorithm>
 
-#include "Rigidbody.h"
-#include "Collider.h"
-#include "../Core/SceneManager.h"
-
 using namespace PizzaBox;
 
 Vector3 PhysicsEngine::gravity(0.0f, -9.81f, 0.0f);
@@ -84,6 +80,8 @@ void PhysicsEngine::Update(const float deltaTime_){
 
 void PhysicsEngine::SetGravity(const Vector3& vec){
 	gravity = vec;
+	auto rpGravity = rp3d::Vector3(gravity.x, gravity.y, gravity.z);
+	world->setGravity(rpGravity);
 }
 
 rp3d::Transform PhysicsEngine::SetupTransform(const GameObject* go_){
