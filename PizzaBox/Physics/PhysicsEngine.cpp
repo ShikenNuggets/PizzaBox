@@ -12,11 +12,11 @@ Vector3 PhysicsEngine::gravity(0.0f, -9.81f, 0.0f);
 std::vector<Rigidbody*> PhysicsEngine::rbs;
 std::vector<Collider*> PhysicsEngine::cols;
 rp3d::DynamicsWorld* PhysicsEngine::world = nullptr;
+float PhysicsEngine::updatesPerSecond = 120.0f;
+float PhysicsEngine::timeAccumulator = 0.0f;
 
 bool PhysicsEngine::Initialize(){
 	world = new rp3d::DynamicsWorld(rp3d::Vector3(gravity.x, gravity.y, gravity.z));
-	world->setNbIterationsPositionSolver(1024);
-	world->setNbIterationsVelocitySolver(1024);
 	world->setIsGratityEnabled(true);
 	world->enableSleeping(true);
 
@@ -71,7 +71,11 @@ void PhysicsEngine::Update(const float deltaTime_){
 		rb->PreUpdate();
 	}
 
-	world->update(deltaTime_);
+	timeAccumulator += deltaTime_;
+	while(timeAccumulator >= 1.0f / updatesPerSecond){
+		world->update(1.0f / updatesPerSecond);
+		timeAccumulator -= 1.0f / updatesPerSecond;
+	}
 
 	for(Rigidbody* rb : rbs){
 		rb->Update(deltaTime_);

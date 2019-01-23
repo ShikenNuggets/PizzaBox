@@ -28,6 +28,8 @@ namespace PizzaBox{
 		static std::vector<Rigidbody*> rbs;
 		static std::vector<Collider*> cols;
 		static rp3d::DynamicsWorld* world;
+		static float updatesPerSecond;
+		static float timeAccumulator;
 
 		//Delete unwanted compiler-generated constructors, destructors and assignment operators
 		PhysicsEngine() = delete;
