@@ -8,10 +8,13 @@
 #include <SDL.h>
 #include <glew.h>
 
-#include "../Core/FileSystem.h"
+#include "RayManager.h"
+#include "Core/FileSystem.h"
+#include "Graphics/Camera.h"
 
 using namespace PizzaBox;
 
+RayManager* Debug::rayManager = nullptr;
 std::map<const std::string, Profiler*> Debug::profilers = std::map<const std::string, Profiler*>();
 const HANDLE Debug::hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 
@@ -36,7 +39,6 @@ bool Debug::Initialize(){
 	signal(SIGFPE, [](int signal_){
 		throw std::exception("Floating point error!");
 	});
-
 	return true;
 }
 
@@ -49,8 +51,9 @@ void Debug::Destroy(){
 		delete p.second;
 		p.second = nullptr;
 	}
-
 	profilers.clear();
+
+	rayManager->Destroy();
 }
 
 void Debug::Log(const std::string& log, const std::string& file, int line){
@@ -166,26 +169,53 @@ Profiler* Debug::GetProfiler(const std::string& profiler_){
 	return profilers[profiler_];
 }
 
-void Debug::DrawRayCast(const Vector3& point1, const int length, const Color& color){
-	glColor3f(color.r, color.g, color.b);
-	glLineWidth(4);
-	glBegin(GL_LINES);
-	glVertex3f(point1.x, point1.y, point1.z);
-	glVertex3f(point1.x * length, point1.y* length, point1.z * length);
-	glEnd();
-	glFlush();
+bool Debug::InitializeRays(){
+	if(rayManager == nullptr){
+		rayManager = new RayManager();
+	}
+
+	if(rayManager->Initialize() == false){
+		Debug::LogError("RayManager could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+
+	return true;
 }
 
-std::string Debug::GetFileName(const std::string& s){
+void Debug::CastRay(const Vector3& startPoint_, const Vector3& direction_, RayMode mode_, float length_, const Color& color_){
+	Vector3 rayEnd = startPoint_ + (direction_ * length_);
+	rayManager->AddRay(RayCastRender(startPoint_, rayEnd, color_), mode_);
+}
+
+void Debug::CastRayPoints(const Vector3& startPoint_, const Vector3& endPoint_, RayMode mode_, const Color& color_){
+	rayManager->AddRay(RayCastRender(startPoint_, endPoint_, color_), mode_);
+}
+
+void Debug::DrawRayCast(Camera* cam_){
+	rayManager->Render(cam_);
+}
+
+//Clear Permanent rays on scene change
+void Debug::OnSceneChange(){
+	rayManager->ClearPermanent();
+}
+
+//RayManager must be destroyed in the RenderEngine
+//If we attempt to destroy it in Debug::Destroy it crashes because the ResourceManager no longer exists
+void Debug::DestroyRays(){
+	rayManager->Destroy();
+}
+
+std::string Debug::GetFileName(const std::string& path_){
 	char sep = '/';
 
 #ifdef _WIN32
 	sep = '\\';
 #endif
 
-	size_t i = s.rfind(sep, s.length());
+	size_t i = path_.rfind(sep, path_.length());
 	if(i != std::string::npos){
-		return(s.substr(i + 1, s.length() - i));
+		return(path_.substr(i + 1, path_.length() - i));
 	}
 	return("");
 }

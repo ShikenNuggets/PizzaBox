@@ -93,6 +93,7 @@
     <ClCompile Include="Graphics\Models\MeshRender.cpp" />
     <ClCompile Include="Graphics\Models\Model.cpp" />
     <ClCompile Include="Graphics\Models\ModelLoader.cpp" />
+    <ClCompile Include="Tools\RayManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -183,7 +184,7 @@
     <ClInclude Include="Tools\Random.h" />
     <ClInclude Include="Tools\EngineStats.h" />
     <ClInclude Include="Graphics\UI\StatsTextUI.h" />
-    <ClInclude Include="Graphics\Particles\Particle.h" />
+	<ClInclude Include="Graphics\Particles\Particle.h" />
     <ClInclude Include="Graphics\Particles\ParticleSystem.h" />
     <ClInclude Include="Graphics\Particles\ParticleTexture.h" />
     <ClInclude Include="Animation\Joint.h" />
@@ -203,5 +204,6 @@
     <ClInclude Include="Graphics\Models\MeshRender.h" />
     <ClInclude Include="Graphics\Models\Model.h" />
     <ClInclude Include="Graphics\Models\ModelLoader.h" />
+    <ClInclude Include="Tools\RayManager.h" />
   </ItemGroup>
 </Project>
