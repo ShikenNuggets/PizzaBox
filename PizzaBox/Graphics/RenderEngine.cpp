@@ -3,8 +3,8 @@
 #include <algorithm>
 
 #include "Camera.h"
-#include "Models/MeshRender.h"
 #include "Effects/PostProcessing.h"
+#include "Models/MeshRender.h"
 #include "Sky/SkyBox.h"
 #include "Text/TextRender.h"
 #include "UI/UIManager.h"
@@ -159,7 +159,7 @@ void RenderEngine::Render(){
 	auto spotList = spots;
 	spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
 	auto particleSystemList = pSystems;
-	particleSystemList.erase(std::remove_if(particleSystemList.begin(), particleSystemList.end(), [](const ParticleSystem* ps) { return !ps->GetEnable(); }), particleSystemList.end());	
+	particleSystemList.erase(std::remove_if(particleSystemList.begin(), particleSystemList.end(), [](const ParticleSystem* ps) { return !ps->GetEnable(); }), particleSystemList.end());
 	auto amrList = animMeshRenders;
 	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
 
@@ -206,7 +206,7 @@ void RenderEngine::Render(){
 		Debug::DrawRayCast(cam);
 	#endif //_DEBUG
 	}
-	 
+
 	//Reset the viewport to fullscreen before rendering UI
 	SetViewport(ViewportRect::fullScreen);
 	UIManager::Update();

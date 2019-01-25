@@ -5,8 +5,8 @@
 #include <map>
 
 #include "Profiler.h" 
-#include "../Graphics/Color.h"
-#include "../Math/Vector.h"
+#include "Graphics/Color.h"
+#include "Math/Vector.h"
  
 //Forward declarations
 typedef void* HANDLE;
@@ -14,12 +14,16 @@ typedef unsigned int GLenum;
 typedef unsigned int GLuint;
 typedef int GLsizei;
 typedef char GLchar;
- 
-namespace PizzaBox{ 
-	// How many times the Ray gets set / how many times Debug::DrawRayCast() gets called
-	enum RayMode {
-		Permanent,					// Only get called once such as scene init
-		Repeat						// Gets called in an update or render
+
+namespace PizzaBox{
+	//More forward declarations
+	class Camera;
+	class RayManager;
+
+	//How many times the Ray gets set/how many times Debug::DrawRayCast() gets called
+	enum RayMode{
+		Permanent,	//Only get called once such as scene init
+		Repeat		//Gets called in an update or render
 	};
 
 	class Debug{
@@ -43,10 +47,10 @@ namespace PizzaBox{
 		static Profiler* GetProfiler(const std::string& profiler_);
 
 		static bool InitializeRays();
-		static void CastRay(const Vector3& startPoint, const Vector3& direction, RayMode mode, const float length = 20.0f, const Color& color = Color::White);
-		static void CastRayPoints(const Vector3& startPoint, const Vector3& endPoint, RayMode mode, const Color& color = Color::White);
-		static void DrawRayCast(class Camera* cam);
-		static void SceneChange();						//Updates anything thats need during scene changes
+		static void CastRay(const Vector3& startPoint_, const Vector3& direction_, RayMode mode_, float length_ = 20.0f, const Color& color_ = Color::White);
+		static void CastRayPoints(const Vector3& startPoint_, const Vector3& endPoint_, RayMode mode, const Color& color_ = Color::White);
+		static void DrawRayCast(Camera* cam);
+		static void OnSceneChange();
 		static void DestroyRays();
 
 		static void __stdcall GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam);
@@ -62,11 +66,11 @@ namespace PizzaBox{
 	private:
 		static const HANDLE hConsole;
 		static std::map<const std::string, Profiler*> profilers;
+		static RayManager* rayManager;
 
 		static void WriteLogFile(const std::string& message, const std::string& file, int line);
 		static void WriteLogFile(const std::string& message);
 		static std::string GetFileName(const std::string& s); 
-		static class RayManager* rayManager;
 	};
 }
 

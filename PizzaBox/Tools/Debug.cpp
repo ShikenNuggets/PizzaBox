@@ -8,9 +8,9 @@
 #include <SDL.h>
 #include <glew.h>
 
-#include "../Graphics/Camera.h"
-#include "../Core/FileSystem.h"
 #include "RayManager.h"
+#include "Core/FileSystem.h"
+#include "Graphics/Camera.h"
 
 using namespace PizzaBox;
 
@@ -20,7 +20,7 @@ const HANDLE Debug::hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 
 bool Debug::Initialize(){
 #ifdef _DEBUG
-	FileSystem::WriteToFile("log.txt", "PizzaBox Engine - Log\n", FileSystem::WriteType::clear); 
+	FileSystem::WriteToFile("log.txt", "PizzaBox Engine - Log\n", FileSystem::WriteType::clear);
 #endif //_DEBUG
 
 	//In the case of hardware signals that are errors, throw exceptions with relevant messages
@@ -38,7 +38,7 @@ bool Debug::Initialize(){
 
 	signal(SIGFPE, [](int signal_){
 		throw std::exception("Floating point error!");
-	}); 
+	});
 	return true;
 }
 
@@ -50,8 +50,10 @@ void Debug::Destroy(){
 
 		delete p.second;
 		p.second = nullptr;
-	} 
-	profilers.clear();  
+	}
+	profilers.clear();
+
+	rayManager->Destroy();
 }
 
 void Debug::Log(const std::string& log, const std::string& file, int line){
@@ -167,52 +169,53 @@ Profiler* Debug::GetProfiler(const std::string& profiler_){
 	return profilers[profiler_];
 }
 
-bool Debug::InitializeRays() {
-	if (rayManager == nullptr) {
+bool Debug::InitializeRays(){
+	if(rayManager == nullptr){
 		rayManager = new RayManager();
 	}
-	if (rayManager->Initialize() == false) {
-		throw std::exception("Ray Manager Failed to init!");
+
+	if(rayManager->Initialize() == false){
+		Debug::LogError("RayManager could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
+
 	return true;
 }
 
-void Debug::CastRay(const Vector3& startPoint, const Vector3& direction, RayMode mode, const float length, const Color& color) {
-	Vector3 rayEnd = startPoint + (direction * length); 
-	rayManager->AddRay(RayCastRender(startPoint, rayEnd, color), mode);
+void Debug::CastRay(const Vector3& startPoint_, const Vector3& direction_, RayMode mode_, float length_, const Color& color_){
+	Vector3 rayEnd = startPoint_ + (direction_ * length_);
+	rayManager->AddRay(RayCastRender(startPoint_, rayEnd, color_), mode_);
 }
 
-void Debug::CastRayPoints(const Vector3& startPoint, const Vector3& endPoint, RayMode mode, const Color& color) {
-	rayManager->AddRay(RayCastRender(startPoint, endPoint, color), mode);
+void Debug::CastRayPoints(const Vector3& startPoint_, const Vector3& endPoint_, RayMode mode_, const Color& color_){
+	rayManager->AddRay(RayCastRender(startPoint_, endPoint_, color_), mode_);
 }
 
-// This fuction does not get called unless you are in debug
-void Debug::DrawRayCast(Camera* cam) { 
-	rayManager->Render(cam);
+void Debug::DrawRayCast(Camera* cam_){
+	rayManager->Render(cam_);
 }
 
-// Clear Permanent rays on scene change
-void Debug::SceneChange() {
+//Clear Permanent rays on scene change
+void Debug::OnSceneChange(){
 	rayManager->ClearPermanent();
 }
 
-// Destroys the rayManager in render engine so doesnt cause bugs				
-// Not to be used for clear rays list
-void Debug::DestroyRays() {
+//RayManager must be destroyed in the RenderEngine
+//If we attempt to destroy it in Debug::Destroy it crashes because the ResourceManager no longer exists
+void Debug::DestroyRays(){
 	rayManager->Destroy();
 }
 
-std::string Debug::GetFileName(const std::string& s){
+std::string Debug::GetFileName(const std::string& path_){
 	char sep = '/';
 
 #ifdef _WIN32
 	sep = '\\';
 #endif
 
-	size_t i = s.rfind(sep, s.length());
+	size_t i = path_.rfind(sep, path_.length());
 	if(i != std::string::npos){
-		return(s.substr(i + 1, s.length() - i));
+		return(path_.substr(i + 1, path_.length() - i));
 	}
 	return("");
 }
