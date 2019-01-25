@@ -1,6 +1,7 @@
 #include "SceneManager.h"
 
 #include "../Core/GameManager.h"
+#include "Graphics/UI/UIManager.h"
 #include "../Tools/Debug.h"
 
 using namespace PizzaBox;
@@ -143,6 +144,8 @@ bool SceneManager::ChangeToNewScene(){
 
 	//Unload the current scene
 	sceneList[currentSceneIndex]->Destroy();
+
+	UIManager::DisableAllSets(); //Disable all UI elements when we change scenes
 
 	//Set the current scene index and load the current scene
 	currentSceneIndex = newIndex;

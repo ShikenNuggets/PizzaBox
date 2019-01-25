@@ -5,10 +5,10 @@
 
 #include <glew.h>
 
-#include "../Math/Vector.h"
-#include "Vertex.h"
-#include "LowLevel/VAO.h"
-#include "LowLevel/Buffer.h"
+#include "Graphics/Vertex.h"
+#include "Graphics/LowLevel/VAO.h"
+#include "Graphics/LowLevel/Buffer.h"
+#include "Math/Vector.h"
 
 namespace PizzaBox{
 	class Mesh{

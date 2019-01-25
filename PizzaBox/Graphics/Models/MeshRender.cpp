@@ -1,12 +1,12 @@
 #include "MeshRender.h"
 
-#include "RenderEngine.h"
-#include "../Math/Matrix.h"
-#include "../Tools/Debug.h"
-#include "../Resource/ResourceManager.h"
-#include "Color.h"
-#include "Materials/TexturedMaterial.h"
-#include "../Core/GameManager.h"
+#include "Graphics/RenderEngine.h"
+#include "Math/Matrix.h"
+#include "Tools/Debug.h"
+#include "Resource/ResourceManager.h"
+#include "Graphics/Color.h"
+#include "Graphics/Materials/TexturedMaterial.h"
+#include "Core/GameManager.h"
 
 using namespace PizzaBox;
 

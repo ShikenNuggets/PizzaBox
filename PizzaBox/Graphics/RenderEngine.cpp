@@ -3,7 +3,7 @@
 #include <algorithm>
 
 #include "Camera.h"
-#include "MeshRender.h"
+#include "Models/MeshRender.h"
 #include "Effects/PostProcessing.h"
 #include "Sky/SkyBox.h"
 #include "Text/TextRender.h"
@@ -280,6 +280,14 @@ bool RenderEngine::GetWindowBorderless(){
 void RenderEngine::SetWindowBorderless(bool borderless_){
 	window->SetBorderless(borderless_);
 	Config::SetBool("Borderless", borderless_);
+}
+
+Window::VSYNC RenderEngine::GetVSYNC(){
+	return window->GetVSYNC();
+}
+
+void RenderEngine::SetVSYNC(Window::VSYNC vsync_){
+	window->SetVSYNC(vsync_);
 }
 
 void RenderEngine::ShowCursor(bool show_){

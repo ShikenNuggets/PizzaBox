@@ -1,6 +1,6 @@
 #include "AnimModel.h"
 
-#include "Graphics/ModelLoader.h"
+#include "Graphics/Models/ModelLoader.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;

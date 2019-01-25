@@ -25,6 +25,14 @@ ParticleSystem::ParticleSystem(ParticleTexture* texture_, float pps_, float spee
 }
 
 ParticleSystem::~ParticleSystem(){
+	#ifdef _DEBUG
+	if(projectionMatrixID != nullptr || viewMatrixID != nullptr || modelMatrixID != nullptr ||
+		texOffset1ID != nullptr || texOffset2ID != nullptr || blendID != nullptr ||
+		shader != nullptr || texture != nullptr || !myParticles.empty()){
+		Debug::LogError("Memory leak detected in ParticleSystem!", __FILE__, __LINE__);
+		Destroy();
+	}
+	#endif //_DEBUG
 }
 
 bool ParticleSystem::Initialize(GameObject* go_){
@@ -111,6 +119,11 @@ void ParticleSystem::Destroy(){
 
 	myParticles.clear();
 	myParticles.shrink_to_fit();
+
+	if(shader != nullptr){
+		ResourceManager::UnloadResource(shaderName);
+		shader = nullptr;
+	}
 
 	gameObject = nullptr;
 }
