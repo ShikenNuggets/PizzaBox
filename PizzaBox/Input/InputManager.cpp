@@ -274,7 +274,7 @@ Uint8 InputManager::GetGamepadDPad(const unsigned int gamepad_, const unsigned i
 }
 
 bool InputManager::GetGamepadButtonDown(const unsigned int gamepad_, const unsigned int button_){
-	if(gamepads.size() >= gamepad_ || gamepads[gamepad_] == nullptr){
+	if(gamepad_ >= gamepads.size() || gamepads[gamepad_] == nullptr){
 		return false;
 	}
 
@@ -282,7 +282,7 @@ bool InputManager::GetGamepadButtonDown(const unsigned int gamepad_, const unsig
 }
 
 bool InputManager::GetGamepadButtonUp(const unsigned int gamepad_, const unsigned int button_){
-	if(gamepads.size() >= gamepad_ || gamepads[gamepad_] == nullptr){
+	if(gamepad_ >= gamepads.size() || gamepads[gamepad_] == nullptr){
 		return false;
 	}
 
@@ -290,7 +290,7 @@ bool InputManager::GetGamepadButtonUp(const unsigned int gamepad_, const unsigne
 }
 
 bool InputManager::GetGamepadButtonHeld(const unsigned int gamepad_, const unsigned int button_){
-	if(gamepads.size() >= gamepad_ || gamepads[gamepad_] == nullptr){
+	if(gamepad_ >= gamepads.size() || gamepads[gamepad_] == nullptr){
 		return false;
 	}
 
