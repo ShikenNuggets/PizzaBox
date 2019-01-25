@@ -1,14 +1,18 @@
 #include "ColorMaterial.h"
 
-using namespace PizzaBox;
-
 #include <glew.h>
 
-#include "../../Resource/ResourceManager.h"
-#include "../../Tools/Debug.h"
-#include "../RenderEngine.h"
+#include "Resource/ResourceManager.h"
+#include "Graphics/RenderEngine.h"
+#include "Tools/Debug.h"
 
-ColorMaterial::ColorMaterial(const Color& color_, float shiny_) : MeshMaterial("ColorShader"), color(color_), shininess(shiny_){
+using namespace PizzaBox;
+
+ColorMaterial::ColorMaterial(const Color& color_, bool animated_, float shiny_) : MeshMaterial("ColorShader"), color(color_), shininess(shiny_){
+	if(animated_){
+		shaderName = "AnimColorShader";
+	}
+
 	projectionMatrixID = nullptr;
 	viewMatrixID = nullptr;
 	modelMatrixID = nullptr;
@@ -23,6 +27,16 @@ ColorMaterial::ColorMaterial(const Color& color_, float shiny_) : MeshMaterial("
 }
 
 ColorMaterial::~ColorMaterial(){
+	#ifdef _DEBUG
+	if(projectionMatrixID != nullptr || viewMatrixID != nullptr || modelMatrixID != nullptr ||
+		normalMatrixID != nullptr || viewPosID != nullptr || baseAmbientID != nullptr ||
+		dirLightCountID != nullptr || pointLightCountID != nullptr || spotLightCountID != nullptr ||
+		materialShininessID != nullptr || materialColorID != nullptr){
+
+		Debug::LogError("Memory Leak Detected in ColorMaterial!", __FILE__, __LINE__);
+		Destroy();
+	}
+	#endif //_DEBUG
 }
 
 bool ColorMaterial::Initialize(){
@@ -78,9 +92,6 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	//Material
 	shader->BindFloat(materialShininessID->id, shininess);
 	shader->BindColor(materialColorID->id, color);
-}
-
-void ColorMaterial::Update(){
 }
 
 void ColorMaterial::SetupUniforms(){

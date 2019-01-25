@@ -1,21 +1,27 @@
 #ifndef RIGIDBODY_H
 #define RIGIDBODY_H
 
-#include "../Object/Component.h"
-#include "../Object/GameObject.h"
+#include <reactphysics3d.h>
+
+#include "ColliderTypes.h"
+#include "Object/Component.h"
+#include "Object/GameObject.h"
 
 namespace PizzaBox{
 	class Rigidbody : public Component{
 	public:
 		explicit Rigidbody(const float mass_ = 1.0f, bool useGravity_ = true);
-		~Rigidbody();
+		virtual ~Rigidbody() override;
 
-		bool Initialize(GameObject* go_) override;
-		void Destroy() override;
+		virtual bool Initialize(GameObject* go_) override;
+		virtual void Destroy() override;
 
-		void Update(const float deltaTime);
-		void Impulse(const Vector3& impulse);
-		void AngularImpulse(const Vector3& impulse);
+		void PreUpdate();
+		void Update(const float deltaTime_);
+		void Impulse(const Vector3& impulse_);
+		void AngularImpulse(const Vector3& impulse_);
+
+		void AddCollider(BaseCollider* collider_);
 
 		//Getters
 		Vector3 GetLinearVelocity();
@@ -24,29 +30,33 @@ namespace PizzaBox{
 		float GetMass();
 
 		//Setters
-		void SetLinearVelocity(const Vector3& vel);
-		void SetAngularVelocity(const Vector3& vel);
-		void SetAcceleration(const Vector3& accel);
+		void SetLinearVelocity(const Vector3& vel_);
+		void SetAngularVelocity(const Vector3& vel_);
+		void SetAcceleration(const Vector3& accel_);
 
 		//Freeze translation of 
 		//bool FreezePosAxis(const Vector3& axis, const bool isFrozen);
 		//Freeze Rotation of 
 		//bool FreezeRotAxis(const Vector3& axis, const bool isFrozen);
 	private:
+		friend class PhysicsEngine;
+
 		Vector3 force, acceleration, angularAcceleration;
 		Vector3 linearVelocity, angularVelocity;
 		float mass;
 		bool useGravity;
+		rp3d::RigidBody* externalBody;
+		std::vector<rp3d::CollisionShape*> colliders;
 
-		void LinearMotion(const float deltaTime);
-		void AngularMotion(const float deltaTime);
+		std::queue<BaseCollider*> colliderAddQueue;
 
-		//Delete unwanted constructors and assignment operators
-		Rigidbody(const Rigidbody&) = delete;
-		Rigidbody(Rigidbody&&) = delete;
-		Rigidbody& operator=(const Rigidbody&) = delete;
-		Rigidbody& operator=(Rigidbody&&) = delete;
+		Vector3 linearImpulse;
+		Vector3 angularImpulse;
 
+		void ApplyTransform(const rp3d::Transform& transform_);
+		void LinearMotion(const float deltaTime_);
+		void AngularMotion(const float deltaTime_);
 	};
 }
+
 #endif //!RIGIDBODY_H

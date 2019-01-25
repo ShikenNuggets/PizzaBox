@@ -5,14 +5,16 @@
 
 #include "Camera.h"
 #include "Color.h" 
-#include "MeshRender.h"
+#include "Models/MeshRender.h"
 #include "FBO/MainFBO.h"
 #include "FBO/MultisampleFBO.h"
 #include "Lighting/DirectionalLight.h"
 #include "Lighting/PointLight.h"
 #include "Lighting/SpotLight.h"
+#include "Particles/ParticleSystem.h"
 #include "Text/TextRender.h"
-#include "../Core/Window.h"
+#include "Animation/AnimMeshRender.h"
+#include "Core/Window.h"
 
 namespace PizzaBox{ 
 	class RenderEngine{
@@ -30,6 +32,8 @@ namespace PizzaBox{
 		static void SetWindowResolution(unsigned int w_, unsigned int h_);
 		static bool GetWindowBorderless();
 		static void SetWindowBorderless(bool borderless_);
+		static Window::VSYNC GetVSYNC();
+		static void SetVSYNC(Window::VSYNC vsync_);
 		static void ShowCursor(bool show_);
 
 		static void RegisterCamera(Camera* cam_);
@@ -38,6 +42,8 @@ namespace PizzaBox{
 		static void RegisterDirectionalLight(DirectionalLight* dir_);
 		static void RegisterPointLight(PointLight* point_);
 		static void RegisterSpotLight(SpotLight* spot_);
+		static void RegisterParticleSystem(ParticleSystem* sys_);
+		static void RegisterAnimMeshRender(AnimMeshRender* amr_);
 
 		static void UnregisterCamera(Camera* cam_);
 		static void UnregisterMeshRender(MeshRender* mr_);
@@ -45,6 +51,8 @@ namespace PizzaBox{
 		static void UnregisterDirectionalLight(DirectionalLight* dir_);
 		static void UnregisterPointLight(PointLight* point_);
 		static void UnregisterSpotLight(SpotLight* spot_);
+		static void UnregisterParticleSystem(ParticleSystem* sys_);
+		static void UnregisterAnimMeshRender(AnimMeshRender* amr_);
 
 		static Color baseAmbient;
 
@@ -63,6 +71,8 @@ namespace PizzaBox{
 		static std::vector<DirectionalLight*> dirs;
 		static std::vector<PointLight*> points;
 		static std::vector<SpotLight*> spots;
+		static std::vector<ParticleSystem*> pSystems;
+		static std::vector<AnimMeshRender*> animMeshRenders;
 
 		static Window* window;
 		static MultisampleFBO* multisampleFBO;

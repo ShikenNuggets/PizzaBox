@@ -17,6 +17,7 @@ namespace PizzaBox{
 		static void AddSet(UISet* set_);
 		static void EnableSet(std::string setName_);
 		static void DisableSet(std::string setName_);
+		static void DisableAllSets();
 		static void ToggleSet(std::string setName_);
 		static bool IsSetActive(std::string setName_);
 		static UIElement* GetElementFromSet(std::string setName_, std::string elementName_);

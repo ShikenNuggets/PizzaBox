@@ -126,6 +126,14 @@ void UIManager::DisableSet(std::string name_){
 	activeSets.erase( std::remove_if(activeSets.begin(), activeSets.end(), [name_](UISet* s){ return s->name == name_; }), activeSets.end());
 }
 
+void UIManager::DisableAllSets(){
+	for(UISet* s : activeSets){
+		s->Destroy();
+	}
+
+	activeSets.clear();
+}
+
 void UIManager::ToggleSet(std::string name_){
 	for(UISet* s : activeSets){
 		if(s->name == name_){

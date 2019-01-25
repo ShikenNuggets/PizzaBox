@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 
+#include <assimp/vector3.h>
 #include <fmod.h>
 
 namespace PizzaBox{
@@ -59,6 +60,7 @@ namespace PizzaBox{
 		float z;
 
 		explicit Vector3(const float x_ = 0.0f, const float y_ = 0.0f, const float z_ = 0.0f); //Constructor
+		explicit Vector3(const aiVector3D& v_);
 		~Vector3(); //Destructor
 
 					//Various operator overloads for performing math operations with Vectors
@@ -88,6 +90,7 @@ namespace PizzaBox{
 		static Vector3 Normalized(const Vector3& v_);
 		static float Dot(const Vector3& a, const Vector3& b);
 		static Vector3 Cross(const Vector3& a, const Vector3& b);
+		static Vector3 Lerp(const Vector3& a_, const Vector3& b_, float t_);
 
 		static Vector3 Rotate(const Vector3& n, const float theta, const Vector3& v);
 		//Reflect off a normal  

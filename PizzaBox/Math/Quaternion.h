@@ -3,6 +3,8 @@
 
 #include <string>
 
+#include <assimp/quaternion.h>
+
 #include "Matrix.h"
 
 namespace PizzaBox{
@@ -18,6 +20,7 @@ namespace PizzaBox{
 		explicit Quaternion(const float w_ = 1.0f, const float x_ = 0.0f, const float y_ = 0.0f, const float z_ = 0.0f);
 		Quaternion(const float w_, const Vector3& v_);
 		explicit Quaternion(const Vector4& v_);
+		explicit Quaternion(const aiQuaternion& q_);
 		~Quaternion();
 
 		Quaternion operator +(const Quaternion& q) const;
