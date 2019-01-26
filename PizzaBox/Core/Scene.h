@@ -83,6 +83,9 @@ namespace PizzaBox{
 			return componentsInScene;
 		}
 
+		GameObject* FindWithTag(const std::string& tag_);
+		std::vector<GameObject*> FindObjectsWithTag(const std::string& tag_);
+
 		Sky* GetSky();
 		void SetSky(Sky* sky_);
 

@@ -112,6 +112,28 @@ void Scene::DestroyObject(GameObject* go_){
 	destroyQueue.push(go_);
 }
 
+GameObject* Scene::FindWithTag(const std::string& tag_){
+	for(GameObject* go : gameObjectList){
+		if(go->HasTag(tag_)){
+			return go;
+		}
+	}
+
+	return nullptr;
+}
+
+std::vector<GameObject*> Scene::FindObjectsWithTag(const std::string& tag_){
+	std::vector<GameObject*> objectsWithTag;
+
+	for(GameObject* go : gameObjectList){
+		if(go->HasTag(tag_)){
+			objectsWithTag.push_back(go);
+		}
+	}
+
+	return objectsWithTag;
+}
+
 Sky* Scene::GetSky(){
 	return sky;
 }
