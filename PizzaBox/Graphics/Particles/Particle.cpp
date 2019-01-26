@@ -17,12 +17,12 @@ Particle::Particle(ParticleTexture* texture_, const Vector3& position_, const Ve
 Particle::~Particle(){
 }
 
-bool Particle::Update(float deltaTime_, const Vector2& acceleration_, float angularAcc_, float sizeChange_){
+bool Particle::Update(GameObject* gameObject_, float deltaTime_, const Vector2& acceleration_, float angularAcc_, float sizeChange_){
 	velocity += acceleration_ * deltaTime_;
 	rotation += angularAcc_ * deltaTime_;
 	scale += sizeChange_ * deltaTime_;
 
-	position += (velocity * deltaTime_) + 0.5f * PhysicsEngine::Gravity() * Math::Pow(deltaTime_, 2);
+	position += gameObject_->GetRotation().ToMatrix4() * (velocity * deltaTime_) + 0.5f * PhysicsEngine::Gravity() * Math::Pow(deltaTime_, 2);
 	velocity.y += PhysicsEngine::Gravity().y * gravityEffect * deltaTime_; //Gravity is a change in seconds
 
 	Matrix4 positionMatrix = Matrix4::Translate(position);

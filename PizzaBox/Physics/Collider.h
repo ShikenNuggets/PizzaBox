@@ -10,7 +10,7 @@
 namespace PizzaBox{
 	class Collider : public Component{
 	public:
-		Collider(const Vector3& scale_, const Vector3& offset_ = Vector3(0.0f, 0.0f, 0.0f));
+		Collider(const Vector3& scale_, const Vector3& offset_ = Vector3::Zero(), bool isTrigger_ = false);
 		~Collider();
 
 		bool Initialize(GameObject* go_) override;
@@ -24,6 +24,7 @@ namespace PizzaBox{
 		friend class PhysicsEngine;
 
 		Vector3 scale;
+		bool isTrigger;
 		Vector3 offset;
 		rp3d::RigidBody* externalBody;
 	};

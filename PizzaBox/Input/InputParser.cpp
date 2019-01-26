@@ -178,7 +178,7 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 			//Update lastPoint
 			lastPoint = End;
 			//Adds to button
-			button->SetMouseInput(SDL_GetKeyFromName(Mouse.c_str()));
+			button->SetMouseInput(std::stoi(Mouse));
 		}else if (type == "Gamepad"){
 			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
 			#ifdef _DEBUG

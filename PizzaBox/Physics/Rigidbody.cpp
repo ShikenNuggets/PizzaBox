@@ -41,8 +41,11 @@ void Rigidbody::PreUpdate(){
 
 	while(!colliderAddQueue.empty()){
 		BaseCollider* col = colliderAddQueue.front();
+		Vector3 offset = colliderOffsetQueue.front();
 
-		PizzaBox::Vector3 scale = Vector3();
+		rp3d::Vector3 rpOffset(offset.x, offset.y, offset.z);
+
+		PizzaBox::Vector3 scale = Vector3::Zero();
 		float radius = 0.0f;
 		float height = 0.0f;
 		rp3d::ConvexMeshShape* cvShape = nullptr;
@@ -51,7 +54,7 @@ void Rigidbody::PreUpdate(){
 		switch(col->shape){
 			case BaseCollider::Shape::Box:
 				scale = static_cast<BoxCollider*>(col)->scale;
-				externalBody->addCollisionShape(new rp3d::BoxShape(rp3d::Vector3(scale.x, scale.y, scale.z)), rp3d::Transform(), mass);
+				externalBody->addCollisionShape(new rp3d::BoxShape(rp3d::Vector3(scale.x, scale.y, scale.z)), rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
 				break;
 			case BaseCollider::Shape::Sphere:
 				radius = static_cast<SphereCollider*>(col)->radius;
@@ -74,6 +77,7 @@ void Rigidbody::PreUpdate(){
 		}
 
 		colliderAddQueue.pop();
+		colliderOffsetQueue.pop();
 	}
 
 	externalBody->setIsActive(GetEnable());
@@ -103,8 +107,9 @@ void Rigidbody::AngularImpulse(const Vector3& impulse_){
 	angularImpulse += impulse_;
 }
 
-void Rigidbody::AddCollider(BaseCollider* collider_){
+void Rigidbody::AddCollider(BaseCollider* collider_, const Vector3& offset_){
 	colliderAddQueue.push(collider_);
+	colliderOffsetQueue.push(offset_);
 }
 
 Vector3 Rigidbody::GetLinearVelocity(){
