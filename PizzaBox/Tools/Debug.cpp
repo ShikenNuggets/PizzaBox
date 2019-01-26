@@ -53,7 +53,10 @@ void Debug::Destroy(){
 	}
 	profilers.clear();
 
-	rayManager->Destroy();
+	if(rayManager != nullptr){
+		delete rayManager;
+		rayManager = nullptr;
+	}
 }
 
 void Debug::Log(const std::string& log, const std::string& file, int line){
@@ -183,27 +186,39 @@ bool Debug::InitializeRays(){
 }
 
 void Debug::CastRay(const Vector3& startPoint_, const Vector3& direction_, RayMode mode_, float length_, const Color& color_){
+	if(rayManager == nullptr){
+		return;
+	}
+
 	Vector3 rayEnd = startPoint_ + (direction_ * length_);
 	rayManager->AddRay(RayCastRender(startPoint_, rayEnd, color_), mode_);
 }
 
 void Debug::CastRayPoints(const Vector3& startPoint_, const Vector3& endPoint_, RayMode mode_, const Color& color_){
-	rayManager->AddRay(RayCastRender(startPoint_, endPoint_, color_), mode_);
+	if(rayManager != nullptr){
+		rayManager->AddRay(RayCastRender(startPoint_, endPoint_, color_), mode_);
+	}
 }
 
 void Debug::DrawRayCast(Camera* cam_){
-	rayManager->Render(cam_);
+	if(rayManager != nullptr){
+		rayManager->Render(cam_);
+	}
 }
 
 //Clear Permanent rays on scene change
 void Debug::OnSceneChange(){
-	rayManager->ClearPermanent();
+	if(rayManager != nullptr){
+		rayManager->ClearPermanent();
+	}
 }
 
 //RayManager must be destroyed in the RenderEngine
 //If we attempt to destroy it in Debug::Destroy it crashes because the ResourceManager no longer exists
 void Debug::DestroyRays(){
-	rayManager->Destroy();
+	if(rayManager != nullptr){
+		rayManager->Destroy();
+	}
 }
 
 std::string Debug::GetFileName(const std::string& path_){

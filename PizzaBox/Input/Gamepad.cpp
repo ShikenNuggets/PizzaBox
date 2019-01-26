@@ -70,6 +70,8 @@ void Gamepad::SetAxisValue(const unsigned int axis_){
 		return;
 	}
 
+	SDL_ClearError(); //Clear SDL_Error in case there's an old error message
+
 	short value = SDL_JoystickGetAxis(joystick, axis_);
 	if(value == 0 && !std::string(SDL_GetError()).empty()){
 		Debug::LogError("Could not get axis value! SDL Error: " + std::string(SDL_GetError()));
