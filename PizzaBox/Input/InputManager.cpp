@@ -85,7 +85,7 @@ void InputManager::PollInput(){
 				break;
 			case SDL_MOUSEBUTTONDOWN:
 				mouse->AddButtonDown(event.button.button);
-				mouse->AddButtonHeld(event.button.button);;
+				mouse->AddButtonHeld(event.button.button);
 				break;
 			case SDL_MOUSEBUTTONUP:
 				mouse->AddButtonUp(event.button.button);
