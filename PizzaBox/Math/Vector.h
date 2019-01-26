@@ -51,6 +51,8 @@ namespace PizzaBox{
 		//Type conversion operators, courtesy of Scott
 		operator const float* () const;
 		operator float* ();
+
+		inline static Vector2 Zero(){ return Vector2(0.0f, 0.0f); }
 	};
 
 	struct Vector3{
@@ -113,6 +115,8 @@ namespace PizzaBox{
 		//Functions for converting to FMOD Vectors
 		FMOD_VECTOR ConvertToFMOD() const;
 		static FMOD_VECTOR ConvertToFMOD(Vector3& v_);
+
+		inline static Vector3 Zero(){ return Vector3(0.0f, 0.0f, 0.0f); }
 	};
 
 	struct Vector4{
@@ -161,6 +165,8 @@ namespace PizzaBox{
 		//Type conversion operators, courtesy of Scott
 		inline operator const float* () const;
 		inline operator float* ();
+
+		inline static Vector4 Zero(){ return Vector4(0.0f, 0.0f, 0.0f, 0.0f); }
 	};
 }
 
