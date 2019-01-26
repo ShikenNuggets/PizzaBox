@@ -21,7 +21,7 @@ namespace PizzaBox{
 		void Impulse(const Vector3& impulse_);
 		void AngularImpulse(const Vector3& impulse_);
 
-		void AddCollider(BaseCollider* collider_);
+		void AddCollider(BaseCollider* collider_, const Vector3& offset_ = Vector3::Zero());
 
 		//Getters
 		Vector3 GetLinearVelocity();
@@ -49,6 +49,7 @@ namespace PizzaBox{
 		std::vector<rp3d::CollisionShape*> colliders;
 
 		std::queue<BaseCollider*> colliderAddQueue;
+		std::queue<Vector3> colliderOffsetQueue;
 
 		Vector3 linearImpulse;
 		Vector3 angularImpulse;
