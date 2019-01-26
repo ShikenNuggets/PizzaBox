@@ -44,7 +44,7 @@ namespace PizzaBox{
 
 		void SetTag(std::string tag_);
 		void RemoveTag(std::string tag_);
-		bool HasTag(std::string tag_);
+		bool HasTag(std::string tag_) const;
 
 		template <class T> T* GetComponent(){
 			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");

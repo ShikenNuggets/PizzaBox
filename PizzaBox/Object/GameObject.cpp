@@ -215,6 +215,6 @@ void GameObject::RemoveTag(std::string tag_){
 	tags.erase(tag_);
 }
 
-bool GameObject::HasTag(std::string tag_){
+bool GameObject::HasTag(std::string tag_) const{
 	return (tags.find(tag_) != tags.end());
 }
