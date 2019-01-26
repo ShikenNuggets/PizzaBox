@@ -4,6 +4,7 @@
 #include "ParticleTexture.h"
 #include "../../Math/Quaternion.h"
 #include "../../Math/Vector.h"
+#include "Object/GameObject.h"
 
 namespace PizzaBox{
 	class Particle{
@@ -11,7 +12,7 @@ namespace PizzaBox{
 		Particle(ParticleTexture* texture_, const Vector3& position_, const Vector3& velocity_, float gravityEffect_, float lifeTime_, float rotation_, float scale_);
 		~Particle();
 		
-		bool Update(float deltaTime, const Vector2& acceleration_ = Vector2(0.0f, 0.0f), float angularAcc = 0.0f, float sizeChange_ = 0.0f);
+		bool Update(GameObject* gameObject_, float deltaTime, const Vector2& acceleration_ = Vector2(0.0f, 0.0f), float angularAcc = 0.0f, float sizeChange_ = 0.0f);
 
 		//void VelocityOverTime(const Vector2& change);
 		//void RotationOverTime(float change);

@@ -79,10 +79,10 @@ void PhysicsEngine::Update(const float deltaTime_){
 		rb->Update(deltaTime_);
 	}
 
-	for(unsigned int i = 0; i < cols.size() - 1; i++){
+	for(unsigned int i = 0; i < cols.size(); i++){
 		for(unsigned int j = i + 1; j < cols.size(); j++){
 			//If they're both triggers then we don't need to do anything here
-			if((cols[i]->isTrigger && cols[j]->isTrigger)){
+			if(i == j || (cols[i]->isTrigger && cols[j]->isTrigger)){
 				continue;
 			}
 

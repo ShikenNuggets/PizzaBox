@@ -132,7 +132,7 @@ void ParticleSystem::Update(){
 	GenerateParticle();
 
 	for(auto& p : myParticles){
-		if(p->Update(Time::DeltaTime(), velocityChange, rotationChange, sizeChange) == false){
+		if(p->Update(gameObject, Time::DeltaTime(), velocityChange, rotationChange, sizeChange) == false){
 			delete p;
 			p = nullptr;
 		}
