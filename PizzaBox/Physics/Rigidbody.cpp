@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-Rigidbody::Rigidbody(const float mass_, bool useGravity_) : Component(), mass(mass_), useGravity(useGravity_), externalBody(nullptr){
+Rigidbody::Rigidbody(const float mass_, bool useGravity_, bool freezeRotation_) : Component(), mass(mass_), useGravity(useGravity_), externalBody(nullptr), freezeRotation(freezeRotation_){
 	//Make sure that mass is positive
 	//TODO - If we decide that a mass of 0 is not allowed, change this to:
 	//ASSERT(mass > 0.0f);
@@ -159,7 +159,10 @@ void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
 	const auto& newRot = transform_.getOrientation();
 
 	gameObject->SetPosition(newPos.x, newPos.y, newPos.z);
-	gameObject->SetRotation(Quaternion(newRot.w, newRot.x, newRot.y, newRot.z).ToEuler());
+
+	if(!freezeRotation){
+		gameObject->SetRotation(Quaternion(newRot.w, newRot.x, newRot.y, newRot.z).ToEuler());
+	}
 }
 
 void Rigidbody::LinearMotion(const float deltaTime){
