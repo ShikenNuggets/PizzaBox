@@ -18,9 +18,10 @@ bool Collider::Initialize(GameObject* go_){
 	gameObject = go_;
 	PhysicsEngine::RegisterCollider(this);
 
-	rp3d::Vector3 rpOffset(offset.x, offset.y, offset.z);
-
-	externalBody->addCollisionShape(new rp3d::BoxShape(rp3d::Vector3(scale.x, scale.y, scale.z)), rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), 0.0f);
+	if(externalBody != nullptr){
+		rp3d::Vector3 rpOffset(offset.x, offset.y, offset.z);
+		externalBody->addCollisionShape(new rp3d::BoxShape(rp3d::Vector3(scale.x, scale.y, scale.z)), rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), 0.0f);
+	}
 
 	return true;
 }

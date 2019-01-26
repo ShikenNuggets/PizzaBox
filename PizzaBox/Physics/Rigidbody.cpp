@@ -2,6 +2,7 @@
 
 #include "PhysicsEngine.h"
 #include "Math/Euler.h"
+#include "Script/Script.h"
 
 using namespace PizzaBox;
 
@@ -45,33 +46,40 @@ void Rigidbody::PreUpdate(){
 
 		rp3d::Vector3 rpOffset(offset.x, offset.y, offset.z);
 
+		rp3d::CollisionShape* shape = nullptr;
 		PizzaBox::Vector3 scale = Vector3::Zero();
 		float radius = 0.0f;
 		float height = 0.0f;
-		rp3d::ConvexMeshShape* cvShape = nullptr;
-		rp3d::ConcaveShape* ccShape = nullptr;
 
 		switch(col->shape){
 			case BaseCollider::Shape::Box:
 				scale = static_cast<BoxCollider*>(col)->scale;
-				externalBody->addCollisionShape(new rp3d::BoxShape(rp3d::Vector3(scale.x, scale.y, scale.z)), rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
+				shape = new rp3d::BoxShape(rp3d::Vector3(scale.x, scale.y, scale.z));
+				externalBody->addCollisionShape(shape, rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
+				colliders.push_back(shape);
 				break;
 			case BaseCollider::Shape::Sphere:
 				radius = static_cast<SphereCollider*>(col)->radius;
-				externalBody->addCollisionShape(new rp3d::SphereShape(radius), rp3d::Transform(), mass);
+				shape = new rp3d::SphereShape(radius);
+				externalBody->addCollisionShape(shape, rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
+				colliders.push_back(shape);
 				break;
 			case BaseCollider::Shape::Capsule:
 				radius = static_cast<CapsuleCollider*>(col)->radius;
-				height = static_cast<CapsuleCollider*>(col)->radius;
-				externalBody->addCollisionShape(new rp3d::CapsuleShape(radius, height), rp3d::Transform(), mass);
+				height = static_cast<CapsuleCollider*>(col)->height;
+				shape = new rp3d::CapsuleShape(radius, height);
+				externalBody->addCollisionShape(shape, rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
+				colliders.push_back(shape);
 				break;
 			case BaseCollider::Shape::Convex:
-				cvShape = static_cast<ConvexCollider*>(col)->shape;
-				externalBody->addCollisionShape(cvShape, rp3d::Transform(), mass);
+				shape = static_cast<ConvexCollider*>(col)->shape;
+				externalBody->addCollisionShape(shape, rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
+				colliders.push_back(shape);
 				break;
 			case BaseCollider::Shape::Concave:
-				ccShape = static_cast<ConcaveCollider*>(col)->shape;
-				externalBody->addCollisionShape(ccShape, rp3d::Transform(), mass);
+				shape = static_cast<ConcaveCollider*>(col)->shape;
+				externalBody->addCollisionShape(shape, rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
+				colliders.push_back(shape);
 			default:
 				break;
 		}
@@ -81,6 +89,13 @@ void Rigidbody::PreUpdate(){
 	}
 
 	externalBody->setIsActive(GetEnable());
+
+	Vector3 pos = gameObject->GlobalPosition();
+	Quaternion rot = gameObject->GetRotation().ToQuaternion();
+
+	rp3d::Vector3 newPos(pos.x, pos.y, pos.z);
+	rp3d::Quaternion newRot(rot.x, rot.y, rot.z, rot.w);
+	externalBody->setTransform(rp3d::Transform(newPos, newRot));
 }
 
 void Rigidbody::Update(const float deltaTime_){
@@ -159,4 +174,18 @@ void Rigidbody::LinearMotion(const float deltaTime){
 
 void Rigidbody::AngularMotion(const float deltaTime){
 	gameObject->GetTransform()->Rotate(Euler(angularVelocity) * (deltaTime / 2.0f));
+}
+
+void Rigidbody::HandleCollision(const GameObject* const collider_){
+	//Apply physics effect to Rigidbody if this object has one
+	//Rigidbody* rb = gameObject->GetComponent<Rigidbody>();
+	//if(rb != nullptr){
+	//	rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
+	//}
+
+	//Tell any scripts this object has about the collision
+	std::vector<Script*> scripts = gameObject->GetComponents<Script>();
+	for(Script* s : scripts){
+		s->OnCollision(gameObject);
+	}
 }

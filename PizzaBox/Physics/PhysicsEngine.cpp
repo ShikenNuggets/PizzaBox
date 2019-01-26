@@ -30,7 +30,7 @@ void PhysicsEngine::RegisterRigidbody(Rigidbody* rb_){
 
 	rb_->externalBody = world->createRigidBody(SetupTransform(rb_->GetGameObject()));
 	rb_->externalBody->enableGravity(rb_->useGravity);
-	rb_->externalBody->setIsActive(rb_->GetEnable());
+	//rb_->externalBody->setIsActive(rb_->GetEnable()); //Don't fucking touch this or the entire physics library breaks - TODO
 	rb_->externalBody->setMass(rb_->GetMass());
 	rb_->externalBody->setType(rp3d::BodyType::DYNAMIC);
 }
@@ -42,10 +42,14 @@ void PhysicsEngine::RegisterCollider(Collider* col_){
 	if(!col_->isTrigger){
 		col_->externalBody = world->createRigidBody(SetupTransform(col_->GetGameObject()));
 		col_->externalBody->enableGravity(false);
-		col_->externalBody->setIsActive(col_->GetEnable());
+		//col_->externalBody->setIsActive(true); //Don't fucking touch this or the entire physics library breaks - TODO
 		col_->externalBody->setMass(0.0f);
 		col_->externalBody->setType(rp3d::BodyType::STATIC);
 	}
+	
+	//if(col_->isTrigger){
+	//	col_->externalBody->setIsActive(false);
+	//}
 }
 
 void PhysicsEngine::UnregisterRigidbody(Rigidbody* rb_){
@@ -59,6 +63,11 @@ void PhysicsEngine::UnregisterRigidbody(Rigidbody* rb_){
 void PhysicsEngine::UnregisterCollider(Collider* col_){
 	_ASSERT(col_ != nullptr);
 	cols.erase(std::remove(cols.begin(), cols.end(), col_), cols.end());
+
+	if(col_->externalBody != nullptr){
+		world->destroyRigidBody(col_->externalBody);
+		col_->externalBody = nullptr;
+	}
 }
 
 void PhysicsEngine::Update(const float deltaTime_){
@@ -79,19 +88,91 @@ void PhysicsEngine::Update(const float deltaTime_){
 		rb->Update(deltaTime_);
 	}
 
-	for(unsigned int i = 0; i < cols.size(); i++){
-		for(unsigned int j = i + 1; j < cols.size(); j++){
-			//If they're both triggers then we don't need to do anything here
-			if(i == j || (cols[i]->isTrigger && cols[j]->isTrigger)){
+	//Handle collision for rigidbodies
+	for(unsigned int i = 0; i < rbs.size(); i++){
+		for(unsigned int j = i + 1; j < rbs.size(); j++){
+			if(i == j || !rbs[i]->GetEnable() || !rbs[j]->GetEnable()){
 				continue;
 			}
 
-			if(world->testOverlap(cols[i]->externalBody, cols[j]->externalBody) == true){
+			if(world->testOverlap(rbs[i]->externalBody, rbs[j]->externalBody) || rbs[i]->gameObject == rbs[j]->gameObject){
+				rbs[i]->HandleCollision(rbs[j]->gameObject);
+				rbs[j]->HandleCollision(rbs[i]->gameObject);
+			}
+		}
+	}
+
+	//Handle collision for colliders
+	for(unsigned int i = 0; i < cols.size(); i++){
+		for(unsigned int j = i + 1; j < cols.size(); j++){
+			if(i == j || !cols[i]->GetEnable() || !cols[j]->GetEnable() || (cols[i]->isTrigger && cols[j]->isTrigger) || cols[i]->gameObject == cols[j]->gameObject){
+				continue;
+			}
+
+			Vector3 min1 = cols[i]->offset - cols[i]->scale;
+			Vector3 max1 = cols[i]->offset + cols[i]->scale;
+			Vector3 min2 = cols[j]->offset - cols[j]->scale;
+			Vector3 max2 = cols[j]->offset + cols[j]->scale;
+
+			rp3d::AABB box1(rp3d::Vector3(min1.x, min1.y, min1.z), rp3d::Vector3(max1.x, max1.y, max1.z));
+			rp3d::AABB box2(rp3d::Vector3(min2.x, min2.y, min2.z), rp3d::Vector3(max2.x, max2.y, max2.z));
+			bool result = false;
+
+			if(cols[i]->externalBody == nullptr){
+				result = cols[j]->externalBody->testAABBOverlap(box1);
+			}else if(cols[j]->externalBody == nullptr){
+				result = cols[i]->externalBody->testAABBOverlap(box2);
+			}else{
+				result = world->testOverlap(cols[i]->externalBody, cols[j]->externalBody);
+			}
+
+			if(result){
 				cols[i]->HandleCollision(cols[j]);
 				cols[j]->HandleCollision(cols[i]);
 			}
 		}
 	}
+
+	//Handle collision between colliders and rigidbodies
+	for(Rigidbody* rb : rbs){
+		for(Collider* col : cols){
+			if(!rb->GetEnable() || !col->GetEnable() || rb->gameObject == col->gameObject){
+				continue;
+			}
+
+			Vector3 min = col->offset - col->scale;
+			Vector3 max = col->offset + col->scale;
+
+			rp3d::AABB box1(rp3d::Vector3(min.x, min.y, min.z), rp3d::Vector3(max.x, max.y, max.z));
+			bool result = false;
+
+			if(col->externalBody == nullptr){
+				result = col->externalBody->testAABBOverlap(box1);
+			}else if(col->externalBody == nullptr){
+				result = col->externalBody->testAABBOverlap(box1);
+			}else{
+				result = world->testOverlap(rb->externalBody, col->externalBody);
+			}
+
+			if(result){
+				rb->HandleCollision(col->gameObject);
+			}
+		}
+	}
+
+	//for(unsigned int i = 0; i < cols.size(); i++){
+	//	for(unsigned int j = i + 1; j < cols.size(); j++){
+			//If they're both triggers then we don't need to do anything here
+	//		if(i == j || (cols[i]->isTrigger && cols[j]->isTrigger)){
+	//			continue;
+	//		}
+
+	//		if(world->testOverlap(cols[i]->externalBody, cols[j]->externalBody) == true){
+	//			cols[i]->HandleCollision(cols[j]);
+	//			cols[j]->HandleCollision(cols[i]);
+	//		}
+	//	}
+	//}
 }
 
 void PhysicsEngine::SetGravity(const Vector3& vec){

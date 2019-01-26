@@ -57,6 +57,8 @@ namespace PizzaBox{
 		void ApplyTransform(const rp3d::Transform& transform_);
 		void LinearMotion(const float deltaTime_);
 		void AngularMotion(const float deltaTime_);
+
+		void HandleCollision(const GameObject* const collider_);
 	};
 }
 
