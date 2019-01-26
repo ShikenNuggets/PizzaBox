@@ -109,10 +109,10 @@ void PhysicsEngine::Update(const float deltaTime_){
 				continue;
 			}
 
-			Vector3 min1 = cols[i]->offset - cols[i]->scale;
-			Vector3 max1 = cols[i]->offset + cols[i]->scale;
-			Vector3 min2 = cols[j]->offset - cols[j]->scale;
-			Vector3 max2 = cols[j]->offset + cols[j]->scale;
+			Vector3 min1 = cols[i]->gameObject->GlobalPosition() + cols[i]->offset - cols[i]->scale;
+			Vector3 max1 = cols[i]->gameObject->GlobalPosition() + cols[i]->offset + cols[i]->scale;
+			Vector3 min2 = cols[j]->gameObject->GlobalPosition() + cols[j]->offset - cols[j]->scale;
+			Vector3 max2 = cols[j]->gameObject->GlobalPosition() + cols[j]->offset + cols[j]->scale;
 
 			rp3d::AABB box1(rp3d::Vector3(min1.x, min1.y, min1.z), rp3d::Vector3(max1.x, max1.y, max1.z));
 			rp3d::AABB box2(rp3d::Vector3(min2.x, min2.y, min2.z), rp3d::Vector3(max2.x, max2.y, max2.z));
@@ -140,16 +140,14 @@ void PhysicsEngine::Update(const float deltaTime_){
 				continue;
 			}
 
-			Vector3 min = col->offset - col->scale;
-			Vector3 max = col->offset + col->scale;
+			Vector3 min = col->gameObject->GlobalPosition() + col->offset - col->scale;
+			Vector3 max = col->gameObject->GlobalPosition() + col->offset + col->scale;
 
 			rp3d::AABB box1(rp3d::Vector3(min.x, min.y, min.z), rp3d::Vector3(max.x, max.y, max.z));
 			bool result = false;
 
 			if(col->externalBody == nullptr){
-				result = col->externalBody->testAABBOverlap(box1);
-			}else if(col->externalBody == nullptr){
-				result = col->externalBody->testAABBOverlap(box1);
+				result = rb->externalBody->testAABBOverlap(box1);
 			}else{
 				result = world->testOverlap(rb->externalBody, col->externalBody);
 			}
