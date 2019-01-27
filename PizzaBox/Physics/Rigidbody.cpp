@@ -60,6 +60,7 @@ void Rigidbody::PreUpdate(){
 				break;
 			case BaseCollider::Shape::Sphere:
 				radius = static_cast<SphereCollider*>(col)->radius;
+<<<<<<< HEAD
 				shape = new rp3d::SphereShape(radius);
 				externalBody->addCollisionShape(shape, rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
 				colliders.push_back(shape);
@@ -80,6 +81,22 @@ void Rigidbody::PreUpdate(){
 				shape = static_cast<ConcaveCollider*>(col)->shape;
 				externalBody->addCollisionShape(shape, rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
 				colliders.push_back(shape);
+=======
+				externalBody->addCollisionShape(new rp3d::SphereShape(radius), rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
+				break;
+			case BaseCollider::Shape::Capsule:
+				radius = static_cast<CapsuleCollider*>(col)->radius;
+				height = static_cast<CapsuleCollider*>(col)->radius;
+				externalBody->addCollisionShape(new rp3d::CapsuleShape(radius, height), rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
+				break;
+			case BaseCollider::Shape::Convex:
+				cvShape = static_cast<ConvexCollider*>(col)->shape;
+				externalBody->addCollisionShape(cvShape, rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
+				break;
+			case BaseCollider::Shape::Concave:
+				ccShape = static_cast<ConcaveCollider*>(col)->shape;
+				externalBody->addCollisionShape(ccShape, rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
+>>>>>>> 9cb5f1ef84ebc4c7cb717a4a1f813d987e1ade3d
 			default:
 				break;
 		}
