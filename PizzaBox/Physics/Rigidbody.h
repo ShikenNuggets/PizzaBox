@@ -10,7 +10,7 @@
 namespace PizzaBox{
 	class Rigidbody : public Component{
 	public:
-		explicit Rigidbody(const float mass_ = 1.0f, bool useGravity_ = true);
+		explicit Rigidbody(const float mass_ = 1.0f, bool useGravity_ = true, bool freezeRotation_ = false);
 		virtual ~Rigidbody() override;
 
 		virtual bool Initialize(GameObject* go_) override;
@@ -45,6 +45,7 @@ namespace PizzaBox{
 		Vector3 linearVelocity, angularVelocity;
 		float mass;
 		bool useGravity;
+		bool freezeRotation;
 		rp3d::RigidBody* externalBody;
 		std::vector<rp3d::CollisionShape*> colliders;
 
@@ -57,6 +58,8 @@ namespace PizzaBox{
 		void ApplyTransform(const rp3d::Transform& transform_);
 		void LinearMotion(const float deltaTime_);
 		void AngularMotion(const float deltaTime_);
+
+		void HandleCollision(const GameObject* const collider_);
 	};
 }
 
