@@ -78,6 +78,10 @@ void PhysicsEngine::Update(const float deltaTime_){
 		rb->PreUpdate();
 	}
 
+	for(Collider* col : cols){
+		col->PreUpdate();
+	}
+
 	timeAccumulator += deltaTime_;
 	while(timeAccumulator >= 1.0f / updatesPerSecond){
 		world->update(1.0f / updatesPerSecond);
@@ -127,8 +131,8 @@ void PhysicsEngine::Update(const float deltaTime_){
 			}
 
 			if(result){
-				cols[i]->HandleCollision(cols[j]);
-				cols[j]->HandleCollision(cols[i]);
+				cols[i]->HandleCollision(cols[j]->gameObject);
+				cols[j]->HandleCollision(cols[i]->gameObject);
 			}
 		}
 	}

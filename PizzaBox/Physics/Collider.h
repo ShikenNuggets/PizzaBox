@@ -15,8 +15,10 @@ namespace PizzaBox{
 
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
+		
+		void PreUpdate();
 
-		void HandleCollision(const Collider* const collider_);
+		void HandleCollision(const GameObject* const collider_);
 
 		static bool CheckCollision(const Collider* const c1_, const Collider* const c2_);
 

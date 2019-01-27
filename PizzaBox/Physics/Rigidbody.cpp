@@ -189,6 +189,6 @@ void Rigidbody::HandleCollision(const GameObject* const collider_){
 	//Tell any scripts this object has about the collision
 	std::vector<Script*> scripts = gameObject->GetComponents<Script>();
 	for(Script* s : scripts){
-		s->OnCollision(gameObject);
+		s->OnCollision(collider_);
 	}
 }

@@ -30,7 +30,20 @@ void Collider::Destroy(){
 	PhysicsEngine::UnregisterCollider(this);
 }
 
-void Collider::HandleCollision(const Collider* const collider_){
+void Collider::PreUpdate(){
+	if(externalBody == nullptr){
+		return;
+	}
+
+	Vector3 pos = gameObject->GlobalPosition();
+	Quaternion rot = gameObject->GetRotation().ToQuaternion();
+
+	rp3d::Vector3 newPos(pos.x, pos.y, pos.z);
+	rp3d::Quaternion newRot(rot.x, rot.y, rot.z, rot.w);
+	externalBody->setTransform(rp3d::Transform(newPos, newRot));
+}
+
+void Collider::HandleCollision(const GameObject* const collider_){
 	//Apply physics effect to Rigidbody if this object has one
 	//Rigidbody* rb = gameObject->GetComponent<Rigidbody>();
 	//if(rb != nullptr){
@@ -40,7 +53,7 @@ void Collider::HandleCollision(const Collider* const collider_){
 	//Tell any scripts this object has about the collision
 	std::vector<Script*> scripts = gameObject->GetComponents<Script>();
 	for(Script* s : scripts){
-		s->OnCollision(collider_->gameObject);
+		s->OnCollision(collider_);
 	}
 }
 
