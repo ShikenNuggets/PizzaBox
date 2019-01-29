@@ -10,12 +10,10 @@ Scene::Scene() : gameObjectList(std::vector<GameObject*>()), sky(nullptr), creat
 Scene::~Scene(){
 	//This shouldn't be necessary but in Debug mode we'll do it anyway just to be safe and avoid memory leaks
 #ifdef _DEBUG
-	bool displayWarning = (!gameObjectList.empty() || sky != nullptr || !createQueue.empty() || !destroyQueue.empty());
-
-	if(displayWarning){
-		Scene::Destroy();
-		Debug::LogWarning("You have a memory leak in your scene!", __FILE__, __LINE__);
+	if(!gameObjectList.empty() || sky != nullptr || !createQueue.empty() || !destroyQueue.empty() || !skyQueue.empty()){
+		Debug::LogWarning("Memory leak detected in Scene!", __FILE__, __LINE__);
 		Debug::LogWarning("Make sure you call Scene::Destroy, or don't override Destroy if it doesn't do anything.");
+		Scene::Destroy();
 	}
 #endif //_DEBUG
 }
@@ -39,8 +37,10 @@ void Scene::Destroy(){
 	}
 
 	while(!createQueue.empty()){
-		delete createQueue.front();
-		createQueue.pop();
+		if(createQueue.front() != nullptr){
+			delete createQueue.front();
+			createQueue.pop();
+		}
 	}
 
 	while(!destroyQueue.empty()){

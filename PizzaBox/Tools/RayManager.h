@@ -5,10 +5,12 @@
 #include <vector>
 
 #include "Graphics/Camera.h"
+#include "Graphics/Color.h"
 #include "Graphics/Shader.h"
 #include "Graphics/LowLevel/Buffer.h"
 #include "Graphics/LowLevel/Uniform.h"
 #include "Graphics/LowLevel/VAO.h"
+#include "Tools/Debug.h"
 
 namespace PizzaBox{
 	struct RayCastRender{

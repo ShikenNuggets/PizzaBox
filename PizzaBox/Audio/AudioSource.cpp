@@ -2,11 +2,11 @@
 
 #include <fmod_errors.h>
 
-#include "../Resource/ResourceManager.h"
 #include "AudioManager.h"
-#include "../Object/GameObject.h"
-#include "../Tools/Debug.h"
-#include "../Physics/Rigidbody.h"
+#include "Object/GameObject.h"
+#include "Physics/Rigidbody.h"
+#include "Resource/ResourceManager.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -63,14 +63,14 @@ void AudioSource::Update(){
 		return;
 	}
 
-	FMOD_VECTOR _pos = gameObject->GetTransform()->GetPosition().ConvertToFMOD(); //Position in 3D space
+	FMOD_VECTOR _pos = gameObject->GetTransform()->GetPosition().ToFMOD(); //Position in 3D space
 	FMOD_VECTOR _vel;
 	//If this object has a Rigidbody, use the Rigidbody's velocity
 	if(gameObject->GetComponent<Rigidbody>() != nullptr){
-		_vel = gameObject->GetComponent<Rigidbody>()->GetLinearVelocity().ConvertToFMOD();
+		_vel = gameObject->GetComponent<Rigidbody>()->GetLinearVelocity().ToFMOD();
 	//Otherwise just use a zero vector
 	}else{
-		_vel = Vector3(0.0f, 0.0f, 0.0f).ConvertToFMOD();
+		_vel = Vector3(0.0f, 0.0f, 0.0f).ToFMOD();
 	}
 
 	for(FMOD::Channel* channel : loopingChannels){

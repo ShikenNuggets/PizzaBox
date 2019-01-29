@@ -7,7 +7,7 @@
 #include <fmod.hpp>
 
 #include "AudioResource.h"
-#include "../Object/Component.h"
+#include "Object/Component.h"
 
 namespace PizzaBox{
 	class AudioSource : public Component{

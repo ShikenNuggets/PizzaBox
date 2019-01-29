@@ -2,10 +2,10 @@
 
 #include <fmod_errors.h>
 
-#include "../Core/Config.h"
-#include "../Core/SceneManager.h"
-#include "../Math/Math.h"
-#include "../Tools/Debug.h"
+#include "Core/Config.h"
+#include "Core/SceneManager.h"
+#include "Math/Math.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -167,8 +167,8 @@ bool AudioManager::Play(AudioResource* sound, AudioSource::SoundType soundType, 
 
 	//If it's 3D audio then we need to worry about position and velocity information
 	if(soundType == AudioSource::SoundType::_3D){
-		const FMOD_VECTOR _pos = position.ConvertToFMOD();	//Position in 3D space
-		const FMOD_VECTOR _vel = velocity.ConvertToFMOD();	//Velocity
+		const FMOD_VECTOR _pos = position.ToFMOD();	//Position in 3D space
+		const FMOD_VECTOR _vel = velocity.ToFMOD();	//Velocity
 
 		result = (*channel)->set3DAttributes(&_pos, &_vel);
 		if(result != FMOD_OK){

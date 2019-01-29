@@ -1,14 +1,12 @@
 #ifndef GAME_OBJECT_H
 #define GAME_OBJECT_H
 
-#include <vector>
-#include <algorithm>
-#include <set>
 #include <queue>
+#include <set>
+#include <vector>
 
 #include "Transform.h"
 #include "Component.h"
-#include "../Tools/Debug.h"
 
 namespace PizzaBox{
 	class GameObject{
@@ -25,7 +23,7 @@ namespace PizzaBox{
 		void AddComponent(Component* component_);
 
 		Transform* GetTransform() const;
-		GameObject* GetChild(const unsigned int index) const;
+		GameObject* GetChild(unsigned int index_) const;
 
 		Vector3 GetPosition() const;
 		Vector3 GlobalPosition() const;
@@ -44,9 +42,9 @@ namespace PizzaBox{
 		void SetScale(float s_);
 		void SetStatic(bool static_);
 
-		void SetTag(std::string tag_);
-		void RemoveTag(std::string tag_);
-		bool HasTag(std::string tag_) const;
+		void SetTag(const std::string& tag_);
+		void RemoveTag(const std::string& tag_);
+		bool HasTag(const std::string& tag_) const;
 
 		template <class T> T* GetComponent(){
 			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");

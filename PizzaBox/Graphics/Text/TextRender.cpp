@@ -1,13 +1,13 @@
 #include "TextRender.h"
 
-#include "../../Resource/ResourceManager.h"
 #include "FontEngine.h"
-#include "../../Math/Matrix.h"
-#include "../RenderEngine.h"
+#include "Graphics/RenderEngine.h"
+#include "Math/Matrix.h"
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
-TextRender::TextRender(const std::string fontResource_, const std::string text_, const float scale_, const Color color_) : Component(), fontResource(fontResource_), text(text_), scale(scale_), color(color_), font(nullptr), textShader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
+TextRender::TextRender(const std::string fontResource_, const std::string text_, float scale_, const Color& color_) : Component(), fontResource(fontResource_), text(text_), scale(scale_), color(color_), font(nullptr), textShader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 	_ASSERT(!fontResource.empty());
 }
 
@@ -58,15 +58,15 @@ void TextRender::Destroy(){
 	}
 }
 
-std::string TextRender::GetText(){
+std::string TextRender::GetText() const{
 	return text;
 }
 
-float TextRender::GetScale(){
+float TextRender::GetScale() const{
 	return scale;
 }
 
-Color TextRender::GetColor(){
+Color TextRender::GetColor() const{
 	return color;
 }
 

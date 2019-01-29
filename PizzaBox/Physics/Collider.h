@@ -3,7 +3,6 @@
 
 #include <reactphysics3d.h>
 
-#include "AABB.h"
 #include "Object/Component.h"
 #include "Object/GameObject.h"
 

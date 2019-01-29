@@ -6,12 +6,12 @@
 
 #include "Particle.h"
 #include "ParticleTexture.h"
-#include "../Camera.h"
-#include "../Shader.h"
-#include "../LowLevel/Buffer.h"
-#include "../LowLevel/Uniform.h"
-#include "../LowLevel/VAO.h"
-#include "../../Object/Component.h"
+#include "Graphics/Camera.h"
+#include "Graphics/Shader.h"
+#include "Graphics/LowLevel/Buffer.h"
+#include "Graphics/LowLevel/Uniform.h"
+#include "Graphics/LowLevel/VAO.h"
+#include "Object/Component.h"
 
 namespace PizzaBox{
 	class ParticleSystem : public Component{
@@ -53,8 +53,8 @@ namespace PizzaBox{
 		Shader* shader;
 		ParticleTexture* texture;
 		float spawnTimer;
-		Vector3 positionOffset;		// Move spawnPoint of particle system
-		Euler rotationOffset;		// Rotate entire particle system, not particles
+		Vector3 positionOffset; //Move spawnPoint of particle system
+		Euler rotationOffset; //Rotate entire particle system, not particles
 		//List of particles with given texture
 		std::vector<Particle*> myParticles;
 

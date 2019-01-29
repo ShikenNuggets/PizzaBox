@@ -1,7 +1,7 @@
 #include "GameObject.h"
 
-#include "../Core/GameManager.h"
-#include "../Tools/Debug.h"
+#include "Core/GameManager.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -131,10 +131,10 @@ Transform* GameObject::GetTransform() const{
 	return transform;
 }
 
-GameObject* GameObject::GetChild(const unsigned int index) const{
-	_ASSERT(index < children.size());
+GameObject* GameObject::GetChild(unsigned int index_) const{
+	_ASSERT(index_ < children.size());
 
-	return children[index];
+	return children[index_];
 }
 
 Vector3 GameObject::GetPosition() const{
@@ -204,7 +204,7 @@ void GameObject::SetScale(float s_){
 	SetScale(Vector3(s_, s_, s_));
 }
 
-void GameObject::SetTag(std::string tag_){
+void GameObject::SetTag(const std::string& tag_){
 	tags.insert(tag_);
 }
 
@@ -212,7 +212,7 @@ void GameObject::SetStatic(bool static_){
 	isStatic = static_;
 }
 
-void GameObject::RemoveTag(std::string tag_){
+void GameObject::RemoveTag(const std::string& tag_){
 	#ifdef _DEBUG
 	if(tags.find(tag_) == tags.end()){
 		Debug::LogWarning("Could not find tag: " + tag_ + "!", __FILE__, __LINE__);
@@ -223,6 +223,6 @@ void GameObject::RemoveTag(std::string tag_){
 	tags.erase(tag_);
 }
 
-bool GameObject::HasTag(std::string tag_) const{
+bool GameObject::HasTag(const std::string& tag_) const{
 	return (tags.find(tag_) != tags.end());
 }
