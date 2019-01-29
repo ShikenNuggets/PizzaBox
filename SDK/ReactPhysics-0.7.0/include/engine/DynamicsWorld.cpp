@@ -79,12 +79,12 @@ DynamicsWorld::DynamicsWorld(const Vector3& gravity, const WorldSettings& worldS
 DynamicsWorld::~DynamicsWorld() {
 
     // Destroy all the joints that have not been removed
-    for (int i=mJoints.size() - 1; i >= 0; i--) {
+    for (int i=static_cast<int>(mJoints.size() - 1); i >= 0; i--) {
         destroyJoint(mJoints[i]);
     }
 
     // Destroy all the rigid bodies that have not been removed
-    for (int i=mRigidBodies.size() - 1; i >= 0; i--) {
+    for (int i=static_cast<int>(mRigidBodies.size() - 1); i >= 0; i--) {
         destroyRigidBody(mRigidBodies[i]);
     }
 
@@ -239,7 +239,7 @@ void DynamicsWorld::initVelocityArrays() {
     RP3D_PROFILE("DynamicsWorld::initVelocityArrays()", mProfiler);
 
     // Allocate memory for the bodies velocity arrays
-    uint nbBodies = mRigidBodies.size();
+    uint nbBodies = static_cast<uint>(mRigidBodies.size());
 
     mSplitLinearVelocities = static_cast<Vector3*>(mMemoryManager.allocate(MemoryManager::AllocationType::Frame,
                                                                            nbBodies * sizeof(Vector3)));
@@ -644,8 +644,8 @@ uint DynamicsWorld::computeNextAvailableJointId() {
     // Compute the joint ID
     uint jointId;
     if (mFreeJointsIDs.size() != 0) {
-        jointId = mFreeJointsIDs[mFreeJointsIDs.size() - 1];
-        mFreeJointsIDs.removeAt(mFreeJointsIDs.size() - 1);
+        jointId = static_cast<uint>(mFreeJointsIDs[static_cast<luint>(mFreeJointsIDs.size() - 1)]);
+        mFreeJointsIDs.removeAt(static_cast<uint>(mFreeJointsIDs.size() - 1));
     }
     else {
         jointId = mCurrentJointId;
@@ -666,7 +666,7 @@ void DynamicsWorld::computeIslands() {
 
     RP3D_PROFILE("DynamicsWorld::computeIslands()", mProfiler);
 
-    uint nbBodies = mRigidBodies.size();
+    uint nbBodies = static_cast<uint>(mRigidBodies.size());
 
     // Allocate and create the array of islands pointer. This memory is allocated
     // in the single frame allocator
@@ -713,7 +713,7 @@ void DynamicsWorld::computeIslands() {
         // Create the new island
         void* allocatedMemoryIsland = mMemoryManager.allocate(MemoryManager::AllocationType::Frame,
                                                               sizeof(Island));
-        mIslands[mNbIslands] = new (allocatedMemoryIsland) Island(nbBodies, nbContactManifolds, mJoints.size(),
+        mIslands[mNbIslands] = new (allocatedMemoryIsland) Island(nbBodies, nbContactManifolds, static_cast<uint>(mJoints.size()),
                                                                   mMemoryManager);
 
         // While there are still some bodies to visit in the stack

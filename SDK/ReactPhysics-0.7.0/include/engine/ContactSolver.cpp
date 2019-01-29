@@ -45,7 +45,7 @@ ContactSolver::ContactSolver(MemoryManager& memoryManager, const WorldSettings& 
               :mMemoryManager(memoryManager), mSplitLinearVelocities(nullptr),
                mSplitAngularVelocities(nullptr), mContactConstraints(nullptr),
                mContactPoints(nullptr), mLinearVelocities(nullptr), mAngularVelocities(nullptr),
-               mIsSplitImpulseActive(true), mWorldSettings(worldSettings) {
+               mIsSplitImpulseActive(true), mWorldSettings(worldSettings), mTimeStep(), mNbContactPoints(), mNbContactManifolds() {
 
 #ifdef IS_PROFILING_ACTIVE
         mProfiler = nullptr;
@@ -589,23 +589,23 @@ void ContactSolver::solve() {
                             deltaLambdaSplit, decimal(0.0));
                 deltaLambdaSplit = mContactPoints[contactPointIndex].penetrationSplitImpulse - lambdaTempSplit;
 
-                Vector3 linearImpulse(mContactPoints[contactPointIndex].normal.x * deltaLambdaSplit,
+                Vector3 linearImpulseLocal(mContactPoints[contactPointIndex].normal.x * deltaLambdaSplit,
                                       mContactPoints[contactPointIndex].normal.y * deltaLambdaSplit,
                                       mContactPoints[contactPointIndex].normal.z * deltaLambdaSplit);
 
                 // Update the velocities of the body 1 by applying the impulse P
-                mSplitLinearVelocities[mContactConstraints[c].indexBody1].x -= mContactConstraints[c].massInverseBody1 * linearImpulse.x;
-                mSplitLinearVelocities[mContactConstraints[c].indexBody1].y -= mContactConstraints[c].massInverseBody1 * linearImpulse.y;
-                mSplitLinearVelocities[mContactConstraints[c].indexBody1].z -= mContactConstraints[c].massInverseBody1 * linearImpulse.z;
+                mSplitLinearVelocities[mContactConstraints[c].indexBody1].x -= mContactConstraints[c].massInverseBody1 * linearImpulseLocal.x;
+                mSplitLinearVelocities[mContactConstraints[c].indexBody1].y -= mContactConstraints[c].massInverseBody1 * linearImpulseLocal.y;
+                mSplitLinearVelocities[mContactConstraints[c].indexBody1].z -= mContactConstraints[c].massInverseBody1 * linearImpulseLocal.z;
 
                 mSplitAngularVelocities[mContactConstraints[c].indexBody1].x -= mContactPoints[contactPointIndex].i1TimesR1CrossN.x * deltaLambdaSplit;
                 mSplitAngularVelocities[mContactConstraints[c].indexBody1].y -= mContactPoints[contactPointIndex].i1TimesR1CrossN.y * deltaLambdaSplit;
                 mSplitAngularVelocities[mContactConstraints[c].indexBody1].z -= mContactPoints[contactPointIndex].i1TimesR1CrossN.z * deltaLambdaSplit;
 
                 // Update the velocities of the body 1 by applying the impulse P
-                mSplitLinearVelocities[mContactConstraints[c].indexBody2].x += mContactConstraints[c].massInverseBody2 * linearImpulse.x;
-                mSplitLinearVelocities[mContactConstraints[c].indexBody2].y += mContactConstraints[c].massInverseBody2 * linearImpulse.y;
-                mSplitLinearVelocities[mContactConstraints[c].indexBody2].z += mContactConstraints[c].massInverseBody2 * linearImpulse.z;
+                mSplitLinearVelocities[mContactConstraints[c].indexBody2].x += mContactConstraints[c].massInverseBody2 * linearImpulseLocal.x;
+                mSplitLinearVelocities[mContactConstraints[c].indexBody2].y += mContactConstraints[c].massInverseBody2 * linearImpulseLocal.y;
+                mSplitLinearVelocities[mContactConstraints[c].indexBody2].z += mContactConstraints[c].massInverseBody2 * linearImpulseLocal.z;
 
                 mSplitAngularVelocities[mContactConstraints[c].indexBody2].x += mContactPoints[contactPointIndex].i2TimesR2CrossN.x * deltaLambdaSplit;
                 mSplitAngularVelocities[mContactConstraints[c].indexBody2].y += mContactPoints[contactPointIndex].i2TimesR2CrossN.y * deltaLambdaSplit;
@@ -630,24 +630,24 @@ void ContactSolver::solve() {
                      deltaV.z * mContactConstraints[c].frictionVector1.z;
 
         // Compute the Lagrange multiplier lambda
-        decimal deltaLambda = -Jv * mContactConstraints[c].inverseFriction1Mass;
+        decimal deltaLambdaLocal = -Jv * mContactConstraints[c].inverseFriction1Mass;
         decimal frictionLimit = mContactConstraints[c].frictionCoefficient * sumPenetrationImpulse;
         lambdaTemp = mContactConstraints[c].friction1Impulse;
         mContactConstraints[c].friction1Impulse = std::max(-frictionLimit,
                                                     std::min(mContactConstraints[c].friction1Impulse +
-                                                             deltaLambda, frictionLimit));
-        deltaLambda = mContactConstraints[c].friction1Impulse - lambdaTemp;
+                                                             deltaLambdaLocal, frictionLimit));
+        deltaLambdaLocal = mContactConstraints[c].friction1Impulse - lambdaTemp;
 
         // Compute the impulse P=J^T * lambda
-        Vector3 angularImpulseBody1(-mContactConstraints[c].r1CrossT1.x * deltaLambda,
-                                    -mContactConstraints[c].r1CrossT1.y * deltaLambda,
-                                    -mContactConstraints[c].r1CrossT1.z * deltaLambda);
-        Vector3 linearImpulseBody2(mContactConstraints[c].frictionVector1.x * deltaLambda,
-                                   mContactConstraints[c].frictionVector1.y * deltaLambda,
-                                   mContactConstraints[c].frictionVector1.z * deltaLambda);
-        Vector3 angularImpulseBody2(mContactConstraints[c].r2CrossT1.x * deltaLambda,
-                                    mContactConstraints[c].r2CrossT1.y * deltaLambda,
-                                    mContactConstraints[c].r2CrossT1.z * deltaLambda);
+        Vector3 angularImpulseBody1(-mContactConstraints[c].r1CrossT1.x * deltaLambdaLocal,
+                                    -mContactConstraints[c].r1CrossT1.y * deltaLambdaLocal,
+                                    -mContactConstraints[c].r1CrossT1.z * deltaLambdaLocal);
+        Vector3 linearImpulseBody2(mContactConstraints[c].frictionVector1.x * deltaLambdaLocal,
+                                   mContactConstraints[c].frictionVector1.y * deltaLambdaLocal,
+                                   mContactConstraints[c].frictionVector1.z * deltaLambdaLocal);
+        Vector3 angularImpulseBody2(mContactConstraints[c].r2CrossT1.x * deltaLambdaLocal,
+                                    mContactConstraints[c].r2CrossT1.y * deltaLambdaLocal,
+                                    mContactConstraints[c].r2CrossT1.z * deltaLambdaLocal);
 
         // Update the velocities of the body 1 by applying the impulse P
         mLinearVelocities[mContactConstraints[c].indexBody1].x -= mContactConstraints[c].massInverseBody1 * linearImpulseBody2.x;
@@ -677,26 +677,26 @@ void ContactSolver::solve() {
              deltaV.z * mContactConstraints[c].frictionVector2.z;
 
         // Compute the Lagrange multiplier lambda
-        deltaLambda = -Jv * mContactConstraints[c].inverseFriction2Mass;
+        deltaLambdaLocal = -Jv * mContactConstraints[c].inverseFriction2Mass;
         frictionLimit = mContactConstraints[c].frictionCoefficient * sumPenetrationImpulse;
         lambdaTemp = mContactConstraints[c].friction2Impulse;
         mContactConstraints[c].friction2Impulse = std::max(-frictionLimit,
                                                     std::min(mContactConstraints[c].friction2Impulse +
-                                                             deltaLambda, frictionLimit));
-        deltaLambda = mContactConstraints[c].friction2Impulse - lambdaTemp;
+                                                             deltaLambdaLocal, frictionLimit));
+        deltaLambdaLocal = mContactConstraints[c].friction2Impulse - lambdaTemp;
 
         // Compute the impulse P=J^T * lambda
-        angularImpulseBody1.x = -mContactConstraints[c].r1CrossT2.x * deltaLambda;
-        angularImpulseBody1.y = -mContactConstraints[c].r1CrossT2.y * deltaLambda;
-        angularImpulseBody1.z = -mContactConstraints[c].r1CrossT2.z * deltaLambda;
+        angularImpulseBody1.x = -mContactConstraints[c].r1CrossT2.x * deltaLambdaLocal;
+        angularImpulseBody1.y = -mContactConstraints[c].r1CrossT2.y * deltaLambdaLocal;
+        angularImpulseBody1.z = -mContactConstraints[c].r1CrossT2.z * deltaLambdaLocal;
 
-        linearImpulseBody2.x = mContactConstraints[c].frictionVector2.x * deltaLambda;
-        linearImpulseBody2.y = mContactConstraints[c].frictionVector2.y * deltaLambda;
-        linearImpulseBody2.z = mContactConstraints[c].frictionVector2.z * deltaLambda;
+        linearImpulseBody2.x = mContactConstraints[c].frictionVector2.x * deltaLambdaLocal;
+        linearImpulseBody2.y = mContactConstraints[c].frictionVector2.y * deltaLambdaLocal;
+        linearImpulseBody2.z = mContactConstraints[c].frictionVector2.z * deltaLambdaLocal;
 
-        angularImpulseBody2.x = mContactConstraints[c].r2CrossT2.x * deltaLambda;
-        angularImpulseBody2.y = mContactConstraints[c].r2CrossT2.y * deltaLambda;
-        angularImpulseBody2.z = mContactConstraints[c].r2CrossT2.z * deltaLambda;
+        angularImpulseBody2.x = mContactConstraints[c].r2CrossT2.x * deltaLambdaLocal;
+        angularImpulseBody2.y = mContactConstraints[c].r2CrossT2.y * deltaLambdaLocal;
+        angularImpulseBody2.z = mContactConstraints[c].r2CrossT2.z * deltaLambdaLocal;
 
         // Update the velocities of the body 1 by applying the impulse P
         mLinearVelocities[mContactConstraints[c].indexBody1].x -= mContactConstraints[c].massInverseBody1 * linearImpulseBody2.x;
@@ -717,18 +717,18 @@ void ContactSolver::solve() {
         Jv = deltaV.x * mContactConstraints[c].normal.x + deltaV.y * mContactConstraints[c].normal.y +
              deltaV.z * mContactConstraints[c].normal.z;
 
-        deltaLambda = -Jv * (mContactConstraints[c].inverseTwistFrictionMass);
+        deltaLambdaLocal = -Jv * (mContactConstraints[c].inverseTwistFrictionMass);
         frictionLimit = mContactConstraints[c].frictionCoefficient * sumPenetrationImpulse;
         lambdaTemp = mContactConstraints[c].frictionTwistImpulse;
         mContactConstraints[c].frictionTwistImpulse = std::max(-frictionLimit,
                                                         std::min(mContactConstraints[c].frictionTwistImpulse
-                                                                 + deltaLambda, frictionLimit));
-        deltaLambda = mContactConstraints[c].frictionTwistImpulse - lambdaTemp;
+                                                                 + deltaLambdaLocal, frictionLimit));
+        deltaLambdaLocal = mContactConstraints[c].frictionTwistImpulse - lambdaTemp;
 
         // Compute the impulse P=J^T * lambda
-        angularImpulseBody2.x = mContactConstraints[c].normal.x * deltaLambda;
-        angularImpulseBody2.y = mContactConstraints[c].normal.y * deltaLambda;
-        angularImpulseBody2.z = mContactConstraints[c].normal.z * deltaLambda;
+        angularImpulseBody2.x = mContactConstraints[c].normal.x * deltaLambdaLocal;
+        angularImpulseBody2.y = mContactConstraints[c].normal.y * deltaLambdaLocal;
+        angularImpulseBody2.z = mContactConstraints[c].normal.z * deltaLambdaLocal;
 
         // Update the velocities of the body 1 by applying the impulse P
         mAngularVelocities[mContactConstraints[c].indexBody1] -= mContactConstraints[c].inverseInertiaTensorBody1 * angularImpulseBody2;

@@ -52,7 +52,7 @@ using namespace std;
 CollisionDetection::CollisionDetection(CollisionWorld* world, MemoryManager& memoryManager)
                    : mMemoryManager(memoryManager), mWorld(world), mNarrowPhaseInfoList(nullptr),
                      mOverlappingPairs(mMemoryManager.getPoolAllocator()), mBroadPhaseAlgorithm(*this),
-                     mNoCollisionPairs(mMemoryManager.getPoolAllocator()), mIsCollisionShapesAdded(false) {
+                     mNoCollisionPairs(mMemoryManager.getPoolAllocator()), mIsCollisionShapesAdded(false), mCollisionMatrix(), mCollisionDispatch() {
 
     // Set the default collision dispatch configuration
     setCollisionDispatch(&mDefaultCollisionDispatch);
@@ -154,7 +154,7 @@ void CollisionDetection::computeMiddlePhase() {
 
             // Check if the bodies are in the set of bodies that cannot collide between each other
             bodyindexpair bodiesIndex = OverlappingPair::computeBodiesIndexPair(body1, body2);
-            if (mNoCollisionPairs.contains(bodiesIndex) > 0) continue;
+            if (mNoCollisionPairs.contains(bodiesIndex)) continue;
 
 			bool isShape1Convex = shape1->getCollisionShape()->isConvex();
 			bool isShape2Convex = shape2->getCollisionShape()->isConvex();

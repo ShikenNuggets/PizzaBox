@@ -57,7 +57,7 @@ PoolAllocator::PoolAllocator() {
         // Initialize the array that contains the sizes the memory units that will
         // be allocated in each different heap
         for (uint i=0; i < NB_HEAPS; i++) {
-            mUnitSizes[i] = (i+1) * 8;
+            mUnitSizes[i] = (static_cast<size_t>(i) + 1) * 8;
         }
 
         // Initialize the lookup table that maps the size to allocated to the
@@ -146,7 +146,7 @@ void* PoolAllocator::allocate(size_t size) {
         newBlock->memoryUnits = static_cast<MemoryUnit*>(MemoryManager::getBaseAllocator().allocate(BLOCK_SIZE));
         assert(newBlock->memoryUnits != nullptr);
         size_t unitSize = mUnitSizes[indexHeap];
-        uint nbUnits = BLOCK_SIZE / unitSize;
+        uint nbUnits = static_cast<uint>(BLOCK_SIZE / unitSize);
         assert(nbUnits * unitSize <= BLOCK_SIZE);
         void* memoryUnitsStart = static_cast<void*>(newBlock->memoryUnits);
         char* memoryUnitsStartChar = static_cast<char*>(memoryUnitsStart);

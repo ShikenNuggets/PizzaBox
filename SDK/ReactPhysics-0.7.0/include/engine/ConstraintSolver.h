@@ -66,7 +66,7 @@ struct ConstraintSolverData {
 
         /// Constructor
         ConstraintSolverData() :linearVelocities(nullptr), angularVelocities(nullptr),
-                                positions(nullptr), orientations(nullptr) {
+                                positions(nullptr), orientations(nullptr), timeStep(0.0f), isWarmStartingActive(false) {
 
         }
 

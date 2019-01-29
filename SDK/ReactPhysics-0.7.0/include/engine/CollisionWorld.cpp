@@ -106,7 +106,7 @@ CollisionWorld::~CollisionWorld() {
              "Collision World: Collision world " + mName + " has been destroyed");
 
     // Destroy all the collision bodies that have not been removed
-    for (int i=mBodies.size() - 1 ; i >= 0; i--) {
+    for (int i=static_cast<int>(mBodies.size() - 1); i >= 0; i--) {
         destroyCollisionBody(mBodies[i]);
     }
 
@@ -202,8 +202,8 @@ bodyindex CollisionWorld::computeNextAvailableBodyId() {
     // Compute the body ID
     bodyindex bodyID;
     if (mFreeBodiesIds.size() != 0) {
-        bodyID = mFreeBodiesIds[mFreeBodiesIds.size() - 1];
-        mFreeBodiesIds.removeAt(mFreeBodiesIds.size() - 1);
+        bodyID = static_cast<bodyindex>(mFreeBodiesIds[static_cast<luint>(mFreeBodiesIds.size() - 1)]);
+        mFreeBodiesIds.removeAt(static_cast<uint>(mFreeBodiesIds.size() - 1));
     }
     else {
         bodyID = mCurrentBodyId;

@@ -75,7 +75,7 @@ struct LastFrameCollisionInfo {
     uint satMinEdge2Index;
 
     /// Constructor
-    LastFrameCollisionInfo() {
+    LastFrameCollisionInfo() : satIsAxisFacePolyhedron1(false), satIsAxisFacePolyhedron2(false), satMinAxisFaceIndex(0), satMinEdge1Index(0), satMinEdge2Index(0){
 
         isValid = false;
         isObsolete = false;

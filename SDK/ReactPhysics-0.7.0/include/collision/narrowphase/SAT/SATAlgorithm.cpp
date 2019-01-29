@@ -697,10 +697,10 @@ bool SATAlgorithm::testCollisionConvexPolyhedronVsConvexPolyhedron(NarrowPhaseIn
                     Vector3 separatingAxisPolyhedron2Space;
 
                     // Compute the penetration depth
-                    decimal penetrationDepth = computeDistanceBetweenEdges(edge1A, edge2A, polyhedron2->getCentroid(),
+                    decimal penetrationDepthLocal = computeDistanceBetweenEdges(edge1A, edge2A, polyhedron2->getCentroid(),
                                                                            edge1Direction, edge2Direction, separatingAxisPolyhedron2Space);
 
-                    if (penetrationDepth <= decimal(0.0)) {
+                    if (penetrationDepthLocal <= decimal(0.0)) {
 
                         lastFrameCollisionInfo->satIsAxisFacePolyhedron1 = false;
                         lastFrameCollisionInfo->satIsAxisFacePolyhedron2 = false;
@@ -711,9 +711,9 @@ bool SATAlgorithm::testCollisionConvexPolyhedronVsConvexPolyhedron(NarrowPhaseIn
                         return false;
                     }
 
-                    if (penetrationDepth < minPenetrationDepth - SAME_SEPARATING_AXIS_BIAS) {
+                    if (penetrationDepthLocal < minPenetrationDepth - SAME_SEPARATING_AXIS_BIAS) {
 
-                        minPenetrationDepth = penetrationDepth;
+                        minPenetrationDepth = penetrationDepthLocal;
                         isMinPenetrationFaceNormalPolyhedron1 = false;
                         isMinPenetrationFaceNormal = false;
                         minSeparatingEdge1Index = i;
@@ -812,6 +812,7 @@ bool SATAlgorithm::computePolyhedronVsPolyhedronFaceContactPoints(bool isMinPene
     const Transform& referenceToIncidentTransform = isMinPenetrationFaceNormalPolyhedron1 ? polyhedron1ToPolyhedron2 : polyhedron2ToPolyhedron1;
     const Transform& incidentToReferenceTransform = isMinPenetrationFaceNormalPolyhedron1 ? polyhedron2ToPolyhedron1 : polyhedron1ToPolyhedron2;
 
+	minPenetrationDepth; //Suppresses warning in release configuration
     assert(minPenetrationDepth > decimal(0.0));
 
     const Vector3 axisReferenceSpace = referencePolyhedron->getFaceNormal(minFaceIndex);
