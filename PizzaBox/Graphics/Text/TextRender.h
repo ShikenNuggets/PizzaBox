@@ -37,6 +37,8 @@ namespace PizzaBox{
 		Shader* textShader;
 		VAO vao;
 		Buffer vbo;
+		Uniform* textColorUniform;
+		Uniform* projectionUniform;
 	};
 }
 

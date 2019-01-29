@@ -2,11 +2,11 @@
 #define TEXT_UI_H
 
 #include "UIElement.h"
-#include "../Color.h"
-#include "../LowLevel/VAO.h"
-#include "../LowLevel/Buffer.h"
-#include "../Shader.h"
-#include "../Text/Font.h"
+#include "Graphics/Color.h"
+#include "Graphics/Shader.h"
+#include "Graphics/LowLevel/VAO.h"
+#include "Graphics/LowLevel/Buffer.h"
+#include "Graphics/Text/Font.h"
 
 namespace PizzaBox{
 	class TextUI : public UIElement{
@@ -30,6 +30,8 @@ namespace PizzaBox{
 		Color color;
 		VAO vao;
 		Buffer vbo;
+		Uniform* textColorUniform;
+		Uniform* projectionUniform;
 	};
 }
 

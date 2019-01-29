@@ -1,15 +1,24 @@
 #include "TextUI.h"
 
-#include "../RenderEngine.h"
-#include "../../Math/Matrix.h"
-#include "../../Resource/ResourceManager.h"
+#include "Graphics/RenderEngine.h"
+#include "Math/Matrix.h"
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
 TextUI::TextUI(std::string name_, const Rect& rect_, std::string text_, std::string fontName_, Color color_, Script* obj) : UIElement(name_, rect_, obj), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(color_), vao(), vbo(GL_ARRAY_BUFFER){
+	_ASSERT(!fontName.empty());
+	textColorUniform = nullptr;
+	projectionUniform = nullptr;
 }
 
 TextUI::~TextUI(){
+	#ifdef _DEBUG
+	if(font != nullptr || textShader != nullptr || textColorUniform != nullptr || projectionUniform != nullptr){
+		Debug::LogWarning("Memory leak detected in TextUI!", __FILE__, __LINE__);
+		Destroy();
+	}
+	#endif //_DEBUG
 }
 
 bool TextUI::Initialize(){
@@ -35,10 +44,23 @@ bool TextUI::Initialize(){
 	vbo.Unbind();
 	vao.Unbind();
 
+	textColorUniform = new Uniform(textShader, "textColor");
+	projectionUniform = new Uniform(textShader, "projection");
+
 	return true;
 }
 
 void TextUI::Destroy(){
+	if(textColorUniform != nullptr){
+		delete textColorUniform;
+		textColorUniform = nullptr;
+	}
+
+	if(projectionUniform != nullptr){
+		delete projectionUniform;
+		projectionUniform = nullptr;
+	}
+
 	if(font != nullptr){
 		ResourceManager::UnloadResource(fontName);
 		font = nullptr;
@@ -59,10 +81,10 @@ void TextUI::Render(){
 
 	//Activate corresponding render state
 	textShader->Use();
-	textShader->BindColor("textColor", color);
+	textShader->BindColor(*textColorUniform, color);
 
 	//This really isn't the best solution but it works for now
-	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, 0.8f, 0.0f, 0.6f));
+	textShader->BindMatrix4(*projectionUniform, Matrix4::Orthographic(0.0f, 0.8f, 0.0f, 0.6f));
 
 	vao.Bind();
 
