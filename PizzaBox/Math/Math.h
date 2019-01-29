@@ -92,7 +92,7 @@ namespace PizzaBox{
 		}
 
 		static inline float Acos(float cos_){
-			return ConvertToDegrees(acos(cos_));
+			return ConvertToDegrees(acos(Clamp(-1.0f, 1.0f, cos_)));
 		}
 
 		static inline float Atan(float tan_){
