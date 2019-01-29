@@ -6,7 +6,7 @@
 using namespace PizzaBox;
 
 GameObject::GameObject() :	transform(new Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))),
-							components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false){
+							components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false), isStatic(false){
 }
 
 GameObject::~GameObject(){
@@ -167,6 +167,10 @@ Vector3 GameObject::GlobalScale() const{
 	return GetTransform()->GlobalScale();
 }
 
+bool GameObject::IsStatic() const{
+	return isStatic;
+}
+
 void GameObject::SetPosition(const Vector3& position_){
 	_ASSERT(GetTransform() != nullptr);
 	transform->SetPosition(position_);
@@ -202,6 +206,10 @@ void GameObject::SetScale(float s_){
 
 void GameObject::SetTag(std::string tag_){
 	tags.insert(tag_);
+}
+
+void GameObject::SetStatic(bool static_){
+	isStatic = static_;
 }
 
 void GameObject::RemoveTag(std::string tag_){

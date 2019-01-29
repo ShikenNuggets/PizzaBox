@@ -33,6 +33,7 @@ namespace PizzaBox{
 		Euler GlobalRotation() const;
 		Vector3 GetScale() const;
 		Vector3 GlobalScale() const;
+		bool IsStatic() const;
 
 		void SetPosition(const Vector3& position_);
 		void SetPosition(float x_, float y_, float z_);
@@ -41,6 +42,7 @@ namespace PizzaBox{
 		void SetScale(const Vector3& scale_);
 		void SetScale(float x_, float y_, float z_);
 		void SetScale(float s_);
+		void SetStatic(bool static_);
 
 		void SetTag(std::string tag_);
 		void RemoveTag(std::string tag_);
@@ -165,6 +167,7 @@ namespace PizzaBox{
 		std::vector<GameObject*> children;
 		std::vector<Component*> components;
 		bool hasInitialized;
+		bool isStatic;
 
 		std::set<std::string> tags;
 
