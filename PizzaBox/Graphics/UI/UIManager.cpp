@@ -2,8 +2,8 @@
 
 #include <algorithm>
 
-#include "../../Core/GameManager.h"
-#include "../../Tools/Debug.h"
+#include "Core/GameManager.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -160,20 +160,6 @@ bool UIManager::IsSetActive(std::string setName_){
 	}
 
 	return false;
-}
-
-UIElement* UIManager::GetElementFromSet(std::string setName_, std::string elementName_){
-	for(const auto& set : activeSets){
-		if(set->name == setName_){
-			for(const auto& element : set->elements){
-				if(element->name == elementName_){
-					return element;
-				}
-			}
-		}
-	}
-
-	return nullptr;
 }
 
 void UIManager::MoveSetUp(std::string setName_){

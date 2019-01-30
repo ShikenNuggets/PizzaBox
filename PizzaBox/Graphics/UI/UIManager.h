@@ -20,7 +20,22 @@ namespace PizzaBox{
 		static void DisableAllSets();
 		static void ToggleSet(std::string setName_);
 		static bool IsSetActive(std::string setName_);
-		static UIElement* GetElementFromSet(std::string setName_, std::string elementName_);
+
+		template <class T>
+		static T* GetElementFromSet(std::string setName_, std::string elementName_){
+			for(const auto& set : activeSets){
+				if(set->name == setName_){
+					for(const auto& element : set->elements){
+						T* e = dynamic_cast<T*>(element);
+						if(e != nullptr && e->name == elementName_){
+							return e;
+						}
+					}
+				}
+			}
+
+			return nullptr;
+		}
 
 		static void MoveSetUp(std::string setName_);
 		static void MoveSetDown(std::string setName_);
