@@ -103,6 +103,11 @@ namespace PizzaBox{
 			return ConvertToDegrees(atan2(a_, b_));
 		}
 
+		template <class T>
+		static inline T Abs(T value_){
+			return abs(value_);
+		}
+
 		//Delete unwanted compiler-generated constructors, destructors, and assignment operators
 		Math() = delete;
 		Math(const Math&) = delete;
