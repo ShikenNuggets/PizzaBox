@@ -7,7 +7,7 @@
 
 using namespace PizzaBox;
 
-Shadow::Shadow(std::string shaderName_)
+Shadow::Shadow(std::string shaderName_) : shader(nullptr), fbo(nullptr), shaderName(shaderName_)
 {
 
 
@@ -15,13 +15,36 @@ Shadow::Shadow(std::string shaderName_)
 
 bool Shadow::Initialize() {
 
+	shader = ResourceManager::LoadResource<Shader>(shaderName);
+	if (shader == nullptr) {
+		Debug::LogError("Shader did not load");
+		return false;
+	}
+
+	fbo = new ShadowFBO(RenderEngine::ScreenSize());
+	if (fbo->Initialize() == false) {
+		Debug::LogError("Shadow FBO could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+
+	return true;
 
 }
 
 
 
 void Shadow::Destroy() {
+	
+	if (fbo != nullptr) {
+		fbo->Destroy();
+		delete fbo;
+		fbo = nullptr;
+	}
 
+	if (shader != nullptr) {
+		ResourceManager::UnloadResource(shaderName);
+		shader = nullptr;
+	}
 
 }
 
