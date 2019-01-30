@@ -16,7 +16,10 @@ namespace PizzaBox{
 		static void AddScene(Scene* newScene_);
 		static bool LoadInitialScene();
 		static void LoadScene(unsigned int sceneIndex_);
+		static void LoadNextScene();
+		static void ReloadCurrentScene();
 		static Scene* CurrentScene();
+		static int CurrentSceneIndex();
 		static unsigned int NumScenes();
 
 		static bool TestLoadingAllScenes();
