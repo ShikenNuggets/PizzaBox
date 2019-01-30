@@ -7,7 +7,7 @@
 #include <fmod.hpp>
 
 #include "AudioResource.h"
-#include "../Object/Component.h"
+#include "Object/Component.h"
 
 namespace PizzaBox{
 	class AudioSource : public Component{
@@ -17,7 +17,7 @@ namespace PizzaBox{
 			_3D
 		};
 
-		AudioSource(const std::string file_, const SoundType type_ = SoundType::_3D, const std::string channel_ = "");
+		AudioSource(const std::string& file_, const SoundType type_ = SoundType::_3D, const std::string& channel_ = "");
 		~AudioSource();
 
 		bool Initialize(GameObject* go_) override;
@@ -38,7 +38,7 @@ namespace PizzaBox{
 		std::vector<FMOD::Channel*> loopingChannels;
 		std::string volumeChannel;
 
-		FMOD::Channel* Play(FMOD_MODE mode);
+		FMOD::Channel* Play(FMOD_MODE mode_);
 		void StopAll();
 	};
 }

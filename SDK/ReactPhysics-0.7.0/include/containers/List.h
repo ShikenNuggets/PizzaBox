@@ -265,7 +265,7 @@ class List {
         /// pointing to the element after the removed one (or end() if none)
         Iterator remove(const Iterator& it) {
            assert(it.mBuffer == mBuffer);
-           return removeAt(it.mCurrentIndex);
+           return removeAt(static_cast<uint>(it.mCurrentIndex));
         }
 
         /// Remove an element from the list at a given index and return an

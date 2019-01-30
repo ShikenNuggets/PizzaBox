@@ -36,8 +36,8 @@ ConvexCollider::ConvexCollider(const std::string& modelName_) : BaseCollider(Sha
 		face->nbVertices = 3;
 	}
 
-	auto polygonVertexArray = new rp3d::PolygonVertexArray(vertices.size(), vertices.data(), 3 * sizeof(float),
-		indices.data(), sizeof(int), numFaces, polygonFaces,
+	auto polygonVertexArray = new rp3d::PolygonVertexArray(static_cast<rp3d::uint>(vertices.size()), vertices.data(), static_cast<int>(3 * sizeof(float)),
+		indices.data(), static_cast<int>(sizeof(int)), static_cast<rp3d::uint>(numFaces), polygonFaces,
 		rp3d::PolygonVertexArray::VertexDataType::VERTEX_FLOAT_TYPE,
 		rp3d::PolygonVertexArray::IndexDataType::INDEX_INTEGER_TYPE);
 
@@ -68,10 +68,9 @@ ConcaveCollider::ConcaveCollider(const std::string& modelName_) : BaseCollider(S
 
 	const auto numFaces = indices.size() / 3;
 
-	//Exhample
 	triangleArray =
-		new rp3d::TriangleVertexArray(vertices.size(), vertices.data(), 3 * sizeof(float),
-			numFaces, indices.data(), 3 * sizeof(int),
+		new rp3d::TriangleVertexArray(static_cast<rp3d::uint>(vertices.size()), vertices.data(), static_cast<int>(3 * sizeof(float)),
+			static_cast<rp3d::uint>(numFaces), indices.data(), static_cast<rp3d::uint>(3 * sizeof(int)),
 			rp3d::TriangleVertexArray::VertexDataType::VERTEX_FLOAT_TYPE,
 			rp3d::TriangleVertexArray::IndexDataType::INDEX_INTEGER_TYPE);
 

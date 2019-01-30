@@ -21,9 +21,9 @@ namespace PizzaBox{
 	class RayManager;
 
 	//How many times the Ray gets set/how many times Debug::DrawRayCast() gets called
-	enum RayMode{
-		Permanent,	//Only get called once such as scene init
-		Repeat		//Gets called in an update or render
+	enum class RayMode{
+		Permanent, //Only get called once such as scene init
+		Repeat //Gets called in an update or render
 	};
 
 	class Debug{

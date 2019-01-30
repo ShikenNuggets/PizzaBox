@@ -122,6 +122,8 @@ class ContactSolver {
          * information relative to a contact point
          */
         struct ContactPointSolver {
+			ContactPointSolver() : externalContact(nullptr), normal(), r1(), r2(), penetrationDepth(), restitutionBias(), penetrationImpulse(), penetrationSplitImpulse(), inversePenetrationMass(), i1TimesR1CrossN(), i2TimesR2CrossN(), isRestingContact(){
+			}
 
             /// Pointer to the external contact
             ContactPoint* externalContact;
@@ -166,6 +168,7 @@ class ContactSolver {
          * information relative to a contact manifold.
          */
         struct ContactManifoldSolver {
+			ContactManifoldSolver() = default;
 
             /// Pointer to the external contact manifold
             ContactManifold* externalContactManifold;

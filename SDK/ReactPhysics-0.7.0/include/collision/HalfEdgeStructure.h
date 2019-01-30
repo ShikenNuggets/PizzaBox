@@ -57,10 +57,10 @@ class HalfEdgeStructure {
             List<uint> faceVertices;	// Index of the vertices of the face
 
             /// Constructor
-            Face(MemoryAllocator& allocator) : faceVertices(allocator) {}
+            Face(MemoryAllocator& allocator) : edgeIndex(0), faceVertices(allocator) {}
 
             /// Constructor
-            Face(List<uint> vertices) : faceVertices(vertices) {}
+            Face(List<uint> vertices) : edgeIndex(0), faceVertices(vertices) {}
         };
 
         /// Vertex
@@ -69,7 +69,7 @@ class HalfEdgeStructure {
             uint edgeIndex;         // Index of one edge emanting from this vertex
 
             /// Constructor
-            Vertex(uint vertexCoordsIndex) : vertexPointIndex(vertexCoordsIndex) { }
+            Vertex(uint vertexCoordsIndex) : vertexPointIndex(vertexCoordsIndex), edgeIndex(0) { }
         };
 
     private:
@@ -132,7 +132,7 @@ class HalfEdgeStructure {
 inline uint HalfEdgeStructure::addVertex(uint vertexPointIndex) {
     Vertex vertex(vertexPointIndex);
     mVertices.add(vertex);
-    return mVertices.size() - 1;
+    return static_cast<uint>(mVertices.size() - 1);
 }
 
 // Add a face

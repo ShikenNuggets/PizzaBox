@@ -99,6 +99,25 @@ void SceneManager::LoadScene(unsigned int sceneIndex_){
 	sceneLoadQueue.push(sceneIndex_);
 }
 
+void SceneManager::LoadNextScene(){
+	_ASSERT(currentSceneIndex >= 0);
+	_ASSERT(!sceneList.empty());
+
+	if(static_cast<size_t>(currentSceneIndex + 1) >= sceneList.size()){
+		Debug::LogWarning("The final scene in the scene list is currently loaded, cannot load next scene!", __FILE__, __LINE__);
+		return;
+	}
+
+	sceneLoadQueue.push(currentSceneIndex + 1);
+}
+
+void SceneManager::ReloadCurrentScene(){
+	_ASSERT(currentSceneIndex >= 0);
+	_ASSERT(!sceneList.empty());
+
+	sceneLoadQueue.push(currentSceneIndex);
+}
+
 Scene* SceneManager::CurrentScene(){
 	//Make sure there's at least one scene in the Scene list
 	_ASSERT(sceneList.size() > 0);
@@ -107,6 +126,10 @@ Scene* SceneManager::CurrentScene(){
 	_ASSERT(currentSceneIndex >= 0);
 
 	return sceneList[currentSceneIndex];
+}
+
+int SceneManager::CurrentSceneIndex(){
+	return currentSceneIndex;
 }
 
 unsigned int SceneManager::NumScenes(){

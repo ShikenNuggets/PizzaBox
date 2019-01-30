@@ -1,17 +1,25 @@
 #include "TextRender.h"
 
-#include "../../Resource/ResourceManager.h"
 #include "FontEngine.h"
-#include "../../Math/Matrix.h"
-#include "../RenderEngine.h"
+#include "Graphics/RenderEngine.h"
+#include "Math/Matrix.h"
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
-TextRender::TextRender(const std::string fontResource_, const std::string text_, const float scale_, const Color color_) : Component(), fontResource(fontResource_), text(text_), scale(scale_), color(color_), font(nullptr), textShader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
+TextRender::TextRender(const std::string fontResource_, const std::string text_, float scale_, const Color& color_) : Component(), fontResource(fontResource_), text(text_), scale(scale_), color(color_), font(nullptr), textShader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 	_ASSERT(!fontResource.empty());
+	textColorUniform = nullptr;
+	projectionUniform = nullptr;
 }
 
 TextRender::~TextRender(){
+	#ifdef _DEBUG
+	if(font != nullptr || textShader != nullptr || textColorUniform != nullptr || projectionUniform != nullptr){
+		Debug::LogWarning("Memory leak detected in TextRender!", __FILE__, __LINE__);
+		Destroy();
+	}
+	#endif //_DEBUG
 }
 
 bool TextRender::Initialize(GameObject* go_){
@@ -40,12 +48,25 @@ bool TextRender::Initialize(GameObject* go_){
 	vbo.Unbind();
 	vao.Bind();
 
+	textColorUniform = new Uniform(textShader, "textColor");
+	projectionUniform = new Uniform(textShader, "projection");
+
 	RenderEngine::RegisterTextRender(this);
 	return true;
 }
 
 void TextRender::Destroy(){
 	RenderEngine::UnregisterTextRender(this);
+
+	if(textColorUniform != nullptr){
+		delete textColorUniform;
+		textColorUniform = nullptr;
+	}
+
+	if(projectionUniform != nullptr){
+		delete projectionUniform;
+		projectionUniform = nullptr;
+	}
 
 	if(font != nullptr){
 		ResourceManager::UnloadResource(fontResource);
@@ -58,23 +79,23 @@ void TextRender::Destroy(){
 	}
 }
 
-std::string TextRender::GetText(){
+std::string TextRender::GetText() const{
 	return text;
 }
 
-float TextRender::GetScale(){
+float TextRender::GetScale() const{
 	return scale;
 }
 
-Color TextRender::GetColor(){
+Color TextRender::GetColor() const{
 	return color;
 }
 
-void TextRender::SetText(const std::string text_){
+void TextRender::SetText(const std::string& text_){
 	text = text_;
 }
 
-void TextRender::SetScale(const float scale_){
+void TextRender::SetScale(float scale_){
 	scale = scale_;
 }
 
@@ -88,10 +109,10 @@ void TextRender::Render(Camera* camera_){
 
 	//Activate corresponding render state	
 	textShader->Use();
-	textShader->BindColor("textColor", color);
+	textShader->BindColor(*textColorUniform, color);
 	//This really isn't the best solution but it works for now 
 	ScreenCoordinate ss = RenderEngine::ScreenSize();
-	textShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(ss.x), 0.0f, static_cast<float>(ss.y)));
+	textShader->BindMatrix4(*projectionUniform, Matrix4::Orthographic(0.0f, static_cast<float>(ss.x), 0.0f, static_cast<float>(ss.y)));
 	glActiveTexture(GL_TEXTURE0);
 	vao.Bind();
 

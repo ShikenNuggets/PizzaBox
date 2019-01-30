@@ -34,10 +34,6 @@ namespace PizzaBox{
 		void SetAngularVelocity(const Vector3& vel_);
 		void SetAcceleration(const Vector3& accel_);
 
-		//Freeze translation of 
-		//bool FreezePosAxis(const Vector3& axis, const bool isFrozen);
-		//Freeze Rotation of 
-		//bool FreezeRotAxis(const Vector3& axis, const bool isFrozen);
 	private:
 		friend class PhysicsEngine;
 

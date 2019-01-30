@@ -55,23 +55,15 @@ class Set {
             V* value;				// Pointer to the value stored in the entry
 
             /// Constructor
-            Entry() {
-                next = -1;
-                value = nullptr;
+            Entry() : hashCode(0), next(-1), value(nullptr){
             }
 
             /// Constructor
-            Entry(size_t hashcode, int nextEntry) {
-                hashCode = hashcode;
-                next = nextEntry;
-                value = nullptr;
+            Entry(size_t hashcode, int nextEntry) : hashCode(hashCode), next(nextEntry), value(nullptr){
             }
 
             /// Copy-constructor
-            Entry(const Entry& entry) {
-                hashCode = entry.hashCode;
-                next = entry.next;
-                value = entry.value;
+            Entry(const Entry& entry) : hashCode(entry.hashCode), next(entry.next), value(entry.value){
             }
 
             /// Destructor
@@ -386,7 +378,7 @@ class Set {
 
             if (capacity > 0) {
 
-               initialize(capacity);
+               initialize(static_cast<int>(capacity));
             }
         }
 
@@ -499,7 +491,7 @@ class Set {
             mEntries[entryIndex].value = static_cast<V*>(mAllocator.allocate(sizeof(V)));
             assert(mEntries[entryIndex].value != nullptr);
             new (mEntries[entryIndex].value) V(value);
-            mBuckets[bucket] = entryIndex;
+            mBuckets[bucket] = static_cast<int>(entryIndex);
         }
 
         /// Remove the element pointed by some iterator

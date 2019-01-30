@@ -3,21 +3,21 @@
 
 #include <fmod.hpp>
 
-#include "../Object/Component.h"
+#include "Object/Component.h"
 
 namespace PizzaBox{
 	class AudioListener : public Component{
 	public:
 		AudioListener();
-		~AudioListener();
+		virtual ~AudioListener() override;
 
-		bool Initialize(GameObject* go_) override;
-		void Destroy() override;
+		virtual bool Initialize(GameObject* go_) override;
+		virtual void Destroy() override;
 
-		FMOD_VECTOR Position();
-		FMOD_VECTOR Velocity();
-		FMOD_VECTOR Forward();
-		FMOD_VECTOR Up();
+		FMOD_VECTOR Position() const;
+		FMOD_VECTOR Velocity() const;
+		FMOD_VECTOR Forward() const;
+		FMOD_VECTOR Up() const;
 	};
 }
 

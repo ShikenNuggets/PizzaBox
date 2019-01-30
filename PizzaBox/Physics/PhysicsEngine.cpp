@@ -16,6 +16,8 @@ bool PhysicsEngine::Initialize(){
 	world->setIsGratityEnabled(true);
 	world->enableSleeping(true);
 
+	timeAccumulator = 0.0f;
+
 	return true;
 }
 
@@ -30,7 +32,7 @@ void PhysicsEngine::RegisterRigidbody(Rigidbody* rb_){
 
 	rb_->externalBody = world->createRigidBody(SetupTransform(rb_->GetGameObject()));
 	rb_->externalBody->enableGravity(rb_->useGravity);
-	//rb_->externalBody->setIsActive(rb_->GetEnable()); //Don't fucking touch this or the entire physics library breaks - TODO
+	//rb_->externalBody->setIsActive(rb_->GetEnable()); //Don't fucking touch this or the entire physics library breaks - TODO, figure that out
 	rb_->externalBody->setMass(rb_->GetMass());
 	rb_->externalBody->setType(rp3d::BodyType::DYNAMIC);
 }
@@ -95,7 +97,7 @@ void PhysicsEngine::Update(const float deltaTime_){
 	//Handle collision for rigidbodies
 	for(unsigned int i = 0; i < rbs.size(); i++){
 		for(unsigned int j = i + 1; j < rbs.size(); j++){
-			if(i == j || !rbs[i]->GetEnable() || !rbs[j]->GetEnable()){
+			if(i == j || !rbs[i]->GetEnable() || !rbs[j]->GetEnable() || (rbs[i]->GetGameObject()->IsStatic() && rbs[j]->GetGameObject()->IsStatic())){
 				continue;
 			}
 
@@ -109,7 +111,7 @@ void PhysicsEngine::Update(const float deltaTime_){
 	//Handle collision for colliders
 	for(unsigned int i = 0; i < cols.size(); i++){
 		for(unsigned int j = i + 1; j < cols.size(); j++){
-			if(i == j || !cols[i]->GetEnable() || !cols[j]->GetEnable() || (cols[i]->isTrigger && cols[j]->isTrigger) || cols[i]->gameObject == cols[j]->gameObject){
+			if(i == j || !cols[i]->GetEnable() || !cols[j]->GetEnable() || (cols[i]->isTrigger && cols[j]->isTrigger) || cols[i]->gameObject == cols[j]->gameObject || (cols[i]->GetGameObject()->IsStatic() && cols[j]->GetGameObject()->IsStatic())){
 				continue;
 			}
 
@@ -140,7 +142,7 @@ void PhysicsEngine::Update(const float deltaTime_){
 	//Handle collision between colliders and rigidbodies
 	for(Rigidbody* rb : rbs){
 		for(Collider* col : cols){
-			if(!rb->GetEnable() || !col->GetEnable() || rb->gameObject == col->gameObject){
+			if(!rb->GetEnable() || !col->GetEnable() || rb->gameObject == col->gameObject || (rb->GetGameObject()->IsStatic() && col->GetGameObject()->IsStatic())){
 				continue;
 			}
 
