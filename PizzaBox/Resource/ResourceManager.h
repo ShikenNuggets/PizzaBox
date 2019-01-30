@@ -38,7 +38,7 @@ namespace PizzaBox{
 			std::transform(resourceName_.begin(), resourceName_.end(), std::back_inserter(name), tolower);
 
 			//This assertion will trigger if this resource name is invalid
-			_ASSERT(resources.find(resourceName_) != resources.end());
+			_ASSERT(resources.find(name) != resources.end());
 
 			//Convert the resource to a T*
 			T* source = dynamic_cast<T*>(resources[name]->resourcePtr);

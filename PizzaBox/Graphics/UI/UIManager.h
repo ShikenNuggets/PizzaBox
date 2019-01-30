@@ -15,14 +15,14 @@ namespace PizzaBox{
 		static void Render();
 
 		static void AddSet(UISet* set_);
-		static void EnableSet(std::string setName_);
-		static void DisableSet(std::string setName_);
+		static void EnableSet(const std::string& setName_);
+		static void DisableSet(const std::string& setName_);
 		static void DisableAllSets();
-		static void ToggleSet(std::string setName_);
-		static bool IsSetActive(std::string setName_);
+		static void ToggleSet(const std::string& setName_);
+		static bool IsSetActive(const std::string& setName_);
 
 		template <class T>
-		static T* GetElementFromSet(std::string setName_, std::string elementName_){
+		static T* GetElementFromSet(const std::string& setName_, const std::string& elementName_){
 			for(const auto& set : activeSets){
 				if(set->name == setName_){
 					for(const auto& element : set->elements){
@@ -37,10 +37,10 @@ namespace PizzaBox{
 			return nullptr;
 		}
 
-		static void MoveSetUp(std::string setName_);
-		static void MoveSetDown(std::string setName_);
-		static void MoveSetToTop(std::string setName_);
-		static void MoveSetToBottom(std::string setName_);
+		static void MoveSetUp(const std::string& setName_);
+		static void MoveSetDown(const std::string& setName_);
+		static void MoveSetToTop(const std::string& setName_);
+		static void MoveSetToBottom(const std::string& setName_);
 		
 	private:
 		static std::vector<UISet*> sets;

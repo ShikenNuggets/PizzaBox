@@ -23,7 +23,7 @@ namespace PizzaBox{
 		static unsigned int NumScenes();
 
 		static bool TestLoadingAllScenes();
-	private:
+
 		//Delete unwanted compiler-generated constructors, destructors and assignment operators
 		SceneManager() = delete;
 		SceneManager(const SceneManager&) = delete;
@@ -32,6 +32,7 @@ namespace PizzaBox{
 		SceneManager& operator=(SceneManager&&) = delete;
 		~SceneManager() = delete;
 
+	private:
 		static std::vector<Scene*> sceneList;
 		static int currentSceneIndex;
 		static std::queue<unsigned int> sceneLoadQueue;

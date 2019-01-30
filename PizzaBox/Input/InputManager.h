@@ -61,8 +61,8 @@ namespace PizzaBox{
 		static std::map<std::string, Button*> buttons;
 		static std::map<std::string, Axis*> axes;
 
-		static bool AddGamepad(const unsigned int index);
-		static void RemoveGamepad(const unsigned int index);
+		static bool AddGamepad(unsigned int index_);
+		static void RemoveGamepad(unsigned int index_);
 		static Gamepad* GetGamepadByID(unsigned int id_);
 	};
 }

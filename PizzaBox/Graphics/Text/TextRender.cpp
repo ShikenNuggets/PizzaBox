@@ -91,11 +91,11 @@ Color TextRender::GetColor() const{
 	return color;
 }
 
-void TextRender::SetText(const std::string text_){
+void TextRender::SetText(const std::string& text_){
 	text = text_;
 }
 
-void TextRender::SetScale(const float scale_){
+void TextRender::SetScale(float scale_){
 	scale = scale_;
 }
 

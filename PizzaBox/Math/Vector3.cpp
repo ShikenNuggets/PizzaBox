@@ -85,14 +85,9 @@ float Vector3::Magnitude(const Vector3& v_){
 }
 
 Vector3 Vector3::Normalized() const{
-	const float magnitude = Magnitude();
-
-	if(Math::NearZero(magnitude)){
-		Debug::LogWarning("Division by near zero attempted!", __FILE__, __LINE__);
-		return Vector3::Zero();
-	}
-
-	return Vector3(x / magnitude, y / magnitude, z / magnitude);
+	//This doesn't need to check for nearZero because the division operator already does
+	//If this is changed to not use the / operator then make sure it checks for nearZero
+	return *this / Magnitude();
 }
 
 void Vector3::Normalize(){
@@ -160,6 +155,6 @@ FMOD_VECTOR Vector3::ToFMOD() const{
 	return FMOD_VECTOR { x, y, z };
 }
 
-FMOD_VECTOR Vector3::ToFMOD(Vector3& v_){
+FMOD_VECTOR Vector3::ToFMOD(const Vector3& v_){
 	return FMOD_VECTOR { v_.x, v_.y, v_.z };
 }

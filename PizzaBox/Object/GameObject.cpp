@@ -5,11 +5,17 @@
 
 using namespace PizzaBox;
 
-GameObject::GameObject() :	transform(new Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))),
+GameObject::GameObject() :	transform(Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))),
 							components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false), isStatic(false){
 }
 
 GameObject::~GameObject(){
+	#ifdef _DEBUG
+	if(!children.empty() || !components.empty() || !tags.empty() || !addComponentQueue.empty() || !removeComponentQueue.empty() || !createChildQueue.empty()){
+		Debug::LogWarning("Memory leak detected in GameObject!", __FILE__, __LINE__);
+		Destroy();
+	}
+	#endif // _DEBUG
 }
 
 bool GameObject::Initialize(){
@@ -55,11 +61,6 @@ void GameObject::Destroy(){
 		}
 	}
 
-	if(transform != nullptr){
-		delete transform;
-		transform = nullptr;
-	}
-
 	components.clear();
 	components.shrink_to_fit();
 	children.clear();
@@ -98,7 +99,7 @@ bool GameObject::Update(){
 		createChildQueue.pop();
 
 		children.push_back(go);
-		go->GetTransform()->SetParent(transform);
+		go->GetTransform()->SetParent(&transform);
 
 		if(hasInitialized && go->Initialize() == false){
 			Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
@@ -127,8 +128,12 @@ void GameObject::AddComponent(Component* component_){
 	addComponentQueue.push(component_);
 }
 
-Transform* GameObject::GetTransform() const{
-	return transform;
+Transform* GameObject::GetTransform(){
+	return &transform;
+}
+
+const Transform* GameObject::GetTransform() const{
+	return &transform;
 }
 
 GameObject* GameObject::GetChild(unsigned int index_) const{
@@ -138,33 +143,27 @@ GameObject* GameObject::GetChild(unsigned int index_) const{
 }
 
 Vector3 GameObject::GetPosition() const{
-	_ASSERT(GetTransform() != nullptr);
-	return GetTransform()->GetPosition();
+	return transform.GetPosition();
 }
 
 Vector3 GameObject::GlobalPosition() const{
-	_ASSERT(GetTransform() != nullptr);
-	return GetTransform()->GlobalPosition();
+	return transform.GlobalPosition();
 }
 
 Euler GameObject::GetRotation() const{
-	_ASSERT(GetTransform() != nullptr);
-	return GetTransform()->GetRotation();
+	return transform.GetRotation();
 }
 
 Euler GameObject::GlobalRotation() const{
-	_ASSERT(GetTransform() != nullptr);
-	return GetTransform()->GlobalRotation();
+	return transform.GlobalRotation();
 }
 
 Vector3 GameObject::GetScale() const{
-	_ASSERT(GetTransform() != nullptr);
-	return GetTransform()->GetScale();
+	return transform.GetScale();
 }
 
 Vector3 GameObject::GlobalScale() const{
-	_ASSERT(GetTransform() != nullptr);
-	return GetTransform()->GlobalScale();
+	return transform.GlobalScale();
 }
 
 bool GameObject::IsStatic() const{
@@ -172,8 +171,7 @@ bool GameObject::IsStatic() const{
 }
 
 void GameObject::SetPosition(const Vector3& position_){
-	_ASSERT(GetTransform() != nullptr);
-	transform->SetPosition(position_);
+	transform.SetPosition(position_);
 }
 
 void GameObject::SetPosition(float x_, float y_, float z_){
@@ -181,8 +179,7 @@ void GameObject::SetPosition(float x_, float y_, float z_){
 }
 
 void GameObject::SetRotation(const Euler& rotation_){
-	_ASSERT(GetTransform() != nullptr);
-	transform->SetRotation(rotation_);
+	transform.SetRotation(rotation_);
 }
 
 void GameObject::SetRotation(float x_, float y_, float z_){
@@ -190,17 +187,14 @@ void GameObject::SetRotation(float x_, float y_, float z_){
 }
 
 void GameObject::SetScale(const Vector3& scale_){
-	_ASSERT(GetTransform() != nullptr);
-	transform->SetScale(scale_);
+	transform.SetScale(scale_);
 }
 
 void GameObject::SetScale(float x_, float y_, float z_){
-	_ASSERT(GetTransform() != nullptr);
 	SetScale(Vector3(x_, y_, z_));
 }
 
 void GameObject::SetScale(float s_){
-	_ASSERT(GetTransform() != nullptr);
 	SetScale(Vector3(s_, s_, s_));
 }
 

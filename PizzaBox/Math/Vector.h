@@ -113,7 +113,7 @@ namespace PizzaBox{
 
 		//Functions for converting to FMOD Vectors, for convenience
 		FMOD_VECTOR ToFMOD() const;
-		static FMOD_VECTOR ToFMOD(Vector3& v_);
+		static FMOD_VECTOR ToFMOD(const Vector3& v_);
 	};
 
 	struct Vector4{

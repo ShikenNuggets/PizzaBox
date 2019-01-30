@@ -62,14 +62,9 @@ float Vector2::Magnitude(const Vector2& v_){
 }
 
 Vector2 Vector2::Normalized() const{
-	const float magnitude = Magnitude();
-
-	if(Math::NearZero(magnitude)){
-		Debug::LogWarning("Division by near zero attempted!", __FILE__, __LINE__);
-		return Vector2::Zero();
-	}
-
-	return Vector2(x / magnitude, y / magnitude);
+	//This doesn't need to check for nearZero because the division operator already does
+	//If this is changed to not use the / operator then make sure it checks for nearZero
+	return *this / Magnitude();
 }
 
 void Vector2::Normalize(){

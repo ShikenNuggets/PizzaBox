@@ -22,7 +22,8 @@ namespace PizzaBox{
 		void AddChild(GameObject* child_);
 		void AddComponent(Component* component_);
 
-		Transform* GetTransform() const;
+		Transform* GetTransform();
+		const Transform* GetTransform() const;
 		GameObject* GetChild(unsigned int index_) const;
 
 		Vector3 GetPosition() const;
@@ -161,7 +162,7 @@ namespace PizzaBox{
 		}
 
 	protected:
-		Transform* transform;
+		Transform transform;
 		std::vector<GameObject*> children;
 		std::vector<Component*> components;
 		bool hasInitialized;

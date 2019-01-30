@@ -9,7 +9,7 @@
 
 using namespace PizzaBox;
 
-bool InputParser::ParseInputBinds(std::string defaultBindFile_, std::string customBindFile_){
+bool InputParser::ParseInputBinds(const std::string& defaultBindFile_, const std::string& customBindFile_){
 	std::map<std::string, std::map<std::string, std::string>> inputs;
 
 	//We have a custom file, load binds from that
@@ -52,7 +52,7 @@ bool InputParser::ParseInputBinds(std::string defaultBindFile_, std::string cust
 	return true;
 }
 
-bool InputParser::ParseButtonInput(std::string entry_, std::string name_){
+bool InputParser::ParseButtonInput(const std::string& entry_, const std::string& name_){
 	//------------Handles Full Entry------------------------------------
 	auto entryStart = entry_.find_first_of("(");
 	#ifdef _DEBUG
@@ -235,16 +235,17 @@ bool InputParser::ParseButtonInput(std::string entry_, std::string name_){
 		}
 	} 
 
-	//Trims name of \t and Pushes Axis to input Manager 
-	name_.erase(std::remove(name_.begin(), name_.end(), '\t'), name_.end());
-	InputManager::AddButton(name_, button);
+	//Trims name of \t and Pushes Axis to InputManager
+	auto trimmedName = name_;
+	trimmedName.erase(std::remove(trimmedName.begin(), trimmedName.end(), '\t'), trimmedName.end());
+	InputManager::AddButton(trimmedName, button);
 
 	return true;
 }
 
-bool InputParser::ParseAxisInput(std::string entry, std::string name) {
+bool InputParser::ParseAxisInput(const std::string& entry_, const std::string& name_){
 	//------------Handles Full Entry------------------------------------
-	auto entryStart = entry.find_first_of("(");
+	auto entryStart = entry_.find_first_of("(");
 	#ifdef _DEBUG
 	if(entryStart == -1){
 		Debug::LogError("Could not find expected symbol in Input binds!", __FILE__, __LINE__);
@@ -252,7 +253,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 	}
 	#endif //_DEBUG
 
-	auto entryEnd = entry.find_last_of(")");
+	auto entryEnd = entry_.find_last_of(")");
 	#ifdef _DEBUG
 	if(entryEnd == -1){
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
@@ -260,7 +261,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 	}
 	#endif //_DEBUG
 
-	std::string fullEntry = entry.substr(entryStart + 1, entryEnd - entryStart) + ",";
+	std::string fullEntry = entry_.substr(entryStart + 1, entryEnd - entryStart) + ",";
 	//------------Handles Full Entry------------------------------------
 	//------------Handles Args------------------------------------
 	auto argsStart = fullEntry.find_first_of("=", entryStart + 1);
@@ -524,9 +525,10 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 		}
 	}
 
-	//Trims name of \t and Pushes Axis to InputManager 
-	name.erase(std::remove(name.begin(), name.end(), '\t'), name.end());
-	InputManager::AddAxis(name, axis);
+	//Trims name of \t and Pushes Axis to InputManager
+	auto trimmedName = name_;
+	trimmedName.erase(std::remove(trimmedName.begin(), trimmedName.end(), '\t'), trimmedName.end());
+	InputManager::AddAxis(trimmedName, axis);
 
 	return true;
 }

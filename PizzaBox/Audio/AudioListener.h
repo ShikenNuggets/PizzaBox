@@ -9,10 +9,10 @@ namespace PizzaBox{
 	class AudioListener : public Component{
 	public:
 		AudioListener();
-		~AudioListener();
+		virtual ~AudioListener() override;
 
-		bool Initialize(GameObject* go_) override;
-		void Destroy() override;
+		virtual bool Initialize(GameObject* go_) override;
+		virtual void Destroy() override;
 
 		FMOD_VECTOR Position() const;
 		FMOD_VECTOR Velocity() const;

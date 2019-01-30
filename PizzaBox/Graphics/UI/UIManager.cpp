@@ -92,7 +92,7 @@ void UIManager::Update(){
 	}
 }
 
-void UIManager::EnableSet(std::string name_){
+void UIManager::EnableSet(const std::string& name_){
 	for(UISet* s : activeSets){
 		if(s->name == name_){
 			return; //This set is already enabled
@@ -114,7 +114,7 @@ void UIManager::EnableSet(std::string name_){
 	Debug::LogWarning("Invalid name passed into function, no UISet named " + name_ + " found!", __FILE__, __LINE__);
 }
 
-void UIManager::DisableSet(std::string name_){
+void UIManager::DisableSet(const std::string& name_){
 	for(UISet* s : activeSets){
 		if(s->name == name_){
 			s->Destroy();
@@ -134,7 +134,7 @@ void UIManager::DisableAllSets(){
 	activeSets.clear();
 }
 
-void UIManager::ToggleSet(std::string name_){
+void UIManager::ToggleSet(const std::string& name_){
 	for(UISet* s : activeSets){
 		if(s->name == name_){
 			DisableSet(name_);
@@ -152,7 +152,7 @@ void UIManager::ToggleSet(std::string name_){
 	Debug::LogWarning("Attempted to toggle nonexistant UI Set " + name_ + "!");
 }
 
-bool UIManager::IsSetActive(std::string setName_){
+bool UIManager::IsSetActive(const std::string& setName_){
 	for(const auto& set : activeSets){
 		if(set->name == setName_){
 			return true;
@@ -162,7 +162,7 @@ bool UIManager::IsSetActive(std::string setName_){
 	return false;
 }
 
-void UIManager::MoveSetUp(std::string setName_){
+void UIManager::MoveSetUp(const std::string& setName_){
 	UISet* setToMove = nullptr;
 	for(UISet* s : activeSets){
 		if(s->name == setName_){
@@ -184,7 +184,7 @@ void UIManager::MoveSetUp(std::string setName_){
 	std::iter_swap(it, it + 1);
 }
 
-void UIManager::MoveSetDown(std::string setName_){
+void UIManager::MoveSetDown(const std::string& setName_){
 	UISet* setToMove = nullptr;
 	for(UISet* s : activeSets){
 		if(s->name == setName_){
@@ -206,7 +206,7 @@ void UIManager::MoveSetDown(std::string setName_){
 	std::iter_swap(it, it - 1);
 }
 
-void UIManager::MoveSetToTop(std::string setName_){
+void UIManager::MoveSetToTop(const std::string& setName_){
 	UISet* setToMove = nullptr;
 	for(UISet* s : activeSets){
 		if(s->name == setName_){
@@ -224,7 +224,7 @@ void UIManager::MoveSetToTop(std::string setName_){
 	activeSets.push_back(setToMove); //Back of the list is the "top" of the UI rendering stack
 }
 
-void UIManager::MoveSetToBottom(std::string setName_){
+void UIManager::MoveSetToBottom(const std::string& setName_){
 	UISet* setToMove = nullptr;
 	for(UISet* s : activeSets){
 		if(s->name == setName_){

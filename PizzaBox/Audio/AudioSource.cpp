@@ -10,7 +10,7 @@
 
 using namespace PizzaBox;
 
-AudioSource::AudioSource(const std::string file_, const SoundType type_, const std::string channel_) : Component(), resourceName(file_), soundType(type_), sound(nullptr), volumeChannel(channel_){
+AudioSource::AudioSource(const std::string& file_, const SoundType type_, const std::string& channel_) : Component(), resourceName(file_), soundType(type_), sound(nullptr), volumeChannel(channel_){
 	//Make sure an actual file path is being passed in and not just an empty string
 	_ASSERT(!resourceName.empty());
 }

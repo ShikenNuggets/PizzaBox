@@ -22,8 +22,8 @@ namespace PizzaBox{
 		float GetScale() const;
 		Color GetColor() const;
 
-		void SetText(const std::string text_);
-		void SetScale(const float scale_);
+		void SetText(const std::string& text_);
+		void SetScale(float scale_);
 		void SetColor(const Color& color_);
 
 		void Render(Camera* camera_);

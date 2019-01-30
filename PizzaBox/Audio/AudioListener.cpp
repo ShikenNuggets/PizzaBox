@@ -11,7 +11,8 @@ using namespace PizzaBox;
 AudioListener::AudioListener() : Component(){
 }
 
-AudioListener::~AudioListener(){}
+AudioListener::~AudioListener(){
+}
 
 bool AudioListener::Initialize(GameObject* go_){
 	//GameObject must be a valid pointer
