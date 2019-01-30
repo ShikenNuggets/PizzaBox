@@ -16,14 +16,14 @@ bool InputParser::ParseInputBinds(std::string defaultBindFile_, std::string cust
 	if(FileSystem::FileExists(customBindFile_)){
 		FileSystem::ReadRecords(customBindFile_, inputs);
 		if(inputs.size() == 0){
-			Debug::Log("Custom file is empty, filling default bindings", __FILE__, __LINE__);
+			Debug::Log("Custom file is empty, using default bindings", __FILE__, __LINE__);
 			FileSystem::ReadRecords(defaultBindFile_, inputs);
-			FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
+			//FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
 		}
 	}else{
-		Debug::Log("Custom file doesn't exist, filling default bindings", __FILE__, __LINE__);
+		Debug::Log("Custom file doesn't exist, using default bindings", __FILE__, __LINE__);
 		FileSystem::ReadRecords(defaultBindFile_, inputs);
-		FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
+		//FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
 	}
 
 	for(const auto& entry : inputs){
