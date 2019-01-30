@@ -13,10 +13,6 @@ namespace PizzaBox {
 		
 		ShadowFBO(const ScreenCoordinate& screenSize_);
 		virtual ~ShadowFBO() override;
-		
-		
-		virtual ~ShadowFBO() override;
-
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
 

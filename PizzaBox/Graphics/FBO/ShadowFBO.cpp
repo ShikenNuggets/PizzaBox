@@ -12,7 +12,6 @@ ShadowFBO::ShadowFBO(const ScreenCoordinate& screenSize_) : BaseFBO(screenSize_)
 bool ShadowFBO::Initialize() {
 	glGenFramebuffers(1, &frameBuffer);
 	Bind();
-	unsigned int depthMap;
 	glGenTextures(1, &depthMap);
 	glBindTexture(GL_TEXTURE_2D, depthMap);
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT,
