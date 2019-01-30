@@ -259,6 +259,7 @@
     <ClCompile Include="Graphics\Effects\PostProcessing.cpp" />
     <ClCompile Include="Graphics\Lighting\PointLight.cpp" />
     <ClCompile Include="Graphics\FBO\ShadowFBO.cpp" />
+    <ClCompile Include="Graphics\Effects\Shadow.cpp" />
     <ClCompile Include="Tools\RayManager.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Resource\ResourceParser.cpp" />
@@ -369,6 +370,7 @@
     <ClInclude Include="Graphics\Effects\PostProcessing.h" />
     <ClInclude Include="Graphics\Lighting\PointLight.h" />
     <ClInclude Include="Graphics\FBO\ShadowFBO.h" />
+    <ClInclude Include="Graphics\Effects\Shadow.h" />
     <ClInclude Include="Tools\RayManager.h" />
     <ClInclude Include="Resource\Resource.h" />
     <ClInclude Include="Resource\ResourceManager.h" />

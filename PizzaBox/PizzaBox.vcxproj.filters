@@ -95,6 +95,7 @@
     <ClCompile Include="Graphics\Models\ModelLoader.cpp" />
     <ClCompile Include="Tools\RayManager.cpp" />
     <ClCompile Include="Graphics\FBO\ShadowFBO.cpp" />
+    <ClCompile Include="Graphics\Effects\Shadow.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -207,5 +208,6 @@
     <ClInclude Include="Graphics\Models\ModelLoader.h" />
     <ClInclude Include="Tools\RayManager.h" />
     <ClInclude Include="Graphics\FBO\ShadowFBO.h" />
+    <ClInclude Include="Graphics\Effects\Shadow.h" />
   </ItemGroup>
 </Project>
