@@ -14,13 +14,20 @@ namespace PizzaBox {
 		bool Initialize();
 		void Destroy();
 
-		void Update();
+		void DoShadowProcessing(const std::vector<DirectionalLight*>& dirLights_, const Camera* camera_, GLuint diffuseTexture_, GLuint shadowMapTexture_);
 		void OnResize();
 	private:
 		Shader * shader;
 		ShadowFBO* fbo;
 		std::string shaderName;
 
+		Uniform* projectionMatrixID;
+		Uniform* viewMatrixID;
+		Uniform* lightSpaceMatrixID;
+		Uniform* modelMatrixID;
+		Uniform* viewPosID;
+		Uniform* lightPosID;
+		Uniform* dirLightCountID;
 	};
 }
 #endif //!SHADOW_H
