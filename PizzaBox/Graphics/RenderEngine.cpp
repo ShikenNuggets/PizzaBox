@@ -11,12 +11,12 @@
 #include "Core/Config.h"
 #include "Core/GameManager.h"
 #include "Core/SceneManager.h"
-
 using namespace PizzaBox;
 
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
 MultisampleFBO* RenderEngine::multisampleFBO = nullptr;
+ShadowFBO* RenderEngine::shadowFBO = nullptr;
 MainFBO* RenderEngine::postProcessFBO = nullptr;
 Color RenderEngine::baseAmbient = Color(0.1f,0.1f,0.1f);
 std::vector<Camera*> RenderEngine::cams;
@@ -64,11 +64,21 @@ bool RenderEngine::Initialize(){
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+
+	shadowFBO = new ShadowFBO(screenSize);
+	if (shadowFBO->Initialize() == false) {
+		Debug::LogError("shadow FBO could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+
+
 	multisampleFBO = new MultisampleFBO(screenSize);
 	if(multisampleFBO->Initialize() == false){
 		Debug::LogError("Multisample FBO could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
+
+	
 
 	postProcessFBO = new MainFBO(screenSize);
 	if(postProcessFBO->Initialize() == false){
@@ -111,6 +121,14 @@ void RenderEngine::Destroy(){
 	glDisable(GL_CULL_FACE);
 	glDisable(GL_MULTISAMPLE);
 
+
+	if (shadowFBO != nullptr) {
+		shadowFBO->Destroy();
+		delete shadowFBO;
+		shadowFBO = nullptr;
+	}
+
+
 	if(multisampleFBO != nullptr){
 		multisampleFBO->Destroy();
 		delete multisampleFBO;
@@ -138,9 +156,7 @@ void RenderEngine::Destroy(){
 }
 
 void RenderEngine::Render(){
-	ClearScreen();
-	multisampleFBO->Bind();
-	ClearScreen();
+
 
 	//Get Sky component
 	Sky* sky = SceneManager::CurrentScene()->GetSky();
@@ -162,6 +178,39 @@ void RenderEngine::Render(){
 	particleSystemList.erase(std::remove_if(particleSystemList.begin(), particleSystemList.end(), [](const ParticleSystem* ps) { return !ps->GetEnable(); }), particleSystemList.end());
 	auto amrList = animMeshRenders;
 	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
+
+	ClearScreen();
+	shadowFBO->Bind();
+
+	for (Camera* cam : cameras) {
+		SetViewport(cam->GetViewportRect());
+		//Render the sky background if there is one
+		if (sky != nullptr) {
+			sky->Render(cam);
+		}
+
+		//Loop through all MeshRender's in the scene and render them (if they're enabled)
+		for (MeshRender* mr : mrList) {
+			mr->Render(cam, dirList, pointList, spotList);
+		}
+
+		//Do the same for all AnimMeshRenders
+		for (AnimMeshRender* amr : amrList) {
+			amr->Render(cam, dirList, pointList, spotList);
+		}
+
+		//Loop through all ParticleSystem's in the scene and render them (if they're enabled)
+		for (ParticleSystem* ps : particleSystemList) {
+			ps->Update();
+			ps->Render(cam);
+		}
+	}
+
+
+	shadowFBO->Unbind();
+	ClearScreen();
+	multisampleFBO->Bind();
+	ClearScreen();
 
 	for(Camera* cam : cameras){
 		SetViewport(cam->GetViewportRect());

@@ -8,6 +8,7 @@
 #include "Models/MeshRender.h"
 #include "FBO/MainFBO.h"
 #include "FBO/MultisampleFBO.h"
+#include "FBO/ShadowFBO.h"
 #include "Lighting/DirectionalLight.h"
 #include "Lighting/PointLight.h"
 #include "Lighting/SpotLight.h"
@@ -77,7 +78,7 @@ namespace PizzaBox{
 		static Window* window;
 		static MultisampleFBO* multisampleFBO;
 		static MainFBO* postProcessFBO;
-
+		static ShadowFBO* shadowFBO;
 		static void ClearScreen();
 		static void SetClearColor(const Color& color_);
 		static void SetViewport(const ViewportRect& v_);
