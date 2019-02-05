@@ -14,7 +14,6 @@ Shadow::Shadow(std::string shaderName_) : shader(nullptr), fbo(nullptr), shaderN
 	lightSpaceMatrixID = nullptr;
 	modelMatrixID = nullptr;
 	viewPosID = nullptr;
-	lightPosID = nullptr;
 }
 
 bool Shadow::Initialize() {
@@ -29,7 +28,10 @@ bool Shadow::Initialize() {
 	viewMatrixID = new Uniform(shader, "view");
 	lightSpaceMatrixID = new Uniform(shader, "lightSpaceMatrix");
 	modelMatrixID = new Uniform(shader, "model");
+	for (unsigned int i = 0; i < 32; i++) {
 
+		lightPosID.push_back(new Uniform(shader, "lightPos[" + std::to_string(i) + "]"));
+	}
 	fbo = new ShadowFBO(RenderEngine::ScreenSize());
 	if (fbo->Initialize() == false) {
 		Debug::LogError("Shadow FBO could not be initialized!", __FILE__, __LINE__);
@@ -81,11 +83,10 @@ void Shadow::Destroy() {
 		viewPosID = nullptr;
 	}
 
-	if (lightPosID != nullptr) {
-		delete lightPosID;
-		lightPosID = nullptr;
+	for (Uniform* u : lightPosID) {
+		delete u;
+		u = nullptr;
 	}
-
 
 
 
@@ -112,7 +113,7 @@ void Shadow::DoShadowProcessing(const std::vector<DirectionalLight*>& dirLights_
 	
 	for (unsigned int i = 0; i < dirLights_.size(); i++) {
 		shader->BindDirectionalLight(i, dirLights_[i]);		
-		//shader->BindVector3(lightPosID, dirLights_[i]->GetGameObject()->GetPosition());
+		shader->BindVector3(lightPosID[i]->id, dirLights_[i]->GetGameObject()->GetPosition());
 
 	}
 }

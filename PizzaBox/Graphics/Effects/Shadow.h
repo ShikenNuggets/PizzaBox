@@ -26,7 +26,7 @@ namespace PizzaBox {
 		Uniform* lightSpaceMatrixID;
 		Uniform* modelMatrixID;
 		Uniform* viewPosID;
-		Uniform* lightPosID;
+		std::vector<Uniform*> lightPosID;
 		Uniform* dirLightCountID;
 	};
 }
