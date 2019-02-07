@@ -1,16 +1,22 @@
 #include "Debug.h"
 
+#include <csignal>
 #include <fstream>
-#include <signal.h>
+#include <iostream>
 
+#include <Windows.h>
 #include <SDL.h>
+#include <glew.h>
 
-#include "../Core/FileSystem.h"
+#include "RayManager.h"
+#include "Core/FileSystem.h"
+#include "Graphics/Camera.h"
 
 using namespace PizzaBox;
 
 std::map<const std::string, Profiler*> Debug::profilers = std::map<const std::string, Profiler*>();
 const HANDLE Debug::hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+RayManager* Debug::rayManager = nullptr;
 
 bool Debug::Initialize(){
 #ifdef _DEBUG
@@ -33,12 +39,11 @@ bool Debug::Initialize(){
 	signal(SIGFPE, [](int signal_){
 		throw std::exception("Floating point error!");
 	});
-
 	return true;
 }
 
 void Debug::Destroy(){
-	for(std::pair<std::string, Profiler*> p : profilers){
+	for(auto& p : profilers){
 		if(p.second->IsProfiling()){
 			p.second->EndProfiling();
 		}
@@ -46,88 +51,198 @@ void Debug::Destroy(){
 		delete p.second;
 		p.second = nullptr;
 	}
-
 	profilers.clear();
+
+	if(rayManager != nullptr){
+		delete rayManager;
+		rayManager = nullptr;
+	}
 }
 
-void Debug::DisplayFatalErrorMessage(const std::string title, const std::string message){
-	std::string spacedMessage = message + "         \n         "; //Extra spacing at the end to prevent text from getting cut off
-	int success = SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title.c_str(), spacedMessage.c_str(), NULL);
+void Debug::Log(const std::string& log_, const std::string& file_, int line_){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_GREEN);
+	std::string fileName = GetFileName(file_);
+	std::cout << log_ << "\n\t\t\t || File:  " << fileName << ", Line: " << line_ << std::endl;
+	WriteLogFile(log_, fileName, line_);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::Log(const std::string& log_){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN);
+	std::cout << log_ << std::endl;
+	WriteLogFile(log_);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::LogWarning(const std::string& warning_, const std::string& file_, int line_){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
+	std::string fileName = GetFileName(file_);
+	std::cout << "Warning: " << warning_ << "\n\t\t\t || File:  " << fileName << ", Line: " << line_ << std::endl;
+	WriteLogFile("Warning: " + warning_, fileName, line_);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::LogWarning(const std::string& warning_){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
+	std::cout << "Warning: " << warning_ << std::endl;
+	WriteLogFile("Warning: " + warning_);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::LogError(const std::string& error_, const std::string& file_, int line_){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_RED);
+	std::string fileName = GetFileName(file_);
+	std::cout << "Error: " << error_ << "\n\t\t\t || File:  " << fileName << ", Line: " << line_ << std::endl;
+	WriteLogFile("Error: " + error_, fileName, line_);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::LogError(const std::string& error_){
+	#ifdef _DEBUG
+	SetConsoleTextAttribute(hConsole, FOREGROUND_RED);
+	std::cout << "Error: " << error_ << std::endl;
+	WriteLogFile("Error: " + error_);
+	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
+	#endif //_DEBUG
+}
+
+void Debug::DisplayFatalErrorMessage(const std::string& title_, const std::string& message_){
+	std::string spacedMessage = message_ + "         \n         "; //Extra spacing at the end to prevent text from getting cut off
+	int success = SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title_.c_str(), spacedMessage.c_str(), NULL);
 	if(success != 0){
 		LogError(std::string("MessageBox could not be shown. SDL Error: ") + SDL_GetError(), __FILE__, __LINE__);
-		LogError(message,__FILE__, __LINE__);
+		LogError(message_,__FILE__, __LINE__);
 	}
 	std::string fileName = GetFileName(__FILE__);
-	WriteLogFile(title + ": " + message, fileName, __LINE__);
+	WriteLogFile(title_ + ": " + message_, fileName, __LINE__);
 }
 
-void Debug::WriteLogFile(const std::string& message, const std::string file, const int line){
+void Debug::WriteLogFile(const std::string& message_, const std::string& file_, int line_){
 #ifdef _DEBUG
-	std::string newMessage = message;
-	newMessage.append("\t\t\t || File:  " + file);
-	newMessage.append(", Line: " + std::to_string(line));
+	std::string newMessage = message_;
+	newMessage.append("\t\t\t || File:  " + file_);
+	newMessage.append(", Line: " + std::to_string(line_));
 
 	WriteLogFile(newMessage);
 #endif
 }
 
-void Debug::WriteLogFile(const std::string& message){
+void Debug::WriteLogFile(const std::string& message_){
 #ifdef _DEBUG
-	FileSystem::WriteToFile("log.txt", message + "\n", FileSystem::WriteType::append);
+	FileSystem::WriteToFile("log.txt", message_ + "\n", FileSystem::WriteType::append);
 #endif
 }
 
-void Debug::StartProfiling(const std::string profilerName){
-	if(profilers.find(profilerName) == profilers.end()){
+void Debug::StartProfiling(const std::string& profilerName_){
+	if(profilers.find(profilerName_) == profilers.end()){
 		//Key was not found, must create it first
-		profilers.insert(std::pair<std::string, Profiler*>(profilerName, new Profiler(profilerName)));
+		profilers.insert(std::pair<std::string, Profiler*>(profilerName_, new Profiler(profilerName_)));
 	}
 
-	if(!profilers.at(profilerName)->IsProfiling()){
-		profilers.at(profilerName)->StartProfiling();
+	if(!profilers.at(profilerName_)->IsProfiling()){
+		profilers.at(profilerName_)->StartProfiling();
 	}
 }
 
-double Debug::EndProfiling(const std::string profilerName){
+double Debug::EndProfiling(const std::string& profilerName_){
 	//Make sure this key exists
-	_ASSERT(profilers.find(profilerName) != profilers.end());
+	_ASSERT(profilers.find(profilerName_) != profilers.end());
 	//Make sure the profiler is currently running
-	_ASSERT(profilers.at(profilerName)->IsProfiling());
+	_ASSERT(profilers.at(profilerName_)->IsProfiling());
 
-	double timeInMilliseconds = profilers.at(profilerName)->EndProfiling();
+	double timeInMilliseconds = profilers.at(profilerName_)->EndProfiling();
 	return timeInMilliseconds / 1000.0;
 }
 
-void Debug::DrawRayCast(const Vector3& point1, const int length, const Color& color){
-	glColor3f(color.r, color.g, color.b);
-	glLineWidth(4);
-	glBegin(GL_LINES);
-	glVertex3f(point1.x, point1.y, point1.z);
-	glVertex3f(point1.x * length, point1.y* length, point1.z * length);
-	glEnd();
-	glFlush();
+Profiler* Debug::GetProfiler(const std::string& profiler_){
+	if(profilers.find(profiler_) == profilers.end()){
+		return nullptr;
+	}
+
+	return profilers[profiler_];
 }
 
-std::string Debug::GetFileName(const std::string& s) {
+bool Debug::InitializeRays(){
+	if(rayManager == nullptr){
+		rayManager = new RayManager();
+	}
+
+	if(rayManager->Initialize() == false){
+		Debug::LogError("RayManager could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+
+	return true;
+}
+
+void Debug::CastRay(const Vector3& startPoint_, const Vector3& direction_, RayMode mode_, float length_, const Color& color_){
+	if(rayManager == nullptr){
+		return;
+	}
+
+	Vector3 rayEnd = startPoint_ + (direction_ * length_);
+	rayManager->AddRay(RayCastRender(startPoint_, rayEnd, color_), mode_);
+}
+
+void Debug::CastRayPoints(const Vector3& startPoint_, const Vector3& endPoint_, RayMode mode_, const Color& color_){
+	if(rayManager != nullptr){
+		rayManager->AddRay(RayCastRender(startPoint_, endPoint_, color_), mode_);
+	}
+}
+
+void Debug::DrawRayCast(Camera* cam_){
+	if(rayManager != nullptr){
+		rayManager->Render(cam_);
+	}
+}
+
+//Clear Permanent rays on scene change
+void Debug::OnSceneChange(){
+	if(rayManager != nullptr){
+		rayManager->ClearPermanent();
+	}
+}
+
+//RayManager must be destroyed in the RenderEngine
+//If we attempt to destroy it in Debug::Destroy it crashes because the ResourceManager no longer exists
+void Debug::DestroyRays(){
+	if(rayManager != nullptr){
+		rayManager->Destroy();
+	}
+}
+
+std::string Debug::GetFileName(const std::string& path_){
 	char sep = '/';
 
 #ifdef _WIN32
 	sep = '\\';
 #endif
 
-	size_t i = s.rfind(sep, s.length());
+	size_t i = path_.rfind(sep, path_.length());
 	if(i != std::string::npos){
-		return(s.substr(i + 1, s.length() - i));
+		return(path_.substr(i + 1, path_.length() - i));
 	}
 	return("");
 }
 
-void APIENTRY Debug::GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam){
+void __stdcall Debug::GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam){
 	//Suppress useless warnings by ID here
+	//Fallthroughs here are deliberate
 	switch(id){
 		case 131169: //The driver allocated multisample storage for renderbuffer - Treated as low severity warning, should be info
 		case 131185: //Buffer object will use VIDEO memory - Irrelevant and obvious, probably legacy
 		case 131218: //Vertex shader is being recompiled based on GL state - Poorly defined NVIDIA thing, useless
+		case 131204: //Texture object does not have a defined base level - Nobody seems to have any idea what this means or how to fix it
 			return;
 		default:
 			break;

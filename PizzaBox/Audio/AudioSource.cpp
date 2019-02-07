@@ -2,15 +2,15 @@
 
 #include <fmod_errors.h>
 
-#include "../Resource/ResourceManager.h"
 #include "AudioManager.h"
-#include "../Object/GameObject.h"
-#include "../Tools/Debug.h"
-#include "../Physics/Rigidbody.h"
+#include "Object/GameObject.h"
+#include "Physics/Rigidbody.h"
+#include "Resource/ResourceManager.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
-AudioSource::AudioSource(const std::string file_, const SoundType type_) : Component(), resourceName(file_), soundType(type_), sound(nullptr){
+AudioSource::AudioSource(const std::string& file_, const SoundType type_, const std::string& channel_) : Component(), resourceName(file_), soundType(type_), sound(nullptr), volumeChannel(channel_){
 	//Make sure an actual file path is being passed in and not just an empty string
 	_ASSERT(!resourceName.empty());
 }
@@ -50,19 +50,27 @@ void AudioSource::Destroy(){
 }
 
 void AudioSource::Update(){
+	for(FMOD::Channel* channel : playingChannels){
+		channel->setVolume(AudioManager::MasterVolume() * AudioManager::GetVolume(volumeChannel));
+	}
+
+	for(FMOD::Channel* channel : loopingChannels){
+		channel->setVolume(AudioManager::MasterVolume() * AudioManager::GetVolume(volumeChannel));
+	}
+
 	if(soundType == SoundType::_2D){
 		//2D sounds don't use positional information, so we don't need to do anything here if the sound is 2D
 		return;
 	}
 
-	FMOD_VECTOR _pos = gameObject->GetTransform()->GetPosition().ConvertToFMOD(); //Position in 3D space
+	FMOD_VECTOR _pos = gameObject->GetTransform()->GetPosition().ToFMOD(); //Position in 3D space
 	FMOD_VECTOR _vel;
 	//If this object has a Rigidbody, use the Rigidbody's velocity
 	if(gameObject->GetComponent<Rigidbody>() != nullptr){
-		_vel = gameObject->GetComponent<Rigidbody>()->GetLinearVelocity().ConvertToFMOD();
+		_vel = gameObject->GetComponent<Rigidbody>()->GetLinearVelocity().ToFMOD();
 	//Otherwise just use a zero vector
 	}else{
-		_vel = Vector3(0.0f, 0.0f, 0.0f).ConvertToFMOD();
+		_vel = Vector3(0.0f, 0.0f, 0.0f).ToFMOD();
 	}
 
 	for(FMOD::Channel* channel : loopingChannels){
@@ -116,6 +124,10 @@ void AudioSource::StopContinuous(){
 
 	loopingChannels.clear();
 	loopingChannels.shrink_to_fit();
+}
+
+bool AudioSource::IsPlaying() const{
+	return (!playingChannels.empty()) || (!loopingChannels.empty());
 }
 
 //Function to hold the shared functionality of PlayOnce and PlayContinuous

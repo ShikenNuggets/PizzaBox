@@ -17,6 +17,9 @@ Quaternion::Quaternion(const float w_, const Vector3& v_) : w(w_), x(v_.x), y(v_
 Quaternion::Quaternion(const Vector4& v_) : w(v_.w), x(v_.x), y(v_.y), z(v_.z){
 }
 
+Quaternion::Quaternion(const aiQuaternion& q_) : w(q_.w), x(q_.x), y(q_.y), z(q_.z){
+}
+
 Quaternion::~Quaternion(){
 }
 

@@ -32,50 +32,50 @@ void ResourceManager::Destroy(){
 	resources.clear();
 }
 
-void ResourceManager::AddResource(const std::string resourceName_, Resource* resource_){
-	//Try to find a resource with this name in the map
-	auto search = resources.find(resourceName_);
+void ResourceManager::AddResource(const std::string& resourceName_, Resource* resource_){
+	//We'll use a lower case version of the name so that creating resources is always case-insensitive
+	std::string name;
+	std::transform(resourceName_.begin(), resourceName_.end(), std::back_inserter(name), tolower);
 
 	//This assertion will trigger if a resource with this name is already in the map
-	_ASSERT(search == resources.end());
+	_ASSERT(resources.find(name) == resources.end());
 
-	if(search == resources.end()){
+	if(resources.find(name) == resources.end()){
 		//If there isn't a resource with this name in the map then create one
 		ResourceProfile* r = new ResourceProfile(resource_, false);
-		resources.insert(std::make_pair(resourceName_, r));
+		resources.insert(std::make_pair(name, r));
 	}
 }
 
-void ResourceManager::AddPermanentResource(const std::string resourceName_,Resource* resource_){
-	//Try to find a resource with this name in the map
-	auto search = resources.find(resourceName_);
+void ResourceManager::AddPermanentResource(const std::string& resourceName_, Resource* resource_){
+	//We'll use a lower case version of the name so that creating resources is always case-insensitive
+	std::string name;
+	std::transform(resourceName_.begin(), resourceName_.end(), std::back_inserter(name), tolower);
 
 	//This assertion will trigger if a resource with this name is already in the map
-	_ASSERT(search == resources.end());
+	_ASSERT(resources.find(name) == resources.end());
 
-	if(search == resources.end()){
+	if(resources.find(name) == resources.end()){
 		//If there isn't a resource with this name in the map then create one
 		ResourceProfile* r = new ResourceProfile(resource_, true);
-		resources.insert(std::make_pair(resourceName_, r));
+		resources.insert(std::make_pair(name, r));
 	}
 }
 
-void ResourceManager::UnloadResource(const std::string resourceName_){
-	//look through map for the key
-	auto search = resources.find(resourceName_);
+void ResourceManager::UnloadResource(const std::string& resourceName_){
+	//We'll use a lower case version of the name so that unloading resources is always case-insensitive
+	std::string name;
+	std::transform(resourceName_.begin(), resourceName_.end(), std::back_inserter(name), tolower);
 
 	//This assertion will trigger if the resource name is invalid
-	_ASSERT(search != resources.end());
-
-	//This is just so we don't have to reference the iterator to get the ResourceProfile
-	ResourceProfile* profile = search->second;
+	_ASSERT(resources.find(name) != resources.end());
 	
-	if(profile->loadCount > 0){
-		profile->loadCount--;
+	if(resources[name]->loadCount > 0){
+		resources[name]->loadCount--;
 	}
 
-	if(profile->loadCount == 0 && profile->isPermanent == false){
+	if(resources[name]->loadCount == 0 && resources[name]->isPermanent == false){
 		//If this resource isn't being used anywhere and isn't a permanent resource then we unload it
-		profile->resourcePtr->Unload();
+		resources[name]->resourcePtr->Unload();
 	}
 }

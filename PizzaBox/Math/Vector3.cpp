@@ -1,20 +1,19 @@
-//Vector3.cpp
-//Source code for Vector3 class
 #include "Vector.h"
-#include "Math.h"
+
 #include <iostream>
 
-#include "../Tools/Debug.h"
+#include "Math.h"
 #include "Plane.h"
 #include "Sphere.h"
+#include "Tools/Debug.h"
 
-//We're in the PizzaBox namespace so it's safe to include this
 using namespace PizzaBox;
-//Constructor
-//Initialize all Vector components
-Vector3::Vector3(const float x_, const float y_, const float z_) : x(x_), y(y_), z(z_){}
 
-//Destructor
+Vector3::Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_){}
+
+Vector3::Vector3(const aiVector3D& v_) : x(v_.x), y(v_.y), z(v_.z){
+}
+
 //The Vector3 class has no pointers so this doesn't need to do anything
 Vector3::~Vector3(){}
 
@@ -22,69 +21,56 @@ Vector3 Vector3::operator -() const{
 	return Vector3(-x, -y, -z);
 }
 
-//Add a this Vector3 to a Vector2 and return the result
 Vector3 Vector3::operator +(const Vector2& v_) const{
 	return Vector3(x + v_.x, y + v_.y, z);
 }
 
-//Add a this Vector3 to another Vector3 and return the result
 Vector3 Vector3::operator +(const Vector3& v_) const{
 	return Vector3(x + v_.x, y + v_.y, z + v_.z);
 }
 
-//Subtract a Vector2 from this Vector3 and return the result
 Vector3 Vector3::operator -(const Vector2& v_) const{
 	return Vector3(x - v_.x, y - v_.y, z);
 }
 
-//Subtract another Vector3 from this Vector3 and return the result
 Vector3 Vector3::operator -(const Vector3& v_) const{
 	return Vector3(x - v_.x, y - v_.y, z - v_.z);
 }
 
-//Multiply this Vector by a scalar and return the result
-Vector3 Vector3::operator *(const float s_) const{
+Vector3 Vector3::operator *(float s_) const{
 	return Vector3(x * s_, y * s_, z * s_);
 }
 
-//Divide this Vector by a scalar and return the result
-//Modified: 2017-07-03 || Tested: Never
-Vector3 Vector3::operator /(const float s_) const{
+Vector3 Vector3::operator /(float s_) const{
 	if(s_ <= Math::NearZero() && s_ >= -Math::NearZero()){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector", __FILE__, __LINE__);
-		return Vector3(0.0f, 0.0f, 0.0f);
+		return Vector3::Zero();
 	}
 
 	return Vector3(x / s_, y / s_, z / s_);
 }
 
-//Add a Vector2 to this
 void Vector3::operator +=(const Vector2& v_){
 	*this = *this + v_;
 }
 
-//Add another Vector3 to this
 void Vector3::operator +=(const Vector3& v_){
 	*this = *this + v_;
 }
 
-//Subtract a Vector2 from this
 void Vector3::operator -=(const Vector2& v_){
 	*this = *this - v_;
 }
 
-//Subtract another Vector3 from this
 void Vector3::operator -=(const Vector3& v_){
 	*this = *this - v_;
 }
 
-//Multiply this with a scalar
-void Vector3::operator *=(const float s_){
+void Vector3::operator *=(float s_){
 	*this = *this * s_;
 }
 
-//Divide this by a scalar
-void Vector3::operator /=(const float s_){
+void Vector3::operator /=(float s_){
 	//This doesn't need to check for nearZero because the division operator already does
 	//If this is changed to not use the / operator then make sure it checks for nearZero
 	*this = *this / s_;
@@ -99,14 +85,9 @@ float Vector3::Magnitude(const Vector3& v_){
 }
 
 Vector3 Vector3::Normalized() const{
-	const float magnitude = Magnitude();
-
-	if(Math::NearZero(magnitude)){
-		Debug::LogWarning("Division by near zero attempted!", __FILE__, __LINE__);
-		return Vector3(0.0f, 0.0f, 0.0f);
-	}
-
-	return Vector3(x / magnitude, y / magnitude, z / magnitude);
+	//This doesn't need to check for nearZero because the division operator already does
+	//If this is changed to not use the / operator then make sure it checks for nearZero
+	return *this / Magnitude();
 }
 
 void Vector3::Normalize(){
@@ -117,45 +98,49 @@ Vector3 Vector3::Normalized(const Vector3& v_){
 	return v_.Normalized();
 }
 
-Vector3 Vector3::Rotate(const Vector3& n, const float theta, const Vector3& v){
-	return v * cos(theta) + Vector3::Dot(v, n) * n * (1.0f - cos(theta)) + Vector3::Cross(n, v) * sin(theta);
+Vector3 Vector3::Rotate(const Vector3& n_, float theta_, const Vector3& v_){
+	return v_ * cos(theta_) + Vector3::Dot(v_, n_) * n_ * (1.0f - cos(theta_)) + Vector3::Cross(n_, v_) * sin(theta_);
 }
 
-Vector3 Vector3::Reflect(const Vector3& v, const Vector3& n){
-	return ((2.0f * Vector3::Dot(v, n)) * n - v);
+Vector3 Vector3::Reflect(const Vector3& v_, const Vector3& n_){
+	return ((2.0f * Vector3::Dot(v_, n_)) * n_ - v_);
 }
 
-Vector3 Vector3::Reflect(const Vector3& v, const Plane& n){
-	return ((2.0f * Vector3::Dot(v, n.point)) * n.point - v);
+Vector3 Vector3::Reflect(const Vector3& v_, const Plane& n_){
+	return ((2.0f * Vector3::Dot(v_, n_.point)) * n_.point - v_);
 }
 
-float Vector3::Distance(const Vector3& a, const Vector3& b){
-	return Vector3::Magnitude(a - b);
+float Vector3::Distance(const Vector3& a_, const Vector3& b_){
+	return Vector3::Magnitude(a_ - b_);
 }
 
-float Vector3::Distance(const Vector3& v, const Plane& p){
-	return Vector3::Dot(v, p.point) - p.d;
+float Vector3::Distance(const Vector3& v_, const Plane& p_){
+	return Vector3::Dot(v_, p_.point) - p_.d;
 }
 
-float Vector3::Distance(const Sphere& s, const Plane& p){
-	return Distance(s.point, p.point) - s.radius;
+float Vector3::Distance(const Sphere& s_, const Plane& p_){
+	return Distance(s_.point, p_.point) - s_.radius;
 }
 
-std::string Vector3::ToString() {
+std::string Vector3::ToString() const{
 	std::string results = std::to_string(x);
 	results += ", " + std::to_string(y);
 	results += ", " + std::to_string(z);
 	return results;
 }
 
-float Vector3::Dot(const Vector3& a, const Vector3& b){
-	return(a.x * b.x + a.y * b.y + a.z * b.z);
+float Vector3::Dot(const Vector3& a_, const Vector3& b_){
+	return(a_.x * b_.x + a_.y * b_.y + a_.z * b_.z);
 }
 
-Vector3 Vector3::Cross(const Vector3& a, const Vector3& b){
-	return Vector3(	a.y * b.z - a.z * b.y,
-					a.z * b.x - a.x * b.z,
-					a.x * b.y - a.y * b.x);
+Vector3 Vector3::Cross(const Vector3& a_, const Vector3& b_){
+	return Vector3(	a_.y * b_.z - a_.z * b_.y,
+					a_.z * b_.x - a_.x * b_.z,
+					a_.x * b_.y - a_.y * b_.x);
+}
+
+Vector3 Vector3::Lerp(const Vector3& a_, const Vector3& b_, float t_){
+	return a_ + t_ * (b_ - a_);
 }
 
 Vector3::operator const float* () const{
@@ -166,10 +151,10 @@ Vector3::operator float* (){
 	return static_cast<float*>(&x);
 }
 
-FMOD_VECTOR Vector3::ConvertToFMOD() const{
+FMOD_VECTOR Vector3::ToFMOD() const{
 	return FMOD_VECTOR { x, y, z };
 }
 
-FMOD_VECTOR Vector3::ConvertToFMOD(Vector3& v_){
+FMOD_VECTOR Vector3::ToFMOD(const Vector3& v_){
 	return FMOD_VECTOR { v_.x, v_.y, v_.z };
 }

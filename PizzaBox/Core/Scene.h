@@ -1,11 +1,11 @@
 #ifndef SCENE_H
 #define SCENE_H
 
-#include <queue>
 #include <algorithm>
+#include <queue>
 
-#include "../Object/GameObject.h"
-#include "../Graphics/Sky/Sky.h"
+#include "Graphics/Sky/Sky.h"
+#include "Object/GameObject.h"
 
 namespace PizzaBox{
 	class Scene{
@@ -14,7 +14,7 @@ namespace PizzaBox{
 		virtual ~Scene();
 
 		virtual bool Initialize() = 0;
-		virtual void Destroy() = 0;
+		virtual void Destroy();
 
 		bool Update();
 
@@ -23,22 +23,31 @@ namespace PizzaBox{
 			return CreateObject<T>(nullptr, pos_, rot_, scale_);
 		}
 
-		template <class T> T* CreateObject(Transform* parent_, const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
+		template <class T> T* CreateObject(GameObject* parent_, const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
 			static_assert(std::is_base_of<GameObject, T>::value, "T must inherit from GameObject");
 
 			T* t = new T();
-			t->GetTransform()->SetParent(parent_);
+
+			if(parent_ != nullptr){
+				parent_->AddChild(t);
+			}
+
 			t->GetTransform()->SetPosition(pos_);
 			t->GetTransform()->SetRotation(rot_);
 			t->GetTransform()->SetScale(scale_);
 
-			createQueue.push(t);
+			//If this object has a parent, then the parent will handle object construction
+			//If not then we have to do it ourselves
+			if(parent_ == nullptr){
+				createQueue.push(t);
+			}
 			return t;
 		}
 
 		void DestroyObject(GameObject* go_);
 
 		template <class T> T* GetComponentInScene(){
+			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			T* component = nullptr;
 
 			//Go through every object in the scene
@@ -61,6 +70,7 @@ namespace PizzaBox{
 		}
 
 		template <class T> std::vector<T*> GetComponentsInScene(){
+			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			std::vector<T*> tmp = std::vector<T*>();
 			std::vector<T*> componentsInScene = std::vector<T*>();
 
@@ -76,13 +86,15 @@ namespace PizzaBox{
 			return componentsInScene;
 		}
 
+		GameObject* FindWithTag(const std::string& tag_);
+		std::vector<GameObject*> FindObjectsWithTag(const std::string& tag_);
+
 		Sky* GetSky();
 		void SetSky(Sky* sky_);
 
-		std::vector<GameObject*> gameObjectList;
-		Sky* sky;
-
 	private:
+		std::vector<GameObject*> gameObjectList;
+		Sky *sky;
 		std::queue<GameObject*> createQueue;
 		std::queue<GameObject*> destroyQueue;
 		std::queue<Sky*> skyQueue;

@@ -59,7 +59,7 @@ std::map<char, FontCharacter> FontEngine::LoadFont(const std::string fontPath_){
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1); 
 
 	//Load the first 128 ASCII characters
-	for(unsigned char c = 0; c < 128; c++){
+	for(unsigned char c = 0; c < 128; c++) {  
 		//Load character glyph 
 		err = FT_Load_Char(fontFace, c, FT_LOAD_RENDER);
 		if(err != FT_Err_Ok){
@@ -70,6 +70,7 @@ std::map<char, FontCharacter> FontEngine::LoadFont(const std::string fontPath_){
 
 		//Generate texture
 		GLuint texture;
+		glActiveTexture(GL_TEXTURE1);
 		glGenTextures(1, &texture);
 		glBindTexture(GL_TEXTURE_2D, texture);
 		glTexImage2D(
@@ -89,8 +90,10 @@ std::map<char, FontCharacter> FontEngine::LoadFont(const std::string fontPath_){
 		//Now store character for later use
 		FontCharacter character = {
 			texture,
-			ScreenCoordinate(fontFace->glyph->bitmap.width, fontFace->glyph->bitmap.rows),
-			ScreenCoordinate(fontFace->glyph->bitmap_left, fontFace->glyph->bitmap_top),
+			static_cast<int>(fontFace->glyph->bitmap.width),
+			static_cast<int>(fontFace->glyph->bitmap.rows),
+			fontFace->glyph->bitmap_left,
+			fontFace->glyph->bitmap_top,
 			fontFace->glyph->advance.x
 		};
 		characters.insert(std::pair<char, FontCharacter>(c, character));

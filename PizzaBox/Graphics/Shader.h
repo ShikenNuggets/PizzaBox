@@ -12,6 +12,7 @@ typedef unsigned int GLuint;
 
 namespace PizzaBox{
 	//Forward Declarations
+	struct Vector2;
 	struct Vector3;
 	struct Color;
 	class Matrix3;
@@ -40,21 +41,30 @@ namespace PizzaBox{
 
 		GLuint GetUniformID(std::string value_) const;
 
+		void BindInt(const Uniform& uniform, int value_);
 		void BindInt(GLuint uniformID_, int value_);
 		void BindInt(const std::string uniformName_, int value_);
 
+		void BindFloat(const Uniform& uniform, float value_);
 		void BindFloat(GLuint uniformID_, float value_);
 		void BindFloat(std::string uniformName_, float value_);
 
+		void BindVector2(GLuint uniformID_, const Vector2& value_);
+		void BindVector2(std::string uniformName_, const Vector2& value_);
+
+		void BindVector3(const Uniform& uniform, const Vector3& value_);
 		void BindVector3(GLuint uniformID_, const Vector3& value_);
 		void BindVector3(std::string uniformName_, const Vector3& value_);
 
+		void BindColor(const Uniform& uniform, const Color& value_);
 		void BindColor(GLuint uniformID_, const Color& value_);
 		void BindColor(std::string uniformName_, const Color& value_);
 
+		void BindMatrix3(const Uniform& uniform, const Matrix3& value_);
 		void BindMatrix3(GLuint uniformID_, const Matrix3& value_);
 		void BindMatrix3(std::string uniformName_, const Matrix3& value_);
 
+		void BindMatrix4(const Uniform& uniform, const Matrix4& value_);
 		void BindMatrix4(GLuint uniformID_, const Matrix4& value_);
 		void BindMatrix4(std::string uniformName_, const Matrix4& value_);
 

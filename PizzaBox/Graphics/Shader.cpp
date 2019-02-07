@@ -108,8 +108,10 @@ bool Shader::Load(){
 }
 
 void Shader::Unload(){
-	glDeleteProgram(shader);
-	shader = 0;
+	if(shader != 0){
+		glDeleteProgram(shader);
+		shader = 0;
+	}
 }
 
 std::string Shader::GetShaderLog(GLuint shader_){
@@ -140,12 +142,20 @@ GLuint Shader::GetUniformID(std::string uniformName_) const{
 	return glGetUniformLocation(Program(), uniformName_.c_str());
 }
 
+void Shader::BindInt(const Uniform& uniform_, int value_){
+	BindInt(uniform_.id, value_);
+}
+
 void Shader::BindInt(GLuint uniformID_, int value_){
 	glUniform1iv(uniformID_, 1, &value_);
 }
 
 void Shader::BindInt(const std::string uniformName_, int value_){
 	BindInt(GetUniformID(uniformName_), value_);
+}
+
+void Shader::BindFloat(const Uniform& uniform_, float value_){
+	BindFloat(uniform_.id, value_);
 }
 
 void Shader::BindFloat(GLuint uniformID_, float value_){
@@ -156,12 +166,28 @@ void Shader::BindFloat(std::string uniformName_, float value_){
 	BindFloat(GetUniformID(uniformName_), value_);
 }
 
+void Shader::BindVector2(GLuint uniformID_, const Vector2& value_) {
+	glUniform2fv(uniformID_, 1, value_);
+}
+
+void Shader::BindVector2(std::string uniformName_, const Vector2& value_) {
+	BindVector2(GetUniformID(uniformName_), value_);
+}
+
+void Shader::BindVector3(const Uniform& uniform_, const Vector3& value_){
+	BindVector3(uniform_.id, value_);
+}
+
 void Shader::BindVector3(GLuint uniformID_, const Vector3& value_){
 	glUniform3fv(uniformID_, 1, value_);
 }
 
 void Shader::BindVector3(std::string uniformName_, const Vector3& value_){
 	BindVector3(GetUniformID(uniformName_), value_);
+}
+
+void Shader::BindColor(const Uniform& uniform_, const Color& value_){
+	BindColor(uniform_.id, value_);
 }
 
 void Shader::BindColor(GLuint uniformID_, const Color& value_){
@@ -172,12 +198,20 @@ void Shader::BindColor(std::string uniformName_, const Color& value_){
 	BindColor(GetUniformID(uniformName_), value_);
 }
 
+void Shader::BindMatrix3(const Uniform& uniform_, const Matrix3& value_){
+	BindMatrix3(uniform_.id, value_);
+}
+
 void Shader::BindMatrix3(GLuint uniformID_, const Matrix3& value_){
 	glUniformMatrix3fv(uniformID_, 1, GL_FALSE, value_);
 }
 
 void Shader::BindMatrix3(std::string uniformName_, const Matrix3& value_){
 	BindMatrix3(GetUniformID(uniformName_), value_);
+}
+
+void Shader::BindMatrix4(const Uniform& uniform_, const Matrix4& value_){
+	BindMatrix4(uniform_.id, value_);
 }
 
 void Shader::BindMatrix4(GLuint uniformID_, const Matrix4& value_){

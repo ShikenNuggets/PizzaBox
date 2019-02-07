@@ -21,17 +21,17 @@ namespace PizzaBox{
 		std::set<Uint8> buttonsUp;
 		std::set<Uint8> buttonsHeld;
 
-		bool Open(const unsigned int index);
+		bool Open(unsigned int index_);
 		void Close();
 
-		void SetAxisValue(const unsigned int axis);
-		void SetPadValue(const unsigned int pad);
+		void SetAxisValue(unsigned int axis_);
+		void SetPadValue(unsigned int pad_);
 
 		void Reset();
-		void AddButtonDown(const Uint8 button_);
-		void AddButtonUp(const Uint8 button_);
-		void AddButtonHeld(const Uint8 button_);
-		void RemoveButtonHeld(const Uint8 button_);
+		void AddButtonDown(Uint8 button_);
+		void AddButtonUp(Uint8 button_);
+		void AddButtonHeld(Uint8 button_);
+		void RemoveButtonHeld(Uint8 button_);
 	};
 }
 

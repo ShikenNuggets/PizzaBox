@@ -2,27 +2,28 @@
 
 #include <map>
 #include <algorithm>
-#include "../Core/FileSystem.h"
-#include "../Input/InputManager.h"
-#include "../Tools/Debug.h"
+
+#include "Core/FileSystem.h"
+#include "Input/InputManager.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
-bool InputParser::ParseInputBinds(std::string defaultBindFile_, std::string customBindFile_){
+bool InputParser::ParseInputBinds(const std::string& defaultBindFile_, const std::string& customBindFile_){
 	std::map<std::string, std::map<std::string, std::string>> inputs;
 
 	//We have a custom file, load binds from that
 	if(FileSystem::FileExists(customBindFile_)){
 		FileSystem::ReadRecords(customBindFile_, inputs);
 		if(inputs.size() == 0){
-			Debug::Log("Custom file is empty, filling default bindings", __FILE__, __LINE__);
+			Debug::Log("Custom file is empty, using default bindings", __FILE__, __LINE__);
 			FileSystem::ReadRecords(defaultBindFile_, inputs);
-			FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
+			//FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
 		}
 	}else{
-		Debug::Log("Custom file doesn't exist, filling default bindings", __FILE__, __LINE__);
+		Debug::Log("Custom file doesn't exist, using default bindings", __FILE__, __LINE__);
 		FileSystem::ReadRecords(defaultBindFile_, inputs);
-		FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
+		//FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
 	}
 
 	for(const auto& entry : inputs){
@@ -51,9 +52,9 @@ bool InputParser::ParseInputBinds(std::string defaultBindFile_, std::string cust
 	return true;
 }
 
-bool InputParser::ParseButtonInput(std::string entry, std::string name){
+bool InputParser::ParseButtonInput(const std::string& entry_, const std::string& name_){
 	//------------Handles Full Entry------------------------------------
-	auto entryStart = entry.find_first_of("(");
+	auto entryStart = entry_.find_first_of("(");
 	#ifdef _DEBUG
 	if(entryStart == -1){
 		Debug::LogError("Could not find expected symbol in Input binds!", __FILE__, __LINE__);
@@ -61,7 +62,7 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 	}
 	#endif //_DEBUG
 
-	auto entryEnd = entry.find_last_of(")");
+	auto entryEnd = entry_.find_last_of(")");
 	#ifdef _DEBUG
 	if(entryEnd == -1){
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
@@ -69,7 +70,7 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 	}
 	#endif //_DEBUG
 
-	std::string fullEntry = entry.substr(entryStart + 1, entryEnd - entryStart) + ",";
+	std::string fullEntry = entry_.substr(entryStart + 1, entryEnd - entryStart) + ",";
 	//------------Handles Full Entry------------------------------------
 	//------------Handles Args------------------------------------
 	auto argsStart = fullEntry.find_first_of("=", entryStart + 1);
@@ -96,7 +97,13 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 	Button* button = new Button();
 
 	auto lastPoint = argsEnd;
+	bool isLastArg = false;
+	
 	for(unsigned int i = 0; i < args; i++){
+		if(i == args - 1){
+			isLastArg = true;
+		}
+
 		//------------Handles Type------------------------------------
 		auto typeStart = fullEntry.find_first_of("=", lastPoint + 1);
 		#ifdef _DEBUG
@@ -134,7 +141,13 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 			}
 			#endif //_DEBUG
 
-			std::string key = fullEntry.substr(Start + 2, End - Start - 3); 
+			std::string key;
+			if(!isLastArg){
+				key = fullEntry.substr(Start + 2, End - Start - 3);
+			}else{
+				key = fullEntry.substr(Start + 2, End - Start - 4);
+			}
+
 			//Update lastPoint
 			lastPoint = End;
 			//Adds to button
@@ -156,11 +169,17 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 			}
 			#endif //_DEBUG
 
-			std::string Mouse = fullEntry.substr(Start + 1, End - Start - 1);
+			std::string Mouse;
+			if(!isLastArg){
+				Mouse = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				Mouse = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
 			//Update lastPoint
 			lastPoint = End;
 			//Adds to button
-			button->SetMouseInput(SDL_GetKeyFromName(Mouse.c_str()));
+			button->SetMouseInput(std::stoi(Mouse));
 		}else if (type == "Gamepad"){
 			auto Start = fullEntry.find_first_of("=", lastPoint + 1);
 			#ifdef _DEBUG
@@ -199,7 +218,14 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 			}
 			#endif //_DEBUG
 
-			unsigned int Gamepad = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			std::string gpString;
+			if(!isLastArg){
+				gpString = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				gpString = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
+			unsigned int Gamepad = stoi(gpString);
 			//------------Handles Gamepad------------------------------------
 
 			//Update lastPoint
@@ -209,16 +235,17 @@ bool InputParser::ParseButtonInput(std::string entry, std::string name){
 		}
 	} 
 
-	//Trims name of \t and Pushes Axis to input Manager 
-	name.erase(std::remove(name.begin(), name.end(), '\t'), name.end());
-	InputManager::AddButton(name, button);
+	//Trims name of \t and Pushes Axis to InputManager
+	auto trimmedName = name_;
+	trimmedName.erase(std::remove(trimmedName.begin(), trimmedName.end(), '\t'), trimmedName.end());
+	InputManager::AddButton(trimmedName, button);
 
 	return true;
 }
 
-bool InputParser::ParseAxisInput(std::string entry, std::string name) {
+bool InputParser::ParseAxisInput(const std::string& entry_, const std::string& name_){
 	//------------Handles Full Entry------------------------------------
-	auto entryStart = entry.find_first_of("(");
+	auto entryStart = entry_.find_first_of("(");
 	#ifdef _DEBUG
 	if(entryStart == -1){
 		Debug::LogError("Could not find expected symbol in Input binds!", __FILE__, __LINE__);
@@ -226,7 +253,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 	}
 	#endif //_DEBUG
 
-	auto entryEnd = entry.find_last_of(")");
+	auto entryEnd = entry_.find_last_of(")");
 	#ifdef _DEBUG
 	if(entryEnd == -1){
 		Debug::LogError("Could not find expected symbol in Input Binds!", __FILE__, __LINE__);
@@ -234,7 +261,7 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 	}
 	#endif //_DEBUG
 
-	std::string fullEntry = entry.substr(entryStart + 1, entryEnd - entryStart) + ",";
+	std::string fullEntry = entry_.substr(entryStart + 1, entryEnd - entryStart) + ",";
 	//------------Handles Full Entry------------------------------------
 	//------------Handles Args------------------------------------
 	auto argsStart = fullEntry.find_first_of("=", entryStart + 1);
@@ -260,7 +287,12 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 	Axis* axis = new Axis();
 	
 	auto lastPoint = argsEnd;
+	bool isLastArg = false;
 	for(unsigned int i = 0; i < args; i++){
+		if(i == args - 1){
+			isLastArg = true;
+		}
+
 		//------------Handles Type------------------------------------
 		auto typeStart = fullEntry.find_first_of("=", lastPoint + 1);
 		#ifdef _DEBUG
@@ -319,7 +351,12 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			}
 			#endif //_DEBUG
 
-			std::string key2 = fullEntry.substr(Start + 2, End - Start - 3);
+			std::string key2;
+			if(!isLastArg){
+				key2 = fullEntry.substr(Start + 2, End - Start - 3);
+			}else{
+				key2 = fullEntry.substr(Start + 2, End - Start - 4);
+			}
 			//Update lastPoint
 			lastPoint = End;
 			//------------Handles Key2------------------------------------
@@ -342,7 +379,14 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			}
 			#endif //_DEBUG
 
-			unsigned int mouse = stoi(fullEntry.substr(Start + 1, End - Start - 1));  
+			std::string mouseString;
+			if(!isLastArg){
+				mouseString = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				mouseString = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
+			unsigned int mouse = stoi(mouseString);
 			//Update lastPoint
 			lastPoint = End;
 			//Adds to button
@@ -364,7 +408,14 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			}
 			#endif //_DEBUG
 
-			unsigned int scroll = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			std::string scrString;
+			if(!isLastArg){
+				scrString = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				scrString = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
+			unsigned int scroll = stoi(scrString);
 			//Update lastPoint
 			lastPoint = End;
 			//Adds to button
@@ -406,7 +457,14 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			}
 			#endif //_DEBUG
 
-			unsigned int gamepadAxis = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			std::string gpString;
+			if(!isLastArg){
+				gpString = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				gpString = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
+			unsigned int gamepadAxis = stoi(gpString);
 			//------------Handles GamepadAxis------------------------------------
 
 			//Update lastPoint
@@ -450,7 +508,14 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 			}
 			#endif //_DEBUG
 
-			unsigned int gamepad = stoi(fullEntry.substr(Start + 1, End - Start - 1));
+			std::string gpString;
+			if(!isLastArg){
+				gpString = fullEntry.substr(Start + 1, End - Start - 1);
+			}else{
+				gpString = fullEntry.substr(Start + 1, End - Start - 2);
+			}
+
+			unsigned int gamepad = stoi(gpString);
 			//------------Handles Gamepad------------------------------------
 
 			//Update lastPoint
@@ -460,9 +525,10 @@ bool InputParser::ParseAxisInput(std::string entry, std::string name) {
 		}
 	}
 
-	//Trims name of \t and Pushes Axis to input Manager 
-	name.erase(std::remove(name.begin(), name.end(), '\t'), name.end());
-	InputManager::AddAxis(name, axis);
+	//Trims name of \t and Pushes Axis to InputManager
+	auto trimmedName = name_;
+	trimmedName.erase(std::remove(trimmedName.begin(), trimmedName.end(), '\t'), trimmedName.end());
+	InputManager::AddAxis(trimmedName, axis);
 
 	return true;
 }

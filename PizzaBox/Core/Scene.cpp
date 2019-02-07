@@ -10,35 +10,48 @@ Scene::Scene() : gameObjectList(std::vector<GameObject*>()), sky(nullptr), creat
 Scene::~Scene(){
 	//This shouldn't be necessary but in Debug mode we'll do it anyway just to be safe and avoid memory leaks
 #ifdef _DEBUG
-	bool displayWarning = false;
+	if(!gameObjectList.empty() || sky != nullptr || !createQueue.empty() || !destroyQueue.empty() || !skyQueue.empty()){
+		Debug::LogWarning("Memory leak detected in Scene!", __FILE__, __LINE__);
+		Debug::LogWarning("Make sure you call Scene::Destroy, or don't override Destroy if it doesn't do anything.");
+		Scene::Destroy();
+	}
+#endif //_DEBUG
+}
+
+void Scene::Destroy(){
 	for(GameObject* go : gameObjectList){
 		if(go != nullptr){
-			//If there are undestroyed gameobjects in memory here then we're not unloading objects properly
-			//Unload the objects and then alert the user
-			displayWarning = true;
 			go->Destroy();
 			delete go;
 			go = nullptr;
 		}
 	}
 
-	if(displayWarning){
-		Debug::LogWarning("You might have a memory leak in your scene! Do you cleanup your GameObjects in the Destroy function?", __FILE__, __LINE__);
-	}
-
 	gameObjectList.clear();
 	gameObjectList.shrink_to_fit();
-#endif //_DEBUG
+
+	if(sky != nullptr){
+		sky->Destroy();
+		delete sky;
+		sky = nullptr;
+	}
 
 	while(!createQueue.empty()){
-		delete createQueue.front();
-		createQueue.pop();
+		if(createQueue.front() != nullptr){
+			delete createQueue.front();
+			createQueue.pop();
+		}
 	}
 
 	while(!destroyQueue.empty()){
-		//Objects in the destroyQueue will have already been deleted
+		//Objects in the destroyQueue will have already been deleted in the gameObjectList
 		//Attempting to delete them again here would cause memory corruption
 		destroyQueue.pop();
+	}
+
+	while(!skyQueue.empty()){
+		delete skyQueue.front();
+		skyQueue.pop();
 	}
 }
 
@@ -97,6 +110,28 @@ void Scene::DestroyObject(GameObject* go_){
 	//Must be a valid GameObject pointer
 	_ASSERT(go_ != nullptr);
 	destroyQueue.push(go_);
+}
+
+GameObject* Scene::FindWithTag(const std::string& tag_){
+	for(GameObject* go : gameObjectList){
+		if(go->HasTag(tag_)){
+			return go;
+		}
+	}
+
+	return nullptr;
+}
+
+std::vector<GameObject*> Scene::FindObjectsWithTag(const std::string& tag_){
+	std::vector<GameObject*> objectsWithTag;
+
+	for(GameObject* go : gameObjectList){
+		if(go->HasTag(tag_)){
+			objectsWithTag.push_back(go);
+		}
+	}
+
+	return objectsWithTag;
 }
 
 Sky* Scene::GetSky(){

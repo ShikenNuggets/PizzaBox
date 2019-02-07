@@ -18,7 +18,7 @@ Vector3 PerlinMaterial::g3[514];
 
 GLubyte* PerlinMaterial::Noise3DTexPtr;
 
-PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float speedMult_, float offsetMult_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), speedMult(speedMult_), offsetMult(offsetMult_), time(0.0f){
+PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float speedMult_, float offsetMult_,bool textureIsMoving_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), speedMult(speedMult_), offsetMult(offsetMult_), textureIsMoving(textureIsMoving_), time(0.0f){
 	_ASSERT(!diffuseMapName.empty());
 
 #ifdef _DEBUG
@@ -55,6 +55,7 @@ PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string spe
 	spotLightCountID = nullptr;
 	materialShininessID = nullptr;
 	viewPosID = nullptr;
+	textureIsMovingID = nullptr;
 }
 
 PerlinMaterial::~PerlinMaterial(){
@@ -117,7 +118,7 @@ void PerlinMaterial::Destroy(){
 	}
 }
 
-void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PntLight, const std::vector <SpotLight*>& StLight) const{
+void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const{
 	shader->Use();
 
 	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
@@ -127,29 +128,27 @@ void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const 
 	shader->BindFloat(timeID->id, time);
 	shader->BindFloat(speedMultID->id, speedMult);
 	shader->BindFloat(offsetMultID->id, offsetMult);
+	shader->BindInt(textureIsMovingID->id, textureIsMoving);
 	//Light
-	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);						//Base Lighting on all Object so they appear 
-		//Handles Point lighting
-	int PntLightCounter = 0;
-	for(PointLight* light : PntLight){
-		light->HandleLight(shader, PntLightCounter);
-		PntLightCounter++;
+	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient); //Base Lighting on all Object so they appear 
+	
+	//Directional Lights
+	for(unsigned int i = 0; i < dirLights.size(); i++){
+		shader->BindDirectionalLight(i, dirLights[i]);
 	}
-	shader->BindInt(pointLightCountID->id, PntLightCounter);
-	//Handles Directional lighting
-	int DirLightCounter = 0;
-	for(DirectionalLight* light : DirLight){
-		light->HandleLight(shader, DirLightCounter);
-		DirLightCounter++;
+	shader->BindInt(dirLightCountID->id, static_cast<int>(dirLights.size()));
+
+	//Point Lights
+	for(unsigned int i = 0; i < pointLights.size(); i++){
+		shader->BindPointLight(i, pointLights[i]);
 	}
-	shader->BindInt(dirLightCountID->id, DirLightCounter);
-	//Handles Spot lighting
-	int STLightCounter = 0;
-	for(SpotLight* light : StLight){
-		light->HandleLight(shader, STLightCounter);
-		STLightCounter++;
+	shader->BindInt(pointLightCountID->id, static_cast<int>(pointLights.size()));
+
+	//Spot Lights
+	for(unsigned int i = 0; i < spotLights.size(); i++){
+		shader->BindSpotLight(i, spotLights[i]);
 	}
-	shader->BindInt(spotLightCountID->id, STLightCounter);
+	shader->BindInt(spotLightCountID->id, static_cast<int>(spotLights.size()));
 
 	//Material
 	shader->BindFloat(materialShininessID->id, shininess);
@@ -178,6 +177,7 @@ void PerlinMaterial::SetupUniforms(){
 	spotLightCountID = new Uniform(shader, "NumSPLight");
 	materialShininessID = new Uniform(shader, "material.shininess");
 	viewPosID = new Uniform(shader, "viewPos");
+	textureIsMovingID = new Uniform(shader, "textureIsMoving");
 }
 
 void PerlinMaterial::CleanupUniforms(){
@@ -239,6 +239,11 @@ void PerlinMaterial::CleanupUniforms(){
 	if(materialShininessID != nullptr){
 		delete materialShininessID;
 		materialShininessID = nullptr;
+	}
+
+	if (textureIsMovingID != nullptr) {
+		delete textureIsMovingID;
+		textureIsMovingID = nullptr;
 	}
 
 	if(viewPosID != nullptr){

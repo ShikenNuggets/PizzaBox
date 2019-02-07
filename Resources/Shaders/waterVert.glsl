@@ -21,7 +21,7 @@ uniform float waveLength[8];
 uniform float speed[8];
 uniform vec3 direction[8];
 
-const float pi = 3.1459;
+const float pi = 3.141592653589793238;
 
 float wave(int i, float x, float y){
 	float waveFrequency = 2 * pi/ waveLength[i];
@@ -71,11 +71,11 @@ vec3 waveNormal(float x, float y){
 void main(){
 	vec4 pos = vVertex;
 	
-	pos.y = waterHeight + waveHeight(pos.x, pos.y);
+	pos.y = waterHeight + waveHeight(pos.x, pos.z);
 	
 	texCoords = vTexture;
-	
-	vertNormal = normalize(normalMatrix * vNormal.xyz); //Rotate the normal to the correct orientation 
+	//changed the old lighting to handle the pos x and z through the wave normal function
+	vertNormal = normalize(normalMatrix * vNormal.y * waveNormal(pos.x,pos.z)); //Rotate the normal to the correct orientation 
 	
 	mat4 modelViewMatrix = viewMatrix * modelMatrix; 
 

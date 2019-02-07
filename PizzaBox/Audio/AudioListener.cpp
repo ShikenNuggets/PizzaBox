@@ -1,9 +1,9 @@
 #include "AudioListener.h"
 
-#include "../Object/GameObject.h"
-#include "../Physics/Rigidbody.h"
-#include "../Math/Vector.h"
 #include "AudioManager.h"
+#include "Object/GameObject.h"
+#include "Physics/Rigidbody.h"
+#include "Math/Vector.h"
 
 using namespace PizzaBox;
 
@@ -11,7 +11,8 @@ using namespace PizzaBox;
 AudioListener::AudioListener() : Component(){
 }
 
-AudioListener::~AudioListener(){}
+AudioListener::~AudioListener(){
+}
 
 bool AudioListener::Initialize(GameObject* go_){
 	//GameObject must be a valid pointer
@@ -28,36 +29,36 @@ void AudioListener::Destroy(){
 	gameObject = nullptr;
 }
 
-FMOD_VECTOR AudioListener::Position(){
+FMOD_VECTOR AudioListener::Position() const{
 	//GameObject must have a transform
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
 	//Convert the global position vector to an FMOD vector so that FMOD can use it
-	return gameObject->GetTransform()->GlobalPosition().ConvertToFMOD();
+	return gameObject->GetTransform()->GlobalPosition().ToFMOD();
 }
 
-FMOD_VECTOR AudioListener::Velocity(){
+FMOD_VECTOR AudioListener::Velocity() const{
 	//If the GameObject has a Rigidbody component, convert it to an FMOD vector so that FMOD can use it
 	//Otherwise, just create an empty vector to pass to it
 	if(gameObject->GetComponent<Rigidbody>() != nullptr){
-		return gameObject->GetComponent<Rigidbody>()->GetLinearVelocity().ConvertToFMOD();
+		return gameObject->GetComponent<Rigidbody>()->GetLinearVelocity().ToFMOD();
 	}else{
-		return Vector3(0.0f, 0.0f, 0.0f).ConvertToFMOD();
+		return Vector3::Zero().ToFMOD();
 	}
 }
 
-FMOD_VECTOR AudioListener::Forward(){
+FMOD_VECTOR AudioListener::Forward() const{
 	//GameObject must have a transform
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
 	//Convert the forward vector to an FMOD vector so that FMOD can use it
-	return (-gameObject->GetTransform()->GetForward()).ConvertToFMOD();
+	return (-gameObject->GetTransform()->GetForward()).ToFMOD();
 }
 
-FMOD_VECTOR AudioListener::Up(){
+FMOD_VECTOR AudioListener::Up() const{
 	//Make sure this GameObject has a transform
 	_ASSERT(gameObject->GetTransform() != nullptr);
 
 	//Convert the up vector to an FMOD vector so that FMOD can use it
-	return gameObject->GetTransform()->GetUp().ConvertToFMOD();
+	return gameObject->GetTransform()->GetUp().ToFMOD();
 }

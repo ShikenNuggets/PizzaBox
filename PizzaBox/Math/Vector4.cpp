@@ -1,18 +1,12 @@
-//Vector4.cpp
-//Source code for Vector4
 #include "Vector.h"
 
 #include "Math.h"
-#include "../Tools/Debug.h"
+#include "Tools/Debug.h"
 
-//We're in the PizzaBox namespace
 using namespace PizzaBox;
 
-//Constructor
-//Initialize all Vector components
-Vector4::Vector4(const float x_, const float y_, const float z_, const float w_) : x(x_), y(y_), z(z_), w(w_){}
+Vector4::Vector4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_){}
 
-//Destructor
 //This class has no pointers so this doesn't need to do anything
 Vector4::~Vector4(){}
 
@@ -20,43 +14,35 @@ Vector4 Vector4::operator -() const{
 	return Vector4(-x, -y, -z, -w);
 }
 
-//Add a Vector2 to this and return the result
 Vector4 Vector4::operator +(const Vector2& v_) const{
 	return Vector4(x + v_.x, y + v_.y, z, w);
 }
 
-//Add a Vector3 to this and return the result
 Vector4 Vector4::operator +(const Vector3& v_) const{
 	return Vector4(x + v_.x, y + v_.y, z + v_.z, w);
 }
 
-//Add another Vector4 to this and return the result
 Vector4 Vector4::operator +(const Vector4& v_) const{
 	return Vector4(x + v_.x, y + v_.y, z + v_.z, w + v_.w);
 }
 
-//Subtract a Vector2 from this and return the result
 Vector4 Vector4::operator -(const Vector2& v_) const{
 	return Vector4(x - v_.x, y - v_.y, z, w);
 }
 
-//Subtract a Vector3 from this and return the result
 Vector4 Vector4::operator -(const Vector3& v_) const{
 	return Vector4(x - v_.x, y - v_.y, z - v_.z, w);
 }
 
-//Subtract another Vector4 from this and return the result
 Vector4 Vector4::operator -(const Vector4& v_) const{
 	return Vector4(x - v_.x, y - v_.y, z - v_.z, w - v_.w);
 }
 
-//Multiply this by a scalar and return the result
-Vector4 Vector4::operator *(const float s_) const{
+Vector4 Vector4::operator *(float s_) const{
 	return Vector4(x * s_, y * s_, z * s_, w * s_);
 }
 
-//Divide this by a scalar and return the result
-Vector4 Vector4::operator /(const float s_) const{
+Vector4 Vector4::operator /(float s_) const{
 	if(s_ <= Math::NearZero() || s_ >= -Math::NearZero()){
 		Debug::LogWarning("Attempted division by zero or near-zero! Returning a zero vector", __FILE__, __LINE__);
 		return Vector4(0.0f, 0.0f, 0.0f, 0.0f);
@@ -101,10 +87,10 @@ void Vector4::operator *=(const float s_){
 }
 
 //Divide a scalar by this
-void Vector4::operator /=(const float s_){
+void Vector4::operator /=(float s_){
 	//This doesn't need to check for nearZero because the division operator already does
 	//If this is changed to not use the division operator then make sure it checks for nearZero
-	*this = *this * s_;
+	*this = *this / s_;
 }
 
 float Vector4::Magnitude() const{
@@ -116,14 +102,9 @@ float Vector4::Magnitude(const Vector4& v_){
 }
 
 Vector4 Vector4::Normalized() const{
-	const float magnitude = Magnitude();
-
-	if(magnitude <= Math::NearZero() && magnitude >= -Math::NearZero()){
-		Debug::LogWarning("Division by near zero attempted!", __FILE__, __LINE__);
-		return Vector4(0.0f, 0.0f, 0.0f, 0.0f);
-	}
-
-	return Vector4(x / magnitude, y / magnitude, z / magnitude, w / magnitude);
+	//This doesn't need to check for nearZero because the division operator already does
+	//If this is changed to not use the division operator then make sure it checks for nearZero
+	return *this / Magnitude();
 }
 
 void Vector4::Normalize(){
@@ -134,11 +115,11 @@ Vector4 Vector4::Normalized(const Vector4& v_){
 	return v_.Normalized();
 }
 
-float Vector4::Dot(const Vector4& a, const Vector4& b){
-	return (a.x * b.x) + (a.y * b.y) + (a.z * b.z) + (a.w * a.w);
+float Vector4::Dot(const Vector4& a_, const Vector4& b_){
+	return (a_.x * b_.x) + (a_.y * b_.y) + (a_.z * b_.z) + (a_.w * a_.w);
 }
 
-std::string Vector4::ToString() {
+std::string Vector4::ToString() const{
 	std::string results = std::to_string(x);
 	results += ", " + std::to_string(y);
 	results += ", " + std::to_string(z);

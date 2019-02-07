@@ -1,14 +1,14 @@
 #include "WaterMaterial.h"
 
-#include "../../Resource/ResourceManager.h"
 #include "../RenderEngine.h"
 #include "../../Core/Time.h"
-#include "../../Tools/Random.h"
 #include "../../Math/Math.h"
+#include "../../Resource/ResourceManager.h"
+#include "../../Tools/Random.h"
 
-using namespace PizzaBox;																																																																											  						
-																																																											
-WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_,  float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_),specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_),  waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f){
+using namespace PizzaBox;
+
+WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float textureScale_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(textureScale_), waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f), transparency(0.9f){
 	_ASSERT(!diffuseMapName.empty());
 
 #ifdef _DEBUG
@@ -52,6 +52,8 @@ WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specM
 	spotLightCountID = nullptr;
 	materialShininessID = nullptr;
 	viewPosID = nullptr;
+	resizeTextureID = nullptr;
+	transparencyID = nullptr;
 }
 
 WaterMaterial::~WaterMaterial(){
@@ -99,9 +101,7 @@ bool WaterMaterial::Initialize(){
 	directionList.reserve(4);
 
 	for(unsigned int i = 0; i < 4; i++){
-		//amplitude of wave height
-		amplitude /= (i + 1);
-		//the distance between waves
+
 		waveLength *= Math::PI() / (i + 1);
 		//speed of the waves
 		speed += 2 * i;
@@ -109,16 +109,22 @@ bool WaterMaterial::Initialize(){
 		constexpr float max = Math::PI() / 3.0f;
 
 		float angle = Random::Range(min, max);
-		direction = Vector3(cos(angle), 0, sin(angle));
-	
+		
+		direction = Vector3(sin(angle) * i, cos(angle) * i, cos(angle)  * i);
+		amplitude /= (i + 1);
+		waveLength *= Math::PI() / (i + 1);
+		speed += 2 * i;
+
+
 		amplitudeList.push_back(amplitude);
 		waveLengthList.push_back(waveLength);
 		speedList.push_back(speed);
 		directionList.push_back(direction);
 	}
-
+	
 	SetupUniforms();
-
+	SetWaveParamaters();
+	
 	return true;
 }
 
@@ -146,6 +152,10 @@ void WaterMaterial::Destroy(){
 	}
 }
 
+void WaterMaterial::Update(){
+	time += Time::RealDeltaTime();
+}
+
 void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const{
 	shader->Use();
 
@@ -162,41 +172,69 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 		shader->BindVector3(directionIDs[i]->id, directionList[i]);
 	}
 
+	shader->BindFloat(resizeTextureID->id, textureScale);
 	shader->BindFloat(waterHeightID->id, waterHeight);
 	shader->BindInt(waveAmountID->id, waveAmount);
 
 	//Light
 	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);	//Base Lighting on all Object so they appear 
 
-	//Handles Point lighting
-	for(unsigned int i = 0; i < pointLights.size(); i++){
-		pointLights[i]->HandleLight(shader, i);
-	}
-	shader->BindInt(pointLightCountID->id, static_cast<int>(pointLights.size()));
-
-	//Handles Directional lighting
+	//Directional Lights
 	for(unsigned int i = 0; i < dirLights.size(); i++){
-		dirLights[i]->HandleLight(shader, i);
+		shader->BindDirectionalLight(i, dirLights[i]);
 	}
 	shader->BindInt(dirLightCountID->id, static_cast<int>(dirLights.size()));
 
-	//Handles Spot lighting
+	//Point Lights
+	for(unsigned int i = 0; i < pointLights.size(); i++){
+		shader->BindPointLight(i, pointLights[i]);
+	}
+	shader->BindInt(pointLightCountID->id, static_cast<int>(pointLights.size()));
+
+	//Spotlights
 	for(unsigned int i = 0; i < spotLights.size(); i++){
-		spotLights[i]->HandleLight(shader, i);
+		shader->BindSpotLight(i, spotLights[i]);
 	}
 	shader->BindInt(spotLightCountID->id, static_cast<int>(spotLights.size()));
 
 	//Material
 	shader->BindFloat(materialShininessID->id, shininess);
+	//Transparency
+	shader->BindFloat(transparencyID->id, transparency);
 	//Texture
 	shader->BindTexture(GL_TEXTURE0, diffuseMap->TextureID());
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 	shader->BindTexture(GL_TEXTURE2, normalMap->TextureID());
 	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
+	
 }
 
-void WaterMaterial::Update(){
-	time += Time::RealDeltaTime();
+void WaterMaterial::SetWaveParamaters(const Vector4& waveLengthList_, const Vector4& amplitudeList_, const Vector4& speedList_, const Vector3& waveDirection1_, const Vector3& waveDirection2_, const Vector3& waveDirection3_, const Vector3& waveDirection4_){
+	waveLengthList[0] = waveLengthList_.x;
+	speedList[0] = speedList_.x;
+	amplitudeList[0] = amplitudeList_.x;
+	directionList[0] = waveDirection1_;
+
+	if(waveAmount == 2){
+		waveLengthList[1] = waveLengthList_.y;
+		speedList[1] = speedList_.y;
+		amplitudeList[1] = amplitudeList_.y;
+		directionList[1] = waveDirection2_;
+
+		if(waveAmount == 3){
+			waveLengthList[2] = waveLengthList_.z;
+			speedList[2] = speedList_.z;
+			amplitudeList[2] = amplitudeList_.z;
+			directionList[2] = waveDirection3_;
+		}
+
+		if(waveAmount == 4){
+			waveLengthList[3] = waveLengthList_.w;
+			speedList[3] = speedList_.w;
+			amplitudeList[3] = amplitudeList_.w;
+			directionList[3] = waveDirection4_;
+		}
+	}
 }
 
 void WaterMaterial::SetupUniforms(){
@@ -213,7 +251,8 @@ void WaterMaterial::SetupUniforms(){
 	spotLightCountID = new Uniform(shader, "NumSPLight");
 	materialShininessID = new Uniform(shader, "material.shininess");
 	viewPosID = new Uniform(shader, "viewPos");
-
+	resizeTextureID = new Uniform(shader, "resizeTexture");
+	transparencyID = new Uniform(shader, "transparency");
 	amplitudeIDs.reserve(amplitudeList.size());
 	waveLengthIDs.reserve(amplitudeList.size());
 	speedIDs.reserve(amplitudeList.size());
@@ -287,10 +326,20 @@ void WaterMaterial::CleanupUniforms(){
 		delete materialShininessID;
 		materialShininessID = nullptr;
 	}
+	
+	if(transparencyID != nullptr){
+		delete transparencyID;
+		transparencyID = nullptr;
+	}
 
 	if(viewPosID != nullptr){
 		delete viewPosID;
 		viewPosID = nullptr;
+	}
+
+	if(resizeTextureID != nullptr){
+		delete resizeTextureID;
+		resizeTextureID = nullptr;
 	}
 
 	for(Uniform* u : amplitudeIDs){
