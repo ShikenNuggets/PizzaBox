@@ -40,7 +40,7 @@ SliderJoint::SliderJoint(uint id, const SliderJointInfo& jointInfo)
               mLowerLimit(jointInfo.minTranslationLimit),
               mUpperLimit(jointInfo.maxTranslationLimit), mIsLowerLimitViolated(false),
               mIsUpperLimitViolated(false), mMotorSpeed(jointInfo.motorSpeed),
-              mMaxMotorForce(jointInfo.maxMotorForce){
+              mMaxMotorForce(jointInfo.maxMotorForce), mInverseMassMatrixMotor(), mInverseMassMatrixLimit(), mBUpperLimit(), mBLowerLimit(){
 
     assert(mUpperLimit >= decimal(0.0));
     assert(mLowerLimit <= decimal(0.0));
@@ -354,20 +354,20 @@ void SliderJoint::solveVelocityConstraint(const ConstraintSolverData& constraint
             deltaLambdaLower = mImpulseLowerLimit - lambdaTemp;
 
             // Compute the impulse P=J^T * lambda for the lower limit constraint of body 1
-            const Vector3 linearImpulseBody1 = -deltaLambdaLower * mSliderAxisWorld;
-            const Vector3 angularImpulseBody1 = -deltaLambdaLower * mR1PlusUCrossSliderAxis;
+            const Vector3 linearImpulseBody1Local = -deltaLambdaLower * mSliderAxisWorld;
+            const Vector3 angularImpulseBody1Local = -deltaLambdaLower * mR1PlusUCrossSliderAxis;
 
             // Apply the impulse to the body 1
-            v1 += inverseMassBody1 * linearImpulseBody1;
-            w1 += mI1 * angularImpulseBody1;
+            v1 += inverseMassBody1 * linearImpulseBody1Local;
+            w1 += mI1 * angularImpulseBody1Local;
 
             // Compute the impulse P=J^T * lambda for the lower limit constraint of body 2
-            const Vector3 linearImpulseBody2 = deltaLambdaLower * mSliderAxisWorld;
-            const Vector3 angularImpulseBody2 = deltaLambdaLower * mR2CrossSliderAxis;
+            const Vector3 linearImpulseBody2Local = deltaLambdaLower * mSliderAxisWorld;
+            const Vector3 angularImpulseBody2Local = deltaLambdaLower * mR2CrossSliderAxis;
 
             // Apply the impulse to the body 2
-            v2 += inverseMassBody2 * linearImpulseBody2;
-            w2 += mI2 * angularImpulseBody2;
+            v2 += inverseMassBody2 * linearImpulseBody2Local;
+            w2 += mI2 * angularImpulseBody2Local;
         }
 
         // If the upper limit is violated
@@ -384,20 +384,20 @@ void SliderJoint::solveVelocityConstraint(const ConstraintSolverData& constraint
             deltaLambdaUpper = mImpulseUpperLimit - lambdaTemp;
 
             // Compute the impulse P=J^T * lambda for the upper limit constraint of body 1
-            const Vector3 linearImpulseBody1 = deltaLambdaUpper * mSliderAxisWorld;
-            const Vector3 angularImpulseBody1 = deltaLambdaUpper * mR1PlusUCrossSliderAxis;
+            const Vector3 linearImpulseBody1Local = deltaLambdaUpper * mSliderAxisWorld;
+            const Vector3 angularImpulseBody1Local = deltaLambdaUpper * mR1PlusUCrossSliderAxis;
 
             // Apply the impulse to the body 1
-            v1 += inverseMassBody1 * linearImpulseBody1;
-            w1 += mI1 * angularImpulseBody1;
+            v1 += inverseMassBody1 * linearImpulseBody1Local;
+            w1 += mI1 * angularImpulseBody1Local;
 
             // Compute the impulse P=J^T * lambda for the upper limit constraint of body 2
-            const Vector3 linearImpulseBody2 = -deltaLambdaUpper * mSliderAxisWorld;
-            const Vector3 angularImpulseBody2 = -deltaLambdaUpper * mR2CrossSliderAxis;
+            const Vector3 linearImpulseBody2Local = -deltaLambdaUpper * mSliderAxisWorld;
+            const Vector3 angularImpulseBody2Local = -deltaLambdaUpper * mR2CrossSliderAxis;
 
             // Apply the impulse to the body 2
-            v2 += inverseMassBody2 * linearImpulseBody2;
-            w2 += mI2 * angularImpulseBody2;
+            v2 += inverseMassBody2 * linearImpulseBody2Local;
+            w2 += mI2 * angularImpulseBody2Local;
         }
     }
 
@@ -416,16 +416,16 @@ void SliderJoint::solveVelocityConstraint(const ConstraintSolverData& constraint
         deltaLambdaMotor = mImpulseMotor - lambdaTemp;
 
         // Compute the impulse P=J^T * lambda for the motor of body 1
-        const Vector3 linearImpulseBody1 = deltaLambdaMotor * mSliderAxisWorld;
+        const Vector3 linearImpulseBody1Local = deltaLambdaMotor * mSliderAxisWorld;
 
         // Apply the impulse to the body 1
-        v1 += inverseMassBody1 * linearImpulseBody1;
+        v1 += inverseMassBody1 * linearImpulseBody1Local;
 
         // Compute the impulse P=J^T * lambda for the motor of body 2
-        const Vector3 linearImpulseBody2 = -deltaLambdaMotor * mSliderAxisWorld;
+        const Vector3 linearImpulseBody2Local = -deltaLambdaMotor * mSliderAxisWorld;
 
         // Apply the impulse to the body 2
-        v2 += inverseMassBody2 * linearImpulseBody2;
+        v2 += inverseMassBody2 * linearImpulseBody2Local;
     }
 }
 
@@ -617,29 +617,29 @@ void SliderJoint::solvePositionConstraint(const ConstraintSolverData& constraint
             decimal lambdaLowerLimit = mInverseMassMatrixLimit * (-lowerLimitError);
 
             // Compute the impulse P=J^T * lambda for the lower limit constraint of body 1
-            const Vector3 linearImpulseBody1 = -lambdaLowerLimit * mSliderAxisWorld;
-            const Vector3 angularImpulseBody1 = -lambdaLowerLimit * mR1PlusUCrossSliderAxis;
+            const Vector3 linearImpulseBody1Local = -lambdaLowerLimit * mSliderAxisWorld;
+            const Vector3 angularImpulseBody1Local = -lambdaLowerLimit * mR1PlusUCrossSliderAxis;
 
             // Apply the impulse to the body 1
-            const Vector3 v1 = inverseMassBody1 * linearImpulseBody1;
-            const Vector3 w1 = mI1 * angularImpulseBody1;
+            const Vector3 v1Local = inverseMassBody1 * linearImpulseBody1Local;
+            const Vector3 w1Local = mI1 * angularImpulseBody1Local;
 
             // Update the body position/orientation of body 1
-            x1 += v1;
-            q1 += Quaternion(0, w1) * q1 * decimal(0.5);
+            x1 += v1Local;
+            q1 += Quaternion(0, w1Local) * q1 * decimal(0.5);
             q1.normalize();
 
             // Compute the impulse P=J^T * lambda for the lower limit constraint of body 2
-            const Vector3 linearImpulseBody2 = lambdaLowerLimit * mSliderAxisWorld;
-            const Vector3 angularImpulseBody2 = lambdaLowerLimit * mR2CrossSliderAxis;
+            const Vector3 linearImpulseBody2Local = lambdaLowerLimit * mSliderAxisWorld;
+            const Vector3 angularImpulseBody2Local = lambdaLowerLimit * mR2CrossSliderAxis;
 
             // Apply the impulse to the body 2
-            const Vector3 v2 = inverseMassBody2 * linearImpulseBody2;
-            const Vector3 w2 = mI2 * angularImpulseBody2;
+            const Vector3 v2Local = inverseMassBody2 * linearImpulseBody2Local;
+            const Vector3 w2Local = mI2 * angularImpulseBody2Local;
 
             // Update the body position/orientation of body 2
-            x2 += v2;
-            q2 += Quaternion(0, w2) * q2 * decimal(0.5);
+            x2 += v2Local;
+            q2 += Quaternion(0, w2Local) * q2 * decimal(0.5);
             q2.normalize();
         }
 
@@ -650,29 +650,29 @@ void SliderJoint::solvePositionConstraint(const ConstraintSolverData& constraint
             decimal lambdaUpperLimit = mInverseMassMatrixLimit * (-upperLimitError);
 
             // Compute the impulse P=J^T * lambda for the upper limit constraint of body 1
-            const Vector3 linearImpulseBody1 = lambdaUpperLimit * mSliderAxisWorld;
-            const Vector3 angularImpulseBody1 = lambdaUpperLimit * mR1PlusUCrossSliderAxis;
+            const Vector3 linearImpulseBody1Local = lambdaUpperLimit * mSliderAxisWorld;
+            const Vector3 angularImpulseBody1Local = lambdaUpperLimit * mR1PlusUCrossSliderAxis;
 
             // Apply the impulse to the body 1
-            const Vector3 v1 = inverseMassBody1 * linearImpulseBody1;
-            const Vector3 w1 = mI1 * angularImpulseBody1;
+            const Vector3 v1Local = inverseMassBody1 * linearImpulseBody1Local;
+            const Vector3 w1Local = mI1 * angularImpulseBody1Local;
 
             // Update the body position/orientation of body 1
-            x1 += v1;
-            q1 += Quaternion(0, w1) * q1 * decimal(0.5);
+            x1 += v1Local;
+            q1 += Quaternion(0, w1Local) * q1 * decimal(0.5);
             q1.normalize();
 
             // Compute the impulse P=J^T * lambda for the upper limit constraint of body 2
-            const Vector3 linearImpulseBody2 = -lambdaUpperLimit * mSliderAxisWorld;
-            const Vector3 angularImpulseBody2 = -lambdaUpperLimit * mR2CrossSliderAxis;
+            const Vector3 linearImpulseBody2Local = -lambdaUpperLimit * mSliderAxisWorld;
+            const Vector3 angularImpulseBody2Local = -lambdaUpperLimit * mR2CrossSliderAxis;
 
             // Apply the impulse to the body 2
-            const Vector3 v2 = inverseMassBody2 * linearImpulseBody2;
-            const Vector3 w2 = mI2 * angularImpulseBody2;
+            const Vector3 v2Local = inverseMassBody2 * linearImpulseBody2Local;
+            const Vector3 w2Local = mI2 * angularImpulseBody2Local;
 
             // Update the body position/orientation of body 2
-            x2 += v2;
-            q2 += Quaternion(0, w2) * q2 * decimal(0.5);
+            x2 += v2Local;
+            q2 += Quaternion(0, w2Local) * q2 * decimal(0.5);
             q2.normalize();
         }
     }

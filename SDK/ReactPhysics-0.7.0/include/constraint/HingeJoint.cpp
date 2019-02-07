@@ -39,7 +39,7 @@ HingeJoint::HingeJoint(uint id, const HingeJointInfo& jointInfo)
              mIsLimitEnabled(jointInfo.isLimitEnabled), mIsMotorEnabled(jointInfo.isMotorEnabled),
              mLowerLimit(jointInfo.minAngleLimit), mUpperLimit(jointInfo.maxAngleLimit),
              mIsLowerLimitViolated(false), mIsUpperLimitViolated(false),
-             mMotorSpeed(jointInfo.motorSpeed), mMaxMotorTorque(jointInfo.maxMotorTorque) {
+             mMotorSpeed(jointInfo.motorSpeed), mMaxMotorTorque(jointInfo.maxMotorTorque), mInverseMassMatrixMotor(), mInverseMassMatrixLimitMotor(), mBUpperLimit(), mBLowerLimit() {
 
     assert(mLowerLimit <= decimal(0) && mLowerLimit >= decimal(-2.0) * PI);
     assert(mUpperLimit >= decimal(0) && mUpperLimit <= decimal(2.0) * PI);
@@ -330,16 +330,16 @@ void HingeJoint::solveVelocityConstraint(const ConstraintSolverData& constraintS
             deltaLambdaLower = mImpulseLowerLimit - lambdaTemp;
 
             // Compute the impulse P=J^T * lambda for the lower limit constraint of body 1
-            const Vector3 angularImpulseBody1 = -deltaLambdaLower * mA1;
+            const Vector3 angularImpulseBody1Local = -deltaLambdaLower * mA1;
 
             // Apply the impulse to the body 1
-            w1 += mI1 * angularImpulseBody1;
+            w1 += mI1 * angularImpulseBody1Local;
 
             // Compute the impulse P=J^T * lambda for the lower limit constraint of body 2
-            const Vector3 angularImpulseBody2 = deltaLambdaLower * mA1;
+            const Vector3 angularImpulseBody2Local = deltaLambdaLower * mA1;
 
             // Apply the impulse to the body 2
-            w2 += mI2 * angularImpulseBody2;
+            w2 += mI2 * angularImpulseBody2Local;
         }
 
         // If the upper limit is violated
@@ -355,16 +355,16 @@ void HingeJoint::solveVelocityConstraint(const ConstraintSolverData& constraintS
             deltaLambdaUpper = mImpulseUpperLimit - lambdaTemp;
 
             // Compute the impulse P=J^T * lambda for the upper limit constraint of body 1
-            const Vector3 angularImpulseBody1 = deltaLambdaUpper * mA1;
+            const Vector3 angularImpulseBody1Local = deltaLambdaUpper * mA1;
 
             // Apply the impulse to the body 1
-            w1 += mI1 * angularImpulseBody1;
+            w1 += mI1 * angularImpulseBody1Local;
 
             // Compute the impulse P=J^T * lambda for the upper limit constraint of body 2
-            const Vector3 angularImpulseBody2 = -deltaLambdaUpper * mA1;
+            const Vector3 angularImpulseBody2Local = -deltaLambdaUpper * mA1;
 
             // Apply the impulse to the body 2
-            w2 += mI2 * angularImpulseBody2;
+            w2 += mI2 * angularImpulseBody2Local;
         }
     }
 
@@ -384,16 +384,16 @@ void HingeJoint::solveVelocityConstraint(const ConstraintSolverData& constraintS
         deltaLambdaMotor = mImpulseMotor - lambdaTemp;
 
         // Compute the impulse P=J^T * lambda for the motor of body 1
-        const Vector3 angularImpulseBody1 = -deltaLambdaMotor * mA1;
+        const Vector3 angularImpulseBody1Local = -deltaLambdaMotor * mA1;
 
         // Apply the impulse to the body 1
-        w1 += mI1 * angularImpulseBody1;
+        w1 += mI1 * angularImpulseBody1Local;
 
         // Compute the impulse P=J^T * lambda for the motor of body 2
-        const Vector3 angularImpulseBody2 = deltaLambdaMotor * mA1;
+        const Vector3 angularImpulseBody2Local = deltaLambdaMotor * mA1;
 
         // Apply the impulse to the body 2
-        w2 += mI2 * angularImpulseBody2;
+        w2 += mI2 * angularImpulseBody2Local;
     }
 }
 
@@ -556,23 +556,23 @@ void HingeJoint::solvePositionConstraint(const ConstraintSolverData& constraintS
             decimal lambdaLowerLimit = mInverseMassMatrixLimitMotor * (-lowerLimitError );
 
             // Compute the impulse P=J^T * lambda of body 1
-            const Vector3 angularImpulseBody1 = -lambdaLowerLimit * mA1;
+            const Vector3 angularImpulseBody1Local = -lambdaLowerLimit * mA1;
 
             // Compute the pseudo velocity of body 1
-            const Vector3 w1 = mI1 * angularImpulseBody1;
+            const Vector3 w1Local = mI1 * angularImpulseBody1Local;
 
             // Update the body position/orientation of body 1
-            q1 += Quaternion(0, w1) * q1 * decimal(0.5);
+            q1 += Quaternion(0, w1Local) * q1 * decimal(0.5);
             q1.normalize();
 
             // Compute the impulse P=J^T * lambda of body 2
-            const Vector3 angularImpulseBody2 = lambdaLowerLimit * mA1;
+            const Vector3 angularImpulseBody2Local = lambdaLowerLimit * mA1;
 
             // Compute the pseudo velocity of body 2
-            const Vector3 w2 = mI2 * angularImpulseBody2;
+            const Vector3 w2Local = mI2 * angularImpulseBody2Local;
 
             // Update the body position/orientation of body 2
-            q2 += Quaternion(0, w2) * q2 * decimal(0.5);
+            q2 += Quaternion(0, w2Local) * q2 * decimal(0.5);
             q2.normalize();
         }
 
@@ -583,23 +583,23 @@ void HingeJoint::solvePositionConstraint(const ConstraintSolverData& constraintS
             decimal lambdaUpperLimit = mInverseMassMatrixLimitMotor * (-upperLimitError);
 
             // Compute the impulse P=J^T * lambda of body 1
-            const Vector3 angularImpulseBody1 = lambdaUpperLimit * mA1;
+            const Vector3 angularImpulseBody1Local = lambdaUpperLimit * mA1;
 
             // Compute the pseudo velocity of body 1
-            const Vector3 w1 = mI1 * angularImpulseBody1;
+            const Vector3 w1Local = mI1 * angularImpulseBody1Local;
 
             // Update the body position/orientation of body 1
-            q1 += Quaternion(0, w1) * q1 * decimal(0.5);
+            q1 += Quaternion(0, w1Local) * q1 * decimal(0.5);
             q1.normalize();
 
             // Compute the impulse P=J^T * lambda of body 2
-            const Vector3 angularImpulseBody2 = -lambdaUpperLimit * mA1;
+            const Vector3 angularImpulseBody2Local = -lambdaUpperLimit * mA1;
 
             // Compute the pseudo velocity of body 2
-            const Vector3 w2 = mI2 * angularImpulseBody2;
+            const Vector3 w2Local = mI2 * angularImpulseBody2Local;
 
             // Update the body position/orientation of body 2
-            q2 += Quaternion(0, w2) * q2 * decimal(0.5);
+            q2 += Quaternion(0, w2Local) * q2 * decimal(0.5);
             q2.normalize();
         }
     }

@@ -1,5 +1,6 @@
 #include "Collider.h"
 
+#include "AABB.h"
 #include "Rigidbody.h"
 #include "PhysicsEngine.h"
 #include "Script/Script.h"
@@ -58,8 +59,8 @@ void Collider::HandleCollision(const GameObject* const collider_){
 }
 
 bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c2_){
-	Vector3 c1Pos = c1_->gameObject->GetTransform()->GlobalPosition() + c1_->offset;
-	Vector3 c2Pos = c2_->gameObject->GetTransform()->GlobalPosition() + c2_->offset;
+	Vector3 c1Pos = c1_->gameObject->GlobalPosition() + c1_->offset;
+	Vector3 c2Pos = c2_->gameObject->GlobalPosition() + c2_->offset;
 
 	AABB c1Box = AABB(c1Pos, c1_->scale);
 	AABB c2Box = AABB(c2Pos, c2_->scale);

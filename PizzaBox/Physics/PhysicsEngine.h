@@ -18,20 +18,11 @@ namespace PizzaBox{
 		static void UnregisterRigidbody(Rigidbody* rb_);
 		static void UnregisterCollider(Collider* col_);
 		
-		static void Update(const float deltaTime_);
-
+		static void Update(float deltaTime_);
 		
 		static Vector3 Gravity(){ return gravity; }
 		static void SetGravity(const Vector3& vec);
 		static rp3d::Transform SetupTransform(const GameObject* go_);
-
-	private:
-		static Vector3 gravity;
-		static std::vector<Rigidbody*> rbs;
-		static std::vector<Collider*> cols;
-		static rp3d::DynamicsWorld* world;
-		static float updatesPerSecond;
-		static float timeAccumulator;
 
 		//Delete unwanted compiler-generated constructors, destructors and assignment operators
 		PhysicsEngine() = delete;
@@ -40,6 +31,14 @@ namespace PizzaBox{
 		PhysicsEngine& operator=(const PhysicsEngine&) = delete;
 		PhysicsEngine& operator=(PhysicsEngine&&) = delete;
 		~PhysicsEngine() = delete;
+
+	private:
+		static Vector3 gravity;
+		static std::vector<Rigidbody*> rbs;
+		static std::vector<Collider*> cols;
+		static rp3d::DynamicsWorld* world;
+		static float updatesPerSecond;
+		static float timeAccumulator;
 	};
 }
 #endif //!PHYSIC_ENGINE_H

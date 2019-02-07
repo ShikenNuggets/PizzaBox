@@ -2,8 +2,8 @@
 #define PARTICLE_H
 
 #include "ParticleTexture.h"
-#include "../../Math/Quaternion.h"
-#include "../../Math/Vector.h"
+#include "Math/Quaternion.h"
+#include "Math/Vector.h"
 #include "Object/GameObject.h"
 
 namespace PizzaBox{
@@ -12,11 +12,7 @@ namespace PizzaBox{
 		Particle(ParticleTexture* texture_, const Vector3& position_, const Vector3& velocity_, float gravityEffect_, float lifeTime_, float rotation_, float scale_);
 		~Particle();
 		
-		bool Update(GameObject* gameObject_, float deltaTime, const Vector2& acceleration_ = Vector2(0.0f, 0.0f), float angularAcc = 0.0f, float sizeChange_ = 0.0f);
-
-		//void VelocityOverTime(const Vector2& change);
-		//void RotationOverTime(float change);
-		//void SizeOverTime(float change);
+		bool Update(GameObject* gameObject_, float deltaTime_, const Vector2& acceleration_ = Vector2(0.0f, 0.0f), float angularAcc_ = 0.0f, float sizeChange_ = 0.0f);
 
 		inline Vector3 GetPosition() const { return position; }
 		inline float GetRotation() const { return rotation; }
@@ -38,7 +34,7 @@ namespace PizzaBox{
 		float blend;
 
 		void UpdateTexture();
-		void SetTexOffset(Vector2& offset, int index);
+		void SetTexOffset(Vector2& offset_, int index_);
 	};
 }
 

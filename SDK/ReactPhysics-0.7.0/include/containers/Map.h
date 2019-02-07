@@ -56,23 +56,15 @@ class Map {
             Pair<K, V>* keyValue;	    // Pointer to the pair with key and value
 
             /// Constructor
-            Entry() {
-                next = -1;
-                keyValue = nullptr;
+            Entry() : hashCode(0), next(-1), keyValue(nullptr){
             }
 
             /// Constructor
-            Entry(size_t hashcode, int nextEntry) {
-                hashCode = hashcode;
-                next = nextEntry;
-                keyValue = nullptr;
+            Entry(size_t hashcode, int nextEntry) : hashCode(hashCode), next(nextEntry), keyValue(nullptr){
             }
 
             /// Copy-constructor
-            Entry(const Entry& entry) {
-                hashCode = entry.hashCode;
-                next = entry.next;
-                keyValue = entry.keyValue;
+            Entry(const Entry& entry) : hashCode(entry.hashCode), next(entry.next), keyValue(entry.keyValue){
             }
 
             /// Destructor
@@ -387,7 +379,7 @@ class Map {
 
             if (capacity > 0) {
 
-               initialize(capacity);
+               initialize(static_cast<int>(capacity));
             }
         }
 
@@ -512,7 +504,7 @@ class Map {
             mEntries[entryIndex].keyValue = static_cast<Pair<K,V>*>(mAllocator.allocate(sizeof(Pair<K,V>)));
             assert(mEntries[entryIndex].keyValue != nullptr);
             new (mEntries[entryIndex].keyValue) Pair<K,V>(keyValue);
-            mBuckets[bucket] = entryIndex;
+            mBuckets[bucket] = static_cast<uint>(entryIndex);
         }
 
         /// Remove the element pointed by some iterator

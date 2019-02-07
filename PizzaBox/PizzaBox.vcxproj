@@ -102,7 +102,7 @@
       <ConformanceMode>true</ConformanceMode>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Lib>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -118,7 +118,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <BrowseInformation>true</BrowseInformation>
       <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Lib>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -140,7 +140,7 @@
       <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
@@ -163,7 +163,7 @@
       <TreatSpecificWarningsAsErrors>4715;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalIncludeDirectories>$(SolutionDir)PizzaBox\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
@@ -200,7 +200,9 @@
     <ClCompile Include="Graphics\LowLevel\VAO.cpp" />
     <ClCompile Include="Graphics\Materials\ReflectiveMaterial.cpp" />
     <ClCompile Include="Graphics\Models\ModelLoader.cpp" />
-    <ClCompile Include="Graphics\UI\StatsTextUI.cpp" />
+	<ClCompile Include="Graphics\UI\StatsTextUI.cpp" />
+    <ClCompile Include="Graphics\Materials\GrassMaterial.cpp" />
+    <ClCompile Include="Graphics\Effects\GrassSimulation.cpp" />
     <ClCompile Include="Input\InputParser.cpp" />
     <ClCompile Include="Graphics\Materials\WaterMaterial.cpp" />
     <ClCompile Include="Graphics\UI\ButtonUI.cpp" />
@@ -304,6 +306,8 @@
     <ClInclude Include="Graphics\Materials\ReflectiveMaterial.h" />
     <ClInclude Include="Graphics\Models\ModelLoader.h" />
     <ClInclude Include="Graphics\UI\StatsTextUI.h" />
+    <ClInclude Include="Graphics\Materials\GrassMaterial.h" />
+    <ClInclude Include="Graphics\Effects\GrassSimulation.h" />
     <ClInclude Include="Input\InputParser.h" />
     <ClInclude Include="Graphics\Materials\WaterMaterial.h" />
     <ClInclude Include="Graphics\UI\ButtonUI.h" />

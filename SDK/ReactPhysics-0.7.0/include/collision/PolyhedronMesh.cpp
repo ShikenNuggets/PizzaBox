@@ -153,5 +153,5 @@ void PolyhedronMesh::computeCentroid() {
         mCentroid += getVertex(v);
     }
 
-    mCentroid /= getNbVertices();
+    mCentroid /= static_cast<decimal>(getNbVertices());
 }

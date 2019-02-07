@@ -111,17 +111,17 @@ bool CapsuleVsConvexPolyhedronAlgorithm::testCollision(NarrowPhaseInfo* narrowPh
                     // Remove the previous contact point computed by GJK
                     narrowPhaseInfo->resetContactPoints();
 
-                    const Transform capsuleToWorld = isCapsuleShape1 ? narrowPhaseInfo->shape1ToWorldTransform : narrowPhaseInfo->shape2ToWorldTransform;
-                    const Transform polyhedronToCapsuleTransform = capsuleToWorld.getInverse() * polyhedronToWorld;
+                    const Transform capsuleToWorldLocal = isCapsuleShape1 ? narrowPhaseInfo->shape1ToWorldTransform : narrowPhaseInfo->shape2ToWorldTransform;
+                    const Transform polyhedronToCapsuleTransform = capsuleToWorldLocal.getInverse() * polyhedronToWorld;
 
                     // Compute the end-points of the inner segment of the capsule
-                    const Vector3 capsuleSegA(0, -capsuleShape->getHeight() * decimal(0.5), 0);
-                    const Vector3 capsuleSegB(0, capsuleShape->getHeight() * decimal(0.5), 0);
+                    const Vector3 capsuleSegALocal(0, -capsuleShape->getHeight() * decimal(0.5), 0);
+                    const Vector3 capsuleSegBLocal(0, capsuleShape->getHeight() * decimal(0.5), 0);
 
                     // Convert the inner capsule segment points into the polyhedron local-space
                     const Transform capsuleToPolyhedronTransform = polyhedronToCapsuleTransform.getInverse();
-                    const Vector3 capsuleSegAPolyhedronSpace = capsuleToPolyhedronTransform * capsuleSegA;
-                    const Vector3 capsuleSegBPolyhedronSpace = capsuleToPolyhedronTransform * capsuleSegB;
+                    const Vector3 capsuleSegAPolyhedronSpace = capsuleToPolyhedronTransform * capsuleSegALocal;
+                    const Vector3 capsuleSegBPolyhedronSpace = capsuleToPolyhedronTransform * capsuleSegBLocal;
 
                     const Vector3 separatingAxisCapsuleSpace = polyhedronToCapsuleTransform.getOrientation() * faceNormal;
 
