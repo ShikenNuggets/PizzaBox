@@ -1,14 +1,14 @@
 #include "WaterMaterial.h"
 
-#include "../../Resource/ResourceManager.h"
 #include "../RenderEngine.h"
 #include "../../Core/Time.h"
-#include "../../Tools/Random.h"
 #include "../../Math/Math.h"
+#include "../../Resource/ResourceManager.h"
+#include "../../Tools/Random.h"
 
-using namespace PizzaBox;																																																																											  						
-																																																											
-WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f),transparency(0.90f) {
+using namespace PizzaBox;
+
+WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float textureScale_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(textureScale_), waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f), transparency(0.9f){
 	_ASSERT(!diffuseMapName.empty());
 
 #ifdef _DEBUG
@@ -52,6 +52,7 @@ WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specM
 	spotLightCountID = nullptr;
 	materialShininessID = nullptr;
 	viewPosID = nullptr;
+	resizeTextureID = nullptr;
 }
 
 WaterMaterial::~WaterMaterial(){
@@ -166,6 +167,7 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 		shader->BindVector3(directionIDs[i]->id, directionList[i]);
 	}
 
+	shader->BindFloat(resizeTextureID->id, textureScale);
 	shader->BindFloat(waterHeightID->id, waterHeight);
 	shader->BindInt(waveAmountID->id, waveAmount);
 
@@ -255,6 +257,7 @@ void WaterMaterial::SetupUniforms(){
 	spotLightCountID = new Uniform(shader, "NumSPLight");
 	materialShininessID = new Uniform(shader, "material.shininess");
 	viewPosID = new Uniform(shader, "viewPos");
+	resizeTextureID = new Uniform(shader, "resizeTexture");
 	transparencyID = new Uniform(shader, "transparency");
 	amplitudeIDs.reserve(amplitudeList.size());
 	waveLengthIDs.reserve(amplitudeList.size());
@@ -338,6 +341,11 @@ void WaterMaterial::CleanupUniforms(){
 	if(viewPosID != nullptr){
 		delete viewPosID;
 		viewPosID = nullptr;
+	}
+
+	if(resizeTextureID != nullptr){
+		delete resizeTextureID;
+		resizeTextureID = nullptr;
 	}
 
 	for(Uniform* u : amplitudeIDs){

@@ -166,6 +166,14 @@ void Shader::BindFloat(std::string uniformName_, float value_){
 	BindFloat(GetUniformID(uniformName_), value_);
 }
 
+void Shader::BindVector2(GLuint uniformID_, const Vector2& value_) {
+	glUniform2fv(uniformID_, 1, value_);
+}
+
+void Shader::BindVector2(std::string uniformName_, const Vector2& value_) {
+	BindVector2(GetUniformID(uniformName_), value_);
+}
+
 void Shader::BindVector3(const Uniform& uniform_, const Vector3& value_){
 	BindVector3(uniform_.id, value_);
 }

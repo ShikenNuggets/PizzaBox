@@ -92,7 +92,7 @@ namespace PizzaBox{
 		}
 
 		static inline float Acos(float cos_){
-			return ConvertToDegrees(acos(cos_));
+			return ConvertToDegrees(acos(Clamp(-1.0f, 1.0f, cos_)));
 		}
 
 		static inline float Atan(float tan_){
@@ -101,6 +101,11 @@ namespace PizzaBox{
 
 		static inline float Atan2(float a_, float b_){
 			return ConvertToDegrees(atan2(a_, b_));
+		}
+
+		template <class T>
+		static inline T Abs(T value_){
+			return abs(value_);
 		}
 
 		//Delete unwanted compiler-generated constructors, destructors, and assignment operators

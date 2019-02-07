@@ -6,10 +6,10 @@
 
 #include <fmod_studio.hpp>
 
+#include "AudioListener.h"
 #include "AudioResource.h"
 #include "AudioSource.h"
-#include "AudioListener.h"
-#include "../Math/Vector.h"
+#include "Math/Vector.h"
 
 namespace PizzaBox{
 	class AudioManager{
@@ -25,15 +25,23 @@ namespace PizzaBox{
 
 		static void Update();
 
-		static bool CreateSound(std::string filePath, FMOD::Sound** sound2D, FMOD::Sound** sound3D);
-		static bool Play(AudioResource* sound, AudioSource::SoundType soundType, FMOD_MODE mode, FMOD::Channel** channel, Vector3 position = Vector3(0.0f, 0.0f, 0.0f), Vector3 velocity = Vector3(0.0f, 0.0f, 0.0f));
+		static bool CreateSound(const std::string& filePath_, FMOD::Sound** sound2D_, FMOD::Sound** sound3D_);
+		static bool Play(AudioResource* sound_, AudioSource::SoundType soundType_, FMOD_MODE mode_, FMOD::Channel** channel_, const Vector3& position_ = Vector3(0.0f, 0.0f, 0.0f), const Vector3& velocity_ = Vector3(0.0f, 0.0f, 0.0f));
 		
 		static float MasterVolume();
-		static float GetVolume(std::string channel_);
+		static float GetVolume(const std::string& channel_);
 		static void SetMasterVolume(float volume_);
-		static void SetVolume(std::string channel_, float volume_);
+		static void SetVolume(const std::string& channel_, float volume_);
 
-		static void CreateVolumeChannel(std::string type_);
+		static void CreateVolumeChannel(const std::string& type_);
+
+		//Get rid of unwanted compiler-generated constructors, assignment operators and destructors
+		AudioManager() = delete;
+		AudioManager(const AudioManager&) = delete;
+		AudioManager(AudioManager&&) = delete;
+		AudioManager& operator=(const AudioManager&) = delete;
+		AudioManager& operator=(AudioManager&&) = delete;
+		~AudioManager() = delete;
 
 	private:
 		static FMOD::Studio::System* studioSystem;
@@ -43,14 +51,6 @@ namespace PizzaBox{
 		static std::vector<AudioSource*> sources;
 		static float masterVolume;
 		static std::map<std::string, float> channelVolumes;
-
-		//Get rid of unwanted compiler-generated constructors, assignment operators and destructors
-		AudioManager() = delete;
-		AudioManager(const AudioManager&) = delete;
-		AudioManager(AudioManager&&) = delete;
-		AudioManager& operator=(const AudioManager&) = delete;
-		AudioManager& operator=(AudioManager&&) = delete;
-		~AudioManager() = delete;
 	};
 }
 

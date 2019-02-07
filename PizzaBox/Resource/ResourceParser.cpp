@@ -2,14 +2,16 @@
 
 #include <map>
 
-#include "../Core/FileSystem.h"
 #include "ResourceManager.h"
-#include "../Graphics/Shader.h"
-#include "../Graphics/Texture.h"
-#include "../Graphics/Sky/SkyBoxResource.h"
-#include "../Graphics/Model.h"
-#include "../Graphics/Text/Font.h"
-#include "../Audio/AudioResource.h"
+#include "Animation/AnimModel.h"
+#include "Animation/AnimClip.h"
+#include "Audio/AudioResource.h"
+#include "Core/FileSystem.h"
+#include "Graphics/Shader.h"
+#include "Graphics/Texture.h"
+#include "Graphics/Models/Model.h"
+#include "Graphics/Sky/SkyBoxResource.h"
+#include "Graphics/Text/Font.h"
  
 using namespace PizzaBox;
 
@@ -62,6 +64,10 @@ bool ResourceParser::ParseGameResources(){
 				ResourceManager::AddResource(resource.first, new SkyBoxResource(filePath));
 			}else if(entry.first == "Models"){
 				ResourceManager::AddResource(resource.first, new Model(filePath));
+			}else if(entry.first == "AnimModels"){
+				ResourceManager::AddResource(resource.first, new AnimModel(filePath));
+			}else if(entry.first == "AnimClips"){
+				ResourceManager::AddResource(resource.first, new AnimClip(filePath));
 			}else if(entry.first == "Fonts"){
 				ResourceManager::AddResource(resource.first, new Font(filePath));
 			}else if(entry.first == "Audio"){
@@ -79,6 +85,10 @@ bool ResourceParser::ParseGameResources(){
 				ResourceManager::AddPermanentResource(resource.first, new SkyBoxResource(filePath));
 			}else if(entry.first == "PermanentModels"){
 				ResourceManager::AddPermanentResource(resource.first, new Model(filePath));
+			}else if(entry.first == "PermanentAnimModels"){
+				ResourceManager::AddPermanentResource(resource.first, new AnimModel(filePath));
+			}else if(entry.first == "PermanentAnimClips"){
+				ResourceManager::AddPermanentResource(resource.first, new AnimClip(filePath));
 			}else if(entry.first == "PermanentFonts"){
 				ResourceManager::AddPermanentResource(resource.first, new Font(filePath));
 			}else if(entry.first == "PermanentAudio"){

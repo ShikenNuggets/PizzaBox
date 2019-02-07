@@ -3,13 +3,20 @@
 
 #include <string>
 
-#include "../Shader.h"
+#include "Graphics/Shader.h"
+#include "Tools/Debug.h"
 
 namespace PizzaBox{
 	class BaseMaterial{
 	public:
 		BaseMaterial(std::string shaderName_) : shaderName(shaderName_), shader(nullptr){}
-		virtual ~BaseMaterial(){}
+		virtual ~BaseMaterial(){
+			#ifdef _DEBUG
+			if(shader != nullptr){
+				Debug::LogError("Memory Leak Detected in BaseMaterial!");
+			}
+			#endif //_DEBUG
+		}
 
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;

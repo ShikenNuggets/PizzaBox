@@ -7,15 +7,20 @@
 namespace PizzaBox{
 	class WaterMaterial : public MeshMaterial{
 	public:
-		WaterMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_ = "", float shiny_ = 32.0f, float waterHeight_ = 0.0f, int waveAmount_ = 4,  float amplitude_ = 1.0f,  float waveLength_ = 12.0f, float speed_ = 1.0f);
+		WaterMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_ = "", float shiny_ = 32.0f, const float textureScale_ = 1.0f, float waterHeight_ = 0.0f, int waveAmount_ = 4,  float amplitude_ = 1.0f,  float waveLength_ = 12.0f, float speed_ = 1.0f);
 		virtual ~WaterMaterial() override;
 
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
-		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const; 
-		//TODO CLAMP WATER TRANSPARENCY
+
+		virtual void Update() override;
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const;
+	
+		inline float GetTextureScale(){ return textureScale; }
+		inline void SetTextureScale(float scale_){ textureScale = scale_; }
+
+		//TODO - Clamp Water Transparency
 		inline void SetTransparency(const float transparency_) { transparency = transparency_; }
-		void Update() override;
 		void SetWaveParamaters(const Vector4 waveLengthList_ = Vector4(12.0f, 12.0f, 12.0f, 12.0f),  const Vector4 amplitudeList_ = Vector4(0.4f, 0.4f, 0.4f, 0.4f), const Vector4 speedList_ =  Vector4(0.5225f, 0.555f, 0.5425f, 0.25550f), const Vector3 waveDirection1 = Vector3(-5.0f, 1.51f, 0.0f) , const Vector3 waveDirection2 = Vector3(12.0f, -4.58f, 0.0f) , const Vector3 waveDirection3 = Vector3(-12.0f, 4.52f, 0.0f), const Vector3 waveDirection4 = Vector3(-12.50f, 5.58f, 0.0f));
 	private:
 		float waterHeight;
@@ -28,6 +33,7 @@ namespace PizzaBox{
 		Texture* specularMap;
 		Texture* normalMap;
 		float shininess;
+		float textureScale;
 		float transparency;
 		std::vector<float> amplitudeList;
 		std::vector<float> speedList;
@@ -47,8 +53,8 @@ namespace PizzaBox{
 		Uniform* spotLightCountID;
 		Uniform* materialShininessID;
 		Uniform* viewPosID;
+		Uniform* resizeTextureID;
 		Uniform* transparencyID;
-
 		std::vector<Uniform*> amplitudeIDs;
 		std::vector<Uniform*> waveLengthIDs;
 		std::vector<Uniform*> speedIDs;
@@ -60,7 +66,6 @@ namespace PizzaBox{
 }
 
 #endif //!WATER_MATERIAl_H
-
 
 /**
 

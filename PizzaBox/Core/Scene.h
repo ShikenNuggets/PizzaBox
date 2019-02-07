@@ -1,11 +1,11 @@
 #ifndef SCENE_H
 #define SCENE_H
 
-#include <queue>
 #include <algorithm>
+#include <queue>
 
-#include "../Object/GameObject.h"
-#include "../Graphics/Sky/Sky.h"
+#include "Graphics/Sky/Sky.h"
+#include "Object/GameObject.h"
 
 namespace PizzaBox{
 	class Scene{
@@ -32,11 +32,12 @@ namespace PizzaBox{
 				parent_->AddChild(t);
 			}
 
-			//t->GetTransform()->SetParent(parent_);
 			t->GetTransform()->SetPosition(pos_);
 			t->GetTransform()->SetRotation(rot_);
 			t->GetTransform()->SetScale(scale_);
 
+			//If this object has a parent, then the parent will handle object construction
+			//If not then we have to do it ourselves
 			if(parent_ == nullptr){
 				createQueue.push(t);
 			}
@@ -46,6 +47,7 @@ namespace PizzaBox{
 		void DestroyObject(GameObject* go_);
 
 		template <class T> T* GetComponentInScene(){
+			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			T* component = nullptr;
 
 			//Go through every object in the scene
@@ -68,6 +70,7 @@ namespace PizzaBox{
 		}
 
 		template <class T> std::vector<T*> GetComponentsInScene(){
+			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			std::vector<T*> tmp = std::vector<T*>();
 			std::vector<T*> componentsInScene = std::vector<T*>();
 
@@ -82,6 +85,9 @@ namespace PizzaBox{
 
 			return componentsInScene;
 		}
+
+		GameObject* FindWithTag(const std::string& tag_);
+		std::vector<GameObject*> FindObjectsWithTag(const std::string& tag_);
 
 		Sky* GetSky();
 		void SetSky(Sky* sky_);

@@ -12,6 +12,7 @@ typedef unsigned int GLuint;
 
 namespace PizzaBox{
 	//Forward Declarations
+	struct Vector2;
 	struct Vector3;
 	struct Color;
 	class Matrix3;
@@ -47,6 +48,9 @@ namespace PizzaBox{
 		void BindFloat(const Uniform& uniform, float value_);
 		void BindFloat(GLuint uniformID_, float value_);
 		void BindFloat(std::string uniformName_, float value_);
+
+		void BindVector2(GLuint uniformID_, const Vector2& value_);
+		void BindVector2(std::string uniformName_, const Vector2& value_);
 
 		void BindVector3(const Uniform& uniform, const Vector3& value_);
 		void BindVector3(GLuint uniformID_, const Vector3& value_);

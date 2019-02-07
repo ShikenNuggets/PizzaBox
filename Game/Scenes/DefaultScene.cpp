@@ -3,7 +3,7 @@
 #include <Audio/AudioListener.h>
 #include <Audio/AudioSource.h>
 #include <Graphics/Camera.h>
-#include <Graphics/MeshRender.h>
+#include <Graphics/Models/MeshRender.h>
 #include <Graphics/Sky/SkyBox.h>
 #include <Physics/Rigidbody.h>
 #include <Physics/Collider.h>

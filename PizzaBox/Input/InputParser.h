@@ -6,10 +6,7 @@
 namespace PizzaBox{
 	class InputParser{
 	public: 
-		static bool ParseInputBinds(std::string defaultBindFile_, std::string customBindFile_);
-	private: 
-		static bool ParseButtonInput(std::string entry, std::string name);
-		static bool ParseAxisInput(std::string entry, std::string name);
+		static bool ParseInputBinds(const std::string& defaultBindFile_, const std::string& customBindFile_);
 
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		InputParser() = delete;
@@ -18,6 +15,10 @@ namespace PizzaBox{
 		InputParser& operator=(const InputParser&) = delete;
 		InputParser& operator=(InputParser&&) = delete;
 		~InputParser() = delete;
+
+	private: 
+		static bool ParseButtonInput(const std::string& entry_, const std::string& name_);
+		static bool ParseAxisInput(const std::string& entry_, const std::string& name_);
 	}; 
 } 
 

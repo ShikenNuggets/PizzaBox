@@ -3,21 +3,21 @@
 #include <algorithm>
 
 #include "Camera.h"
-#include "MeshRender.h"
 #include "Effects/PostProcessing.h"
+#include "Models/MeshRender.h"
 #include "Sky/SkyBox.h"
 #include "Text/TextRender.h"
 #include "UI/UIManager.h"
-#include "../Core/Config.h"
-#include "../Core/GameManager.h"
-#include "../Core/SceneManager.h"
+#include "Core/Config.h"
+#include "Core/GameManager.h"
+#include "Core/SceneManager.h"
 
 using namespace PizzaBox;
 
 //Initialize static variables here
 Window* RenderEngine::window = nullptr;
 MultisampleFBO* RenderEngine::multisampleFBO = nullptr;
-MainFBO* RenderEngine::postProcessFBO = nullptr; 
+MainFBO* RenderEngine::postProcessFBO = nullptr;
 Color RenderEngine::baseAmbient = Color(0.1f,0.1f,0.1f);
 std::vector<Camera*> RenderEngine::cams;
 std::vector<MeshRender*> RenderEngine::mrs;
@@ -25,6 +25,8 @@ std::vector<TextRender*> RenderEngine::trs;
 std::vector<DirectionalLight*> RenderEngine::dirs;
 std::vector<PointLight*> RenderEngine::points;
 std::vector<SpotLight*> RenderEngine::spots;
+std::vector<ParticleSystem*> RenderEngine::pSystems;
+std::vector<AnimMeshRender*> RenderEngine::animMeshRenders;
 
 bool RenderEngine::Initialize(){
 	//Create and initialize a Window
@@ -82,6 +84,8 @@ bool RenderEngine::Initialize(){
 	//Set the clear color to dark gray if we're in the Debug configuration
 	#ifdef _DEBUG
 	SetClearColor(Color::DarkGray);
+
+	Debug::InitializeRays();
 	#endif //_DEBUG
 
 	if(UIManager::Initialize() == false){
@@ -111,7 +115,7 @@ void RenderEngine::Destroy(){
 		multisampleFBO->Destroy();
 		delete multisampleFBO;
 		multisampleFBO = nullptr;
-	} 
+	}
 
 	if(postProcessFBO != nullptr){
 		postProcessFBO->Destroy();
@@ -120,6 +124,11 @@ void RenderEngine::Destroy(){
 	}
 
 	PostProcessing::Destroy();
+
+#ifdef _DEBUG
+	Debug::DestroyRays();
+#endif //_DEBUG
+	
 
 	if(window != nullptr){
 		window->Destroy();
@@ -149,7 +158,11 @@ void RenderEngine::Render(){
 	pointList.erase(std::remove_if(pointList.begin(), pointList.end(), [](const PointLight* pl) { return !pl->GetEnable(); }), pointList.end());
 	auto spotList = spots;
 	spotList.erase(std::remove_if(spotList.begin(), spotList.end(), [](const SpotLight* sl) { return !sl->GetEnable(); }), spotList.end());
-	
+	auto particleSystemList = pSystems;
+	particleSystemList.erase(std::remove_if(particleSystemList.begin(), particleSystemList.end(), [](const ParticleSystem* ps) { return !ps->GetEnable(); }), particleSystemList.end());
+	auto amrList = animMeshRenders;
+	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
+
 	for(Camera* cam : cameras){
 		SetViewport(cam->GetViewportRect());
 		//Render the sky background if there is one
@@ -161,10 +174,20 @@ void RenderEngine::Render(){
 		for(MeshRender* mr : mrList){
 			mr->Render(cam, dirList, pointList, spotList);
 		}
-	}
 
+		//Do the same for all AnimMeshRenders
+		for(AnimMeshRender* amr : amrList){
+			amr->Render(cam, dirList, pointList, spotList);
+		}
+
+		//Loop through all ParticleSystem's in the scene and render them (if they're enabled)
+		for(ParticleSystem* ps : particleSystemList){
+			ps->Update();
+			ps->Render(cam);
+		}
+	}
 	multisampleFBO->ResolveToFBO(postProcessFBO);
-	
+
 	glClear(GL_COLOR_BUFFER_BIT);
 
 	postProcessFBO->Bind();
@@ -178,6 +201,10 @@ void RenderEngine::Render(){
 		for(TextRender* tr : trList){
 			tr->Render(cam);
 		}
+		//Render raycast if we're in the Debug configuration
+	#ifdef _DEBUG
+		Debug::DrawRayCast(cam);
+	#endif //_DEBUG
 	}
 
 	//Reset the viewport to fullscreen before rendering UI
@@ -194,7 +221,7 @@ void RenderEngine::Render(){
 	std::cout << "FrameBuffer being used: " << result << std::endl;*/
 
 	//Update the window to show the new rendered frame
-	window->UpdateWindow(); 
+	window->UpdateWindow();
 }
 
 ScreenCoordinate RenderEngine::ScreenSize(){
@@ -219,7 +246,7 @@ void RenderEngine::OnResize(int w_, int h_){
 		postProcessFBO->Destroy();
 		delete postProcessFBO;
 		postProcessFBO = nullptr;
-	} 
+	}
 
 	postProcessFBO = new MainFBO(window->GetSize());
 	if(postProcessFBO->Initialize() == false){
@@ -266,6 +293,14 @@ void RenderEngine::SetWindowBorderless(bool borderless_){
 	Config::SetBool("Borderless", borderless_);
 }
 
+Window::VSYNC RenderEngine::GetVSYNC(){
+	return window->GetVSYNC();
+}
+
+void RenderEngine::SetVSYNC(Window::VSYNC vsync_){
+	window->SetVSYNC(vsync_);
+}
+
 void RenderEngine::ShowCursor(bool show_){
 	int result;
 	if(show_){
@@ -309,6 +344,16 @@ void RenderEngine::RegisterSpotLight(SpotLight* spot_){
 	spots.push_back(spot_);
 }
 
+void RenderEngine::RegisterParticleSystem(ParticleSystem* particles_){
+	_ASSERT(particles_ != nullptr);
+	pSystems.push_back(particles_);
+}
+
+void RenderEngine::RegisterAnimMeshRender(AnimMeshRender* amr_){
+	_ASSERT(amr_ != nullptr);
+	animMeshRenders.push_back(amr_);
+}
+
 void RenderEngine::UnregisterCamera(Camera* cam_){
 	_ASSERT(cam_ != nullptr);
 	cams.erase(std::remove(cams.begin(), cams.end(), cam_), cams.end());
@@ -337,6 +382,16 @@ void RenderEngine::UnregisterPointLight(PointLight* point_){
 void RenderEngine::UnregisterSpotLight(SpotLight* spot_){
 	_ASSERT(spot_ != nullptr);
 	spots.erase(std::remove(spots.begin(), spots.end(), spot_), spots.end());
+}
+
+void RenderEngine::UnregisterParticleSystem(ParticleSystem* particles_){
+	_ASSERT(particles_ != nullptr);
+	pSystems.erase(std::remove(pSystems.begin(), pSystems.end(), particles_), pSystems.end());
+}
+
+void RenderEngine::UnregisterAnimMeshRender(AnimMeshRender* amr_){
+	_ASSERT(amr_ != nullptr);
+	animMeshRenders.erase(std::remove(animMeshRenders.begin(), animMeshRenders.end(), amr_), animMeshRenders.end());
 }
 
 void RenderEngine::ClearScreen(){
