@@ -8,7 +8,7 @@
 
 using namespace PizzaBox;
 
-WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float textureScale_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(textureScale_), waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f), transparency(0.9f){
+WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float textureScale_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(textureScale_), waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f), transparency(0.9f){
 	_ASSERT(!diffuseMapName.empty());
 
 #ifdef _DEBUG
@@ -53,6 +53,7 @@ WaterMaterial::WaterMaterial(const std::string diffMap_, const std::string specM
 	materialShininessID = nullptr;
 	viewPosID = nullptr;
 	resizeTextureID = nullptr;
+	transparencyID = nullptr;
 }
 
 WaterMaterial::~WaterMaterial(){
@@ -151,6 +152,10 @@ void WaterMaterial::Destroy(){
 	}
 }
 
+void WaterMaterial::Update(){
+	time += Time::RealDeltaTime();
+}
+
 void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const{
 	shader->Use();
 
@@ -204,45 +209,34 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	
 }
 
-void WaterMaterial::SetWaveParamaters(Vector4 waveLengthList_, Vector4 amplitudeList_, Vector4 speedList_, Vector3 waveDirection1, Vector3 waveDirection2, Vector3 waveDirection3, Vector3 waveDirection4) {
-
+void WaterMaterial::SetWaveParamaters(const Vector4& waveLengthList_, const Vector4& amplitudeList_, const Vector4& speedList_, const Vector3& waveDirection1_, const Vector3& waveDirection2_, const Vector3& waveDirection3_, const Vector3& waveDirection4_){
 	waveLengthList[0] = waveLengthList_.x;
 	speedList[0] = speedList_.x;
 	amplitudeList[0] = amplitudeList_.x;
-	directionList[0] = waveDirection1;
+	directionList[0] = waveDirection1_;
 
-	if (waveAmount == 2) {
+	if(waveAmount == 2){
 		waveLengthList[1] = waveLengthList_.y;
 		speedList[1] = speedList_.y;
 		amplitudeList[1] = amplitudeList_.y;
-		directionList[1] = waveDirection2;
+		directionList[1] = waveDirection2_;
 
-		if (waveAmount == 3) {
+		if(waveAmount == 3){
 			waveLengthList[2] = waveLengthList_.z;
 			speedList[2] = speedList_.z;
 			amplitudeList[2] = amplitudeList_.z;
-			directionList[2] = waveDirection3;
-
+			directionList[2] = waveDirection3_;
 		}
 
-		if (waveAmount == 4) {
+		if(waveAmount == 4){
 			waveLengthList[3] = waveLengthList_.w;
 			speedList[3] = speedList_.w;
 			amplitudeList[3] = amplitudeList_.w;
-			directionList[3] = waveDirection4;
-
+			directionList[3] = waveDirection4_;
 		}
-		
-
 	}
-
 }
 
-
-
-void WaterMaterial::Update() {
-	time += Time::RealDeltaTime();	
-}
 void WaterMaterial::SetupUniforms(){
 	projectionMatrixID = new Uniform(shader, "projectionMatrix");
 	viewMatrixID = new Uniform(shader, "viewMatrix");
@@ -333,7 +327,7 @@ void WaterMaterial::CleanupUniforms(){
 		materialShininessID = nullptr;
 	}
 	
-	if (transparencyID != nullptr) {
+	if(transparencyID != nullptr){
 		delete transparencyID;
 		transparencyID = nullptr;
 	}

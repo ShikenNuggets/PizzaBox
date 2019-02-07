@@ -2,12 +2,13 @@
 #define WATER_MATERIAL_H
 
 #include "MeshMaterial.h"
-#include "../Texture.h"
+#include "Graphics/Texture.h"
+#include "Math/Math.h"
 
 namespace PizzaBox{
 	class WaterMaterial : public MeshMaterial{
 	public:
-		WaterMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_ = "", float shiny_ = 32.0f, const float textureScale_ = 1.0f, float waterHeight_ = 0.0f, int waveAmount_ = 4,  float amplitude_ = 1.0f,  float waveLength_ = 12.0f, float speed_ = 1.0f);
+		WaterMaterial(const std::string& diffMap_, const std::string& specMap_ = "", const std::string& normalMap_ = "", float shiny_ = 32.0f, float textureScale_ = 1.0f, float waterHeight_ = 0.0f, int waveAmount_ = 4,  float amplitude_ = 1.0f,  float waveLength_ = 12.0f, float speed_ = 1.0f);
 		virtual ~WaterMaterial() override;
 
 		virtual bool Initialize() override;
@@ -19,9 +20,11 @@ namespace PizzaBox{
 		inline float GetTextureScale(){ return textureScale; }
 		inline void SetTextureScale(float scale_){ textureScale = scale_; }
 
-		//TODO - Clamp Water Transparency
-		inline void SetTransparency(const float transparency_) { transparency = transparency_; }
-		void SetWaveParamaters(const Vector4 waveLengthList_ = Vector4(12.0f, 12.0f, 12.0f, 12.0f),  const Vector4 amplitudeList_ = Vector4(0.4f, 0.4f, 0.4f, 0.4f), const Vector4 speedList_ =  Vector4(0.5225f, 0.555f, 0.5425f, 0.25550f), const Vector3 waveDirection1 = Vector3(-5.0f, 1.51f, 0.0f) , const Vector3 waveDirection2 = Vector3(12.0f, -4.58f, 0.0f) , const Vector3 waveDirection3 = Vector3(-12.0f, 4.52f, 0.0f), const Vector3 waveDirection4 = Vector3(-12.50f, 5.58f, 0.0f));
+		inline float GetTransparency(){ return transparency; }
+		inline void SetTransparency(const float transparency_) { transparency = Math::Clamp(0.0f, 1.0f, transparency_); }
+
+		void SetWaveParamaters(const Vector4& waveLengthList_ = Vector4(12.0f, 12.0f, 12.0f, 12.0f), const Vector4& amplitudeList_ = Vector4(0.4f, 0.4f, 0.4f, 0.4f), const Vector4& speedList_ = Vector4(0.5225f, 0.555f, 0.5425f, 0.25550f), const Vector3& waveDirection1_ = Vector3(-5.0f, 1.51f, 0.0f) , const Vector3& waveDirection2_ = Vector3(12.0f, -4.58f, 0.0f) , const Vector3& waveDirection3_ = Vector3(-12.0f, 4.52f, 0.0f), const Vector3& waveDirection4_ = Vector3(-12.50f, 5.58f, 0.0f));
+	
 	private:
 		float waterHeight;
 		int waveAmount;
