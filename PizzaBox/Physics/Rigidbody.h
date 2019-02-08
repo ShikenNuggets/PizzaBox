@@ -55,7 +55,7 @@ namespace PizzaBox{
 		void LinearMotion(const float deltaTime_);
 		void AngularMotion(const float deltaTime_);
 
-		void HandleCollision(const GameObject* const collider_);
+		void HandleCollision(GameObject* collider_);
 	};
 }
 

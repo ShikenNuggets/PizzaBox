@@ -44,17 +44,11 @@ void Collider::PreUpdate(){
 	externalBody->setTransform(rp3d::Transform(newPos, newRot));
 }
 
-void Collider::HandleCollision(const GameObject* const collider_){
-	//Apply physics effect to Rigidbody if this object has one
-	//Rigidbody* rb = gameObject->GetComponent<Rigidbody>();
-	//if(rb != nullptr){
-	//	rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
-	//}
-
+void Collider::HandleCollision(GameObject* collider_){
 	//Tell any scripts this object has about the collision
 	std::vector<Script*> scripts = gameObject->GetComponents<Script>();
 	for(Script* s : scripts){
-		s->OnCollision(collider_);
+		s->RegisterCollision(collider_);
 	}
 }
 

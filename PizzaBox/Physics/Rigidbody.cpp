@@ -179,16 +179,10 @@ void Rigidbody::AngularMotion(const float deltaTime){
 	gameObject->GetTransform()->Rotate(Euler(angularVelocity) * (deltaTime / 2.0f));
 }
 
-void Rigidbody::HandleCollision(const GameObject* const collider_){
-	//Apply physics effect to Rigidbody if this object has one
-	//Rigidbody* rb = gameObject->GetComponent<Rigidbody>();
-	//if(rb != nullptr){
-	//	rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
-	//}
-
+void Rigidbody::HandleCollision(GameObject* collider_){
 	//Tell any scripts this object has about the collision
 	std::vector<Script*> scripts = gameObject->GetComponents<Script>();
 	for(Script* s : scripts){
-		s->OnCollision(collider_);
+		s->RegisterCollision(collider_);
 	}
 }
