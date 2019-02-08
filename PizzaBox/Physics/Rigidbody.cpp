@@ -9,8 +9,6 @@ using namespace PizzaBox;
 
 Rigidbody::Rigidbody(const float mass_, bool useGravity_, bool freezeRotation_) : Component(), mass(mass_), useGravity(useGravity_), externalBody(nullptr), freezeRotation(freezeRotation_), material(0.5f, 0.5f){
 	//Make sure that mass is positive
-	//TODO - If we decide that a mass of 0 is not allowed, change this to:
-	//ASSERT(mass > 0.0f);
 	_ASSERT(mass >= 0.0f);
 }
 

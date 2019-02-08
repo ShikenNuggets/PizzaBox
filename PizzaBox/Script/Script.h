@@ -3,18 +3,15 @@
 
 #include <queue>
 
-#include "../Object/Component.h"
+#include "Object/Component.h"
 
-enum class UIEvent
-{
-	OnClick,
-	OnRelease,
-};
 namespace PizzaBox{
+	enum class UIEvent{
+		OnClick,
+		OnRelease,
+	};
+	
 	class Script : public Component{
-		//This allows the ScriptManager to access private member variables and functions of this
-		friend class ScriptManager;
-
 	public:
 		Script();
 		virtual ~Script();
@@ -24,17 +21,19 @@ namespace PizzaBox{
 
 		bool HasStarted();
 		
-		virtual void OnUI(UIEvent event_);
 		virtual void OnStart();
 		virtual void Update(const float deltaTime_) = 0;
 		virtual void OnDestroy() = 0;
 		virtual void OnCollision(GameObject* other_);
+		virtual void OnUI(UIEvent event_);
 
 		void RegisterCollision(GameObject* other_);
 
 	private:
-		bool hasStarted;
+		//This allows the ScriptManager to access private member variables and functions of this
+		friend class ScriptManager;
 
+		bool hasStarted;
 		std::queue<GameObject*> collisionQueue;
 	};
 }

@@ -32,7 +32,7 @@ void PhysicsEngine::RegisterRigidbody(Rigidbody* rb_){
 
 	rb_->externalBody = world->createRigidBody(SetupTransform(rb_->GetGameObject()));
 	rb_->externalBody->enableGravity(rb_->useGravity);
-	//rb_->externalBody->setIsActive(rb_->GetEnable()); //Don't fucking touch this or the entire physics library breaks - TODO, figure that out
+	//rb_->externalBody->setIsActive(rb_->GetEnable()); //Don't touch this or the entire physics library breaks - TODO, figure that out
 	rb_->externalBody->setMass(rb_->GetMass());
 	rb_->externalBody->setType(rp3d::BodyType::DYNAMIC);
 	rb_->externalBody->getMaterial().setBounciness(rb_->material.bounciness);
@@ -46,13 +46,13 @@ void PhysicsEngine::RegisterCollider(Collider* col_){
 	if(!col_->isTrigger){
 		col_->externalBody = world->createRigidBody(SetupTransform(col_->GetGameObject()));
 		col_->externalBody->enableGravity(false);
-		//col_->externalBody->setIsActive(true); //Don't fucking touch this or the entire physics library breaks - TODO
+		//col_->externalBody->setIsActive(true); //Don't touch this or the entire physics library breaks - TODO
 		col_->externalBody->setMass(0.0f);
 		col_->externalBody->setType(rp3d::BodyType::STATIC);
 	}
 	
 	//if(col_->isTrigger){
-	//	col_->externalBody->setIsActive(false);
+	//	col_->externalBody->setIsActive(false); //TODO - etc
 	//}
 }
 
@@ -165,20 +165,6 @@ void PhysicsEngine::Update(const float deltaTime_){
 			}
 		}
 	}
-
-	//for(unsigned int i = 0; i < cols.size(); i++){
-	//	for(unsigned int j = i + 1; j < cols.size(); j++){
-			//If they're both triggers then we don't need to do anything here
-	//		if(i == j || (cols[i]->isTrigger && cols[j]->isTrigger)){
-	//			continue;
-	//		}
-
-	//		if(world->testOverlap(cols[i]->externalBody, cols[j]->externalBody) == true){
-	//			cols[i]->HandleCollision(cols[j]);
-	//			cols[j]->HandleCollision(cols[i]);
-	//		}
-	//	}
-	//}
 }
 
 void PhysicsEngine::SetGravity(const Vector3& vec){

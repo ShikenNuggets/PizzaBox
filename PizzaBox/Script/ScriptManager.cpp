@@ -1,10 +1,5 @@
 #include "ScriptManager.h"
 
-#include <vector>
-
-#include "../Core/SceneManager.h"
-#include "Script.h"
-
 using namespace PizzaBox;
 
 std::vector<Script*> ScriptManager::scripts;

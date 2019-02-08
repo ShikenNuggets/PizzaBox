@@ -1,9 +1,9 @@
 #ifndef SCRIPT_MANAGER_H
 #define SCRIPT_MANAGER_H
 
-#include "Script.h"
-
 #include <vector>
+
+#include "Script.h"
 
 namespace PizzaBox{
 	class ScriptManager{
