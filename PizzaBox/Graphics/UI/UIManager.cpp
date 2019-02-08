@@ -4,6 +4,8 @@
 
 #include "Core/GameManager.h"
 #include "Tools/Debug.h"
+#include "Input/InputManager.h"
+#include "Graphics/RenderEngine.h"
 
 using namespace PizzaBox;
 

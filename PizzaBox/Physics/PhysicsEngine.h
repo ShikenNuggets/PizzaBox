@@ -1,5 +1,5 @@
-#ifndef PHYSIC_ENGINE_H
-#define PHYSIC_ENGINE_H
+#ifndef PHYSICS_ENGINE_H
+#define PHYSICS_ENGINE_H
 
 #include <reactphysics3d.h>
 
@@ -41,4 +41,5 @@ namespace PizzaBox{
 		static float timeAccumulator;
 	};
 }
-#endif //!PHYSIC_ENGINE_H
+
+#endif //!PHYSICS_ENGINE_H

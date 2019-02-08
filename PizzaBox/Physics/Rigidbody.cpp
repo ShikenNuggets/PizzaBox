@@ -3,13 +3,12 @@
 #include "PhysicsEngine.h"
 #include "Math/Euler.h"
 #include "Script/Script.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
-Rigidbody::Rigidbody(const float mass_, bool useGravity_, bool freezeRotation_) : Component(), mass(mass_), useGravity(useGravity_), externalBody(nullptr), freezeRotation(freezeRotation_){
+Rigidbody::Rigidbody(const float mass_, bool useGravity_, bool freezeRotation_) : Component(), mass(mass_), useGravity(useGravity_), externalBody(nullptr), freezeRotation(freezeRotation_), material(0.5f, 0.5f){
 	//Make sure that mass is positive
-	//TODO - If we decide that a mass of 0 is not allowed, change this to:
-	//ASSERT(mass > 0.0f);
 	_ASSERT(mass >= 0.0f);
 }
 
@@ -30,16 +29,6 @@ void Rigidbody::Destroy(){
 }
 
 void Rigidbody::PreUpdate(){
-	externalBody->setTransform(PhysicsEngine::SetupTransform(gameObject));
-
-	const Vector3& f = linearImpulse;
-	externalBody->applyForceToCenterOfMass(rp3d::Vector3(f.x, f.y, f.z));
-	linearImpulse = Vector3();
-
-	const Vector3& a = angularImpulse;
-	externalBody->applyTorque(rp3d::Vector3(a.x, a.y, a.z));
-	angularImpulse = Vector3();
-
 	while(!colliderAddQueue.empty()){
 		BaseCollider* col = colliderAddQueue.front();
 		Vector3 offset = colliderOffsetQueue.front();
@@ -88,14 +77,21 @@ void Rigidbody::PreUpdate(){
 		colliderOffsetQueue.pop();
 	}
 
-	externalBody->setIsActive(GetEnable());
+	//externalBody->setIsActive(GetEnable()); //Touching this breaks everything - TODO
+	externalBody->setTransform(PhysicsEngine::SetupTransform(gameObject));
 
-	Vector3 pos = gameObject->GlobalPosition();
-	Quaternion rot = gameObject->GetRotation().ToQuaternion();
+	externalBody->setLinearVelocity(rp3d::Vector3(linearVelocity.x, linearVelocity.y, linearVelocity.z));
+	externalBody->setAngularVelocity(rp3d::Vector3(angularVelocity.x, angularVelocity.y, angularVelocity.z));
+	externalBody->setMass(mass);
+	externalBody->enableGravity(useGravity);
+	externalBody->getMaterial().setBounciness(material.bounciness);
+	externalBody->getMaterial().setFrictionCoefficient(material.friction);
 
-	rp3d::Vector3 newPos(pos.x, pos.y, pos.z);
-	rp3d::Quaternion newRot(rot.x, rot.y, rot.z, rot.w);
-	externalBody->setTransform(rp3d::Transform(newPos, newRot));
+	externalBody->applyForceToCenterOfMass(rp3d::Vector3(linearImpulse.x, linearImpulse.y, linearImpulse.z));
+	linearImpulse = Vector3::Zero();
+
+	externalBody->applyTorque(rp3d::Vector3(angularImpulse.x, angularImpulse.y, angularImpulse.z));
+	angularImpulse = Vector3::Zero();
 }
 
 void Rigidbody::Update(const float deltaTime_){
@@ -136,7 +132,9 @@ Vector3 Rigidbody::GetAngularVelocity(){
 }
 
 Vector3 Rigidbody::GetAcceleration(){
-	return acceleration;
+	//return acceleration; ////We can't access acceleration directly with ReactPhysics
+	Debug::LogWarning("Getting acceleration directly is not currently possible!", __FILE__, __LINE__);
+	return Vector3::Zero();
 }
 
 float Rigidbody::GetMass(){
@@ -150,8 +148,10 @@ void Rigidbody::SetLinearVelocity(const Vector3& vel_){
 void Rigidbody::SetAngularVelocity(const Vector3& vel_){
 	angularVelocity = vel_;
 }
+
 void Rigidbody::SetAcceleration(const Vector3& accel_){
-	acceleration = accel_;
+	//acceleration = accel_; //We can't access acceleration directly with ReactPhysics
+	Debug::LogWarning("Setting acceleration directly is not currently possible!", __FILE__, __LINE__);
 }
 
 void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
@@ -165,30 +165,24 @@ void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
 	}
 }
 
-void Rigidbody::LinearMotion(const float deltaTime){
-	if(useGravity){
-		gameObject->GetTransform()->Translate(linearVelocity * deltaTime + 0.5f * (acceleration + PhysicsEngine::Gravity()) * deltaTime * deltaTime);
-		linearVelocity += (acceleration + PhysicsEngine::Gravity()) * deltaTime;
-	}else{
-		gameObject->GetTransform()->Translate(linearVelocity * deltaTime + 0.5f * acceleration  * deltaTime * deltaTime);
-		linearVelocity += acceleration * deltaTime;
-	}
-}
+//void Rigidbody::LinearMotion(const float deltaTime){
+//	if(useGravity){
+//		gameObject->GetTransform()->Translate(linearVelocity * deltaTime + 0.5f * (acceleration + PhysicsEngine::Gravity()) * deltaTime * deltaTime);
+//		linearVelocity += (acceleration + PhysicsEngine::Gravity()) * deltaTime;
+//	}else{
+//		gameObject->GetTransform()->Translate(linearVelocity * deltaTime + 0.5f * acceleration  * deltaTime * deltaTime);
+//		linearVelocity += acceleration * deltaTime;
+//	}
+//}
+//
+//void Rigidbody::AngularMotion(const float deltaTime){
+//	gameObject->GetTransform()->Rotate(Euler(angularVelocity) * (deltaTime / 2.0f));
+//}
 
-void Rigidbody::AngularMotion(const float deltaTime){
-	gameObject->GetTransform()->Rotate(Euler(angularVelocity) * (deltaTime / 2.0f));
-}
-
-void Rigidbody::HandleCollision(const GameObject* const collider_){
-	//Apply physics effect to Rigidbody if this object has one
-	//Rigidbody* rb = gameObject->GetComponent<Rigidbody>();
-	//if(rb != nullptr){
-	//	rb->SetLinearVelocity(gameObject->GetComponent<Rigidbody>()->GetLinearVelocity() * -1);
-	//}
-
+void Rigidbody::HandleCollision(GameObject* collider_){
 	//Tell any scripts this object has about the collision
 	std::vector<Script*> scripts = gameObject->GetComponents<Script>();
 	for(Script* s : scripts){
-		s->OnCollision(collider_);
+		s->RegisterCollision(collider_);
 	}
 }

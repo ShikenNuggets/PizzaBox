@@ -1,16 +1,8 @@
 #ifndef GAME_MANAGER_H
 #define GAME_MANAGER_H
 
-#include "../Tools/Debug.h"
-#include "../Graphics/RenderEngine.h"
-#include "../Graphics/Text/FontEngine.h"
-#include "../Input/InputManager.h"
-#include "SceneManager.h"
-#include "../Resource/ResourceManager.h"
-#include "../Audio/AudioManager.h"
-#include "../Physics/PhysicsEngine.h"
-#include "../Script/ScriptManager.h"
 #include "GameInterface.h"
+#include "Graphics/RenderEngine.h"
 
 //We can rename this namespace to whatever
 //I just figured an actual name would be better than something generic like "Engine"
@@ -21,7 +13,7 @@ namespace PizzaBox{
 		static void Stop();
 		static std::string Name();
 
-		static constexpr unsigned int version = 2019'02'06;
+		static constexpr unsigned int version = 2019'02'08;
 
 	private:
 		GameManager();
