@@ -11,6 +11,7 @@
 #include "Core/Config.h"
 #include "Core/GameManager.h"
 #include "Core/SceneManager.h"
+
 using namespace PizzaBox;
 
 //Initialize static variables here
@@ -18,6 +19,7 @@ Window* RenderEngine::window = nullptr;
 MultisampleFBO* RenderEngine::multisampleFBO = nullptr;
 ShadowFBO* RenderEngine::shadowFBO = nullptr;
 MainFBO* RenderEngine::postProcessFBO = nullptr;
+Shadow* RenderEngine::shadowShader = nullptr;
 Color RenderEngine::baseAmbient = Color(0.1f,0.1f,0.1f);
 std::vector<Camera*> RenderEngine::cams;
 std::vector<MeshRender*> RenderEngine::mrs;
@@ -70,7 +72,12 @@ bool RenderEngine::Initialize(){
 		Debug::LogError("shadow FBO could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
-
+	shadowShader = new Shadow("ShadowMap");
+	
+	if (shadowShader->Initialize() == false) {
+		Debug::LogError("shadowShader shader could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
 
 	multisampleFBO = new MultisampleFBO(screenSize);
 	if(multisampleFBO->Initialize() == false){
@@ -127,7 +134,11 @@ void RenderEngine::Destroy(){
 		delete shadowFBO;
 		shadowFBO = nullptr;
 	}
-
+	if (shadowShader != nullptr) {
+		shadowShader->Destroy();
+		delete shadowShader;
+		shadowShader = nullptr;
+	}
 
 	if(multisampleFBO != nullptr){
 		multisampleFBO->Destroy();
@@ -184,10 +195,6 @@ void RenderEngine::Render(){
 
 	for (Camera* cam : cameras) {
 		SetViewport(cam->GetViewportRect());
-		//Render the sky background if there is one
-		if (sky != nullptr) {
-			sky->Render(cam);
-		}
 
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for (MeshRender* mr : mrList) {
@@ -208,7 +215,7 @@ void RenderEngine::Render(){
 
 
 	shadowFBO->Unbind();
-	ClearScreen();
+	//ClearScreen();
 	multisampleFBO->Bind();
 	ClearScreen();
 
@@ -255,12 +262,12 @@ void RenderEngine::Render(){
 		Debug::DrawRayCast(cam);
 	#endif //_DEBUG
 	}
-
+	shadowShader->DoShadowProcessing(dirList, cameras[0], 0, 1);
 	//Reset the viewport to fullscreen before rendering UI
 	SetViewport(ViewportRect::fullScreen);
 	UIManager::Update();
 	UIManager::Render();
-
+	
 	postProcessFBO->Unbind();
 	PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
 

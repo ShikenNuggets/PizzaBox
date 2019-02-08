@@ -28,8 +28,9 @@ bool Shadow::Initialize() {
 	viewMatrixID = new Uniform(shader, "view");
 	lightSpaceMatrixID = new Uniform(shader, "lightSpaceMatrix");
 	modelMatrixID = new Uniform(shader, "model");
-	for (unsigned int i = 0; i < 32; i++) {
-
+	viewPosID = new Uniform(shader, "viewPos");
+	dirLightCountID = new Uniform(shader, "NumDirLight");
+	for (unsigned int i = 0; i < 32; i++) { 
 		lightPosID.push_back(new Uniform(shader, "lightPos[" + std::to_string(i) + "]"));
 	}
 	fbo = new ShadowFBO(RenderEngine::ScreenSize());
@@ -112,7 +113,7 @@ void Shadow::DoShadowProcessing(const std::vector<DirectionalLight*>& dirLights_
 	shader->BindInt(dirLightCountID->id, static_cast<GLint>(dirLights_.size()));
 	
 	for (unsigned int i = 0; i < dirLights_.size(); i++) {
-		shader->BindDirectionalLight(i, dirLights_[i]);		
+	//	shader->BindDirectionalLight(i, dirLights_[i]);		
 		shader->BindVector3(lightPosID[i]->id, dirLights_[i]->GetGameObject()->GetPosition());
 
 	}
@@ -120,19 +121,5 @@ void Shadow::DoShadowProcessing(const std::vector<DirectionalLight*>& dirLights_
 
 Shadow::~Shadow()
 {
-}
-
-void Shadow::OnResize() {
-	if (fbo != nullptr) {
-		fbo->Destroy();
-		delete fbo;
-		fbo = nullptr;
-	}
-
-	fbo = new ShadowFBO(RenderEngine::ScreenSize());
-	if (fbo->Initialize() == false) {
-		Debug::DisplayFatalErrorMessage("Initialization Error", "Shadow FBO could not be initialized!");
-		GameManager::Stop();
-	}
 }
 

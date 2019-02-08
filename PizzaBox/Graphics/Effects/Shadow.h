@@ -15,7 +15,6 @@ namespace PizzaBox {
 		void Destroy();
 
 		void DoShadowProcessing(const std::vector<DirectionalLight*>& dirLights_, const Camera* camera_, GLuint diffuseTexture_, GLuint shadowMapTexture_);
-		void OnResize();
 	private:
 		Shader * shader;
 		ShadowFBO* fbo;
