@@ -243,11 +243,11 @@ void GameManager::RunGameLoop(){
 			break;
 		}
 
-		//Update Custom Game Logic
-		ScriptManager::Update(Time::DeltaTime());
-
 		//Update all physics objects in the current scene
 		PhysicsEngine::Update(Time::DeltaTime());
+
+		//Update Custom Game Logic
+		ScriptManager::Update(Time::DeltaTime());
 
 		//Update the Audio Engine
 		AudioManager::Update();
