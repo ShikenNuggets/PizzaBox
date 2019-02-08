@@ -42,6 +42,7 @@ void Collider::PreUpdate(){
 	rp3d::Vector3 newPos(pos.x, pos.y, pos.z);
 	rp3d::Quaternion newRot(rot.x, rot.y, rot.z, rot.w);
 	externalBody->setTransform(rp3d::Transform(newPos, newRot));
+	//externalBody->setTransform(PhysicsEngine::SetupTransform(gameObject));
 }
 
 void Collider::HandleCollision(GameObject* collider_){

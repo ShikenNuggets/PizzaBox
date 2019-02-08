@@ -8,6 +8,14 @@
 #include "Object/GameObject.h"
 
 namespace PizzaBox{
+	struct PhysicsMaterial{
+		PhysicsMaterial(float f_, float b_) : friction(f_), bounciness(b_){
+		}
+
+		float friction;
+		float bounciness;
+	};
+
 	class Rigidbody : public Component{
 	public:
 		explicit Rigidbody(const float mass_ = 1.0f, bool useGravity_ = true, bool freezeRotation_ = false);
@@ -37,11 +45,12 @@ namespace PizzaBox{
 	private:
 		friend class PhysicsEngine;
 
-		Vector3 force, acceleration, angularAcceleration;
+		//Vector3 acceleration, angularAcceleration; //We can't access acceleration directly through ReactPhysics
 		Vector3 linearVelocity, angularVelocity;
 		float mass;
 		bool useGravity;
 		bool freezeRotation;
+		PhysicsMaterial material;
 		rp3d::RigidBody* externalBody;
 		std::vector<rp3d::CollisionShape*> colliders;
 
@@ -52,8 +61,8 @@ namespace PizzaBox{
 		Vector3 angularImpulse;
 
 		void ApplyTransform(const rp3d::Transform& transform_);
-		void LinearMotion(const float deltaTime_);
-		void AngularMotion(const float deltaTime_);
+		[[deprecated("This won't work correctly with ReactPhysics")]] void LinearMotion(const float deltaTime_);
+		[[deprecated("This won't work correctly with ReactPhysics")]] void AngularMotion(const float deltaTime_);
 
 		void HandleCollision(GameObject* collider_);
 	};

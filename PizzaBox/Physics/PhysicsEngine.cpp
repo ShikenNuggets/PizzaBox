@@ -35,6 +35,8 @@ void PhysicsEngine::RegisterRigidbody(Rigidbody* rb_){
 	//rb_->externalBody->setIsActive(rb_->GetEnable()); //Don't fucking touch this or the entire physics library breaks - TODO, figure that out
 	rb_->externalBody->setMass(rb_->GetMass());
 	rb_->externalBody->setType(rp3d::BodyType::DYNAMIC);
+	rb_->externalBody->getMaterial().setBounciness(rb_->material.bounciness);
+	rb_->externalBody->getMaterial().setFrictionCoefficient(rb_->material.friction);
 }
 
 void PhysicsEngine::RegisterCollider(Collider* col_){
