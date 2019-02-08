@@ -29,7 +29,14 @@ namespace PizzaBox{
 
 		void BeginTransition(const std::string& newClip_, float duration_);
 
-		bool IsTransitioning() const{ return (transitionHandler != nullptr); }
+		inline bool IsTransitioning() const{ return (transitionHandler != nullptr); }
+
+		inline float CurrentTime(){ return globalTime; }
+
+		inline AnimClip* CurrentClip(){
+			_ASSERT(currentClip < clips.size());
+			return clips[currentClip];
+		}
 
 	protected:
 		bool isInitialized;
