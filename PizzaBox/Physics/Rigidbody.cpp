@@ -80,14 +80,7 @@ void Rigidbody::PreUpdate(){
 	}
 
 	//externalBody->setIsActive(GetEnable()); //Touching this breaks everything - TODO
-	//externalBody->setTransform(PhysicsEngine::SetupTransform(gameObject));
-
-	Vector3 pos = gameObject->GlobalPosition();
-	Quaternion rot = gameObject->GetRotation().ToQuaternion();
-
-	rp3d::Vector3 newPos(pos.x, pos.y, pos.z);
-	rp3d::Quaternion newRot(rot.x, rot.y, rot.z, rot.w);
-	externalBody->setTransform(rp3d::Transform(newPos, newRot));
+	externalBody->setTransform(PhysicsEngine::SetupTransform(gameObject));
 
 	externalBody->setLinearVelocity(rp3d::Vector3(linearVelocity.x, linearVelocity.y, linearVelocity.z));
 	externalBody->setAngularVelocity(rp3d::Vector3(angularVelocity.x, angularVelocity.y, angularVelocity.z));

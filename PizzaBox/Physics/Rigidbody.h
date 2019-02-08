@@ -4,16 +4,28 @@
 #include <reactphysics3d.h>
 
 #include "ColliderTypes.h"
+#include "Math/Math.h"
 #include "Object/Component.h"
 #include "Object/GameObject.h"
 
 namespace PizzaBox{
 	struct PhysicsMaterial{
 		PhysicsMaterial(float f_, float b_) : friction(f_), bounciness(b_){
+			SetFriction(f_);
+			SetBounciness(b_);
 		}
 
 		float friction;
 		float bounciness;
+
+		void SetFriction(float f_){
+			friction = Math::Clamp(0.0f, 1.0f, f_);
+		}
+
+		void SetBounciness(float b_){
+			//ReactPhysics forces us to restrict bounciness
+			bounciness = Math::Clamp(0.0f, 1.0f, b_);
+		}
 	};
 
 	class Rigidbody : public Component{
@@ -36,11 +48,19 @@ namespace PizzaBox{
 		Vector3 GetAngularVelocity();
 		Vector3 GetAcceleration();
 		float GetMass();
+		const PhysicsMaterial& GetMaterial() const{ return material; }
+		PhysicsMaterial& GetMaterial(){ return material; }
+		float GetFriction() const{ return material.friction; }
+		float GetBounciness() const{ return material.bounciness; }
 
 		//Setters
 		void SetLinearVelocity(const Vector3& vel_);
 		void SetAngularVelocity(const Vector3& vel_);
 		void SetAcceleration(const Vector3& accel_);
+		inline void SetMass(float mass_){ mass = mass_; }
+		inline void SetMaterial(const PhysicsMaterial& material_){ material = material_; }
+		inline void SetFriction(float friction_){ material.SetFriction(friction_); }
+		inline void SetBounciness(float bounce_){ material.SetBounciness(bounce_); }
 
 	private:
 		friend class PhysicsEngine;
