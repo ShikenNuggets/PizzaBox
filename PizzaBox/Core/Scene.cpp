@@ -1,6 +1,7 @@
 #include "Scene.h"
 
 #include "GameManager.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 

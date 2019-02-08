@@ -4,7 +4,6 @@
 #include "AnimClip.h"
 #include "AnimModel.h"
 #include "Skeleton.h"
-#include "Transition.h"
 #include "TransitionHandler.h"
 
 namespace PizzaBox{

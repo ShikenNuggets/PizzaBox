@@ -4,6 +4,7 @@
 
 #include "InputParser.h"
 #include "Core/GameManager.h"
+#include "Graphics/RenderEngine.h"
 
 using namespace PizzaBox;
 

@@ -1,8 +1,16 @@
 #include "GameManager.h"
 
 #include "Config.h"
+#include "SceneManager.h"
 #include "Time.h"
 #include "Animation/AnimEngine.h"
+#include "Audio/AudioManager.h"
+#include "Graphics/Text/FontEngine.h"
+#include "Input/InputManager.h"
+#include "Physics/PhysicsEngine.h"
+#include "Resource/ResourceManager.h"
+#include "Script/ScriptManager.h"
+#include "Tools/Debug.h"
 #include "Tools/EngineStats.h"
 #include "Tools/Random.h"
 

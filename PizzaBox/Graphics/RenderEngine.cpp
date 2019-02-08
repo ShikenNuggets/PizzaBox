@@ -11,6 +11,7 @@
 #include "Core/Config.h"
 #include "Core/GameManager.h"
 #include "Core/SceneManager.h"
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
