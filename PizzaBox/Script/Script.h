@@ -1,6 +1,8 @@
 #ifndef SCRIPT_H
 #define SCRIPT_H
 
+#include <queue>
+
 #include "../Object/Component.h"
 
 enum class UIEvent
@@ -26,9 +28,14 @@ namespace PizzaBox{
 		virtual void OnStart();
 		virtual void Update(const float deltaTime_) = 0;
 		virtual void OnDestroy() = 0;
-		virtual void OnCollision(const GameObject* const other_);
+		virtual void OnCollision(GameObject* other_);
+
+		void RegisterCollision(GameObject* other_);
+
 	private:
 		bool hasStarted;
+
+		std::queue<GameObject*> collisionQueue;
 	};
 }
 

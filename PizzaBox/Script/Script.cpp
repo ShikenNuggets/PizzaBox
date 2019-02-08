@@ -35,6 +35,11 @@ void Script::OnStart(){
 	hasStarted = true;
 }
 
-void Script::OnCollision(const GameObject* const other_){
+void Script::OnCollision(GameObject* other_){
 }
 
+void Script::RegisterCollision(GameObject* other_){
+	_ASSERT(other_ != nullptr);
+
+	collisionQueue.push(other_);
+}
