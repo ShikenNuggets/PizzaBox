@@ -29,7 +29,9 @@ namespace PizzaBox{
 		Vector3 GetPosition() const;
 		Vector3 GlobalPosition() const;
 		Euler GetRotation() const;
+		Quaternion GetRotationQuat() const;
 		Euler GlobalRotation() const;
+		Quaternion GlobalRotationQuat() const;
 		Vector3 GetScale() const;
 		Vector3 GlobalScale() const;
 		bool IsStatic() const;
@@ -38,10 +40,17 @@ namespace PizzaBox{
 		void SetPosition(float x_, float y_, float z_);
 		void SetRotation(const Euler& rotation_);
 		void SetRotation(float x_, float y_, float z_);
+		void SetRotation(const Matrix3& rotation_);
+		void SetRotation(const Quaternion& rotation_);
 		void SetScale(const Vector3& scale_);
 		void SetScale(float x_, float y_, float z_);
 		void SetScale(float s_);
 		void SetStatic(bool static_);
+
+		void Translate(const Vector3& translate_);
+		void Rotate(const Euler& rotation_);
+		void Rotate(const Matrix3& rotation_);
+		void Rotate(const Quaternion& rotation_);
 
 		void SetTag(const std::string& tag_);
 		void RemoveTag(const std::string& tag_);
