@@ -39,6 +39,7 @@ void Scene::Destroy(){
 
 	while(!createQueue.empty()){
 		if(createQueue.front() != nullptr){
+			createQueue.front()->Destroy();
 			delete createQueue.front();
 			createQueue.pop();
 		}
@@ -51,6 +52,7 @@ void Scene::Destroy(){
 	}
 
 	while(!skyQueue.empty()){
+		skyQueue.front()->Destroy();
 		delete skyQueue.front();
 		skyQueue.pop();
 	}

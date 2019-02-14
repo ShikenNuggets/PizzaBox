@@ -21,15 +21,19 @@ namespace PizzaBox{
 
 		void Translate(const Vector3& translation_);
 		void Rotate(const Euler& rotation_);
+		void Rotate(float x_, float y_, float z_);
 		void Rotate(const Matrix3& rotation_);
+		void Rotate(const Quaternion& rotation_);
 
 		Vector3 GlobalPosition() const;
 		Euler GlobalRotation() const;
+		Quaternion GlobalRotationQuat() const;
 		Vector3 GlobalScale() const;
 
 		Transform* GetParent() const;
 		Vector3 GetPosition() const;
 		Euler GetRotation() const;
+		Quaternion GetRotationQuat() const;
 		Vector3 GetScale() const;
 
 		Vector3 GetForward() const;
@@ -41,11 +45,13 @@ namespace PizzaBox{
 		void SetPosition(const float x, const float y, const float z);
 		void SetRotation(const Euler& rotation_);
 		void SetRotation(const float x, const float y, const float z);
+		void SetRotation(const Matrix3& rotation_);
+		void SetRotation(const Quaternion& rotation_);
 		void SetScale(const Vector3& scale_);
 		void SetScale(const float x, const float y, const float z);
 		void SetScale(const float s);
 
-		//We can't adjust the rotation based on the direction vectors (yet)
+		//We can't adjust the rotation based on the direction vectors (yet?)
 		//So I'm just commenting all this out for now
 		/*void SetForward(const Vector3& position_);
 		void SetForward(const float x, const float y, const float z);
@@ -65,7 +71,6 @@ namespace PizzaBox{
 		Vector3 up;
 		Vector3 right;
 
-		Quaternion GlobalQuaternion() const;
 		void CalculateDirectionVectors();
 	};
 }

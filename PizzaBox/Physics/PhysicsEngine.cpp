@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "Script/Script.h"
+
 using namespace PizzaBox;
 
 Vector3 PhysicsEngine::gravity(0.0f, -9.81f, 0.0f);
@@ -10,6 +12,7 @@ std::vector<Collider*> PhysicsEngine::cols;
 rp3d::DynamicsWorld* PhysicsEngine::world = nullptr;
 float PhysicsEngine::updatesPerSecond = 120.0f;
 float PhysicsEngine::timeAccumulator = 0.0f;
+std::vector<CollisionPair> PhysicsEngine::currentCollisions;
 
 bool PhysicsEngine::Initialize(){
 	world = new rp3d::DynamicsWorld(rp3d::Vector3(gravity.x, gravity.y, gravity.z));
@@ -22,8 +25,16 @@ bool PhysicsEngine::Initialize(){
 }
 
 void PhysicsEngine::Destroy(){
+	rbs.clear();
+	rbs.shrink_to_fit();
+
+	cols.clear();
+	cols.shrink_to_fit();
+
 	delete world;
 	world = nullptr;
+
+	currentCollisions.clear();
 }
 
 void PhysicsEngine::RegisterRigidbody(Rigidbody* rb_){
@@ -104,8 +115,11 @@ void PhysicsEngine::Update(const float deltaTime_){
 			}
 
 			if(world->testOverlap(rbs[i]->externalBody, rbs[j]->externalBody) || rbs[i]->gameObject == rbs[j]->gameObject){
+				AddCollisionPair(rbs[j]->gameObject, rbs[i]->gameObject);
 				rbs[i]->HandleCollision(rbs[j]->gameObject);
 				rbs[j]->HandleCollision(rbs[i]->gameObject);
+			}else{
+				RemoveCollisionPair(rbs[j]->gameObject, rbs[i]->gameObject);
 			}
 		}
 	}
@@ -135,8 +149,11 @@ void PhysicsEngine::Update(const float deltaTime_){
 			}
 
 			if(result){
+				AddCollisionPair(cols[j]->gameObject, cols[i]->gameObject);
 				cols[i]->HandleCollision(cols[j]->gameObject);
 				cols[j]->HandleCollision(cols[i]->gameObject);
+			}else{
+				RemoveCollisionPair(cols[j]->gameObject, cols[i]->gameObject);
 			}
 		}
 	}
@@ -161,7 +178,10 @@ void PhysicsEngine::Update(const float deltaTime_){
 			}
 
 			if(result){
+				AddCollisionPair(rb->gameObject, col->gameObject);
 				rb->HandleCollision(col->gameObject);
+			}else{
+				RemoveCollisionPair(rb->gameObject, col->gameObject);
 			}
 		}
 	}
@@ -180,4 +200,42 @@ rp3d::Transform PhysicsEngine::SetupTransform(const GameObject* go_){
 	rp3d::Vector3 pos(objectPos.x, objectPos.y, objectPos.z);
 	rp3d::Quaternion rot(objectRot.x, objectRot.y, objectRot.z, objectRot.w);
 	return rp3d::Transform(pos, rot);
+}
+
+void PhysicsEngine::AddCollisionPair(GameObject* go1_, GameObject* go2_){
+	CollisionPair pair = CollisionPair(go1_, go2_);
+
+	for(const auto& cp : currentCollisions){
+		if(cp == pair){
+			return;
+		}
+	}
+
+	currentCollisions.push_back(pair);
+}
+
+void PhysicsEngine::RemoveCollisionPair(GameObject* go1_, GameObject* go2_){
+	CollisionPair pair = CollisionPair(go1_, go2_);
+	bool handleCollisionExit = false;
+
+	for(const auto& cp : currentCollisions){
+		if(cp == pair){
+			handleCollisionExit = true;
+			break;
+		}
+	}
+
+	std::remove(currentCollisions.begin(), currentCollisions.end(), pair);
+
+	if(handleCollisionExit){
+		auto scripts = go1_->GetComponents<Script>();
+		for(Script* s : scripts){
+			s->RegisterCollisionExit(go2_);
+		}
+
+		scripts = go2_->GetComponents<Script>();
+		for(Script* s : scripts){
+			s->RegisterCollisionExit(go1_);
+		}
+	}
 }

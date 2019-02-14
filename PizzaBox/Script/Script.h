@@ -24,17 +24,22 @@ namespace PizzaBox{
 		virtual void OnStart();
 		virtual void Update(const float deltaTime_) = 0;
 		virtual void OnDestroy() = 0;
+
 		virtual void OnCollision(GameObject* other_);
+		virtual void OnCollisionExit(GameObject* other_);
+		
 		virtual void OnUI(UIEvent event_);
 
-		void RegisterCollision(GameObject* other_);
+		void RegisterCollisionEnter(GameObject* other_);
+		void RegisterCollisionExit(GameObject* other_);
 
 	private:
 		//This allows the ScriptManager to access private member variables and functions of this
 		friend class ScriptManager;
 
 		bool hasStarted;
-		std::queue<GameObject*> collisionQueue;
+		std::queue<GameObject*> collisionEnterQueue;
+		std::queue<GameObject*> collisionExitQueue;
 	};
 }
 

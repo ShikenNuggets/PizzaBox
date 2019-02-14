@@ -65,6 +65,25 @@ void GameObject::Destroy(){
 	components.shrink_to_fit();
 	children.clear();
 	children.shrink_to_fit();
+
+	tags.clear();
+
+	while(!addComponentQueue.empty()){
+		addComponentQueue.front()->Destroy();
+		delete addComponentQueue.front();
+		addComponentQueue.pop();
+	}
+
+	while(!removeComponentQueue.empty()){
+		//Everything in this queue has already been deleted by this point
+		removeComponentQueue.pop();
+	}
+
+	while(!createChildQueue.empty()){
+		createChildQueue.front()->Destroy();
+		delete createChildQueue.front();
+		createChildQueue.pop();
+	}
 }
 
 bool GameObject::Update(){
@@ -154,8 +173,16 @@ Euler GameObject::GetRotation() const{
 	return transform.GetRotation();
 }
 
+Quaternion GameObject::GetRotationQuat() const{
+	return transform.GetRotationQuat();
+}
+
 Euler GameObject::GlobalRotation() const{
 	return transform.GlobalRotation();
+}
+
+Quaternion GameObject::GlobalRotationQuat() const{
+	return transform.GlobalRotationQuat();
 }
 
 Vector3 GameObject::GetScale() const{
@@ -183,7 +210,15 @@ void GameObject::SetRotation(const Euler& rotation_){
 }
 
 void GameObject::SetRotation(float x_, float y_, float z_){
-	SetRotation(Euler(x_, y_, z_));
+	transform.SetRotation(Euler(x_, y_, z_));
+}
+
+void GameObject::SetRotation(const Matrix3& rotation_){
+	transform.SetRotation(rotation_);
+}
+
+void GameObject::SetRotation(const Quaternion& rotation_){
+	transform.SetRotation(rotation_);
 }
 
 void GameObject::SetScale(const Vector3& scale_){
@@ -196,6 +231,26 @@ void GameObject::SetScale(float x_, float y_, float z_){
 
 void GameObject::SetScale(float s_){
 	SetScale(Vector3(s_, s_, s_));
+}
+
+void GameObject::Translate(const Vector3& translate_){
+	transform.Translate(translate_);
+}
+
+void GameObject::Rotate(const Euler& rotation_){
+	transform.Rotate(rotation_);
+}
+
+void GameObject::Rotate(float x_, float y_, float z_){
+	transform.Rotate(x_, y_, z_);
+}
+
+void GameObject::Rotate(const Matrix3& rotation_){
+	transform.Rotate(rotation_);
+}
+
+void GameObject::Rotate(const Quaternion& rotation_){
+	transform.Rotate(rotation_);
 }
 
 void GameObject::SetTag(const std::string& tag_){

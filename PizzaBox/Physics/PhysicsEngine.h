@@ -7,6 +7,24 @@
 #include "Rigidbody.h"
 
 namespace PizzaBox{
+	struct CollisionPair{
+		CollisionPair(GameObject* go1_, GameObject* go2_){
+			obj1 = go1_;
+			obj2 = go2_;
+		}
+
+		inline bool operator ==(const CollisionPair& rhs_) const{
+			return ((rhs_.obj1 == obj1 && rhs_.obj2 == obj2) || (rhs_.obj1 == obj2 && rhs_.obj2 == obj1));
+		}
+
+		inline bool operator !=(const CollisionPair& rhs_) const{
+			return !(*this == rhs_);
+		}
+
+		GameObject* obj1;
+		GameObject* obj2;
+	};
+
 	class PhysicsEngine{
 	public:
 		static bool Initialize();
@@ -39,6 +57,11 @@ namespace PizzaBox{
 		static rp3d::DynamicsWorld* world;
 		static float updatesPerSecond;
 		static float timeAccumulator;
+
+		static std::vector<CollisionPair> currentCollisions;
+
+		static void AddCollisionPair(GameObject* go1_, GameObject* go2_);
+		static void RemoveCollisionPair(GameObject* go1_, GameObject* go2_);
 	};
 }
 

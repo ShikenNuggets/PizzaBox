@@ -40,12 +40,20 @@ void Transform::Translate(const Vector3& translation_){
 }
 
 void Transform::Rotate(const Euler& rotation_){
-	localRotation *= rotation_.ToQuaternion();
-	CalculateDirectionVectors();
+	Rotate(rotation_.ToQuaternion());
+}
+
+void Transform::Rotate(float x_, float y_, float z_){
+	Rotate(Euler(x_, y_, z_).ToQuaternion());
 }
 
 void Transform::Rotate(const Matrix3& rotation_){
-	localRotation *= rotation_.ToQuaternion();
+	Rotate(rotation_.ToQuaternion());
+}
+
+//All other Rotate overloads should use this
+void Transform::Rotate(const Quaternion& rotation_){
+	localRotation *= rotation_;
 	CalculateDirectionVectors();
 }
 
@@ -58,18 +66,14 @@ Vector3 Transform::GlobalPosition() const{
 }
 
 Euler Transform::GlobalRotation() const{
-	if(parent == nullptr){
-		return localRotation.ToEuler();
-	}else{
-		return (localRotation * parent->GlobalQuaternion()).ToEuler();
-	}
+	return GlobalRotationQuat().ToEuler();
 }
 
-Quaternion Transform::GlobalQuaternion() const{
+Quaternion Transform::GlobalRotationQuat() const{
 	if(parent == nullptr){
 		return localRotation;
 	}else{
-		return localRotation * parent->GlobalQuaternion();
+		return localRotation * parent->GlobalRotationQuat();
 	}
 }
 
@@ -92,6 +96,10 @@ Vector3 Transform::GetPosition() const{
 
 Euler Transform::GetRotation() const{
 	return localRotation.ToEuler();
+}
+
+Quaternion Transform::GetRotationQuat() const{
+	return localRotation;
 }
 
 Vector3 Transform::GetScale() const{
@@ -123,12 +131,21 @@ void Transform::SetPosition(const float x, const float y, const float z){
 }
 
 void Transform::SetRotation(const Euler& rotation_){
-	localRotation = rotation_.ToQuaternion();
-	CalculateDirectionVectors();
+	SetRotation(rotation_.ToQuaternion());
 }
 
 void Transform::SetRotation(const float x, const float y, const float z){
-	SetRotation(Euler(x, y, z));
+	SetRotation(Euler(x, y, z).ToQuaternion());
+}
+
+void Transform::SetRotation(const Matrix3& rotation_){
+	SetRotation(rotation_.ToQuaternion());
+}
+
+//All other SetRotation overloads should use this
+void Transform::SetRotation(const Quaternion& rotation_){
+	localRotation = rotation_;
+	CalculateDirectionVectors();
 }
 
 void Transform::SetScale(const Vector3& scale_){

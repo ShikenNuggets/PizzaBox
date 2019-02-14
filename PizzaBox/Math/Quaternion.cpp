@@ -5,6 +5,7 @@
 
 #include "Euler.h"
 #include "Math.h"
+#include "Object/Transform.h"
 
 using namespace PizzaBox;
 
@@ -97,6 +98,24 @@ Quaternion Quaternion::Rotate(const float angle, const Vector3& axis){
 
 float Quaternion::GetRotationAngle(const Quaternion& q){
 	return Math::ConvertToDegrees(acos(q.w)) * 2.0f;
+}
+
+Quaternion Quaternion::LookAt(const Vector3& source_, const Vector3& destination_){
+	Vector3 forwardVector = (destination_ - source_).Normalized();
+
+	float dot = Vector3::Dot(Transform::worldForward, forwardVector);
+
+	if(Math::Abs(dot - (-1.0f)) < Math::NearZero()){
+		return Quaternion(Math::PI(), Transform::worldUp);
+	}
+	
+	if(Math::Abs(dot - (1.0f)) < Math::NearZero()){
+		return Quaternion::Identity();
+	}
+
+	float rotAngle = Math::Acos(dot);
+	Vector3 rotAxis = Vector3::Cross(Transform::worldForward, forwardVector).Normalized();
+	return Quaternion::Rotate(rotAngle, rotAxis);
 }
 
 Vector3 Quaternion::GetRotationAxis(const Quaternion& q){
