@@ -33,11 +33,18 @@ void Script::OnStart(){
 void Script::OnCollision(GameObject* other_){
 }
 
+void Script::OnCollisionExit(GameObject* other_){
+}
+
 void Script::OnUI(UIEvent event_){
 }
 
-void Script::RegisterCollision(GameObject* other_){
+void Script::RegisterCollisionEnter(GameObject* other_){
 	_ASSERT(other_ != nullptr);
+	collisionEnterQueue.push(other_);
+}
 
-	collisionQueue.push(other_);
+void Script::RegisterCollisionExit(GameObject* other_){
+	_ASSERT(other_ != nullptr);
+	collisionExitQueue.push(other_);
 }

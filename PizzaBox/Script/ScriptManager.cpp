@@ -30,10 +30,16 @@ void ScriptManager::Update(const float deltaTime_){
 				script->hasStarted = true;
 			}
 
-			//Handle Collisions
-			while(!script->collisionQueue.empty()){
-				script->OnCollision(script->collisionQueue.front());
-				script->collisionQueue.pop();
+			//Handle Collision Enter
+			while(!script->collisionEnterQueue.empty()){
+				script->OnCollision(script->collisionEnterQueue.front());
+				script->collisionEnterQueue.pop();
+			}
+
+			//Handle Collision Exits
+			while(!script->collisionExitQueue.empty()){
+				script->OnCollisionExit(script->collisionExitQueue.front());
+				script->collisionExitQueue.pop();
 			}
 
 			//Update
