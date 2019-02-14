@@ -23,6 +23,8 @@ namespace PizzaBox{
 		explicit Quaternion(const aiQuaternion& q_);
 		~Quaternion();
 
+		inline static Quaternion Identity(){ return Quaternion(1.0f, 0.0f, 0.0f, 0.0f); }
+
 		Quaternion operator +(const Quaternion& q) const;
 		Quaternion operator *(const Quaternion& q) const;
 		Quaternion operator *(const float f) const;
@@ -43,6 +45,7 @@ namespace PizzaBox{
 		static Quaternion Rotate(const float angle, const Vector3& axis);
 		static float GetRotationAngle(const Quaternion& q);
 		static Vector3 GetRotationAxis(const Quaternion& q);
+		static Quaternion LookAt(const Vector3& source_, const Vector3& destination_);
 
 		static Quaternion Lerp(const Quaternion& q1, const Quaternion& q2, const float t);
 		static Quaternion Slerp(const Quaternion& q1_, const Quaternion& q2_, const float t);
