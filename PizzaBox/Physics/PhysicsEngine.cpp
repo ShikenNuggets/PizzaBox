@@ -118,6 +118,8 @@ void PhysicsEngine::Update(const float deltaTime_){
 				AddCollisionPair(rbs[j]->gameObject, rbs[i]->gameObject);
 				rbs[i]->HandleCollision(rbs[j]->gameObject);
 				rbs[j]->HandleCollision(rbs[i]->gameObject);
+			}else{
+				RemoveCollisionPair(rbs[j]->gameObject, rbs[i]->gameObject);
 			}
 		}
 	}
@@ -150,6 +152,8 @@ void PhysicsEngine::Update(const float deltaTime_){
 				AddCollisionPair(cols[j]->gameObject, cols[i]->gameObject);
 				cols[i]->HandleCollision(cols[j]->gameObject);
 				cols[j]->HandleCollision(cols[i]->gameObject);
+			}else{
+				RemoveCollisionPair(cols[j]->gameObject, cols[i]->gameObject);
 			}
 		}
 	}
@@ -176,6 +180,8 @@ void PhysicsEngine::Update(const float deltaTime_){
 			if(result){
 				AddCollisionPair(rb->gameObject, col->gameObject);
 				rb->HandleCollision(col->gameObject);
+			}else{
+				RemoveCollisionPair(rb->gameObject, col->gameObject);
 			}
 		}
 	}
