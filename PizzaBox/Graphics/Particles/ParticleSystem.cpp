@@ -125,6 +125,11 @@ void ParticleSystem::Destroy(){
 		shader = nullptr;
 	}
 
+	if(texture != nullptr){
+		delete texture;
+		texture = nullptr;
+	}
+
 	gameObject = nullptr;
 }
 
