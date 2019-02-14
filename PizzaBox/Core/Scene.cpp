@@ -39,6 +39,7 @@ void Scene::Destroy(){
 
 	while(!createQueue.empty()){
 		if(createQueue.front() != nullptr){
+			createQueue.front()->Destroy();
 			delete createQueue.front();
 			createQueue.pop();
 		}
