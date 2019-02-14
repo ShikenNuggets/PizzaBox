@@ -241,6 +241,10 @@ void GameObject::Rotate(const Euler& rotation_){
 	transform.Rotate(rotation_);
 }
 
+void GameObject::Rotate(float x_, float y_, float z_){
+	transform.Rotate(x_, y_, z_);
+}
+
 void GameObject::Rotate(const Matrix3& rotation_){
 	transform.Rotate(rotation_);
 }

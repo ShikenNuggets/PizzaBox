@@ -49,6 +49,7 @@ namespace PizzaBox{
 
 		void Translate(const Vector3& translate_);
 		void Rotate(const Euler& rotation_);
+		void Rotate(float x_, float y_, float z_);
 		void Rotate(const Matrix3& rotation_);
 		void Rotate(const Quaternion& rotation_);
 

@@ -43,6 +43,10 @@ void Transform::Rotate(const Euler& rotation_){
 	Rotate(rotation_.ToQuaternion());
 }
 
+void Transform::Rotate(float x_, float y_, float z_){
+	Rotate(Euler(x_, y_, z_).ToQuaternion());
+}
+
 void Transform::Rotate(const Matrix3& rotation_){
 	Rotate(rotation_.ToQuaternion());
 }

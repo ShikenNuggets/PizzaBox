@@ -52,6 +52,7 @@ void Scene::Destroy(){
 	}
 
 	while(!skyQueue.empty()){
+		skyQueue.front()->Destroy();
 		delete skyQueue.front();
 		skyQueue.pop();
 	}
