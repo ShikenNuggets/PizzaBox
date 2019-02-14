@@ -65,6 +65,25 @@ void GameObject::Destroy(){
 	components.shrink_to_fit();
 	children.clear();
 	children.shrink_to_fit();
+
+	tags.clear();
+
+	while(!addComponentQueue.empty()){
+		addComponentQueue.front()->Destroy();
+		delete addComponentQueue.front();
+		addComponentQueue.pop();
+	}
+
+	while(!removeComponentQueue.empty()){
+		//Everything in this queue has already been deleted by this point
+		removeComponentQueue.pop();
+	}
+
+	while(!createChildQueue.empty()){
+		createChildQueue.front()->Destroy();
+		delete createChildQueue.front();
+		createChildQueue.pop();
+	}
 }
 
 bool GameObject::Update(){
