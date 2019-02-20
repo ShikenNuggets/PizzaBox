@@ -97,6 +97,7 @@
     <ClCompile Include="Graphics\Materials\GrassMaterial.cpp" />
     <ClCompile Include="Graphics\Effects\GrassSimulation.cpp" />
     <ClCompile Include="Tools\LuaManager.cpp" />
+    <ClCompile Include="Tools\LuaScript.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -211,5 +212,6 @@
     <ClInclude Include="Graphics\Materials\GrassMaterial.h" />
     <ClInclude Include="Graphics\Effects\GrassSimulation.h" />
     <ClInclude Include="Tools\LuaManager.h" />
+    <ClInclude Include="Tools\LuaScript.h" />
   </ItemGroup>
 </Project>
