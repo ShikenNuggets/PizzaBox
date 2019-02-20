@@ -41,6 +41,9 @@ bool LuaManager::BindGlobalMethods(){
 	//Create a table called 'Global'
 	//Any global functions can be called through Lua scripts with the syntax:
 	//Global.Function()
+
+	lua_checkstack(L, 1); //Make sure we have enough space on the Lua stack
+
 	lua_newtable(L);
 	lua_pushvalue(L, -1);
 	lua_setglobal(L, "Global");
@@ -65,6 +68,8 @@ bool LuaManager::BindClasses(){
 
 		std::string typeName = classToRegister.get_name().to_string();
 
+		lua_checkstack(L, 1); //Make sure we have enough space on the stack for our table
+
 		lua_newtable(L);
 		lua_pushvalue(L, -1);
 		lua_setglobal(L, typeName.c_str());
@@ -85,6 +90,8 @@ bool LuaManager::BindClasses(){
 			}
 		}
 
+		lua_checkstack(L, 1); //Make sure we have enough space on the stack for our metatable
+		
 		luaL_newmetatable(L, MetaTableName(classToRegister).c_str());
 		lua_pushstring(L, "__gc");
 		lua_pushcfunction(L, DestroyUserData);
