@@ -1,9 +1,52 @@
 #include "GameObject.h"
 
+#include <rttr/registration.h>
+
 #include "Core/GameManager.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+RTTR_REGISTRATION{
+	rttr::registration::class_<GameObject>("GameObject")
+		.constructor()
+		.method("Initialize", &GameObject::Initialize)
+		.method("Destroy", &GameObject::Destroy)
+		.method("Update", &GameObject::Update)
+		.method("AddChild", &GameObject::AddChild)
+		.method("AddComponent", &GameObject::AddComponent)
+		.method("GetTransform", static_cast<Transform*(GameObject::*)()>(&GameObject::GetTransform))
+		.method("GetTransform", static_cast<const Transform*(GameObject::*)() const>(&GameObject::GetTransform))
+		.method("GetChild", &GameObject::GetChild)
+		.method("GetPosition", &GameObject::GetPosition)
+		.method("GlobalPosition", &GameObject::GlobalPosition)
+		.method("GetRotation", &GameObject::GetRotation)
+		.method("GetRotationQuat", &GameObject::GetRotationQuat)
+		.method("GlobalRotation", &GameObject::GlobalRotation)
+		.method("GlobalRotationQuat", &GameObject::GlobalRotationQuat)
+		.method("GetScale", &GameObject::GetScale)
+		.method("GlobalScale", &GameObject::GlobalScale)
+		.method("IsStatic", &GameObject::IsStatic)
+		.method("SetPosition", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::SetPosition))
+		.method("SetPosition", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetPosition))
+		.method("SetRotation", static_cast<void(GameObject::*)(const Euler&)>(&GameObject::SetRotation))
+		.method("SetRotation", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetRotation))
+		.method("SetRotation", static_cast<void(GameObject::*)(const Matrix3&)>(&GameObject::SetRotation))
+		.method("SetRotation", static_cast<void(GameObject::*)(const Quaternion&)>(&GameObject::SetRotation))
+		.method("SetScale", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::SetScale))
+		.method("SetScale", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetScale))
+		.method("SetScale", static_cast<void(GameObject::*)(float)>(&GameObject::SetScale))
+		.method("SetStatic", &GameObject::SetStatic)
+		.method("Translate", &GameObject::Translate)
+		.method("Rotate", static_cast<void(GameObject::*)(const Euler&)>(&GameObject::Rotate))
+		.method("Rotate", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::Rotate))
+		.method("Rotate", static_cast<void(GameObject::*)(const Matrix3&)>(&GameObject::Rotate))
+		.method("Rotate", static_cast<void(GameObject::*)(const Quaternion&)>(&GameObject::Rotate))
+		.method("SetTag", &GameObject::SetTag)
+		.method("RemoveTag", &GameObject::RemoveTag)
+		.method("HasTag", &GameObject::HasTag);
+		//TODO - Figure out how to handle template functions
+}
 
 GameObject::GameObject() :	transform(Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))),
 							components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false), isStatic(false){
