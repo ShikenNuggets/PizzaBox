@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iostream>
 
+#include <rttr/registration.h> //This breaks if it goes below Windows.h
 #include <Windows.h>
 #include <SDL.h>
 #include <glew.h>
@@ -17,6 +18,33 @@ using namespace PizzaBox;
 std::map<const std::string, Profiler*> Debug::profilers = std::map<const std::string, Profiler*>();
 const HANDLE Debug::hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 RayManager* Debug::rayManager = nullptr;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable: 4616 ) //warning about how 266444 "isn't a warning"
+#pragma warning( disable : 266444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Debug>("Debug")
+		.method("Initialize", &Debug::Initialize)
+		.method("Destroy", &Debug::Destroy)
+		.method("Log", static_cast<void(*)(const std::string&)>(&Debug::Log))
+		.method("Log", static_cast<void(*)(const std::string&, const std::string&, int)>(&Debug::Log))
+		.method("LogWarning", static_cast<void(*)(const std::string&)>(&Debug::LogWarning))
+		.method("LogWarning", static_cast<void(*)(const std::string&, const std::string&, int)>(&Debug::LogWarning))
+		.method("LogError", static_cast<void(*)(const std::string&)>(&Debug::LogError))
+		.method("LogError", static_cast<void(*)(const std::string&, const std::string&, int)>(&Debug::LogError))
+		.method("DisplayFatalErrorMessage", &Debug::DisplayFatalErrorMessage)
+		.method("StartProfiling", &Debug::StartProfiling)
+		.method("EndProfiling", &Debug::EndProfiling)
+		.method("GetProfiler", &Debug::GetProfiler)
+		.method("InitializeRays", &Debug::InitializeRays)
+		.method("CastRay", &Debug::CastRay)
+		.method("CastRayPoints", &Debug::CastRayPoints)
+		.method("DrawRayCast", &Debug::DrawRayCast)
+		.method("OnSceneChange", &Debug::DestroyRays);
+		//.method("GLDebugCallback", &Debug::GLDebugCallback); //This function is wonky so we can't register it
+}
+#pragma warning( pop )
 
 bool Debug::Initialize(){
 #ifdef _DEBUG
