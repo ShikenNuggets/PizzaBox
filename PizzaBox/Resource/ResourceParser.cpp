@@ -12,6 +12,7 @@
 #include "Graphics/Models/Model.h"
 #include "Graphics/Sky/SkyBoxResource.h"
 #include "Graphics/Text/Font.h"
+#include "Tools/LuaScript.h"
  
 using namespace PizzaBox;
 
@@ -72,6 +73,8 @@ bool ResourceParser::ParseGameResources(){
 				ResourceManager::AddResource(resource.first, new Font(filePath));
 			}else if(entry.first == "Audio"){
 				ResourceManager::AddResource(resource.first, new AudioResource(filePath));
+			}else if(entry.first == "LuaScript"){
+				ResourceManager::AddResource(resource.first, new LuaScript(filePath));
 			}else if(entry.first == "Shaders"){
 				Shader* shader = ParseShader(resource.second);
 				if(shader == nullptr){
@@ -93,6 +96,8 @@ bool ResourceParser::ParseGameResources(){
 				ResourceManager::AddPermanentResource(resource.first, new Font(filePath));
 			}else if(entry.first == "PermanentAudio"){
 				ResourceManager::AddPermanentResource(resource.first, new AudioResource(filePath));
+			}else if(entry.first == "PermanentLuaScripts"){
+				ResourceManager::AddPermanentResource(resource.first, new LuaScript(filePath));
 			}else if(entry.first == "PermanentShaders"){
 				Shader* shader = ParseShader(resource.second);
 				if(shader == nullptr){
