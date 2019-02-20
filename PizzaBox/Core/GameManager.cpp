@@ -12,6 +12,7 @@
 #include "Script/ScriptManager.h"
 #include "Tools/Debug.h"
 #include "Tools/EngineStats.h"
+#include "Tools/LuaManager.h"
 #include "Tools/Random.h"
 
 using namespace PizzaBox;
@@ -145,6 +146,12 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
+	//Initialize Lua
+	if(LuaManager::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "LuaManager could not be initialized!");
+		return false;
+	}
+
 	//Initialize the ScriptManager
 	if(ScriptManager::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "Script Manager could not be initialized!");
@@ -207,6 +214,7 @@ void GameManager::Destroy(){
 	//SceneManager needs to be unloaded before any other engine subsystems
 	SceneManager::Destroy();
 	ScriptManager::Destroy();
+	LuaManager::Destroy();
 	AudioManager::Destroy();
 	PhysicsEngine::Destroy();
 	InputManager::Destroy();
