@@ -11,6 +11,11 @@ int DestroyUserData(lua_State* L_);
 int InvokeFuncOnUserData(lua_State* L_);
 int IndexUserData(lua_State* L_);
 int NewIndexUserData(lua_State* L_);
+int InvokeStaticMethod(lua_State* L_);
+
+lua_State* LuaManager::L;
+std::vector<LuaManager::PassByValue> LuaManager::argValues;
+std::vector<std::string> LuaManager::stringArgValues;
 
 bool LuaManager::Initialize(){
 	L = luaL_newstate();
@@ -23,6 +28,13 @@ bool LuaManager::Initialize(){
 
 void LuaManager::Destroy(){
 	lua_close(L);
+}
+
+void LuaManager::EnableScript(const std::string& script_){
+	int result = luaL_dostring(L, script_.c_str());
+	if(result != LUA_OK){
+		Debug::LogError("Script was not executed successfully! Lua Error: " + std::string(lua_tostring(L, -1)));
+	}
 }
 
 bool LuaManager::BindGlobalMethods(){
@@ -61,6 +73,17 @@ bool LuaManager::BindClasses(){
 		lua_pushstring(L, typeName.c_str());
 		lua_pushcclosure(L, CreateUserData, 1);
 		lua_setfield(L, -2, "new");
+
+		//Add static functions
+		for(auto & method : classToRegister.get_methods()){
+			if(method.is_static()){
+				lua_pushvalue(L, -1);
+				lua_pushstring(L, typeName.c_str());
+				lua_pushstring(L, method.get_name().to_string().c_str());
+				lua_pushcclosure(L, InvokeStaticMethod, 2);
+				lua_setfield(L, -2, method.get_name().to_string().c_str());
+			}
+		}
 
 		luaL_newmetatable(L, MetaTableName(classToRegister).c_str());
 		lua_pushstring(L, "__gc");
@@ -104,64 +127,94 @@ int LuaManager::InvokeMethod(lua_State* L_, rttr::method& methodToInvoke_, rttr:
 
 	auto nativeParamsIt = nativeParams.begin();
 
+	argValues = std::vector<LuaManager::PassByValue>(numLuaArgs);
+	stringArgValues = std::vector<std::string>(numLuaArgs);
+
 	for(int i = 0; i < numLuaArgs; i++, nativeParamsIt++){
 		const rttr::type nativeParamType = nativeParamsIt->get_type();
 
 		int luaArgIndex = i + 1 + luaStackOffset;
 		int luaArgType = lua_type(L_, luaArgIndex);
 
-		nativeArgs.push_back(LuaToNativeArg(L_, nativeParamType, luaArgIndex, luaArgType));
+		nativeArgs.push_back(LuaToNativeArg(L_, nativeParamType, luaArgIndex, luaArgType, i));
 	}
 
 	rttr::variant result = methodToInvoke_.invoke_variadic(object_, nativeArgs);
 	return ToLuaValue(L_, result);
 }
 
-rttr::argument LuaManager::LuaToNativeArg(lua_State* L_, const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_){
-	//TODO - Make sure we're copying the value we get off the lua stack and not just referencing it!!!
-	//TODO - Some kind of error condition if we can't deduce the argument type
+rttr::argument LuaManager::LuaToNativeArg(lua_State* L_, const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_){
+	//TODO - Some kind of error return other than nullptr if we can't deduce the argument type
 	//TODO - Can this be done with templates somehow?
 
 	switch(luaArgType_){
 		case LUA_TNUMBER:
 			if(nativeType_ == rttr::type::get<char>()){
-				return (char)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].charVal = (char)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].charVal;
 			}else if(nativeType_ == rttr::type::get<char16_t>()){
-				return (char16_t)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].char16Val = (char16_t)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].char16Val;
 			}else if(nativeType_ == rttr::type::get<char32_t>()){
-				return (char32_t)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].char32Val = (char32_t)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].char32Val;
 			}else if(nativeType_ == rttr::type::get<signed char>()){
-				return (signed char)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].sCharVal = (signed char)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].sCharVal;
 			}else if(nativeType_ == rttr::type::get<signed short int>()){
-				return (signed short int)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].shortVal = (signed short int)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].shortVal;
 			}else if(nativeType_ == rttr::type::get<signed int>()){
-				return (signed int)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].sIntVal = (signed int)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].sIntVal;
 			}else if(nativeType_ == rttr::type::get<signed long int>()){
-				return (signed long int)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].sLongVal = (signed long int)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].sLongVal;
 			}else if(nativeType_ == rttr::type::get<signed long long int>()){
-				return (signed long long int)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].sLongLongVal = (signed long long int)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].sLongLongVal;
 			}else if(nativeType_ == rttr::type::get<unsigned char>()){
-				return (unsigned char)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].uCharVal = (unsigned char)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].uCharVal;
 			}else if(nativeType_ == rttr::type::get<unsigned short int>()){
-				return (unsigned short int)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].uShortVal = (unsigned short int)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].uShortVal;
 			}else if(nativeType_ == rttr::type::get<unsigned int>()){
-				return (unsigned int)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].uIntVal = (unsigned int)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].uIntVal;
 			}else if(nativeType_ == rttr::type::get<unsigned long int>()){
-				return (unsigned long int)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].uLongVal = (unsigned long int)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].uLongVal;
 			}else if(nativeType_ == rttr::type::get<unsigned long long int>()){
-				return (unsigned long long int)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].uLongLongVal = (unsigned long long int)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].uLongLongVal;
 			}else if(nativeType_ == rttr::type::get<float>()){
-				return (float)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].floatVal = (float)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].floatVal;
 			}else if(nativeType_ == rttr::type::get<double>()){
-				return (double)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].doubleVal = (double)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].doubleVal;
 			}else if(nativeType_ == rttr::type::get<long double>()){
-				return (long double)lua_tonumber(L_, luaStackArgIndex_);
+				argValues[i_].longDoubleVal = (long double)lua_tonumber(L_, luaStackArgIndex_);
+				return argValues[i_].longDoubleVal;
 			}else{
 				Debug::LogError("Unrecognized parameter type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
 				return nullptr;
 			}
 		case LUA_TBOOLEAN:
-			return (bool)lua_toboolean(L_, luaStackArgIndex_);
+			argValues[i_].boolVal = (bool)lua_toboolean(L_, luaStackArgIndex_);
+			return argValues[i_].boolVal;
+		case LUA_TSTRING:
+			if(nativeType_ == rttr::type::get<char*>()){
+				argValues[i_].csVal = (char*)lua_tostring(L_, luaStackArgIndex_);
+				return argValues[i_].csVal;
+			}else if(nativeType_ == rttr::type::get<const char*>()){
+				argValues[i_].ccsVal = (const char*)lua_tostring(L_, luaStackArgIndex_);
+				return argValues[i_].ccsVal;
+			}else if(nativeType_ == rttr::type::get<std::string>()){
+				stringArgValues[i_] = std::string((const char*)lua_tostring(L_, luaStackArgIndex_));
+				return stringArgValues[i_];
+			}
 		case LUA_TFUNCTION:
 			//TODO - Handle these cases
 			return nullptr;
@@ -169,7 +222,8 @@ rttr::argument LuaManager::LuaToNativeArg(lua_State* L_, const rttr::type& nativ
 			//TODO - Handle these cases
 			return nullptr;
 		case LUA_TNIL:
-			return nullptr;
+			argValues[i_].ptrVal = nullptr;
+			return argValues[i_].ptrVal;
 		case LUA_TNONE:
 			return nullptr;
 		default:
@@ -255,21 +309,6 @@ inline int LuaManager::AddToLuaStack(lua_State* L_, T& value_){
 template <typename T, typename... T2>
 inline int LuaManager::AddToLuaStack(lua_State* L_, T& value_, T2&... moreArgs_){
 	return AddToLuaStack(L_, value_) + AddToLuaStack(L_, moreArgs_...);
-}
-
-template <typename... ARGS>
-inline void LuaManager::CallScriptFunction(lua_State* L_, std::string functionName_, ARGS&... args_){
-	lua_getglobal(L_, functionName_.c_str());
-	if(lua_type(L_, -1) != LUA_TFUNCTION){
-		Debug::LogError("Could not find Lua function [" + functionName_ + "]!", __FILE__, __LINE__);
-		return;
-	}
-
-	int numArgs = AddToLuaStack(L_, args_...);
-	int result = lua_pcall(L_, numArgs, 0, 0);
-	if(result != LUA_OK){
-		Debug::LogError("Call to Lua function [" + functionName_ + "] was not completed! Lua Error: " + lua_tostring(L_, -1), __FILE__, __LINE__);
-	}
 }
 
 int CreateUserData(lua_State* L_){
@@ -415,4 +454,15 @@ int NewIndexUserData(lua_State* L_){
 	lua_settable(L_, -3); //1[2] = 3
 
 	return 0;
+}
+
+int InvokeStaticMethod(lua_State* L_){
+	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
+	rttr::type typeToCreate = rttr::type::get_by_name(typeName);
+
+	const char* staticMethodName = (const char*)lua_tostring(L_, lua_upvalueindex(2));
+	rttr::method staticMethod = typeToCreate.get_method(staticMethodName);
+
+	rttr::instance obj = {};
+	return LuaManager::InvokeMethod(L_, staticMethod, obj);
 }
