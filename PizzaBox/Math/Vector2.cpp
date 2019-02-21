@@ -1,9 +1,27 @@
 #include "Vector.h"
 
+#include <rttr/registration.h>
+
 #include "Math.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+RTTR_REGISTRATION{
+	rttr::registration::class_<Vector2>("Vector2")
+		.constructor()
+		.property("x", &Vector2::x)
+		.property("y", &Vector2::y)
+		.method("Zero", &Vector2::Zero)
+		//TODO - How to handle operator overloads
+		.method("Magnitude", static_cast<float(Vector2::*)()const>(&Vector2::Magnitude))
+		.method("Magnitude", static_cast<float(*)(const Vector2& v_)>(&Vector2::Magnitude))
+		.method("Normalized", static_cast<Vector2(Vector2::*)() const>(&Vector2::Normalized))
+		.method("Normalized", static_cast<Vector2(*)(const Vector2& v_)>(&Vector2::Normalized))
+		.method("Normalize", &Vector2::Normalize)
+		.method("Dot", &Vector2::Dot)
+		.method("ToString", &Vector2::ToString);
+}
 
 Vector2::Vector2(float x_, float y_) : x(x_), y(y_){}
 
