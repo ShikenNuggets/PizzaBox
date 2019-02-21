@@ -1,12 +1,29 @@
 #include "Euler.h"
 
+#include <rttr/registration.h>
+
 #include "Math.h"
 #include "Vector.h"
 #include "Matrix.h"
-#include "../Tools/Debug.h"
 #include "Quaternion.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+RTTR_REGISTRATION{
+	rttr::registration::class_<Euler>("Euler")
+		.constructor()
+		.property("x", &Euler::x)
+		.property("y", &Euler::y)
+		.property("z", &Euler::z)
+		.method("ToMatrix3", static_cast<Matrix3(Euler::*)() const>(&Euler::ToMatrix3))
+		.method("ToMatrix3", static_cast<Matrix3(*)(const Euler&)>(&Euler::ToMatrix3))
+		.method("ToMatrix4", static_cast<Matrix4(Euler::*)() const>(&Euler::ToMatrix4))
+		.method("ToMatrix4", static_cast<Matrix4(*)(const Euler&)>(&Euler::ToMatrix4))
+		.method("ToQuaternion", static_cast<Quaternion(Euler::*)() const>(&Euler::ToQuaternion))
+		.method("ToQuaternion", static_cast<Quaternion(*)(const Euler&)>(&Euler::ToQuaternion))
+		.method("ToString", &Euler::ToString);
+}
 
 Euler::Euler(const float x_, const float y_, const float z_) : x(x_), y(y_), z(z_){
 }
