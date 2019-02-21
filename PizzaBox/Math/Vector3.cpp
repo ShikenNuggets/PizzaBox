@@ -2,12 +2,41 @@
 
 #include <iostream>
 
+#include <rttr/registration.h>
+
 #include "Math.h"
 #include "Plane.h"
 #include "Sphere.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+RTTR_REGISTRATION{
+	rttr::registration::class_<Vector3>("Vector3")
+		.constructor()
+		.property("x", &Vector3::x)
+		.property("y", &Vector3::y)
+		.property("z", &Vector3::z)
+		.method("Zero", &Vector3::Zero)
+		//TODO - How to handle operator overloads
+		.method("Magnitude", static_cast<float(Vector3::*)()const>(&Vector3::Magnitude))
+		.method("Magnitude", static_cast<float(*)(const Vector3& v_)>(&Vector3::Magnitude))
+		.method("Normalized", static_cast<Vector3(Vector3::*)() const>(&Vector3::Normalized))
+		.method("Normalized", static_cast<Vector3(*)(const Vector3& v_)>(&Vector3::Normalized))
+		.method("Normalize", &Vector3::Normalize)
+		.method("Dot", &Vector3::Dot)
+		.method("Cross", &Vector3::Cross)
+		.method("Lerp", &Vector3::Lerp)
+		.method("Rotate", &Vector3::Rotate)
+		.method("Reflect", static_cast<Vector3(*)(const Vector3&, const Vector3&)>(&Vector3::Reflect))
+		.method("Reflect", static_cast<Vector3(*)(const Vector3&, const Plane&)>(&Vector3::Reflect))
+		.method("Distance", static_cast<float(*)(const Vector3&, const Vector3&)>(&Vector3::Distance))
+		.method("Distance", static_cast<float(*)(const Vector3&, const Plane&)>(&Vector3::Distance))
+		.method("Distance", static_cast<float(*)(const Sphere&, const Plane&)>(&Vector3::Distance))
+		.method("ToString", &Vector3::ToString)
+		.method("ToFMOD", static_cast<FMOD_VECTOR(Vector3::*)() const>(&Vector3::ToFMOD))
+		.method("ToFMOD", static_cast<FMOD_VECTOR(*)(const Vector3&)>(&Vector3::ToFMOD));
+}
 
 Vector3::Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_){}
 
