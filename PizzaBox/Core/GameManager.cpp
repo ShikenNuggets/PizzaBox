@@ -1,5 +1,7 @@
 #include "GameManager.h"
 
+#include <rttr/registration.h>
+
 #include "Config.h"
 #include "SceneManager.h"
 #include "Time.h"
@@ -16,6 +18,14 @@
 #include "Tools/Random.h"
 
 using namespace PizzaBox;
+
+RTTR_REGISTRATION{
+	rttr::registration::class_<GameManager>("GameManager")
+		.method("Run", &GameManager::Run)
+		.method("Stop", &GameManager::Stop)
+		.method("Name", &GameManager::Name)
+		.property_readonly("version", &GameManager::version);
+}
 
 //Static instance
 GameManager* GameManager::instance = nullptr;
