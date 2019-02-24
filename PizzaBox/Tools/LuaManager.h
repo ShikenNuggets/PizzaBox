@@ -18,10 +18,11 @@ namespace PizzaBox{
 
 		static bool BindGlobalMethods();
 		static bool BindClasses();
-		static int InvokeMethod(lua_State* L_, rttr::method& methodToInvoke_, rttr::instance& object_);
+		static int InvokeMethod(lua_State* L_, const rttr::method& methodToInvoke_, const rttr::instance& object_);
 
 		static rttr::argument LuaToNativeArg(lua_State* L_, const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_);
 		static int ToLuaValue(lua_State* L_, rttr::variant& result_);
+		static int ToLuaValue(lua_State* L_, rttr::variant& result_, const std::string methodName_);
 		static int CreateUserDataFromVariant(lua_State* L_, rttr::variant& v_);
 		
 		static int CallGlobalFromLua(lua_State* L_);
@@ -29,10 +30,23 @@ namespace PizzaBox{
 		static int AddToLuaStack(lua_State* L_);
 
 		template <typename T>
-		inline int AddToLuaStack(lua_State* L_, T& value_);
+		inline static int AddToLuaStack(lua_State* L_, T& value_){
+			rttr::type typeOfT = rttr::type::get<T>();
+			if(typeOfT.is_class()){
+				//Pass by reference if the value is a class
+				rttr::variant v(&value_);
+				return ToLuaValue(L_, v);
+			}
+
+			//Otherwise pass by value
+			rttr::variant v(value_);
+			return ToLuaValue(L_, v);
+		}
 
 		template <typename T, typename... T2>
-		inline int AddToLuaStack(lua_State* L_, T& value_, T2&... moreArgs_);
+		inline static int AddToLuaStack(lua_State* L_, T& value_, T2&... moreArgs_){
+			return AddToLuaStack(L_, value_) + AddToLuaStack(L_, moreArgs_...);
+		}
 
 		template <typename... ARGS>
 		static void CallScriptFunction(lua_State* L_, std::string functionName_, ARGS&... args_){
@@ -49,45 +63,8 @@ namespace PizzaBox{
 			}
 		}
 
-		/*static void CallScriptFunction(std::string functionName_);*/
-
-		//int CreateUserData(lua_State* L_);
-		//int DestroyUserData(lua_State* L_);
-		//int InvokeFuncOnUserData(lua_State* L_);
-		//int IndexUserData(lua_State* L_);
-		//int NewIndexUserData(lua_State* L_);
-
-	private:
-		union PassByValue{
-			char charVal;
-			char16_t char16Val;
-			char32_t char32Val;
-			wchar_t wCharVal;
-
-			signed char sCharVal;
-			signed short int shortVal;
-			signed int sIntVal;
-			signed long int sLongVal;
-			signed long long int sLongLongVal;
-
-			unsigned char uCharVal;
-			unsigned short int uShortVal;
-			unsigned int uIntVal;
-			unsigned long int uLongVal;
-			unsigned long long int uLongLongVal;
-
-			float floatVal;
-			double doubleVal;
-			long double longDoubleVal;
-
-			bool boolVal;
-			void* ptrVal;
-
-			char* csVal;
-			const char* ccsVal;
-		};
-
-		static std::vector<PassByValue> argValues;
+	//private:
+		static std::vector<union PassByValue> argValues;
 		static std::vector<std::string> stringArgValues;
 	};
 }

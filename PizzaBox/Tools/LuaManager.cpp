@@ -1,6 +1,7 @@
 #include "LuaManager.h"
 
 #include "Debug.h"
+#include "Math/Euler.h"
 
 using namespace PizzaBox;
 
@@ -13,9 +14,39 @@ int IndexUserData(lua_State* L_);
 int NewIndexUserData(lua_State* L_);
 int InvokeStaticMethod(lua_State* L_);
 
-lua_State* LuaManager::L;
-std::vector<LuaManager::PassByValue> LuaManager::argValues;
+union PizzaBox::PassByValue{
+	char charVal;
+	char16_t char16Val;
+	char32_t char32Val;
+	wchar_t wCharVal;
+
+	signed char sCharVal;
+	signed short int shortVal;
+	signed int sIntVal;
+	signed long int sLongVal;
+	signed long long int sLongLongVal;
+
+	unsigned char uCharVal;
+	unsigned short int uShortVal;
+	unsigned int uIntVal;
+	unsigned long int uLongVal;
+	unsigned long long int uLongLongVal;
+
+	float floatVal;
+	double doubleVal;
+	long double longDoubleVal;
+
+	bool boolVal;
+	void* ptrVal;
+
+	char* csVal;
+	const char* ccsVal;
+};
+
+lua_State* LuaManager::L = nullptr;
+std::vector<PassByValue> LuaManager::argValues;
 std::vector<std::string> LuaManager::stringArgValues;
+Euler tmp;
 
 bool LuaManager::Initialize(){
 	L = luaL_newstate();
@@ -27,6 +58,10 @@ bool LuaManager::Initialize(){
 }
 
 void LuaManager::Destroy(){
+	argValues.clear();
+	argValues.shrink_to_fit();
+	stringArgValues.clear();
+	stringArgValues.shrink_to_fit();
 	lua_close(L);
 }
 
@@ -50,6 +85,8 @@ bool LuaManager::BindGlobalMethods(){
 
 	lua_pushvalue(L, -1);
 	for(auto& method : rttr::type::get_global_methods()){
+		lua_checkstack(L, 3); //Make sure we have enough space on the Lua stack
+
 		//Push every registered global method into the Global table
 		lua_pushstring(L, method.get_name().to_string().c_str());
 		lua_pushlightuserdata(L, (void*)&method);
@@ -82,6 +119,8 @@ bool LuaManager::BindClasses(){
 		//Add static functions
 		for(auto & method : classToRegister.get_methods()){
 			if(method.is_static()){
+				lua_checkstack(L, 1); //Make sure we have enough space on the stack for each function we want to push
+
 				lua_pushvalue(L, -1);
 				lua_pushstring(L, typeName.c_str());
 				lua_pushstring(L, method.get_name().to_string().c_str());
@@ -111,7 +150,7 @@ bool LuaManager::BindClasses(){
 	return true;
 }
 
-int LuaManager::InvokeMethod(lua_State* L_, rttr::method& methodToInvoke_, rttr::instance& object_){
+int LuaManager::InvokeMethod(lua_State* L_, const rttr::method& methodToInvoke_, const rttr::instance& object_){
 	int luaStackOffset = 0;
 	rttr::array_range<rttr::parameter_info> nativeParams = methodToInvoke_.get_parameter_infos();
 	int numNativeArgs = static_cast<int>(nativeParams.size());
@@ -134,7 +173,7 @@ int LuaManager::InvokeMethod(lua_State* L_, rttr::method& methodToInvoke_, rttr:
 
 	auto nativeParamsIt = nativeParams.begin();
 
-	argValues = std::vector<LuaManager::PassByValue>(numLuaArgs);
+	argValues = std::vector<PassByValue>(numLuaArgs);
 	stringArgValues = std::vector<std::string>(numLuaArgs);
 
 	for(int i = 0; i < numLuaArgs; i++, nativeParamsIt++){
@@ -147,15 +186,22 @@ int LuaManager::InvokeMethod(lua_State* L_, rttr::method& methodToInvoke_, rttr:
 	}
 
 	rttr::variant result = methodToInvoke_.invoke_variadic(object_, nativeArgs);
-	return ToLuaValue(L_, result);
+	return ToLuaValue(L_, result, methodToInvoke_.get_name().to_string());
 }
 
 rttr::argument LuaManager::LuaToNativeArg(lua_State* L_, const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_){
 	//TODO - Some kind of error return other than nullptr if we can't deduce the argument type
 	//TODO - Can this be done with templates somehow?
+	rttr::variant* ud = nullptr;
+	rttr::argument arg;
 
 	switch(luaArgType_){
 		case LUA_TNUMBER:
+			if(!lua_isnumber(L_, luaStackArgIndex_)){
+				Debug::LogError("Expected a number!", __FILE__, __LINE__);
+				return nullptr;
+			}
+
 			if(nativeType_ == rttr::type::get<char>()){
 				argValues[i_].charVal = (char)lua_tonumber(L_, luaStackArgIndex_);
 				return argValues[i_].charVal;
@@ -209,6 +255,11 @@ rttr::argument LuaManager::LuaToNativeArg(lua_State* L_, const rttr::type& nativ
 				return nullptr;
 			}
 		case LUA_TBOOLEAN:
+			if(!lua_toboolean(L_, luaStackArgIndex_)){
+				Debug::LogError("Expected a boolean value!", __FILE__, __LINE__);
+				return nullptr;
+			}
+
 			argValues[i_].boolVal = (bool)lua_toboolean(L_, luaStackArgIndex_);
 			return argValues[i_].boolVal;
 		case LUA_TSTRING:
@@ -224,6 +275,36 @@ rttr::argument LuaManager::LuaToNativeArg(lua_State* L_, const rttr::type& nativ
 			}
 		case LUA_TFUNCTION:
 			//TODO - Handle these cases
+			return nullptr;
+		case LUA_TUSERDATA:
+			if(!lua_isuserdata(L_, luaStackArgIndex_)){
+				Debug::LogError("Expected a userdata value!", __FILE__, __LINE__);
+				return nullptr;
+			}
+
+			ud = (rttr::variant*)lua_touserdata(L_, luaStackArgIndex_);
+			//e = ud->get_value<Euler>();
+			//arg = (*ud);
+			//return arg;
+
+			if(ud->is_type<Vector3>()){
+				return ud->get_wrapped_value<Vector3>();
+			}else if(ud->is_type<Euler>()){
+				tmp = ud->get_value<Euler>();
+				//arg = (*ud);
+				return tmp;
+
+				//argValues[i_].ptrVal = (ud->get_value<Euler>());
+				//return *(Euler*)argValues[i_].ptrVal;
+			}else if(ud->is_type<Euler&>()){
+				//argValues[i_].ptrVal = (ud->get_value<Euler>());
+				//return *(Euler*)argValues[i_].ptrVal;
+			}else if(ud->is_type<std::shared_ptr<Euler>>()){
+				argValues[i_].ptrVal = *(ud->get_value<std::shared_ptr<Euler>>());
+				return (Euler*)argValues[i_].ptrVal;
+			}
+
+			Debug::LogError("Unhandled userdata type [" + ud->get_type().get_raw_type().get_name().to_string() + "]!", __FILE__, __LINE__);
 			return nullptr;
 		case LUA_TLIGHTUSERDATA:
 			//TODO - Handle these cases
@@ -241,26 +322,41 @@ rttr::argument LuaManager::LuaToNativeArg(lua_State* L_, const rttr::type& nativ
 
 int LuaManager::ToLuaValue(lua_State* L_, rttr::variant& result_){
 	if(!result_.is_valid()){
-		Debug::LogError("Method [" + result_.get_type().get_name().to_string() + "] could not be invoked!");
+		Debug::LogError("Result was invalid!", __FILE__, __LINE__);
 		return 0;
 	}
-	
+
 	if(result_.is_type<void>() == false){
 		//TODO - Handle all possible return types
 		//TODO - Can this be done with templates somehow?
 		if(result_.is_type<int>()){
 			lua_pushnumber(L_, result_.get_value<int>());
 			return 1;
+		}else if(result_.is_type<float>()){
+			lua_pushnumber(L_, result_.get_value<float>());
+			return 1;
+		}else if(result_.is_type<bool>()){
+			lua_pushboolean(L_, result_.get_value<bool>());
+			return 1;
 		}else if(result_.get_type().is_class() || result_.get_type().is_pointer()){
 			return CreateUserDataFromVariant(L_, result_);
 		}else{
-			Debug::LogError("Unhandled return type [" + result_.get_type().get_name().to_string() + "] from method [" + result_.get_type().get_name().to_string() + "]!");
+			Debug::LogError("Unhandled return type [" + result_.get_type().get_name().to_string() + "]!");
 			return 0;
 		}
 	}
 
 	//Nothing needs to be returned
 	return 0;
+}
+
+int LuaManager::ToLuaValue(lua_State* L_, rttr::variant& result_, const std::string methodName_){
+	if(!result_.is_valid()){
+		Debug::LogError("Method [" + methodName_ + "] could not be invoked!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	return ToLuaValue(L_, result_);
 }
 
 int LuaManager::CreateUserDataFromVariant(lua_State* L_, rttr::variant& v_){
@@ -293,29 +389,8 @@ int LuaManager::CallGlobalFromLua(lua_State* L_){
 	return InvokeMethod(L_, methodToInvoke, object);
 }
 
-/***************************************************************************/
-
 int LuaManager::AddToLuaStack(lua_State* L_){
 	return 0;
-}
-
-template <typename T>
-inline int LuaManager::AddToLuaStack(lua_State* L_, T& value_){
-	rttr::type typeOfT = rttr::type::get<T>();
-	if(typeOfT.is_class()){
-		//Pass by reference if the value is a class
-		rttr::variant v(&value_);
-		return ToLuaValue(L_, v);
-	}
-
-	//Otherwise pass by value
-	rttr::variant v(value_);
-	return ToLuaValue(L_, v);
-}
-
-template <typename T, typename... T2>
-inline int LuaManager::AddToLuaStack(lua_State* L_, T& value_, T2&... moreArgs_){
-	return AddToLuaStack(L_, value_) + AddToLuaStack(L_, moreArgs_...);
 }
 
 int CreateUserData(lua_State* L_){
@@ -347,11 +422,13 @@ int DestroyUserData(lua_State* L_){
 }
 
 int InvokeFuncOnUserData(lua_State* L_){
-	auto m = *(rttr::method*)lua_touserdata(L_, lua_upvalueindex(1));
-	if(lua_isuserdata(L_, 1) == false){
-		Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
+	//auto m = *(rttr::method*)lua_touserdata(L_, lua_upvalueindex(1));
+	//if(lua_isuserdata(L_, 1) == false){
+	//	Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
+	//	return 0;
+	//}
+
+	std::string methodName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
 
 	auto udPtr = (rttr::variant*)lua_touserdata(L_, 1);
 	if(udPtr == nullptr){
@@ -359,14 +436,26 @@ int InvokeFuncOnUserData(lua_State* L_){
 		return 0;
 	}
 
-	auto ud = *udPtr;
-	rttr::instance object(ud);
-	LuaManager::InvokeMethod(L_, m, object);
+	for(const auto& method : udPtr->get_type().get_methods()){
+		if(method.get_name().to_string() == methodName){
+			rttr::array_range<rttr::parameter_info> nativeParams = method.get_parameter_infos();
+			int numNativeArgs = static_cast<int>(nativeParams.size());
+			int numLuaArgs = lua_gettop(L_);
 
-	//TODO - Need to pass parameters to native method
-	//TODO - Need to return values from native method
+			if(numLuaArgs == numNativeArgs + 1){
+				auto ud = *udPtr;
+				rttr::instance object(ud);
+				return LuaManager::InvokeMethod(L_, method, object);
+			}
+		}
+	}
 
+	Debug::LogError("Could not find an overload of [" + methodName + "] with " + std::to_string(lua_gettop(L_) - 1) + " parameters!");
 	return 0;
+
+	//auto ud = *udPtr;
+	//rttr::instance object(ud);
+	//return LuaManager::InvokeMethod(L_, m, object);
 }
 
 int IndexUserData(lua_State* L_){
@@ -394,8 +483,9 @@ int IndexUserData(lua_State* L_){
 	const char* fieldName = (const char*)lua_tostring(L_, 2);
 	rttr::method m = typeInfo.get_method(fieldName);
 	if(m.is_valid()){
-		void* methodUD = lua_newuserdata(L_, sizeof(rttr::method));
-		new (methodUD) rttr::method(m);
+		//void* methodUD = lua_newuserdata(L_, sizeof(rttr::method));
+		//new (methodUD) rttr::method(m);
+		lua_pushstring(L_, m.get_name().to_string().c_str());
 		lua_pushcclosure(L_, InvokeFuncOnUserData, 1);
 		return 1;
 	}
@@ -436,21 +526,37 @@ int NewIndexUserData(lua_State* L_){
 		auto ud = *(rttr::variant*)lua_touserdata(L_, 1);
 
 		int luaType = lua_type(L_, 3);
+
+		LuaManager::argValues = std::vector<PassByValue>(1);
+		LuaManager::stringArgValues = std::vector<std::string>(1);
+
+		//std::cout << p.get_value(ud).get_value<float>() << std::endl;
+
+		//p.set_value(ud, (float)lua_tonumber(L_, 3));
+		p.set_value(ud, LuaManager::LuaToNativeArg(L_, p.get_type(), 3, luaType, 0));
+
+		//std::cout << p.get_value(ud).get_value<float>() << std::endl;
+
 		//TODO - Check all possible types
 		//TODO - Can this be done with templates somehow
-		switch(luaType){
-			case LUA_TNUMBER:
-				if(p.get_type() == rttr::type::get<int>()){
-					int val = (int)lua_tonumber(L_, 3);
-					p.set_value(ud, val);
-				}else{
-					//TODO - ERROR
-				}
-				break;
-			default:
-				//TODO - ERROR
-				break;
-		}
+		//switch(luaType){
+		//	case LUA_TNUMBER:
+		//		if(p.set_value(ud, (float)lua_tonumber(L_, 3)) == false){
+		//			Debug::LogError("oh noes!", __FILE__, __LINE__);
+		//		}
+		//		break;
+
+		//		if(p.get_type() == rttr::type::get<int>()){
+		//			//int val = (int)lua_tonumber(L_, 3);
+		//			//p.set_value(ud, val);
+		//		}else{
+		//			//TODO - ERROR
+		//		}
+		//		break;
+		//	default:
+		//		//TODO - ERROR
+		//		break;
+		//}
 
 		return 0;
 	}
