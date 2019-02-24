@@ -48,6 +48,7 @@ namespace PizzaBox{
 		void SetStatic(bool static_);
 
 		void Translate(const Vector3& translate_);
+		void Translate(float x_, float y_, float z_);
 		void Rotate(const Euler& rotation_);
 		void Rotate(float x_, float y_, float z_);
 		void Rotate(const Matrix3& rotation_);

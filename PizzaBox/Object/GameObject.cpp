@@ -37,7 +37,8 @@ RTTR_REGISTRATION{
 		.method("SetScale", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetScale))
 		.method("SetScale", static_cast<void(GameObject::*)(float)>(&GameObject::SetScale))
 		.method("SetStatic", &GameObject::SetStatic)
-		.method("Translate", &GameObject::Translate)
+		.method("Translate", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::Translate))
+		.method("Translate", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::Translate))
 		.method("Rotate", static_cast<void(GameObject::*)(const Euler&)>(&GameObject::Rotate))
 		.method("Rotate", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::Rotate))
 		.method("Rotate", static_cast<void(GameObject::*)(const Matrix3&)>(&GameObject::Rotate))
@@ -278,6 +279,10 @@ void GameObject::SetScale(float s_){
 
 void GameObject::Translate(const Vector3& translate_){
 	transform.Translate(translate_);
+}
+
+void GameObject::Translate(float x_, float y_, float z_){
+	transform.Translate(x_, y_, z_);
 }
 
 void GameObject::Rotate(const Euler& rotation_){

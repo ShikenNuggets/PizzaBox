@@ -17,7 +17,8 @@ RTTR_REGISTRATION{
 		.property_readonly("worldUp", &Transform::worldUp)
 		.property_readonly("worldRight", &Transform::worldRight)
 		.method("GetTransformation", &Transform::GetTransformation)
-		.method("Translate", &Transform::Translate)
+		.method("Translate", static_cast<void(Transform::*)(const Vector3&)>(&Transform::Translate))
+		.method("Translate", static_cast<void(Transform::*)(float, float, float)>(&Transform::Translate))
 		.method("Rotate", static_cast<void(Transform::*)(const Euler&)>(&Transform::Rotate))
 		.method("Rotate", static_cast<void(Transform::*)(float, float, float)>(&Transform::Rotate))
 		.method("Rotate", static_cast<void(Transform::*)(const Matrix3&)>(&Transform::Rotate))
@@ -76,6 +77,10 @@ Matrix4 Transform::GetTransformation() const{
 
 void Transform::Translate(const Vector3& translation_){
 	localPosition += translation_;
+}
+
+void Transform::Translate(float x_, float y_, float z_){
+	Translate(Vector3(x_, y_, z_));
 }
 
 void Transform::Rotate(const Euler& rotation_){
