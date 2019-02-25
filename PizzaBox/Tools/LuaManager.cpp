@@ -46,7 +46,8 @@ union PizzaBox::PassByValue{
 lua_State* LuaManager::L = nullptr;
 std::vector<PassByValue> LuaManager::argValues;
 std::vector<std::string> LuaManager::stringArgValues;
-Euler tmp;
+Vector3 tmpVec;	//TODO - Find a way to not need this
+Euler tmpEul;	//TODO - Find a way to not need this
 
 bool LuaManager::Initialize(){
 	L = luaL_newstate();
@@ -144,6 +145,53 @@ bool LuaManager::BindClasses(){
 		lua_pushstring(L, "__newindex");
 		lua_pushstring(L, typeName.c_str());
 		lua_pushcclosure(L, NewIndexUserData, 1);
+		lua_settable(L, -3);
+		
+		//Add mathematic operators to metatable
+		//These will just use the Index method because operator overloads are in the method list
+		lua_pushstring(L, "__unm");
+		lua_pushstring(L, typeName.c_str());
+		lua_pushcclosure(L, IndexUserData, 1);
+		lua_settable(L, -3);
+
+		lua_pushstring(L, "__add");
+		lua_pushstring(L, typeName.c_str());
+		lua_pushcclosure(L, IndexUserData, 1);
+		lua_settable(L, -3);
+
+		lua_pushstring(L, "__sub");
+		lua_pushstring(L, typeName.c_str());
+		lua_pushcclosure(L, IndexUserData, 1);
+		lua_settable(L, -3);
+
+		lua_pushstring(L, "__mul");
+		lua_pushstring(L, typeName.c_str());
+		lua_pushcclosure(L, IndexUserData, 1);
+		lua_settable(L, -3);
+
+		lua_pushstring(L, "__div");
+		lua_pushstring(L, typeName.c_str());
+		lua_pushcclosure(L, IndexUserData, 1);
+		lua_settable(L, -3);
+
+		lua_pushstring(L, "__idiv");
+		lua_pushstring(L, typeName.c_str());
+		lua_pushcclosure(L, IndexUserData, 1);
+		lua_settable(L, -3);
+
+		lua_pushstring(L, "__mod");
+		lua_pushstring(L, typeName.c_str());
+		lua_pushcclosure(L, IndexUserData, 1);
+		lua_settable(L, -3);
+
+		lua_pushstring(L, "__pow");
+		lua_pushstring(L, typeName.c_str());
+		lua_pushcclosure(L, IndexUserData, 1);
+		lua_settable(L, -3);
+
+		lua_pushstring(L, "__concat");
+		lua_pushstring(L, typeName.c_str());
+		lua_pushcclosure(L, IndexUserData, 1);
 		lua_settable(L, -3);
 	}
 
@@ -283,25 +331,25 @@ rttr::argument LuaManager::LuaToNativeArg(lua_State* L_, const rttr::type& nativ
 			}
 
 			ud = (rttr::variant*)lua_touserdata(L_, luaStackArgIndex_);
-			//e = ud->get_value<Euler>();
-			//arg = (*ud);
-			//return arg;
 
 			if(ud->is_type<Vector3>()){
-				return ud->get_wrapped_value<Vector3>();
+				tmpVec = ud->get_value<Vector3>();
+				return tmpVec;
+			}else if(ud->is_type<Vector3&>()){
+				tmpVec = ud->get_value<Vector3&>();
+				return tmpVec;
+			}else if(ud->is_type<std::shared_ptr<Vector3>>()){
+				tmpVec = *(ud->get_value<std::shared_ptr<Vector3>>());
+				return tmpVec;
 			}else if(ud->is_type<Euler>()){
-				tmp = ud->get_value<Euler>();
-				//arg = (*ud);
-				return tmp;
-
-				//argValues[i_].ptrVal = (ud->get_value<Euler>());
-				//return *(Euler*)argValues[i_].ptrVal;
+				tmpEul = ud->get_value<Euler>();
+				return tmpEul;
 			}else if(ud->is_type<Euler&>()){
-				//argValues[i_].ptrVal = (ud->get_value<Euler>());
-				//return *(Euler*)argValues[i_].ptrVal;
+				tmpEul = ud->get_value<Euler&>();
+				return tmpEul;
 			}else if(ud->is_type<std::shared_ptr<Euler>>()){
-				argValues[i_].ptrVal = *(ud->get_value<std::shared_ptr<Euler>>());
-				return (Euler*)argValues[i_].ptrVal;
+				tmpEul = *(ud->get_value<std::shared_ptr<Euler>>());
+				return tmpEul;
 			}
 
 			Debug::LogError("Unhandled userdata type [" + ud->get_type().get_raw_type().get_name().to_string() + "]!", __FILE__, __LINE__);
