@@ -13,7 +13,11 @@ RTTR_REGISTRATION{
 		.property("x", &Vector2::x)
 		.property("y", &Vector2::y)
 		.method("Zero", &Vector2::Zero)
-		//TODO - How to handle operator overloads
+		.method("__unm", static_cast<Vector2(Vector2::*)() const>(&Vector2::operator-))
+		.method("__add", &Vector2::operator+)
+		.method("__sub", static_cast<Vector2(Vector2::*)(const Vector2&) const>(&Vector2::operator-))
+		.method("__mul", &Vector2::operator*)
+		.method("__div", &Vector2::operator/)
 		.method("Magnitude", static_cast<float(Vector2::*)()const>(&Vector2::Magnitude))
 		.method("Magnitude", static_cast<float(*)(const Vector2& v_)>(&Vector2::Magnitude))
 		.method("Normalized", static_cast<Vector2(Vector2::*)() const>(&Vector2::Normalized))
