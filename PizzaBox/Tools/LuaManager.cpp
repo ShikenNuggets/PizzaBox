@@ -13,6 +13,11 @@ int InvokeFuncOnUserData(lua_State* L_);
 int IndexUserData(lua_State* L_);
 int NewIndexUserData(lua_State* L_);
 int InvokeStaticMethod(lua_State* L_);
+int InvokeUNM(lua_State* L_);
+int InvokeAdd(lua_State* L_);
+int InvokeSub(lua_State* L_);
+int InvokeMul(lua_State* L_);
+int InvokeDiv(lua_State* L_);
 
 union PizzaBox::PassByValue{
 	char charVal;
@@ -151,47 +156,27 @@ bool LuaManager::BindClasses(){
 		//These will just use the Index method because operator overloads are in the method list
 		lua_pushstring(L, "__unm");
 		lua_pushstring(L, typeName.c_str());
-		lua_pushcclosure(L, IndexUserData, 1);
+		lua_pushcclosure(L, InvokeUNM, 1);
 		lua_settable(L, -3);
 
 		lua_pushstring(L, "__add");
 		lua_pushstring(L, typeName.c_str());
-		lua_pushcclosure(L, IndexUserData, 1);
+		lua_pushcclosure(L, InvokeAdd, 1);
 		lua_settable(L, -3);
 
 		lua_pushstring(L, "__sub");
 		lua_pushstring(L, typeName.c_str());
-		lua_pushcclosure(L, IndexUserData, 1);
+		lua_pushcclosure(L, InvokeSub, 1);
 		lua_settable(L, -3);
 
 		lua_pushstring(L, "__mul");
 		lua_pushstring(L, typeName.c_str());
-		lua_pushcclosure(L, IndexUserData, 1);
+		lua_pushcclosure(L, InvokeMul, 1);
 		lua_settable(L, -3);
 
 		lua_pushstring(L, "__div");
 		lua_pushstring(L, typeName.c_str());
-		lua_pushcclosure(L, IndexUserData, 1);
-		lua_settable(L, -3);
-
-		lua_pushstring(L, "__idiv");
-		lua_pushstring(L, typeName.c_str());
-		lua_pushcclosure(L, IndexUserData, 1);
-		lua_settable(L, -3);
-
-		lua_pushstring(L, "__mod");
-		lua_pushstring(L, typeName.c_str());
-		lua_pushcclosure(L, IndexUserData, 1);
-		lua_settable(L, -3);
-
-		lua_pushstring(L, "__pow");
-		lua_pushstring(L, typeName.c_str());
-		lua_pushcclosure(L, IndexUserData, 1);
-		lua_settable(L, -3);
-
-		lua_pushstring(L, "__concat");
-		lua_pushstring(L, typeName.c_str());
-		lua_pushcclosure(L, IndexUserData, 1);
+		lua_pushcclosure(L, InvokeDiv, 1);
 		lua_settable(L, -3);
 	}
 
@@ -626,4 +611,119 @@ int InvokeStaticMethod(lua_State* L_){
 
 	rttr::instance obj = {};
 	return LuaManager::InvokeMethod(L_, staticMethod, obj);
+}
+
+int InvokeUNM(lua_State* L_){
+	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
+	rttr::type typeInfo = rttr::type::get_by_name(typeName);
+
+	if(lua_isuserdata(L_, 1) == false){
+		Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	auto udPtr = (rttr::variant*)lua_touserdata(L_, 1);
+	if(udPtr == nullptr){
+		Debug::LogError("Could not retrieve userdata from Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	rttr::method multiplyMethod = typeInfo.get_method("__unm");
+	return LuaManager::InvokeMethod(L_, multiplyMethod, *udPtr);
+}
+
+int InvokeAdd(lua_State* L_){
+	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
+	rttr::type typeInfo = rttr::type::get_by_name(typeName);
+
+	if(lua_isuserdata(L_, 1) == false){
+		Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	if(lua_isnumber(L_, 2) == false && lua_isuserdata(L_, 2) == false){
+		Debug::LogError("Second argument of Add operator (number or userdata) not found on Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	auto udPtr = (rttr::variant*)lua_touserdata(L_, 1);
+	if(udPtr == nullptr){
+		Debug::LogError("Could not retrieve userdata from Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	rttr::method multiplyMethod = typeInfo.get_method("__add");
+	return LuaManager::InvokeMethod(L_, multiplyMethod, *udPtr);
+}
+
+int InvokeSub(lua_State* L_){
+	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
+	rttr::type typeInfo = rttr::type::get_by_name(typeName);
+
+	if(lua_isuserdata(L_, 1) == false){
+		Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	if(lua_isnumber(L_, 2) == false && lua_isuserdata(L_, 2) == false){
+		Debug::LogError("Second argument of Subtract operator (number or userdata) not found on Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	auto udPtr = (rttr::variant*)lua_touserdata(L_, 1);
+	if(udPtr == nullptr){
+		Debug::LogError("Could not retrieve userdata from Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	rttr::method multiplyMethod = typeInfo.get_method("__sub");
+	return LuaManager::InvokeMethod(L_, multiplyMethod, *udPtr);
+}
+
+int InvokeMul(lua_State* L_){
+	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
+	rttr::type typeInfo = rttr::type::get_by_name(typeName);
+
+	if(lua_isuserdata(L_, 1) == false){
+		Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	if(lua_isnumber(L_, 2) == false && lua_isuserdata(L_, 2) == false){
+		Debug::LogError("Second argument of Multiply operator (number or userdata) not found on Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	auto udPtr = (rttr::variant*)lua_touserdata(L_, 1);
+	if(udPtr == nullptr){
+		Debug::LogError("Could not retrieve userdata from Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	rttr::method multiplyMethod = typeInfo.get_method("__mul");
+	return LuaManager::InvokeMethod(L_, multiplyMethod, *udPtr);
+}
+
+int InvokeDiv(lua_State* L_){
+	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
+	rttr::type typeInfo = rttr::type::get_by_name(typeName);
+
+	if(lua_isuserdata(L_, 1) == false){
+		Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	if(lua_isnumber(L_, 2) == false && lua_isuserdata(L_, 2) == false){
+		Debug::LogError("Second argument of Divide operator (number or userdata) not found on Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	auto udPtr = (rttr::variant*)lua_touserdata(L_, 1);
+	if(udPtr == nullptr){
+		Debug::LogError("Could not retrieve userdata from Lua stack!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	rttr::method multiplyMethod = typeInfo.get_method("__div");
+	return LuaManager::InvokeMethod(L_, multiplyMethod, *udPtr);
 }
