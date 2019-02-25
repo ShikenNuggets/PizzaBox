@@ -10,6 +10,7 @@ using namespace PizzaBox;
 RTTR_REGISTRATION{
 	rttr::registration::class_<Vector4>("Vector4")
 		.constructor()
+		.constructor<float, float, float, float>()
 		.property("x", &Vector4::x)
 		.property("y", &Vector4::y)
 		.property("z", &Vector4::z)

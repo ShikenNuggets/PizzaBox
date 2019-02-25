@@ -13,6 +13,8 @@ using namespace PizzaBox;
 RTTR_REGISTRATION{
 	rttr::registration::class_<Euler>("Euler")
 		.constructor()
+		.constructor<float, float, float>()
+		.constructor<const Vector3&>()
 		.property("x", &Euler::x)
 		.property("y", &Euler::y)
 		.property("z", &Euler::z)
