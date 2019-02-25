@@ -6,7 +6,7 @@
 namespace PizzaBox{
 	class LuaScript : public Resource{
 	public:
-		LuaScript(const std::string filePath_);
+		LuaScript(const std::string& filePath_);
 		virtual ~LuaScript() override;
 
 		virtual bool Load() override;

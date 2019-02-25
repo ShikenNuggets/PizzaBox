@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-LuaScript::LuaScript(const std::string filePath_) : Resource(filePath_){
+LuaScript::LuaScript(const std::string& filePath_) : Resource(filePath_){
 }
 
 LuaScript::~LuaScript(){
