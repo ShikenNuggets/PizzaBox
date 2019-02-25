@@ -153,7 +153,6 @@ bool LuaManager::BindClasses(){
 		lua_settable(L, -3);
 		
 		//Add mathematic operators to metatable
-		//These will just use the Index method because operator overloads are in the method list
 		lua_pushstring(L, "__unm");
 		lua_pushstring(L, typeName.c_str());
 		lua_pushcclosure(L, InvokeUNM, 1);
@@ -430,14 +429,50 @@ int CreateUserData(lua_State* L_){
 	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
 	rttr::type typeToCreate = rttr::type::get_by_name(typeName);
 
+	/*---------------------------------------------------------------------------------------------------------*/
+	int numLuaArgs = lua_gettop(L_);
+
+	const rttr::constructor* constructorToUse = nullptr;
+	for(const auto& method : typeToCreate.get_constructors()){
+		int numNativeArgs = method.get_parameter_infos().size();
+		if(numNativeArgs == numLuaArgs){
+			constructorToUse = &method;
+			break;
+		}
+	}
+
+	if(constructorToUse == nullptr){
+		Debug::LogError("Invalid number of arguments passed to native constructor for [" + typeToCreate.get_name().to_string() + "]! Got " + std::to_string(numLuaArgs) + " arguments!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	std::vector<rttr::argument> nativeArgs;
+	nativeArgs.reserve(constructorToUse->get_parameter_infos().size());
+
+	auto nativeParamsIt = constructorToUse->get_parameter_infos().begin();
+
+	LuaManager::argValues = std::vector<PassByValue>(numLuaArgs);
+	LuaManager::stringArgValues = std::vector<std::string>(numLuaArgs);
+
+	for(int i = 0; i < numLuaArgs; i++, nativeParamsIt++){
+		nativeArgs.push_back(LuaManager::LuaToNativeArg(L_, nativeParamsIt->get_type(), i + 1, lua_type(L_, i + 1), i));
+	}
+	/*---------------------------------------------------------------------------------------------------------*/
+
 	void* ud = lua_newuserdata(L_, sizeof(rttr::variant));
-	new (ud) rttr::variant(typeToCreate.create());
+	new (ud) rttr::variant(typeToCreate.create(nativeArgs));
+
+	auto udptr = (rttr::variant*)ud;
+	if(udptr == nullptr || !udptr->is_valid()){
+		Debug::LogError("Userdata could not be created!", __FILE__, __LINE__);
+		return 0;
+	}
 
 	luaL_getmetatable(L_, LuaManager::MetaTableName(typeToCreate).c_str());
 	lua_setmetatable(L_, 1);
 
 	lua_newtable(L_);
-	lua_setuservalue(L_, 1);
+	lua_setuservalue(L_, numLuaArgs + 1);
 
 	return 1;
 }
