@@ -2,10 +2,9 @@
 #define SHADOW_H
 
 #include "../Shader.h"
-#include "../FBO/ShadowFBO.h"
+#include "../FBO/MainFBO.h"
 namespace PizzaBox {
-	class Shadow
-	{
+	class Shadow {
 	public:
 
 		Shadow(std::string shaderName_);
@@ -14,10 +13,10 @@ namespace PizzaBox {
 		bool Initialize();
 		void Destroy();
 
-		void DoShadowProcessing(const std::vector<DirectionalLight*>& dirLights_, const Camera* camera_, GLuint diffuseTexture_, GLuint shadowMapTexture_);
+		GLuint DoShadowProcessing(const std::vector<DirectionalLight*>& dirLights_, const Camera* camera_, GLuint diffuseTexture_, GLuint shadowMapTexture_);
 	private:
 		Shader * shader;
-		ShadowFBO* fbo;
+		MainFBO* fbo;
 		std::string shaderName;
 
 		Uniform* projectionMatrixID;

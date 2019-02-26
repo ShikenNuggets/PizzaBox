@@ -7,33 +7,34 @@
 
 using namespace PizzaBox;
 
-Shadow::Shadow(std::string shaderName_) : shader(nullptr), fbo(nullptr), shaderName(shaderName_)
-{
+Shadow::Shadow(std::string shaderName_) : shader(nullptr), fbo(nullptr), shaderName(shaderName_) {
 	projectionMatrixID = nullptr;
 	viewMatrixID = nullptr;
 	lightSpaceMatrixID = nullptr;
 	modelMatrixID = nullptr;
 	viewPosID = nullptr;
+	dirLightCountID = nullptr;
+
 }
 
-bool Shadow::Initialize() {
-
+bool Shadow::Initialize() { 
 	shader = ResourceManager::LoadResource<Shader>(shaderName);
 	if (shader == nullptr) {
 		Debug::LogError("Shader did not load");
 		return false;
 	}
 
-	projectionMatrixID = new Uniform(shader, "projection");
-	viewMatrixID = new Uniform(shader, "view");
-	lightSpaceMatrixID = new Uniform(shader, "lightSpaceMatrix");
-	modelMatrixID = new Uniform(shader, "model");
+	projectionMatrixID			= new Uniform(shader, "projection");
+	viewMatrixID				= new Uniform(shader, "view"); 
+	modelMatrixID				= new Uniform(shader, "model");
+	lightSpaceMatrixID			= new Uniform(shader, "lightSpace");
+
+	dirLightCountID				= new Uniform(shader, "NumDirLight");
 	viewPosID = new Uniform(shader, "viewPos");
-	dirLightCountID = new Uniform(shader, "NumDirLight");
 	for (unsigned int i = 0; i < 32; i++) { 
 		lightPosID.push_back(new Uniform(shader, "lightPos[" + std::to_string(i) + "]"));
 	}
-	fbo = new ShadowFBO(RenderEngine::ScreenSize());
+	fbo = new MainFBO(RenderEngine::ScreenSize());
 	if (fbo->Initialize() == false) {
 		Debug::LogError("Shadow FBO could not be initialized!", __FILE__, __LINE__);
 		return false;
@@ -96,7 +97,9 @@ void Shadow::Destroy() {
 }
 
 
-void Shadow::DoShadowProcessing(const std::vector<DirectionalLight*>& dirLights_, const Camera* camera_, GLuint diffuseTexture_, GLuint shadowMapTexture_) {
+GLuint Shadow::DoShadowProcessing(const std::vector<DirectionalLight*>& dirLights_, const Camera* camera_, GLuint diffuseTexture_, GLuint shadowMapTexture_) {
+	fbo->Bind();
+
 	shader->Use();
 	//VERTEXT SHADER
 	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
@@ -107,16 +110,17 @@ void Shadow::DoShadowProcessing(const std::vector<DirectionalLight*>& dirLights_
 	shader->BindMatrix4(modelMatrixID->id, Matrix4::Identity());
 	
 	//FRAGMENT SHADER
-	shader->BindTexture(GL_TEXTURE0, diffuseTexture_);
-	shader->BindTexture(GL_TEXTURE1, shadowMapTexture_);
+	shader->BindTexture(GL_TEXTURE1, diffuseTexture_);
+	shader->BindTexture(GL_TEXTURE0, shadowMapTexture_);
 	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
 	shader->BindInt(dirLightCountID->id, static_cast<GLint>(dirLights_.size()));
 	
-	for (unsigned int i = 0; i < dirLights_.size(); i++) {
-	//	shader->BindDirectionalLight(i, dirLights_[i]);		
-		shader->BindVector3(lightPosID[i]->id, dirLights_[i]->GetGameObject()->GetPosition());
-
+	for (unsigned int i = 0; i < dirLights_.size(); i++) { 
+		shader->BindVector3(lightPosID[i]->id, dirLights_[i]->GetGameObject()->GetPosition()); 
 	}
+	fbo->Unbind();
+
+	return fbo->GetColorTexture();
 }
 
 Shadow::~Shadow()
