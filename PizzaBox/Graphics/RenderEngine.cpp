@@ -166,9 +166,7 @@ void RenderEngine::Destroy(){
 	}
 }
 
-void RenderEngine::Render(){
-
-
+void RenderEngine::Render(){ 
 	//Get Sky component
 	Sky* sky = SceneManager::CurrentScene()->GetSky();
 
@@ -190,8 +188,9 @@ void RenderEngine::Render(){
 	auto amrList = animMeshRenders;
 	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
 
-	ClearScreen();
+	
 	shadowFBO->Bind();
+	ClearScreen();
 
 	for (Camera* cam : cameras) {
 		SetViewport(cam->GetViewportRect());
@@ -206,16 +205,16 @@ void RenderEngine::Render(){
 			amr->Render(cam, dirList, pointList, spotList);
 		}
 
-		//Loop through all ParticleSystem's in the scene and render them (if they're enabled)
-		for (ParticleSystem* ps : particleSystemList) {
-			ps->Update();
-			ps->Render(cam);
-		}
+		////Loop through all ParticleSystem's in the scene and render them (if they're enabled)
+		//for (ParticleSystem* ps : particleSystemList) {
+		//	ps->Update();
+		//	ps->Render(cam);
+		//}
 	}
 
 
 	shadowFBO->Unbind();
-	//ClearScreen();
+
 	multisampleFBO->Bind();
 	ClearScreen();
 
@@ -243,8 +242,8 @@ void RenderEngine::Render(){
 		}
 	}
 	multisampleFBO->ResolveToFBO(postProcessFBO);
-
-	glClear(GL_COLOR_BUFFER_BIT);
+	 
+	//glClear(GL_COLOR_BUFFER_BIT);
 
 	postProcessFBO->Bind();
 	for(Camera* cam : cameras){
@@ -258,18 +257,20 @@ void RenderEngine::Render(){
 			tr->Render(cam);
 		}
 		//Render raycast if we're in the Debug configuration
-	#ifdef _DEBUG
-		Debug::DrawRayCast(cam);
-	#endif //_DEBUG
-	}
-	shadowShader->DoShadowProcessing(dirList, cameras[0], 0, 1);
+		#ifdef _DEBUG
+			Debug::DrawRayCast(cam);
+		#endif //_DEBUG
+	} 
 	//Reset the viewport to fullscreen before rendering UI
 	SetViewport(ViewportRect::fullScreen);
 	UIManager::Update();
 	UIManager::Render();
 	
 	postProcessFBO->Unbind();
-	PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
+	 
+	PostProcessing::DoPostProcessing(shadowShader->DoShadowProcessing(dirList, cameras[0], postProcessFBO->GetColorTexture(), shadowFBO->GetDepthTexture()) );
+
+	//PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
 
 	//print out the id of the frame buffer being used
 	/*GLint result;
