@@ -1,10 +1,30 @@
 #include "Animator.h"
 
+#include <rttr/registration.h>
+
 #include "AnimEngine.h"
 #include "Resource/ResourceManager.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Animator>("Animator")
+		.method("Initialize", &Animator::Initialize)
+		.method("Destroy", &Animator::Destroy)
+		.method("Update", &Animator::Update)
+		.method("GetSkeleton", &Animator::GetSkeleton)
+		.method("GetJointTransform", &Animator::GetJointTransform)
+		.method("AddClip", &Animator::CurrentClip)
+		.method("BeginTransition", &Animator::BeginTransition)
+		.method("IsTransitioning", &Animator::IsTransitioning)
+		.method("CurrentTime", &Animator::CurrentTime)
+		.method("CurrentClip", &Animator::CurrentClip);
+}
+#pragma warning( pop )
 
 Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(), transitionHandler(nullptr), currentClip(0){
 }

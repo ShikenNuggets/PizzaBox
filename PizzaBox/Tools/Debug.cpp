@@ -21,8 +21,7 @@ RayManager* Debug::rayManager = nullptr;
 
 //Suppress meaningless and unavoidable warning
 #pragma warning( push )
-#pragma warning( disable: 4616 ) //warning about how 266444 "isn't a warning"
-#pragma warning( disable : 266444 )
+#pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<Debug>("Debug")
 		.method("Initialize", &Debug::Initialize)

@@ -1,5 +1,7 @@
 #include "EngineStats.h"
 
+#include <rttr/registration.h>
+
 #include "Debug.h"
 #include "../Math/Math.h"
 
@@ -11,6 +13,22 @@ int EngineStats::frameCount = 0;
 std::map<std::string, float> EngineStats::floatStats;
 std::map<std::string, long long> EngineStats::intStats;
 std::map<std::string, std::string> EngineStats::stringStats;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<EngineStats>("EngineStats")
+		.method("GetFloat", &EngineStats::GetFloat)
+		.method("GetInt", &EngineStats::GetInt)
+		.method("GetString", &EngineStats::GetString)
+		.method("AddToFloat", &EngineStats::AddToFloat)
+		.method("AddToInt", &EngineStats::AddToInt)
+		.method("SetFloat", &EngineStats::SetFloat)
+		.method("SetInt", &EngineStats::SetInt)
+		.method("SetString", &EngineStats::SetString);
+}
+#pragma warning( pop )
 
 bool EngineStats::Initialize(){
 	_ASSERT(floatStats.size() == 0);

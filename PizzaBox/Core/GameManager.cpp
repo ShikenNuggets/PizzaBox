@@ -19,6 +19,9 @@
 
 using namespace PizzaBox;
 
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<GameManager>("GameManager")
 		.method("Run", &GameManager::Run)
@@ -26,6 +29,7 @@ RTTR_REGISTRATION{
 		.method("Name", &GameManager::Name)
 		.property_readonly("version", &GameManager::version);
 }
+#pragma warning( pop )
 
 //Static instance
 GameManager* GameManager::instance = nullptr;

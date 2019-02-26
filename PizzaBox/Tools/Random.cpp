@@ -4,7 +4,21 @@
 #include <chrono>
 //#include <vector>
 
+#include <rttr/registration.h>
+
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Random>("Random")
+		.method("SetSeed", &Random::SetSeed)
+		.method("Range", static_cast<int(*)(int, int)>(&Random::Range))
+		.method("Range", static_cast<float(*)(float, float)>(&Random::Range))
+		.method("RandomColor", &Random::RandomColor);
+}
+#pragma warning( pop )
 
 void Random::SetSeed(){
 	srand(static_cast<unsigned int>(std::chrono::high_resolution_clock::now().time_since_epoch().count()));

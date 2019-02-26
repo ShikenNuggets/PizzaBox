@@ -203,6 +203,7 @@
     <ClCompile Include="Graphics\UI\StatsTextUI.cpp" />
     <ClCompile Include="Graphics\Materials\GrassMaterial.cpp" />
     <ClCompile Include="Graphics\Effects\GrassSimulation.cpp" />
+    <ClCompile Include="Graphics\UI\UIElement.cpp" />
     <ClCompile Include="Input\InputParser.cpp" />
     <ClCompile Include="Graphics\Materials\WaterMaterial.cpp" />
     <ClCompile Include="Graphics\UI\ButtonUI.cpp" />
@@ -238,6 +239,7 @@
     <ClCompile Include="Input\Mouse.cpp" />
     <ClCompile Include="Input\Trackball.cpp" />
     <ClCompile Include="Math\Euler.cpp" />
+    <ClCompile Include="Math\Math.cpp" />
     <ClCompile Include="Math\Matrix2.cpp" />
     <ClCompile Include="Math\Matrix3.cpp" />
     <ClCompile Include="Math\Matrix4.cpp" />
@@ -248,6 +250,7 @@
     <ClCompile Include="Math\Vector3.cpp" />
     <ClCompile Include="Math\Vector4.cpp" />
     <ClCompile Include="Graphics\Sky\MergeSkyBox.cpp" />
+    <ClCompile Include="Object\Component.cpp" />
     <ClCompile Include="Object\GameObject.cpp" />
     <ClCompile Include="Object\Transform.cpp" />
     <ClCompile Include="Graphics\Materials\PerlinMaterial.cpp" />

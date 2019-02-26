@@ -98,6 +98,9 @@
     <ClCompile Include="Graphics\Effects\GrassSimulation.cpp" />
     <ClCompile Include="Tools\LuaManager.cpp" />
     <ClCompile Include="Tools\LuaScript.cpp" />
+    <ClCompile Include="Math\Math.cpp" />
+    <ClCompile Include="Object\Component.cpp" />
+    <ClCompile Include="Graphics\UI\UIElement.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
