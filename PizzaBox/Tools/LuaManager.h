@@ -10,33 +10,56 @@ namespace PizzaBox{
 		static bool Initialize();
 		static void Destroy();
 
-		static void EnableScript(const std::string& script_);
+		static bool EnableScript(const std::string& scriptName_, const std::string& script_);
+		static void DisableScript(const std::string& scriptName_);
 
 		template <typename... ARGS>
 		static void CallScriptFunction(const std::string& script_, const std::string& function_, ARGS&... args_){
-			lua_getglobal(L, script_.c_str());
-			if(lua_type(L, -1) != LUA_TTABLE){
+			if(std::find(enabledScripts.begin(), enabledScripts.end(), script_) == enabledScripts.end()){
+				Debug::LogError("Tried to call function on unloaded script [" + script_ + "]!", __FILE__, __LINE__);
+				return;
+			}
+
+			lua_getglobal(state, script_.c_str());
+			if(lua_type(state, -1) != LUA_TTABLE){
 				Debug::LogError("could not find Lua table [" + script_ + "]!", __FILE__, __LINE__);
 				return;
 			}
 
-			lua_pushstring(L, function_.c_str());
-			lua_gettable(L, -2);
+			lua_pushstring(state, function_.c_str());
+			lua_gettable(state, -2);
 
-			//lua_getglobal(L, functionName_.c_str());
-			if(lua_type(L, -1) != LUA_TFUNCTION){
+			//lua_getglobal(state, functionName_.c_str());
+			if(lua_type(state, -1) != LUA_TFUNCTION){
 				Debug::LogError("Could not find Lua function [" + function_ + "]!", __FILE__, __LINE__);
 				return;
 			}
 
 			int numArgs = AddToLuaStack(args_...);
-			int result = lua_pcall(L, numArgs, 0, 0);
+			int result = lua_pcall(state, numArgs, 0, 0);
 			if(result != LUA_OK){
-				Debug::LogError("Call to Lua function [" + function_ + "] was not completed! Lua Error: " + lua_tostring(L, -1), __FILE__, __LINE__);
+				Debug::LogError("Call to Lua function [" + function_ + "] was not completed! Lua Error: " + lua_tostring(state, -1), __FILE__, __LINE__);
+			}
+		}
+
+		template <typename... ARGS>
+		static void CallGlobalScriptFunction(std::string functionName_, ARGS&... args_){
+			lua_getglobal(state, functionName_.c_str());
+			if(lua_type(state, -1) != LUA_TFUNCTION){
+				Debug::LogError("Could not find Lua function [" + functionName_ + "]!", __FILE__, __LINE__);
+				return;
+			}
+
+			int numArgs = AddToLuaStack(args_...);
+			int result = lua_pcall(state, numArgs, 0, 0);
+			if(result != LUA_OK){
+				Debug::LogError("Call to Lua function [" + functionName_ + "] was not completed! Lua Error: " + lua_tostring(state, -1), __FILE__, __LINE__);
 			}
 		}
 
 	private:
+		static std::vector<std::string> enabledScripts;
+
 		static std::vector<union PassByValue> argValues;
 		static std::vector<std::string> stringArgValues;
 
@@ -54,7 +77,7 @@ namespace PizzaBox{
 
 		static std::string MetaTableName(const rttr::type& type_);
 
-		static lua_State* L;
+		static lua_State* state;
 
 		static bool BindGlobalMethods();
 		static bool BindClasses();
@@ -86,21 +109,6 @@ namespace PizzaBox{
 		template <typename T, typename... T2>
 		inline static int AddToLuaStack(T& value_, T2&... moreArgs_){
 			return AddToLuaStack(value_) + AddToLuaStack(moreArgs_...);
-		}
-
-		template <typename... ARGS>
-		static void CallGlobalScriptFunction(std::string functionName_, ARGS&... args_){
-			lua_getglobal(L, functionName_.c_str());
-			if(lua_type(L, -1) != LUA_TFUNCTION){
-				Debug::LogError("Could not find Lua function [" + functionName_ + "]!", __FILE__, __LINE__);
-				return;
-			}
-
-			int numArgs = AddToLuaStack(args_...);
-			int result = lua_pcall(L, numArgs, 0, 0);
-			if(result != LUA_OK){
-				Debug::LogError("Call to Lua function [" + functionName_ + "] was not completed! Lua Error: " + lua_tostring(L, -1), __FILE__, __LINE__);
-			}
 		}
 	};
 }

@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-LuaScript::LuaScript(const std::string& filePath_) : Resource(filePath_){
+LuaScript::LuaScript(const std::string& filePath_) : Resource(filePath_), scriptName(){
 }
 
 LuaScript::~LuaScript(){
@@ -24,11 +24,14 @@ bool LuaScript::Load(){
 		return false;
 	}
 
-	LuaManager::EnableScript(fileContents);
+	auto fileContentsInLines = FileSystem::ReadFile(fileName);
+	std::string firstLine = fileContentsInLines[0];
+	scriptName = firstLine.substr(0, firstLine.find(" "));
 
-	return true;
+	return LuaManager::EnableScript(scriptName, fileContents);
 }
 
 void LuaScript::Unload(){
-	//TODO
+	LuaManager::DisableScript(scriptName);
+	scriptName = "";
 }

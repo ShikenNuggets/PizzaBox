@@ -11,6 +11,9 @@ namespace PizzaBox{
 
 		virtual bool Load() override;
 		virtual void Unload() override;
+
+	private:
+		std::string scriptName;
 	};
 }
 
