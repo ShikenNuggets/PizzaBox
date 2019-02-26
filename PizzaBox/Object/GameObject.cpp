@@ -7,6 +7,9 @@
 
 using namespace PizzaBox;
 
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<GameObject>("GameObject")
 		.constructor()
@@ -48,6 +51,7 @@ RTTR_REGISTRATION{
 		.method("HasTag", &GameObject::HasTag);
 		//TODO - Figure out how to handle template functions
 }
+#pragma warning( pop )
 
 GameObject::GameObject() :	transform(Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))),
 							components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false), isStatic(false){

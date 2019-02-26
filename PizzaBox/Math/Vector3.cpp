@@ -11,6 +11,9 @@
 
 using namespace PizzaBox;
 
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<Vector3>("Vector3")
 		.constructor()
@@ -45,6 +48,7 @@ RTTR_REGISTRATION{
 		.method("ToFMOD", static_cast<FMOD_VECTOR(Vector3::*)() const>(&Vector3::ToFMOD))
 		.method("ToFMOD", static_cast<FMOD_VECTOR(*)(const Vector3&)>(&Vector3::ToFMOD));
 }
+#pragma warning( pop )
 
 Vector3::Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_){}
 

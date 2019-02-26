@@ -16,6 +16,9 @@ std::vector<Gamepad*> InputManager::gamepads;
 std::map<std::string, Button*> InputManager::buttons;
 std::map<std::string, Axis*> InputManager::axes;
 
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<InputManager>("InputManager")
 		.method("Initialize", &InputManager::Initialize)
@@ -43,6 +46,7 @@ RTTR_REGISTRATION{
 		.method("GetGamepadButtonUp", &InputManager::GetGamepadButtonUp)
 		.method("GetGamepadButtonHeld", &InputManager::GetGamepadButtonHeld);
 }
+#pragma warning( pop )
 
 bool InputManager::Initialize(){
 	_ASSERT(keyboard == nullptr);

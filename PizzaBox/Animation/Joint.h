@@ -7,6 +7,9 @@
 
 namespace PizzaBox{
 	struct Joint{
+		Joint() : name(""), parentID(0), inverseBindPose(){
+		}
+
 		std::string name;
 		int parentID;
 		Matrix4 inverseBindPose;

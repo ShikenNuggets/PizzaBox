@@ -7,6 +7,9 @@
 
 using namespace PizzaBox;
 
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<Vector4>("Vector4")
 		.constructor()
@@ -33,6 +36,7 @@ RTTR_REGISTRATION{
 		.method("Dot", &Vector4::Dot)
 		.method("ToString", &Vector3::ToString);
 }
+#pragma warning( pop )
 
 Vector4::Vector4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_){}
 

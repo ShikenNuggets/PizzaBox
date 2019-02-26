@@ -10,6 +10,9 @@
 
 using namespace PizzaBox;
 
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<Euler>("Euler")
 		.constructor()
@@ -31,6 +34,7 @@ RTTR_REGISTRATION{
 		.method("ToQuaternion", static_cast<Quaternion(*)(const Euler&)>(&Euler::ToQuaternion))
 		.method("ToString", &Euler::ToString);
 }
+#pragma warning( pop )
 
 Euler::Euler(const float x_, const float y_, const float z_) : x(x_), y(y_), z(z_){
 }

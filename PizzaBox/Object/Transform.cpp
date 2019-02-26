@@ -10,6 +10,9 @@ const Vector3 Transform::worldForward = Vector3(0.0f, 0.0f, -1.0f);
 const Vector3 Transform::worldUp =		Vector3(0.0f, 1.0f, 0.0f);
 const Vector3 Transform::worldRight =	Vector3(1.0f, 0.0f, 0.0f);
 
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<Transform>("Transform")
 		.constructor()
@@ -46,6 +49,7 @@ RTTR_REGISTRATION{
 		.method("SetScale", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetScale))
 		.method("SetScale", static_cast<void(Transform::*)(float)>(&Transform::SetScale));
 }
+#pragma warning( pop )
 
 Transform::Transform(Vector3 pos, Euler rot, Vector3 scale) : parent(nullptr), localPosition(pos), localRotation(rot.ToQuaternion()), localScale(scale){
 	CalculateDirectionVectors();
