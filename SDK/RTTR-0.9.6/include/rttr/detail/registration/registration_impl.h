@@ -109,12 +109,15 @@ registration::class_<Class_Type>::class_(const std::shared_ptr<detail::registrat
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
+#pragma warning( push )
+#pragma warning( disable : 26444 )
 template<typename Class_Type>
 registration::class_<Class_Type>::~class_()
 {
     // make sure that all base classes are registered
     detail::base_classes<Class_Type>::get_types();
 }
+#pragma warning( pop )
 
 /////////////////////////////////////////////////////////////////////////////////////////
 

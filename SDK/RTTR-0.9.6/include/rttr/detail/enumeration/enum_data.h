@@ -43,7 +43,7 @@ template<typename Enum_Type>
 class enum_data
 {
     public:
-        enum_data() {}
+        enum_data() : m_name(), m_value() {}
         enum_data(string_view name, Enum_Type value) : m_name(name), m_value(value) { }
 
         string_view get_name() const    { return m_name;  }

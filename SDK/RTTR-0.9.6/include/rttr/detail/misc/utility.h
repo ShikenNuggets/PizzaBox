@@ -447,7 +447,10 @@ struct move_wrapper
 
     move_wrapper(const move_wrapper& other) : m_value(std::move(other.m_value)) { }
 
+	#pragma warning( push )
+	#pragma warning( disable : 26439 )
     move_wrapper(move_wrapper&& other) : m_value(std::move(other.m_value)) { }
+	#pragma warning( pop )
 
     move_wrapper& operator=(const move_wrapper& other)
     {

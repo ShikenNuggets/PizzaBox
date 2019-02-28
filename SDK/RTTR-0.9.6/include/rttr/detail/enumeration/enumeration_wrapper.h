@@ -49,7 +49,7 @@ class enumeration_wrapper : public enumeration_wrapper_base, public metadata_han
     public:
         enumeration_wrapper(std::array< enum_data<Enum_Type>, N > data,
                             std::array<metadata, Metadata_Count> metadata_list) RTTR_NOEXCEPT
-        :   metadata_handler<Metadata_Count>(std::move(metadata_list))
+        :   metadata_handler<Metadata_Count>(std::move(metadata_list)), m_enum_names(), m_enum_values(), m_enum_variant_values()
         {
             int index = 0;
             for (const auto& item : data)
