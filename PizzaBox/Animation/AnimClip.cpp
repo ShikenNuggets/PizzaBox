@@ -1,10 +1,44 @@
 #include "AnimClip.h"
 
+#include <rttr/registration.h>
+
 #include "Graphics/Models/ModelLoader.h"
 #include "Math/Math.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+RTTR_REGISTRATION{
+	rttr::registration::class_<PosKeyFrame>("PosKeyFrame")
+		.constructor<float, Vector3>()
+		.property("time", &PosKeyFrame::time)
+		.property("value", &PosKeyFrame::value);
+
+	rttr::registration::class_<RotKeyFrame>("PosKeyFrame")
+		.constructor<float, Quaternion>()
+		.property("time", &RotKeyFrame::time)
+		.property("value", &RotKeyFrame::value);
+
+	rttr::registration::class_<ScaleKeyFrame>("PosKeyFrame")
+		.constructor<float, Vector3>()
+		.property("time", &ScaleKeyFrame::time)
+		.property("value", &ScaleKeyFrame::value);
+
+	rttr::registration::class_<AnimClip>("AnimClip")
+		.constructor<std::string>()
+		.method("Load", &AnimClip::Load)
+		.method("Unload", &AnimClip::Unload)
+		.method("GetLength", &AnimClip::GetLength)
+		.method("SetLength", &AnimClip::SetLength)
+		.method("AddPosKey", &AnimClip::AddPosKey)
+		.method("AddRotKey", &AnimClip::AddRotKey)
+		.method("AddScaleKey", &AnimClip::AddScaleKey)
+		.method("HasKeysForJoint", &AnimClip::HasKeysForJoint)
+		.method("GetTransformAtTime", &AnimClip::GetTransformAtTime)
+		.method("GetTranslateAtTime", &AnimClip::GetTranslateAtTime)
+		.method("GetRotateAtTime", &AnimClip::GetRotateAtTime)
+		.method("GetScaleAtTime", &AnimClip::GetScaleAtTime);
+}
 
 AnimClip::AnimClip(const std::string& filePath_) : Resource(filePath_), length(0.0f), posKeys(), rotKeys(), scaleKeys(){
 }

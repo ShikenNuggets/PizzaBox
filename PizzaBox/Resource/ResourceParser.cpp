@@ -237,4 +237,3 @@ Shader* ResourceParser::ParseShader(std::string entry){
 
 	return new Shader(vertPath, fragPath, args);
 }
- 

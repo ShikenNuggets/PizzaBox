@@ -7,7 +7,7 @@
 
 namespace PizzaBox{
 	struct Joint{
-		Joint() : name(""), parentID(0), inverseBindPose(){
+		Joint() : name(""), parentID(-1), inverseBindPose(){
 		}
 
 		std::string name;
