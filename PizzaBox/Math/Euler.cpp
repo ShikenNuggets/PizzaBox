@@ -1,12 +1,40 @@
 #include "Euler.h"
 
+#include <rttr/registration.h>
+
 #include "Math.h"
 #include "Vector.h"
 #include "Matrix.h"
-#include "../Tools/Debug.h"
 #include "Quaternion.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Euler>("Euler")
+		.constructor()
+		.constructor<float, float, float>()
+		.constructor<const Vector3&>()
+		.property("x", &Euler::x)
+		.property("y", &Euler::y)
+		.property("z", &Euler::z)
+		.method("__unm", static_cast<Euler(Euler::*)() const>(&Euler::operator-))
+		.method("__add", &Euler::operator+)
+		.method("__sub", static_cast<Euler(Euler::*)(const Euler&) const>(&Euler::operator-))
+		.method("__mul", &Euler::operator*)
+		.method("__div", &Euler::operator/)
+		.method("ToMatrix3", static_cast<Matrix3(Euler::*)() const>(&Euler::ToMatrix3))
+		.method("ToMatrix3", static_cast<Matrix3(*)(const Euler&)>(&Euler::ToMatrix3))
+		.method("ToMatrix4", static_cast<Matrix4(Euler::*)() const>(&Euler::ToMatrix4))
+		.method("ToMatrix4", static_cast<Matrix4(*)(const Euler&)>(&Euler::ToMatrix4))
+		.method("ToQuaternion", static_cast<Quaternion(Euler::*)() const>(&Euler::ToQuaternion))
+		.method("ToQuaternion", static_cast<Quaternion(*)(const Euler&)>(&Euler::ToQuaternion))
+		.method("ToString", &Euler::ToString);
+}
+#pragma warning( pop )
 
 Euler::Euler(const float x_, const float y_, const float z_) : x(x_), y(y_), z(z_){
 }

@@ -94,6 +94,13 @@
     <ClCompile Include="Graphics\Models\Model.cpp" />
     <ClCompile Include="Graphics\Models\ModelLoader.cpp" />
     <ClCompile Include="Tools\RayManager.cpp" />
+    <ClCompile Include="Graphics\Materials\GrassMaterial.cpp" />
+    <ClCompile Include="Graphics\Effects\GrassSimulation.cpp" />
+    <ClCompile Include="Tools\LuaManager.cpp" />
+    <ClCompile Include="Tools\LuaScript.cpp" />
+    <ClCompile Include="Math\Math.cpp" />
+    <ClCompile Include="Object\Component.cpp" />
+    <ClCompile Include="Graphics\UI\UIElement.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -184,7 +191,7 @@
     <ClInclude Include="Tools\Random.h" />
     <ClInclude Include="Tools\EngineStats.h" />
     <ClInclude Include="Graphics\UI\StatsTextUI.h" />
-	<ClInclude Include="Graphics\Particles\Particle.h" />
+    <ClInclude Include="Graphics\Particles\Particle.h" />
     <ClInclude Include="Graphics\Particles\ParticleSystem.h" />
     <ClInclude Include="Graphics\Particles\ParticleTexture.h" />
     <ClInclude Include="Animation\Joint.h" />
@@ -205,5 +212,9 @@
     <ClInclude Include="Graphics\Models\Model.h" />
     <ClInclude Include="Graphics\Models\ModelLoader.h" />
     <ClInclude Include="Tools\RayManager.h" />
+    <ClInclude Include="Graphics\Materials\GrassMaterial.h" />
+    <ClInclude Include="Graphics\Effects\GrassSimulation.h" />
+    <ClInclude Include="Tools\LuaManager.h" />
+    <ClInclude Include="Tools\LuaScript.h" />
   </ItemGroup>
 </Project>

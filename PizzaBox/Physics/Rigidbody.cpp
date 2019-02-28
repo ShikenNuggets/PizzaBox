@@ -1,11 +1,52 @@
 #include "Rigidbody.h"
 
+#include <rttr/registration.h>
+
 #include "PhysicsEngine.h"
 #include "Math/Euler.h"
 #include "Script/Script.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<PhysicsMaterial>("PhysicsMaterial")
+		.constructor<float, float>()
+		.property("friction", &PhysicsMaterial::friction)
+		.property("bounciness", &PhysicsMaterial::bounciness)
+		.method("SetFriction", &PhysicsMaterial::SetFriction)
+		.method("SetBounciness", &PhysicsMaterial::SetBounciness);
+
+	rttr::registration::class_<Rigidbody>("Rigidbody")
+		.constructor()
+		.constructor<float, bool, bool>()
+		.method("Initialize", &Rigidbody::Initialize)
+		.method("Destroy", &Rigidbody::Destroy)
+		.method("PreUpdate", &Rigidbody::PreUpdate)
+		.method("Update", &Rigidbody::Update)
+		.method("Impulse", &Rigidbody::Impulse)
+		.method("AngularImpulse", &Rigidbody::AngularImpulse)
+		.method("AddCollider", &Rigidbody::AddCollider)
+		.method("GetLinearVelocity", &Rigidbody::GetLinearVelocity)
+		.method("GetAngularVelocity", &Rigidbody::GetAngularVelocity)
+		.method("GetAcceleration", &Rigidbody::GetAcceleration)
+		.method("GetMass", &Rigidbody::GetMass)
+		.method("GetMaterial", static_cast<PhysicsMaterial&(Rigidbody::*)()>(&Rigidbody::GetMaterial))
+		.method("GetMaterial", static_cast<const PhysicsMaterial&(Rigidbody::*)() const>(&Rigidbody::GetMaterial))
+		.method("GetFriction", &Rigidbody::GetFriction)
+		.method("GetBounciness", &Rigidbody::GetBounciness)
+		.method("SetLinearVelocity", &Rigidbody::SetLinearVelocity)
+		.method("SetAngularVelocity", &Rigidbody::SetAngularVelocity)
+		.method("SetAcceleration", &Rigidbody::SetAcceleration)
+		.method("SetMass", &Rigidbody::SetMass)
+		.method("SetMaterial", &Rigidbody::SetMaterial)
+		.method("SetFriction", &Rigidbody::SetFriction)
+		.method("SetBounciness", &Rigidbody::SetBounciness);
+}
+#pragma warning( pop )
 
 Rigidbody::Rigidbody(const float mass_, bool useGravity_, bool freezeRotation_) : Component(), mass(mass_), useGravity(useGravity_), externalBody(nullptr), freezeRotation(freezeRotation_), material(0.5f, 0.5f){
 	//Make sure that mass is positive

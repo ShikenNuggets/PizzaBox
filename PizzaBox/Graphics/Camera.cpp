@@ -1,8 +1,35 @@
 #include "Camera.h"
 
+#include <rttr/registration.h>
+
 #include "RenderEngine.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Camera>("Camera")
+		.enumeration<Camera::RenderMode>("RenderMode")(
+			rttr::value("Orthographic", Camera::RenderMode::Orthographic),
+			rttr::value("Perspective", Camera::RenderMode::Perspective)
+		)
+		.constructor<const ViewportRect&, Camera::RenderMode>()
+		.method("Initialize", &Camera::Initialize)
+		.method("Destroy", &Camera::Destroy)
+		.method("Reset", &Camera::Reset)
+		.method("GetProjectionMatrix", &Camera::GetProjectionMatrix)
+		.method("GetViewMatrix", &Camera::GetViewMatrix)
+		.method("GetPerspective", &Camera::GetPerspective)
+		.method("GetOrthographic", &Camera::GetOrthographic)
+		.method("GetViewportRect", &Camera::GetViewportRect)
+		.method("GetRenderMode", &Camera::GetRenderMode)
+		.method("SetRenderMode", &Camera::SetRenderMode)
+		.method("SetViewportRect", &Camera::SetViewportRect)
+		.method("SetFOV", &Camera::SetFOV);
+}
+#pragma warning( pop )
 
 Camera::Camera(const ViewportRect& vr_, RenderMode mode_) : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
 	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(perspective), renderMode(mode_), viewportRect(vr_){

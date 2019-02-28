@@ -1,5 +1,6 @@
 #include "Time.h"
 
+#include <rttr/registration.h>
 #include <SDL.h>
 
 #include "Config.h"
@@ -12,6 +13,25 @@ float Time::timeScale = 1.0f;
 unsigned int Time::startTime = 0;
 unsigned int Time::prevTicks = 0;
 unsigned int Time::currTicks = 0;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Time>("Time")
+		.method("Initialize", &Time::Initialize)
+		.method("Destroy", &Time::Destroy)
+		.method("Start", &Time::Start)
+		.method("DeltaTime", &Time::DeltaTime)
+		.method("UpdateFrameTicks", &Time::UpdateFrameTicks)
+		.method("RealDeltaTime", &Time::RealDeltaTime)
+		.method("PureDeltaTime", &Time::PureDeltaTime)
+		.method("Delay", &Time::PureDeltaTime)
+		.method("SetFrameTime", &Time::SetFrameRate)
+		.method("SetTimeScale", &Time::SetTimeScale)
+		.method("TimeSinceStartup", &Time::TimeSinceStartup);
+}
+#pragma warning( pop )
 
 bool Time::Initialize(){
 	frameRate = Config::GetInt("TargetFPS");

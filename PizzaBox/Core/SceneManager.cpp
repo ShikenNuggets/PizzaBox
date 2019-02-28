@@ -1,5 +1,7 @@
 #include "SceneManager.h"
 
+#include <rttr/registration.h>
+
 #include "Core/GameManager.h"
 #include "Graphics/UI/UIManager.h"
 #include "Tools/Debug.h"
@@ -9,6 +11,26 @@ using namespace PizzaBox;
 std::vector<Scene*> SceneManager::sceneList = std::vector<Scene*>();
 int SceneManager::currentSceneIndex = -1;
 std::queue<unsigned int> SceneManager::sceneLoadQueue = std::queue<unsigned int>();
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<SceneManager>("SceneManager")
+		.method("Initialize", &SceneManager::Initialize)
+		.method("Destroy", &SceneManager::Destroy)
+		.method("Update", &SceneManager::Update)
+		.method("AddScene", &SceneManager::AddScene)
+		.method("LoadInitialScene", &SceneManager::LoadInitialScene)
+		.method("LoadScene", &SceneManager::LoadScene)
+		.method("LoadNextScene", &SceneManager::LoadNextScene)
+		.method("ReloadCurrentScene", &SceneManager::ReloadCurrentScene)
+		.method("CurrentScene", &SceneManager::CurrentScene)
+		.method("CurrentSceneIndex", &SceneManager::CurrentSceneIndex)
+		.method("NumScenes", &SceneManager::NumScenes)
+		.method("TestLoadingAllScenes", &SceneManager::TestLoadingAllScenes);
+}
+#pragma warning( pop )
 
 bool SceneManager::Initialize(){
 	//These probably aren't necessary but it's best to play it safe

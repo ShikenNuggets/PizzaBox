@@ -1,5 +1,6 @@
 #include "InputManager.h"
 
+#include <rttr/registration.h>
 #include <SDL.h>
 
 #include "InputParser.h"
@@ -14,6 +15,38 @@ Mouse* InputManager::mouse = nullptr;
 std::vector<Gamepad*> InputManager::gamepads;
 std::map<std::string, Button*> InputManager::buttons;
 std::map<std::string, Axis*> InputManager::axes;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<InputManager>("InputManager")
+		.method("Initialize", &InputManager::Initialize)
+		.method("Destroy", &InputManager::Destroy)
+		.method("PollInput", &InputManager::PollInput)
+		.method("GetButtonDown", &InputManager::GetButtonDown)
+		.method("GetButtonUp", &InputManager::GetButtonUp)
+		.method("GetButtonHeld", &InputManager::GetButtonHeld)
+		.method("GetAxis", &InputManager::GetAxis)
+		.method("AddButton", &InputManager::AddButton)
+		.method("AddAxis", &InputManager::AddAxis)
+		.method("GetKeyDown", &InputManager::GetKeyDown)
+		.method("GetKeyUp", &InputManager::GetKeyUp)
+		.method("GetKeyHeld", &InputManager::GetKeyHeld)
+		.method("GetMouseDown", &InputManager::GetMouseDown)
+		.method("GetMouseUp", &InputManager::GetMouseUp)
+		.method("GetMouseHeld", &InputManager::GetMouseHeld)
+		.method("GetMousePosition", &InputManager::GetMousePosition)
+		.method("GetMouseDelta", &InputManager::GetMouseDelta)
+		.method("GetMouseWheelX", &InputManager::GetMouseWheelX)
+		.method("GetMouseWheelY", &InputManager::GetMouseWheelY)
+		.method("GetGamepadAxis", &InputManager::GetGamepadAxis)
+		.method("GetGamepadDPad", &InputManager::GetGamepadDPad)
+		.method("GetGamepadButtonDown", &InputManager::GetGamepadButtonDown)
+		.method("GetGamepadButtonUp", &InputManager::GetGamepadButtonUp)
+		.method("GetGamepadButtonHeld", &InputManager::GetGamepadButtonHeld);
+}
+#pragma warning( pop )
 
 bool InputManager::Initialize(){
 	_ASSERT(keyboard == nullptr);

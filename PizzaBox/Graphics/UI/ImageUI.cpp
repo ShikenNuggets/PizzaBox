@@ -1,9 +1,29 @@
 #include "ImageUI.h"
 
-#include "../../Resource/ResourceManager.h" 
-#include "../../Math/Matrix.h"
+#include <rttr/registration.h>
+
+#include "Resource/ResourceManager.h" 
+#include "Math/Matrix.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<ImageUI>("ImageUI")
+		.constructor<std::string, std::string>()
+		.constructor<std::string, std::string, const Rect&>()
+		.constructor<std::string, std::string, const Rect&, float>()
+		.constructor<std::string, std::string, const Rect&, float, Script*>()
+		.method("Initialize", &ImageUI::Initialize)
+		.method("Destroy", &ImageUI::Destroy)
+		.method("Render", &ImageUI::Render)
+		.method("OnClick", &ImageUI::OnClick)
+		.method("OnRelease", &ImageUI::OnRelease)
+		.method("SetTransparency", &ImageUI::SetTransparency);
+}
+#pragma warning( pop )
 
 ImageUI::ImageUI(std::string name_,  std::string textureName_, const Rect& rect_, float transparency_, Script* obj) : UIElement(name_, rect_, obj), transparency(transparency_), textureResource(textureName_), texture(nullptr), textureShader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 }

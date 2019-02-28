@@ -1,9 +1,28 @@
 #include "Scene.h"
 
+#include <rttr/registration.h>
+
 #include "GameManager.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Scene>("Scene")
+		.method("Initialize", &Scene::Initialize)
+		.method("Destroy", &Scene::Destroy)
+		.method("Update", &Scene::Update)
+		//TODO - Template Functions
+		.method("DestroyObject", &Scene::DestroyObject)
+		.method("FindWithTag", &Scene::FindWithTag)
+		.method("FindObjectsWithTag", &Scene::FindObjectsWithTag)
+		.method("GetSky", &Scene::GetSky)
+		.method("SetSky", &Scene::SetSky);
+}
+#pragma warning( pop )
 
 Scene::Scene() : gameObjectList(std::vector<GameObject*>()), sky(nullptr), createQueue(std::queue<GameObject*>()), destroyQueue(std::queue<GameObject*>()), skyQueue(std::queue<Sky*>()){
 }

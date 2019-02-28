@@ -39,7 +39,7 @@ namespace PizzaBox{
 		static float Magnitude(const Quaternion& q);
 		static Quaternion Normalize(const Quaternion& q);
 		void Normalize();
-		Quaternion Normalized();
+		Quaternion Normalized() const;
 		Quaternion Inverse() const;
 
 		static Quaternion Rotate(const float angle, const Vector3& axis);

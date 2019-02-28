@@ -1,9 +1,42 @@
 #include "Vector.h"
 
+#include <rttr/registration.h>
+
 #include "Math.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Vector4>("Vector4")
+		.constructor()
+		.constructor<float, float, float, float>()
+		.property("x", &Vector4::x)
+		.property("y", &Vector4::y)
+		.property("z", &Vector4::z)
+		.property("w", &Vector4::w)
+		.method("Zero", &Vector4::Zero)
+		.method("__unm", static_cast<Vector4(Vector4::*)() const>(&Vector4::operator-))
+		.method("__add", static_cast<Vector4(Vector4::*)(const Vector2&) const>(&Vector4::operator+))
+		.method("__add", static_cast<Vector4(Vector4::*)(const Vector3&) const>(&Vector4::operator+))
+		.method("__add", static_cast<Vector4(Vector4::*)(const Vector4&) const>(&Vector4::operator+))
+		.method("__sub", static_cast<Vector4(Vector4::*)(const Vector2&) const>(&Vector4::operator-))
+		.method("__sub", static_cast<Vector4(Vector4::*)(const Vector3&) const>(&Vector4::operator-))
+		.method("__sub", static_cast<Vector4(Vector4::*)(const Vector4&) const>(&Vector4::operator-))
+		.method("__mul", &Vector4::operator*)
+		.method("__div", &Vector4::operator/)
+		.method("Magnitude", static_cast<float(Vector4::*)()const>(&Vector4::Magnitude))
+		.method("Magnitude", static_cast<float(*)(const Vector4& v_)>(&Vector4::Magnitude))
+		.method("Normalized", static_cast<Vector4(Vector4::*)() const>(&Vector4::Normalized))
+		.method("Normalized", static_cast<Vector4(*)(const Vector4& v_)>(&Vector4::Normalized))
+		.method("Normalize", &Vector4::Normalize)
+		.method("Dot", &Vector4::Dot)
+		.method("ToString", &Vector3::ToString);
+}
+#pragma warning( pop )
 
 Vector4::Vector4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_){}
 

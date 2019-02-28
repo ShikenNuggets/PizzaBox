@@ -1,5 +1,6 @@
 #include "AudioSource.h"
 
+#include <rttr/registration.h>
 #include <fmod_errors.h>
 
 #include "AudioManager.h"
@@ -9,6 +10,24 @@
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<AudioSource>("AudioSource")
+		.enumeration<AudioSource::SoundType>("SoundType")
+		.constructor<const std::string&, const AudioSource::SoundType, const std::string&>()
+		.method("Initialize", &AudioSource::Initialize)
+		.method("Destroy", &AudioSource::Destroy)
+		.method("Update", &AudioSource::Update)
+		.method("PlayOnce", &AudioSource::PlayOnce)
+		.method("StopOnce", &AudioSource::StopOnce)
+		.method("PlayContinuous", &AudioSource::PlayContinuous)
+		.method("StopContinuous", &AudioSource::StopContinuous)
+		.method("IsPlaying", &AudioSource::IsPlaying);
+}
+#pragma warning( pop )
 
 AudioSource::AudioSource(const std::string& file_, const SoundType type_, const std::string& channel_) : Component(), resourceName(file_), soundType(type_), sound(nullptr), volumeChannel(channel_){
 	//Make sure an actual file path is being passed in and not just an empty string

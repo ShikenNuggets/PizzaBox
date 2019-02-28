@@ -1,11 +1,55 @@
 #include "Transform.h"
-#include "../Math/Matrix.h"
+
+#include <rttr/registration.h>
+
+#include "Math/Matrix.h"
 
 using namespace PizzaBox;
 
 const Vector3 Transform::worldForward = Vector3(0.0f, 0.0f, -1.0f);
 const Vector3 Transform::worldUp =		Vector3(0.0f, 1.0f, 0.0f);
 const Vector3 Transform::worldRight =	Vector3(1.0f, 0.0f, 0.0f);
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Transform>("Transform")
+		.constructor()
+		.property_readonly("worldForward", &Transform::worldForward)
+		.property_readonly("worldUp", &Transform::worldUp)
+		.property_readonly("worldRight", &Transform::worldRight)
+		.method("GetTransformation", &Transform::GetTransformation)
+		.method("Translate", static_cast<void(Transform::*)(const Vector3&)>(&Transform::Translate))
+		.method("Translate", static_cast<void(Transform::*)(float, float, float)>(&Transform::Translate))
+		.method("Rotate", static_cast<void(Transform::*)(const Euler&)>(&Transform::Rotate))
+		.method("Rotate", static_cast<void(Transform::*)(float, float, float)>(&Transform::Rotate))
+		.method("Rotate", static_cast<void(Transform::*)(const Matrix3&)>(&Transform::Rotate))
+		.method("Rotate", static_cast<void(Transform::*)(const Quaternion&)>(&Transform::Rotate))
+		.method("GlobalPosition", &Transform::GlobalPosition)
+		.method("GlobalRotation", &Transform::GlobalRotation)
+		.method("GlobalRotationQuat", &Transform::GlobalRotationQuat)
+		.method("GlobalScale", &Transform::GlobalScale)
+		.method("GetParent", &Transform::GetParent)
+		.method("GetPosition", &Transform::GetPosition)
+		.method("GetRotation", &Transform::GetRotation)
+		.method("GetRotationQuat", &Transform::GetRotationQuat)
+		.method("GetScale", &Transform::GetScale)
+		.method("GetForward", &Transform::GetForward)
+		.method("GetUp", &Transform::GetUp)
+		.method("GetRight", &Transform::GetRight)
+		.method("SetParent", &Transform::SetParent)
+		.method("SetPosition", static_cast<void(Transform::*)(const Vector3&)>(&Transform::SetPosition))
+		.method("SetPosition", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetPosition))
+		.method("SetRotation", static_cast<void(Transform::*)(const Euler&)>(&Transform::SetRotation))
+		.method("SetRotation", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetRotation))
+		.method("SetRotation", static_cast<void(Transform::*)(const Matrix3&)>(&Transform::SetRotation))
+		.method("SetRotation", static_cast<void(Transform::*)(const Quaternion&)>(&Transform::SetRotation))
+		.method("SetScale", static_cast<void(Transform::*)(const Vector3&)>(&Transform::SetScale))
+		.method("SetScale", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetScale))
+		.method("SetScale", static_cast<void(Transform::*)(float)>(&Transform::SetScale));
+}
+#pragma warning( pop )
 
 Transform::Transform(Vector3 pos, Euler rot, Vector3 scale) : parent(nullptr), localPosition(pos), localRotation(rot.ToQuaternion()), localScale(scale){
 	CalculateDirectionVectors();
@@ -37,6 +81,10 @@ Matrix4 Transform::GetTransformation() const{
 
 void Transform::Translate(const Vector3& translation_){
 	localPosition += translation_;
+}
+
+void Transform::Translate(float x_, float y_, float z_){
+	Translate(Vector3(x_, y_, z_));
 }
 
 void Transform::Rotate(const Euler& rotation_){

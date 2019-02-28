@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include <rttr/registration.h>
+
 #include "Core/GameManager.h"
 #include "Tools/Debug.h"
 #include "Input/InputManager.h"
@@ -11,6 +13,28 @@ using namespace PizzaBox;
 
 std::vector<UISet*> UIManager::sets = std::vector<UISet*>();
 std::vector<UISet*> UIManager::activeSets = std::vector<UISet*>();
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<UIManager>("UIManager")
+		.method("Initialize", &UIManager::Initialize)
+		.method("Destroy", &UIManager::Destroy)
+		.method("Update", &UIManager::Update)
+		.method("Render", &UIManager::Render)
+		.method("AddToSet", &UIManager::AddSet)
+		.method("EnableSet", &UIManager::EnableSet)
+		.method("DisableSet", &UIManager::DisableSet)
+		.method("DisableAllSets", &UIManager::DisableAllSets)
+		.method("ToggleSet", &UIManager::ToggleSet)
+		.method("IsSetActive", &UIManager::IsSetActive)
+		.method("MoveSetUp", &UIManager::MoveSetUp)
+		.method("MoveSetDown", &UIManager::MoveSetDown)
+		.method("MoveSetToTop", &UIManager::MoveSetToTop)
+		.method("MoveSetToBottom", &UIManager::MoveSetToBottom);
+}
+#pragma warning( pop )
 
 bool UIManager::Initialize(){
 	//No sets should be added before the UI Manager is ready to go

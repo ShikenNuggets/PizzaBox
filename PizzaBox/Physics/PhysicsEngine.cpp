@@ -60,6 +60,8 @@ void PhysicsEngine::RegisterCollider(Collider* col_){
 		//col_->externalBody->setIsActive(true); //Don't touch this or the entire physics library breaks - TODO
 		col_->externalBody->setMass(0.0f);
 		col_->externalBody->setType(rp3d::BodyType::STATIC);
+		col_->externalBody->getMaterial().setBounciness(0.0f);
+		col_->externalBody->getMaterial().setFrictionCoefficient(0.0f);
 	}
 	
 	//if(col_->isTrigger){
