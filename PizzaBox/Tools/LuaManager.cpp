@@ -497,7 +497,7 @@ int LuaManager::CreateUserData(lua_State* L_){
 
 	const rttr::constructor* constructorToUse = nullptr;
 	for(const auto& method : typeToCreate.get_constructors()){
-		int numNativeArgs = method.get_parameter_infos().size();
+		int numNativeArgs = static_cast<int>(method.get_parameter_infos().size());
 		if(numNativeArgs == numLuaArgs){
 			constructorToUse = &method;
 			break;
