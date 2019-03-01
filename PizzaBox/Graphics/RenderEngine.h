@@ -15,6 +15,7 @@
 #include "Text/TextRender.h"
 #include "Animation/AnimMeshRender.h"
 #include "Core/Window.h"
+#include "Effects/Shadows.h"
 
 namespace PizzaBox{ 
 	class RenderEngine{
@@ -77,6 +78,7 @@ namespace PizzaBox{
 		static Window* window;
 		static MultisampleFBO* multisampleFBO;
 		static MainFBO* postProcessFBO;
+		static Shadows* shadowHandler;
 
 		static void ClearScreen();
 		static void SetClearColor(const Color& color_);

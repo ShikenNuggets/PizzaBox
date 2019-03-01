@@ -200,7 +200,7 @@
     <ClCompile Include="Graphics\LowLevel\VAO.cpp" />
     <ClCompile Include="Graphics\Materials\ReflectiveMaterial.cpp" />
     <ClCompile Include="Graphics\Models\ModelLoader.cpp" />
-	<ClCompile Include="Graphics\UI\StatsTextUI.cpp" />
+    <ClCompile Include="Graphics\UI\StatsTextUI.cpp" />
     <ClCompile Include="Graphics\Materials\GrassMaterial.cpp" />
     <ClCompile Include="Graphics\Effects\GrassSimulation.cpp" />
     <ClCompile Include="Input\InputParser.cpp" />
@@ -260,6 +260,8 @@
     <ClCompile Include="Physics\Rigidbody.cpp" />
     <ClCompile Include="Graphics\Effects\PostProcessing.cpp" />
     <ClCompile Include="Graphics\Lighting\PointLight.cpp" />
+    <ClCompile Include="Graphics\FBO\ShadowFBO.cpp" />
+    <ClCompile Include="Graphics\Effects\Shadows.cpp" />
     <ClCompile Include="Tools\RayManager.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
     <ClCompile Include="Resource\ResourceParser.cpp" />
@@ -371,6 +373,8 @@
     <ClInclude Include="Physics\Rigidbody.h" />
     <ClInclude Include="Graphics\Effects\PostProcessing.h" />
     <ClInclude Include="Graphics\Lighting\PointLight.h" />
+    <ClInclude Include="Graphics\FBO\ShadowFBO.h" />
+    <ClInclude Include="Graphics\Effects\Shadows.h" />
     <ClInclude Include="Tools\RayManager.h" />
     <ClInclude Include="Resource\Resource.h" />
     <ClInclude Include="Resource\ResourceManager.h" />

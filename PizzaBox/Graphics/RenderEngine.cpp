@@ -20,6 +20,7 @@ Window* RenderEngine::window = nullptr;
 MultisampleFBO* RenderEngine::multisampleFBO = nullptr;
 MainFBO* RenderEngine::postProcessFBO = nullptr;
 Color RenderEngine::baseAmbient = Color(0.1f,0.1f,0.1f);
+Shadows* RenderEngine::shadowHandler = nullptr;
 std::vector<Camera*> RenderEngine::cams;
 std::vector<MeshRender*> RenderEngine::mrs;
 std::vector<TextRender*> RenderEngine::trs;
@@ -77,8 +78,13 @@ bool RenderEngine::Initialize(){
 		return false;
 	}
 
-	ResourceManager::AddResource("ScreenShader", new Shader("Resources/Shaders/ScreenShaderVert.glsl", "Resources/Shaders/ScreenShaderFrag.glsl", 2, 0, "position", 1, "vTexture"));
 	PostProcessing::Initialize("ScreenShader");
+
+	shadowHandler = new Shadows("DepthShader", "");
+	if (shadowHandler->Initialize() == false) {
+		Debug::LogError("Shadows could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
 
 	SetClearColor(Color::Black);
 
@@ -123,7 +129,12 @@ void RenderEngine::Destroy(){
 		delete postProcessFBO;
 		postProcessFBO = nullptr;
 	}
-
+	
+	if (shadowHandler != nullptr) {
+		shadowHandler->Destroy();
+		delete shadowHandler;
+		shadowHandler = nullptr;
+	}
 	PostProcessing::Destroy();
 
 #ifdef _DEBUG
@@ -214,7 +225,12 @@ void RenderEngine::Render(){
 	UIManager::Render();
 
 	postProcessFBO->Unbind();
-	PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
+
+
+	GLuint Frame = shadowHandler->Render(cameras, mrList, postProcessFBO->GetColorTexture()); 
+	PostProcessing::DoPostProcessing(Frame);
+
+	//PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
 
 	//print out the id of the frame buffer being used
 	/*GLint result;
