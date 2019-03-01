@@ -133,6 +133,12 @@ void Rigidbody::PreUpdate(){
 
 	externalBody->applyTorque(rp3d::Vector3(angularImpulse.x, angularImpulse.y, angularImpulse.z));
 	angularImpulse = Vector3::Zero();
+
+	if(gameObject->IsStatic()){
+		externalBody->setType(rp3d::BodyType::STATIC);
+	}else{
+		externalBody->setType(rp3d::BodyType::DYNAMIC);
+	}
 }
 
 void Rigidbody::Update(const float deltaTime_){
