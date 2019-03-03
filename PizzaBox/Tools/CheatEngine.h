@@ -16,7 +16,7 @@ namespace PizzaBox{
 
 		template <typename... ARGS>
 		inline static void DoCheat(const std::string& cheatName_, ARGS&... args_){
-			LuaManager::RunCommand(cheats.at(cheatName_), args_);
+			LuaManager::RunCommand(cheats.at(cheatName_), args_...);
 		}
 
 	private:

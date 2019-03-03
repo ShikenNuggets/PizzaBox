@@ -61,14 +61,14 @@ namespace PizzaBox{
 		static void RunCommand(const std::string& command_, ARGS&... args_){
 			int numArgs = AddToLuaStack(args_...);
 			for(int i = 0; i < numArgs; i++){
-				lua_setglobal(state, std::string("_ARG" + numArgs + "_").c_str());
+				lua_setglobal(state, std::string("_ARG" + std::to_string(numArgs) + "_").c_str());
 			}
 
 			luaL_dostring(state, command_.c_str());
 
 			for(int i = 0; i < numArgs; i++){
 				lua_pushnil(state);
-				lua_setglobal(state, std::string("_ARG" + numArgs + "_").c_str());
+				lua_setglobal(state, std::string("_ARG" + std::to_string(numArgs) + "_").c_str());
 			}
 		}
 
