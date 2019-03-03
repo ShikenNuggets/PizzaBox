@@ -263,6 +263,7 @@
     <ClCompile Include="Physics\Rigidbody.cpp" />
     <ClCompile Include="Graphics\Effects\PostProcessing.cpp" />
     <ClCompile Include="Graphics\Lighting\PointLight.cpp" />
+    <ClCompile Include="Tools\CheatEngine.cpp" />
     <ClCompile Include="Tools\LuaManager.cpp" />
     <ClCompile Include="Tools\LuaScript.cpp" />
     <ClCompile Include="Tools\RayManager.cpp" />
@@ -376,6 +377,7 @@
     <ClInclude Include="Physics\Rigidbody.h" />
     <ClInclude Include="Graphics\Effects\PostProcessing.h" />
     <ClInclude Include="Graphics\Lighting\PointLight.h" />
+    <ClInclude Include="Tools\CheatEngine.h" />
     <ClInclude Include="Tools\LuaManager.h" />
     <ClInclude Include="Tools\LuaScript.h" />
     <ClInclude Include="Tools\RayManager.h" />

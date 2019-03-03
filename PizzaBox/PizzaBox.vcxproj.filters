@@ -101,6 +101,7 @@
     <ClCompile Include="Math\Math.cpp" />
     <ClCompile Include="Object\Component.cpp" />
     <ClCompile Include="Graphics\UI\UIElement.cpp" />
+    <ClCompile Include="Tools\CheatEngine.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -216,5 +217,6 @@
     <ClInclude Include="Graphics\Effects\GrassSimulation.h" />
     <ClInclude Include="Tools\LuaManager.h" />
     <ClInclude Include="Tools\LuaScript.h" />
+    <ClInclude Include="Tools\CheatEngine.h" />
   </ItemGroup>
 </Project>
