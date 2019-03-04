@@ -23,6 +23,7 @@ RTTR_REGISTRATION{
 		.property("y", &Vector3::y)
 		.property("z", &Vector3::z)
 		.method("Zero", &Vector3::Zero)
+		.method("Fill", &Vector3::Fill)
 		.method("__unm", static_cast<Vector3(Vector3::*)() const>(&Vector3::operator-))
 		.method("__add", static_cast<Vector3(Vector3::*)(const Vector2&) const>(&Vector3::operator+))
 		.method("__add", static_cast<Vector3(Vector3::*)(const Vector3&) const>(&Vector3::operator+))

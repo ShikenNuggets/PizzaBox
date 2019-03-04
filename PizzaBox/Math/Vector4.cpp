@@ -19,6 +19,7 @@ RTTR_REGISTRATION{
 		.property("z", &Vector4::z)
 		.property("w", &Vector4::w)
 		.method("Zero", &Vector4::Zero)
+		.method("Fill", &Vector4::Fill)
 		.method("__unm", static_cast<Vector4(Vector4::*)() const>(&Vector4::operator-))
 		.method("__add", static_cast<Vector4(Vector4::*)(const Vector2&) const>(&Vector4::operator+))
 		.method("__add", static_cast<Vector4(Vector4::*)(const Vector3&) const>(&Vector4::operator+))
