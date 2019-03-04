@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-Vector3 PhysicsEngine::gravity(0.0f, -9.81f, 0.0f);
+Vector3 PhysicsEngine::gravity(0.0f, -100.0f, 0.0f);
 std::vector<Rigidbody*> PhysicsEngine::rbs;
 std::vector<Collider*> PhysicsEngine::cols;
 rp3d::DynamicsWorld* PhysicsEngine::world = nullptr;
