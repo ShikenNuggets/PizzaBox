@@ -15,7 +15,7 @@ namespace PizzaBox{
 		virtual void Destroy() override;
 
 		virtual void Update() override;
-		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const;
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights, GLuint depthMap_) const;
 	
 		inline float GetTextureScale(){ return textureScale; }
 		inline void SetTextureScale(float scale_){ textureScale = scale_; }
