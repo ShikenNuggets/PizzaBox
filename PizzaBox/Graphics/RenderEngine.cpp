@@ -171,7 +171,7 @@ void RenderEngine::Render(){
 	auto amrList = animMeshRenders;
 	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
 
-	GLuint depthMap = shadowHandler->Render(cameras, mrList, amrList, dirList);
+	ShadowInfo* info = shadowHandler->Render(cameras, mrList, amrList, dirList);
 
 	multisampleFBO->Bind();
 	ClearScreen();
@@ -184,12 +184,12 @@ void RenderEngine::Render(){
 
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){
-			mr->Render(cam, dirList, pointList, spotList, depthMap);
+			mr->Render(cam, dirList, pointList, spotList, info);
 		}
 
 		//Do the same for all AnimMeshRenders
 		for(AnimMeshRender* amr : amrList){
-			amr->Render(cam, dirList, pointList, spotList, depthMap);
+			amr->Render(cam, dirList, pointList, spotList, info);
 		}
 
 		//Loop through all ParticleSystem's in the scene and render them (if they're enabled)
@@ -226,9 +226,9 @@ void RenderEngine::Render(){
 
 	postProcessFBO->Unbind();
 	
-	PostProcessing::DoPostProcessing(depthMap);
+	//PostProcessing::DoPostProcessing(info);
 	
-	//PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
+	PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
 	  
 	//print out the id of the frame buffer being used
 		/*GLint result;
