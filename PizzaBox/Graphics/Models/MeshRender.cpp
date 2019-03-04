@@ -59,7 +59,7 @@ void MeshRender::Destroy(){
 	gameObject = nullptr;
 }
 
-void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight, GLuint depthMap_){
+void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight, ShadowInfo* depthMap_){
 	//Make sure we're getting a valid Camera pointer
 	_ASSERT(camera_ != nullptr);
 	//Make sure we have a model to render

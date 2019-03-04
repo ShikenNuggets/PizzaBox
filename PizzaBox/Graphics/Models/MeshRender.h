@@ -15,7 +15,7 @@ namespace PizzaBox{
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		void Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight, GLuint depthMap_);
+		void Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight, struct ShadowInfo* depthMap_);
 		void SetMaterial(MeshMaterial* material_);
 		inline Model* GetModel() { return model; }
 	private:
