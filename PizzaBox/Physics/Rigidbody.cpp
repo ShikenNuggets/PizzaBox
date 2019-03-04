@@ -250,7 +250,7 @@ void Rigidbody::HandleCollision(GameObject* collider_){
 
 void Rigidbody::ClampLinearVelocity(){
 	linearVelocity.x = Math::Clamp(minLinearVelocity.x, maxLinearVelocity.x, linearVelocity.x);
-	linearVelocity.x = Math::Clamp(minLinearVelocity.y, maxLinearVelocity.y, linearVelocity.y);
-	linearVelocity.x = Math::Clamp(minLinearVelocity.z, maxLinearVelocity.z, linearVelocity.z);
+	linearVelocity.y = Math::Clamp(minLinearVelocity.y, maxLinearVelocity.y, linearVelocity.y);
+	linearVelocity.z = Math::Clamp(minLinearVelocity.z, maxLinearVelocity.z, linearVelocity.z);
 	externalBody->setLinearVelocity(rp3d::Vector3(linearVelocity.x, linearVelocity.y, linearVelocity.z));
 }
