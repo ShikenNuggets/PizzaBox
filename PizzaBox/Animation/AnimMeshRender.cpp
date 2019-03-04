@@ -6,7 +6,7 @@
 #include "Graphics/Materials/TexturedMaterial.h"
 #include "Resource/ResourceManager.h"
 #include "Tools/Debug.h"
-
+#include "../Graphics/Effects/Shadows.h"
 using namespace PizzaBox;
 
 AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), material(nullptr), animator(animator_), jointUniforms(){
@@ -100,7 +100,7 @@ void AnimMeshRender::Update(float deltaTime_){
 	}
 }
 
-void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights, GLuint depthMap_) const{
+void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights, ShadowInfo* depthMap_) const{
 	//Make sure we're getting a valid Camera pointer
 	_ASSERT(camera_ != nullptr);
 	//Make sure we have a model to render
