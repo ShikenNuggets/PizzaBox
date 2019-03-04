@@ -48,9 +48,12 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-Rigidbody::Rigidbody(const float mass_, bool useGravity_, bool freezeRotation_) : Component(), mass(mass_), useGravity(useGravity_), externalBody(nullptr), freezeRotation(freezeRotation_), material(0.5f, 0.5f){
+Rigidbody::Rigidbody(const float mass_, bool useGravity_, bool freezeRotation_) : Component(), mass(mass_), useGravity(useGravity_), externalBody(nullptr), freezeRotation(freezeRotation_), material(0.5f, 0.5f), dampingValue(0.0f){
 	//Make sure that mass is positive
 	_ASSERT(mass >= 0.0f);
+
+	minLinearVelocity = Vector3::Fill(-Math::Infinity());
+	maxLinearVelocity = Vector3::Fill(Math::Infinity());
 }
 
 Rigidbody::~Rigidbody(){
@@ -127,6 +130,7 @@ void Rigidbody::PreUpdate(){
 	externalBody->enableGravity(useGravity);
 	externalBody->getMaterial().setBounciness(material.bounciness);
 	externalBody->getMaterial().setFrictionCoefficient(material.friction);
+	externalBody->setLinearDamping(dampingValue);
 
 	externalBody->applyForceToCenterOfMass(rp3d::Vector3(linearImpulse.x, linearImpulse.y, linearImpulse.z));
 	linearImpulse = Vector3::Zero();
@@ -150,6 +154,8 @@ void Rigidbody::Update(const float deltaTime_){
 
 	linearVelocity = Vector3(newLV.x, newLV.y, newLV.z);
 	angularVelocity = Vector3(newAV.x, newAV.y, newAV.z);
+
+	ClampLinearVelocity();
 
 	ApplyTransform(externalBody->getTransform());
 
@@ -190,6 +196,7 @@ float Rigidbody::GetMass(){
 
 void Rigidbody::SetLinearVelocity(const Vector3& vel_){
 	linearVelocity = vel_;
+	ClampLinearVelocity();
 }
 
 void Rigidbody::SetAngularVelocity(const Vector3& vel_){
@@ -232,4 +239,11 @@ void Rigidbody::HandleCollision(GameObject* collider_){
 	for(Script* s : scripts){
 		s->RegisterCollisionEnter(collider_);
 	}
+}
+
+void Rigidbody::ClampLinearVelocity(){
+	linearVelocity.x = Math::Clamp(minLinearVelocity.x, maxLinearVelocity.x, linearVelocity.x);
+	linearVelocity.x = Math::Clamp(minLinearVelocity.y, maxLinearVelocity.y, linearVelocity.y);
+	linearVelocity.x = Math::Clamp(minLinearVelocity.z, maxLinearVelocity.z, linearVelocity.z);
+	externalBody->setLinearVelocity(rp3d::Vector3(linearVelocity.x, linearVelocity.y, linearVelocity.z));
 }
