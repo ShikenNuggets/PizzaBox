@@ -5,7 +5,7 @@
 #include "Resource/ResourceManager.h"
 #include "Graphics/RenderEngine.h"
 #include "Tools/Debug.h"
-
+#include "../Effects/Shadows.h"
 using namespace PizzaBox;
 
 ColorMaterial::ColorMaterial(const Color& color_, bool animated_, float shiny_) : MeshMaterial("ColorShader"), color(color_), shininess(shiny_){
@@ -60,7 +60,7 @@ void ColorMaterial::Destroy(){
 	}
 }
 
-void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector <SpotLight*>& spotLights_, GLuint depthMap_) const{
+void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector <SpotLight*>& spotLights_, ShadowInfo* depthMap) const{
 	shader->Use();
 
 	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());

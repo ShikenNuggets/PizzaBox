@@ -3,7 +3,7 @@
 #include "../../Resource/ResourceManager.h"
 #include "../RenderEngine.h"
 #include "../../Core/SceneManager.h"
-
+#include "../Effects/Shadows.h"
 using namespace PizzaBox;
 
 ReflectiveMaterial::ReflectiveMaterial(bool isReflective_, float refractionIndex_) : MeshMaterial("ReflectiveShader"), isReflective(isReflective_), refractionIndex(refractionIndex_){
@@ -39,7 +39,7 @@ void ReflectiveMaterial::Destroy(){
 	}
 }
 
-void ReflectiveMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights, GLuint depthMap_) const{
+void ReflectiveMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights, ShadowInfo* depthMap) const{
 	shader->Use();
 
 	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());

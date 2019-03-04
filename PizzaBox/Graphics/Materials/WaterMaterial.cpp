@@ -5,7 +5,7 @@
 #include "../../Math/Math.h"
 #include "../../Resource/ResourceManager.h"
 #include "../../Tools/Random.h"
-
+#include "../Effects/Shadows.h"
 using namespace PizzaBox;
 
 WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float textureScale_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(textureScale_), waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f), transparency(0.9f){
@@ -156,7 +156,7 @@ void WaterMaterial::Update(){
 	time += Time::RealDeltaTime();
 }
 
-void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights, GLuint depthMap_) const{
+void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights, ShadowInfo* depthMap_) const{
 	shader->Use();
 
 	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
