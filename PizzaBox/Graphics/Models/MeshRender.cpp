@@ -59,7 +59,7 @@ void MeshRender::Destroy(){
 	gameObject = nullptr;
 }
 
-void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight){
+void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight, GLuint depthMap_){
 	//Make sure we're getting a valid Camera pointer
 	_ASSERT(camera_ != nullptr);
 	//Make sure we have a model to render
@@ -70,7 +70,7 @@ void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& 
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 
 	material->Update();
-	material->Render(camera_, modelMatrix, DirLight, PointLight, SpotLight);
+	material->Render(camera_, modelMatrix, DirLight, PointLight, SpotLight, depthMap_);
 	for(Mesh* mesh : model->meshList){
 		mesh->Render();
 	}
