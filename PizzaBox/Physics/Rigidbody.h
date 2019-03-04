@@ -62,6 +62,25 @@ namespace PizzaBox{
 		inline void SetFriction(float friction_){ material.SetFriction(friction_); }
 		inline void SetBounciness(float bounce_){ material.SetBounciness(bounce_); }
 
+		inline void SetMinLinearVelocity(const Vector3& v_){ minLinearVelocity = v_; }
+		inline void SetMinLinearVelocity(float f_){ minLinearVelocity = Vector3::Fill(f_); }
+		inline void SetMaxLinearVelocity(const Vector3& v_){ maxLinearVelocity = v_; }
+		inline void SetMaxLinearVelocity(float f_){ maxLinearVelocity = Vector3::Fill(f_); }
+
+		inline void SetLinearVelocityLimits(const Vector3& min_, const Vector3& max_){
+			SetMinLinearVelocity(min_);
+			SetMaxLinearVelocity(max_);
+		}
+
+		inline void SetLinearVelocityLimits(float min_, float max_){
+			SetMinLinearVelocity(min_);
+			SetMaxLinearVelocity(max_);
+		}
+
+		inline void SetLinearVelocityDamping(float damping_){
+			dampingValue = Math::Clamp(0.0f, 1.0f, damping_);
+		}
+
 	private:
 		friend class PhysicsEngine;
 
@@ -80,11 +99,17 @@ namespace PizzaBox{
 		Vector3 linearImpulse;
 		Vector3 angularImpulse;
 
+		Vector3 minLinearVelocity;
+		Vector3 maxLinearVelocity;
+		float dampingValue;
+
 		void ApplyTransform(const rp3d::Transform& transform_);
 		[[deprecated("This won't work correctly with ReactPhysics")]] void LinearMotion(const float deltaTime_);
 		[[deprecated("This won't work correctly with ReactPhysics")]] void AngularMotion(const float deltaTime_);
 
 		void HandleCollision(GameObject* collider_);
+
+		void ClampLinearVelocity();
 	};
 }
 

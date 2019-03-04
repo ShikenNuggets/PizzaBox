@@ -22,6 +22,7 @@ namespace PizzaBox{
 		~Vector2();
 
 		inline static Vector2 Zero(){ return Vector2(0.0f, 0.0f); }
+		inline static Vector2 Fill(float v_){ return Vector2(v_, v_); }
 
 		//Operator overloads for performing various math operations with Vectors
 		Vector2 operator -() const;
@@ -63,6 +64,7 @@ namespace PizzaBox{
 		~Vector3();
 
 		inline static Vector3 Zero(){ return Vector3(0.0f, 0.0f, 0.0f); }
+		inline static Vector3 Fill(float v_){ return Vector3(v_, v_, v_); }
 
 		//Various operator overloads for performing math operations with Vectors
 		Vector3 operator -() const;
@@ -126,6 +128,7 @@ namespace PizzaBox{
 		~Vector4();
 
 		inline static Vector4 Zero(){ return Vector4(0.0f, 0.0f, 0.0f, 0.0f); }
+		inline static Vector4 Fill(float v_){ return Vector4(v_, v_, v_, v_); }
 
 		//Various operator overloads for performing math operations with Vectors
 		Vector4 operator -() const;
