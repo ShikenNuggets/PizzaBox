@@ -5,6 +5,7 @@
 #include "../Lighting/DirectionalLight.h"
 #include "../../Resource/ResourceManager.h"
 #include "Math/Math.h"
+#include "Animation/AnimMeshRender.h"
 using namespace PizzaBox;
 
 Shadows::Shadows(std::string depthShaderName_) : depthShaderName(depthShaderName_){
@@ -52,7 +53,10 @@ void Shadows::Destroy() {
 	}
 }
 
-GLuint Shadows::Render(std::vector<Camera*> cams, std::vector<MeshRender*> mrs, std::vector<DirectionalLight*> dirs) {
+GLuint Shadows::Render(std::vector<Camera*> cams, std::vector<MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<DirectionalLight*> dirs) {
+	if (dirs.size() <= 0) {		
+		return 0;
+	}
 	depthFBO->Bind();
 	glClear(GL_DEPTH_BUFFER_BIT);
 
@@ -62,16 +66,16 @@ GLuint Shadows::Render(std::vector<Camera*> cams, std::vector<MeshRender*> mrs, 
 	Matrix4 lightProjection;
 	//lightProjection = Matrix4::Orthographic(-20.0, 20.0f, -20.0f, 20.0f, 1.0f, 7.5f);
 	//lightProjection = cams[0]->GetOrthographic();
-	Vector3 lightPos = Vector3(-5.0f, 5.0f, -30.0f);
+	Vector3 lightPos = dirs[0]->GetGameObject()->GetPosition();
 	Matrix4 lightView = Matrix4::LookAt(lightPos, Vector3(), Vector3(0.0, 1.0, 0.0));
 	Matrix4 lightSpaceMatrix; 
 
 	for (Camera* cam : cams) {
-		glViewport(0, 0, 1024, 1024);
-		for (MeshRender* mr : mrs) { 
-			depthShader->Use(); 
 
-			lightProjection = cam->GetOrthographic();
+		glViewport(0, 0, 1024, 1024);
+		depthShader->Use();
+		lightProjection = cam->GetOrthographic();
+		for (MeshRender* mr : mrs) { 			
 			lightSpaceMatrix = lightProjection * lightView;
 
 			depthShader->BindMatrix4(lightSpaceMatrixID->id, lightSpaceMatrix);
@@ -80,6 +84,18 @@ GLuint Shadows::Render(std::vector<Camera*> cams, std::vector<MeshRender*> mrs, 
 				mesh->Render();
 			}
 		}
+		for (AnimMeshRender* ar : amr) {
+			lightSpaceMatrix = lightProjection * lightView;
+
+			depthShader->BindMatrix4(lightSpaceMatrixID->id, lightSpaceMatrix);
+			for (AnimMesh* mesh : ar->GetAnimModel()->meshList) {
+				depthShader->BindMatrix4(modelMatrixID->id, ar->GetGameObject()->GetTransform()->GetTransformation());
+				mesh->Render();
+			}
+		}
+
+
+
 	} 
 	depthFBO->Unbind(); 
 	 

@@ -14,7 +14,7 @@ namespace PizzaBox {
 		bool Initialize();
 		void Destroy();
 
-		GLuint Render(std::vector<class Camera*> cams, std::vector<class MeshRender*> mrs, std::vector<class DirectionalLight*> dirs);
+		GLuint Render(std::vector<class Camera*> cams, std::vector<class MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<class DirectionalLight*> dirs);
 	private:
 		ShadowFBO* depthFBO; 
 		// depth shader uniforms
