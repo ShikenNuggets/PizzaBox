@@ -44,7 +44,14 @@ RTTR_REGISTRATION{
 		.method("SetMass", &Rigidbody::SetMass)
 		.method("SetMaterial", &Rigidbody::SetMaterial)
 		.method("SetFriction", &Rigidbody::SetFriction)
-		.method("SetBounciness", &Rigidbody::SetBounciness);
+		.method("SetBounciness", &Rigidbody::SetBounciness)
+		.method("SetMinLinearVelocity", static_cast<void(Rigidbody::*)(const Vector3&)>(&Rigidbody::SetMinLinearVelocity))
+		.method("SetMinLinearVelocity", static_cast<void(Rigidbody::*)(float)>(&Rigidbody::SetMinLinearVelocity))
+		.method("SetMaxLinearVelocity", static_cast<void(Rigidbody::*)(const Vector3&)>(&Rigidbody::SetMaxLinearVelocity))
+		.method("SetMaxLinearVelocity", static_cast<void(Rigidbody::*)(float)>(&Rigidbody::SetMaxLinearVelocity))
+		.method("SetLinearVelocityLimits", static_cast<void(Rigidbody::*)(const Vector3&, const Vector3&)>(&Rigidbody::SetLinearVelocityLimits))
+		.method("SetLinearVelocityLimits", static_cast<void(Rigidbody::*)(float, float)>(&Rigidbody::SetLinearVelocityLimits))
+		.method("SetLinearVelocityDamping", &Rigidbody::SetLinearVelocityDamping);
 }
 #pragma warning( pop )
 
