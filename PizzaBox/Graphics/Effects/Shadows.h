@@ -4,8 +4,13 @@
 #include "../FBO/ShadowFBO.h"
 #include "../FBO/MainFBO.h"
 #include "../LowLevel/Uniform.h"
-
+#include "../../Math/Matrix.h"
 namespace PizzaBox {
+	struct ShadowInfo{
+		Matrix4 lightSpaceMatrix;
+		GLuint depthMap;
+
+	};
 	class Shadows {
 	public:
 		Shadows(std::string shaderName_);
@@ -14,7 +19,8 @@ namespace PizzaBox {
 		bool Initialize();
 		void Destroy();
 
-		GLuint Render(std::vector<class Camera*> cams, std::vector<class MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<class DirectionalLight*> dirs);
+		ShadowInfo* Render(std::vector<class Camera*> cams, std::vector<class MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<class DirectionalLight*> dirs);
+
 	private:
 		ShadowFBO* depthFBO; 
 		// depth shader uniforms

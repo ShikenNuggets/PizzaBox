@@ -4,8 +4,9 @@
 #include "../Shader.h"
 #include "../Lighting/DirectionalLight.h"
 #include "../../Resource/ResourceManager.h"
-#include "Math/Math.h"
 #include "Animation/AnimMeshRender.h"
+#include "Math/Math.h"
+
 using namespace PizzaBox;
 
 Shadows::Shadows(std::string depthShaderName_) : depthShaderName(depthShaderName_){
@@ -53,7 +54,8 @@ void Shadows::Destroy() {
 	}
 }
 
-GLuint Shadows::Render(std::vector<Camera*> cams, std::vector<MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<DirectionalLight*> dirs) {
+ShadowInfo* Shadows::Render(std::vector<Camera*> cams, std::vector<MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<DirectionalLight*> dirs) {
+	ShadowInfo* info = new ShadowInfo();
 	if (dirs.size() <= 0) {		
 		return 0;
 	}
@@ -98,6 +100,7 @@ GLuint Shadows::Render(std::vector<Camera*> cams, std::vector<MeshRender*> mrs, 
 
 	} 
 	depthFBO->Unbind(); 
-	 
-	return depthFBO->GetDepthMap();
+	info->depthMap = depthFBO->GetDepthMap();
+	info->lightSpaceMatrix = lightSpaceMatrix;
+	return info;
 }
