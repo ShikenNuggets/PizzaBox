@@ -2,11 +2,13 @@
 #include "../Camera.h"
 #include "../Models/MeshRender.h"
 #include "../Shader.h"
+#include "../Lighting/DirectionalLight.h"
 #include "../../Resource/ResourceManager.h"
 #include "Math/Math.h"
 using namespace PizzaBox;
 
-Shadows::Shadows(std::string depthShaderName_, std::string shadowShaderName_) : depthShaderName(depthShaderName_), shadowShaderName(shadowShaderName_){
+Shadows::Shadows(std::string depthShaderName_) : depthShaderName(depthShaderName_){
+	// Depth shader uniforms
 	modelMatrixID = nullptr;
 	lightSpaceMatrixID = nullptr;
 } 
@@ -16,12 +18,11 @@ Shadows::~Shadows() {
 }
 
 bool Shadows::Initialize() {
-	fbo = new ShadowFBO(ScreenCoordinate(1024, 1024));
-	if (fbo->Initialize() == false) {
+	depthFBO = new ShadowFBO(ScreenCoordinate(1024, 1024));
+	if (depthFBO->Initialize() == false) {
 		Debug::LogError("Shadow Fbo failed to init");
 		return false;
-	}
-	 
+	} 
 	depthShader = ResourceManager::LoadResource<Shader>(depthShaderName);
 	if (depthShader == nullptr) {
 		Debug::LogError("Shadow shader not found");
@@ -31,20 +32,16 @@ bool Shadows::Initialize() {
 	lightSpaceMatrixID = new Uniform(depthShader, "lightSpaceMatrix");
 	modelMatrixID = new Uniform(depthShader, "model");
 
-	/*shadowShader = ResourceManager::LoadResource<Shader>(shadowShaderName);
-	if (shadowShader == nullptr) {
-		Debug::LogError("Shadow shader not found");
-		return false;
-	}*/
 	return true;
 }
 
 void Shadows::Destroy() {
+	// Clean up Depth Shader
 	if (depthShader != nullptr) {
 		ResourceManager::UnloadResource(depthShaderName);
 		depthShader = nullptr;
 	}
-	// depth Shader uniforms
+	// Depth Shader uniforms
 	if (lightSpaceMatrixID != nullptr) {
 		delete lightSpaceMatrixID;
 		lightSpaceMatrixID = nullptr;
@@ -53,43 +50,38 @@ void Shadows::Destroy() {
 		delete modelMatrixID;
 		modelMatrixID = nullptr;
 	}
-	/*if (shadowShader != nullptr) {
-		ResourceManager::UnloadResource(shadowShaderName);
-		shadowShader = nullptr;
-	}*/
-	if (fbo != nullptr) {
-		fbo->Destroy();
-		delete fbo;
-		fbo = nullptr;
-	}
 }
 
-GLuint Shadows::Render(std::vector<Camera*> cams, std::vector<MeshRender*> mrs, GLuint texture) {
-	fbo->Bind(); 
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+GLuint Shadows::Render(std::vector<Camera*> cams, std::vector<MeshRender*> mrs, std::vector<DirectionalLight*> dirs) {
+	depthFBO->Bind();
+	glClear(GL_DEPTH_BUFFER_BIT);
 
 	//lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, near_plane, far_plane);
 	//lightView = glm::lookAt(lightPos, glm::vec3(0.0f), glm::vec3(0.0, 1.0, 0.0));
 	//Matrix4 lightSpaceMatrix = lightProjection * lightView; 
 	Matrix4 lightProjection;
 	//lightProjection = Matrix4::Orthographic(-20.0, 20.0f, -20.0f, 20.0f, 1.0f, 7.5f);
-	lightProjection = cams[0]->GetOrthographic();
-	Matrix4 lightView = Matrix4::LookAt(Vector3(-5.0f, 5.0f, -30.0f), Vector3(), Vector3(0.0, 1.0, 0.0));
-	Matrix4 lightSpaceMatrix = lightProjection * lightView;
+	//lightProjection = cams[0]->GetOrthographic();
+	Vector3 lightPos = Vector3(-5.0f, 5.0f, -30.0f);
+	Matrix4 lightView = Matrix4::LookAt(lightPos, Vector3(), Vector3(0.0, 1.0, 0.0));
+	Matrix4 lightSpaceMatrix; 
 
 	for (Camera* cam : cams) {
 		glViewport(0, 0, 1024, 1024);
 		for (MeshRender* mr : mrs) { 
 			depthShader->Use(); 
+
+			lightProjection = cam->GetOrthographic();
+			lightSpaceMatrix = lightProjection * lightView;
+
 			depthShader->BindMatrix4(lightSpaceMatrixID->id, lightSpaceMatrix);
 			for (Mesh* mesh : mr->GetModel()->meshList) {
 				depthShader->BindMatrix4(modelMatrixID->id, mr->GetGameObject()->GetTransform()->GetTransformation());
-				mesh->Render(); 
+				mesh->Render();
 			}
 		}
 	} 
-	fbo->Unbind();
-
-	return fbo->GetDepthMap();
-	return texture;
+	depthFBO->Unbind(); 
+	 
+	return depthFBO->GetDepthMap();
 }

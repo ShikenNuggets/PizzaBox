@@ -80,7 +80,7 @@ bool RenderEngine::Initialize(){
 
 	PostProcessing::Initialize("ScreenShader");
 
-	shadowHandler = new Shadows("DepthShader", "");
+	shadowHandler = new Shadows("DepthShader");
 	if (shadowHandler->Initialize() == false) {
 		Debug::LogError("Shadows could not be initialized!", __FILE__, __LINE__);
 		return false;
@@ -149,11 +149,7 @@ void RenderEngine::Destroy(){
 	}
 }
 
-void RenderEngine::Render(){
-	ClearScreen();
-	multisampleFBO->Bind();
-	ClearScreen();
-
+void RenderEngine::Render(){  
 	//Get Sky component
 	Sky* sky = SceneManager::CurrentScene()->GetSky();
 
@@ -175,6 +171,10 @@ void RenderEngine::Render(){
 	auto amrList = animMeshRenders;
 	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
 
+	GLuint Frame = shadowHandler->Render(cameras, mrList, dirList);
+
+	multisampleFBO->Bind();
+	ClearScreen();
 	for(Camera* cam : cameras){
 		SetViewport(cam->GetViewportRect());
 		//Render the sky background if there is one
@@ -225,17 +225,13 @@ void RenderEngine::Render(){
 	UIManager::Render();
 
 	postProcessFBO->Unbind();
-
-
-	GLuint Frame = shadowHandler->Render(cameras, mrList, postProcessFBO->GetColorTexture()); 
-	PostProcessing::DoPostProcessing(Frame);
-
-	//PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
-
+	 
+	PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
+	  
 	//print out the id of the frame buffer being used
-	/*GLint result;
-	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &result);
-	std::cout << "FrameBuffer being used: " << result << std::endl;*/
+		/*GLint result;
+		glGetIntegerv(GL_FRAMEBUFFER_BINDING, &result);
+		std::cout << "FrameBuffer being used: " << result << std::endl;*/
 
 	//Update the window to show the new rendered frame
 	window->UpdateWindow();
