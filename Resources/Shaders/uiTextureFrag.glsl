@@ -9,7 +9,7 @@ uniform float transparency;
 void main(){    
 	
     color = texture(text, TexCoords);
-	color.w = transparency;
+	color.w = color.w * transparency;
 	
 	fragColor = color;
 }
