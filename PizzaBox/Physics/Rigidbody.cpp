@@ -219,10 +219,10 @@ void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
 	const auto& newPos = transform_.getPosition();
 	const auto& newRot = transform_.getOrientation();
 
-	gameObject->SetPosition(newPos.x, newPos.y, newPos.z);
+	gameObject->GetTransform()->SetGlobalPosition(newPos.x, newPos.y, newPos.z);
 
 	if(!freezeRotation){
-		gameObject->SetRotation(Quaternion(newRot.w, newRot.x, newRot.y, newRot.z).ToEuler());
+		gameObject->GetTransform()->SetGlobalRotation(Quaternion(newRot.w, newRot.x, newRot.y, newRot.z).ToEuler());
 	}
 }
 
@@ -239,14 +239,6 @@ void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
 //void Rigidbody::AngularMotion(const float deltaTime){
 //	gameObject->GetTransform()->Rotate(Euler(angularVelocity) * (deltaTime / 2.0f));
 //}
-
-void Rigidbody::HandleCollision(GameObject* collider_){
-	//Tell any scripts this object has about the collision
-	std::vector<Script*> scripts = gameObject->GetComponents<Script>();
-	for(Script* s : scripts){
-		s->RegisterCollisionEnter(collider_);
-	}
-}
 
 void Rigidbody::ClampLinearVelocity(){
 	linearVelocity.x = Math::Clamp(minLinearVelocity.x, maxLinearVelocity.x, linearVelocity.x);

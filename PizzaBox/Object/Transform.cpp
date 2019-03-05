@@ -48,7 +48,16 @@ RTTR_REGISTRATION{
 		.method("SetRotation", static_cast<void(Transform::*)(const Quaternion&)>(&Transform::SetRotation))
 		.method("SetScale", static_cast<void(Transform::*)(const Vector3&)>(&Transform::SetScale))
 		.method("SetScale", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetScale))
-		.method("SetScale", static_cast<void(Transform::*)(float)>(&Transform::SetScale));
+		.method("SetScale", static_cast<void(Transform::*)(float)>(&Transform::SetScale))
+		.method("SetGlobalPosition", static_cast<void(Transform::*)(const Vector3&)>(&Transform::SetGlobalPosition))
+		.method("SetGlobalPosition", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetGlobalPosition))
+		.method("SetGlobalRotation", static_cast<void(Transform::*)(const Euler&)>(&Transform::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(Transform::*)(const Matrix3&)>(&Transform::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(Transform::*)(const Quaternion&)>(&Transform::SetGlobalRotation))
+		.method("SetGlobalScale", static_cast<void(Transform::*)(const Vector3&)>(&Transform::SetGlobalScale))
+		.method("SetGlobalScale", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetGlobalScale))
+		.method("SetGlobalScale", static_cast<void(Transform::*)(float)>(&Transform::SetGlobalScale));
 }
 #pragma warning( pop )
 
@@ -172,14 +181,23 @@ void Transform::SetInitialParent(Transform* parent_){
 }
 
 void Transform::SetParent(Transform* parent_){
-	parent = parent_;
-	if(parent != nullptr){
-		SetPosition(GlobalPosition() - parent->GlobalPosition()); //This makes sure we keep our global position when we attach to the parent
+	if(parent == parent_){
+		return;
 	}
+
+	auto oldGlobalPos = GlobalPosition();
+	auto oldGlobalRot = GlobalRotation();
+	auto oldGlobalScale = GlobalScale();
+
+	parent = parent_;
+
+	SetGlobalPosition(oldGlobalPos);
+	SetGlobalRotation(oldGlobalRot);
+	SetGlobalScale(oldGlobalScale);
 }
 
-void Transform::SetPosition(const Vector3& postion_){
-	localPosition = postion_;
+void Transform::SetPosition(const Vector3& position_){
+	localPosition = position_;
 }
 
 void Transform::SetPosition(const float x, const float y, const float z){
@@ -214,6 +232,59 @@ void Transform::SetScale(const float x, const float y, const float z){
 
 void Transform::SetScale(const float s_){
 	SetScale(Vector3(s_, s_, s_));
+}
+
+void Transform::SetGlobalPosition(const Vector3& position_){
+	if(parent == nullptr){
+		SetPosition(position_);
+	}else{
+		localPosition = position_ - parent->GlobalPosition();
+	}
+}
+
+void Transform::SetGlobalPosition(const float x, const float y, const float z){
+	SetGlobalPosition(Vector3(x, y, z));
+}
+
+void Transform::SetGlobalRotation(const Euler& rotation_){
+	SetGlobalRotation(rotation_.ToQuaternion());
+}
+
+void Transform::SetGlobalRotation(const float x, const float y, const float z){
+	SetGlobalRotation(Euler(x, y, z).ToQuaternion());
+}
+
+void Transform::SetGlobalRotation(const Matrix3& rotation_){
+	SetGlobalRotation(rotation_.ToQuaternion());
+}
+
+//All other SetGlobalRotation overloads should use this
+void Transform::SetGlobalRotation(const Quaternion& rotation_){
+	if(parent == nullptr){
+		localRotation = rotation_;
+	}else{
+		localRotation = GlobalRotationQuat() * parent->GlobalRotationQuat().Inverse();
+	}
+
+	CalculateDirectionVectors();
+}
+
+void Transform::SetGlobalScale(const Vector3& scale_){
+	if(parent == nullptr){
+		localScale = scale_;
+	}else{
+		localScale.x = localScale.x / parent->GlobalScale().x;
+		localScale.y = localScale.y / parent->GlobalScale().y;
+		localScale.z = localScale.z / parent->GlobalScale().z;
+	}
+}
+
+void Transform::SetGlobalScale(const float x, const float y, const float z){
+	SetGlobalScale(Vector3(x, y, z));
+}
+
+void Transform::SetGlobalScale(const float s_){
+	SetGlobalScale(Vector3(s_, s_, s_));
 }
 
 void Transform::CalculateDirectionVectors(){

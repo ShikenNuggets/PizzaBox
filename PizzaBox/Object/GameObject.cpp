@@ -42,6 +42,15 @@ RTTR_REGISTRATION{
 		.method("SetScale", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::SetScale))
 		.method("SetScale", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetScale))
 		.method("SetScale", static_cast<void(GameObject::*)(float)>(&GameObject::SetScale))
+		.method("SetGlobalPosition", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::SetGlobalPosition))
+		.method("SetGlobalPosition", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetGlobalPosition))
+		.method("SetGlobalRotation", static_cast<void(GameObject::*)(const Euler&)>(&GameObject::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(GameObject::*)(const Matrix3&)>(&GameObject::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(GameObject::*)(const Quaternion&)>(&GameObject::SetGlobalRotation))
+		.method("SetGlobalScale", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::SetGlobalScale))
+		.method("SetGlobalScale", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetGlobalScale))
+		.method("SetGlobalScale", static_cast<void(GameObject::*)(float)>(&GameObject::SetGlobalScale))
 		.method("SetStatic", &GameObject::SetStatic)
 		.method("Translate", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::Translate))
 		.method("Translate", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::Translate))
@@ -282,6 +291,42 @@ void GameObject::SetScale(float x_, float y_, float z_){
 
 void GameObject::SetScale(float s_){
 	SetScale(Vector3(s_, s_, s_));
+}
+
+void GameObject::SetGlobalPosition(const Vector3& position_){
+	transform.SetGlobalPosition(position_);
+}
+
+void GameObject::SetGlobalPosition(float x_, float y_, float z_){
+	SetGlobalPosition(Vector3(x_, y_, z_));
+}
+
+void GameObject::SetGlobalRotation(const Euler& rotation_){
+	transform.SetGlobalRotation(rotation_);
+}
+
+void GameObject::SetGlobalRotation(float x_, float y_, float z_){
+	transform.SetGlobalRotation(Euler(x_, y_, z_));
+}
+
+void GameObject::SetGlobalRotation(const Matrix3& rotation_){
+	transform.SetGlobalRotation(rotation_);
+}
+
+void GameObject::SetGlobalRotation(const Quaternion& rotation_){
+	transform.SetGlobalRotation(rotation_);
+}
+
+void GameObject::SetGlobalScale(const Vector3& scale_){
+	transform.SetGlobalScale(scale_);
+}
+
+void GameObject::SetGlobalScale(float x_, float y_, float z_){
+	SetGlobalScale(Vector3(x_, y_, z_));
+}
+
+void GameObject::SetGlobalScale(float s_){
+	SetGlobalScale(Vector3(s_, s_, s_));
 }
 
 void GameObject::Translate(const Vector3& translate_){

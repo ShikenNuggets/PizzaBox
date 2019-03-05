@@ -51,6 +51,16 @@ namespace PizzaBox{
 		void SetScale(float s_);
 		void SetStatic(bool static_);
 
+		void SetGlobalPosition(const Vector3& position_);
+		void SetGlobalPosition(const float x, const float y, const float z);
+		void SetGlobalRotation(const Euler& rotation_);
+		void SetGlobalRotation(const float x, const float y, const float z);
+		void SetGlobalRotation(const Matrix3& rotation_);
+		void SetGlobalRotation(const Quaternion& rotation_);
+		void SetGlobalScale(const Vector3& scale_);
+		void SetGlobalScale(const float x, const float y, const float z);
+		void SetGlobalScale(const float s);
+
 		void Translate(const Vector3& translate_);
 		void Translate(float x_, float y_, float z_);
 		void Rotate(const Euler& rotation_);

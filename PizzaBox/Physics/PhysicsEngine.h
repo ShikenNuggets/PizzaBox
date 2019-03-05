@@ -11,6 +11,7 @@ namespace PizzaBox{
 		CollisionPair(GameObject* go1_, GameObject* go2_){
 			obj1 = go1_;
 			obj2 = go2_;
+			checkedThisFrame = false;
 		}
 
 		inline bool operator ==(const CollisionPair& rhs_) const{
@@ -23,6 +24,8 @@ namespace PizzaBox{
 
 		GameObject* obj1;
 		GameObject* obj2;
+		Vector3 contactNormal;
+		bool checkedThisFrame;
 	};
 
 	class PhysicsEngine{
@@ -60,7 +63,8 @@ namespace PizzaBox{
 
 		static std::vector<CollisionPair> currentCollisions;
 
-		static void AddCollisionPair(GameObject* go1_, GameObject* go2_);
+		static void AddCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_);
+		static void UpdateCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_);
 		static void RemoveCollisionPair(GameObject* go1_, GameObject* go2_);
 	};
 }
