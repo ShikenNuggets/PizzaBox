@@ -51,6 +51,10 @@ bool AudioManager::Initialize(){
 	//system->setAdvancedSettings(FMOD_STUDIO_ADVANCEDSETTINGS);
 
 	int maxChannels = Config::GetInt("MaxAudioChannels");
+	if(maxChannels > 4095){
+		Debug::LogWarning("FMOD cannot handle more than 4095 max channels, attempted to use [" + std::to_string(maxChannels) + "!", __FILE__, __LINE__);
+		maxChannels = 4095;
+	}
 
 	//Initialize the FMOD studio system (which also initialized the low level system)
 	result = studioSystem->initialize(maxChannels, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, 0);
