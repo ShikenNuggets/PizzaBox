@@ -26,11 +26,13 @@ namespace PizzaBox{
 		virtual void OnDestroy() = 0;
 
 		virtual void OnCollision(GameObject* other_);
+		virtual void OnCollisionStay(GameObject* other_);
 		virtual void OnCollisionExit(GameObject* other_);
 		
 		virtual void OnUI(UIEvent event_);
 
 		void RegisterCollisionEnter(GameObject* other_);
+		void RegisterCollisionStay(GameObject* other_);
 		void RegisterCollisionExit(GameObject* other_);
 
 	private:
@@ -39,6 +41,7 @@ namespace PizzaBox{
 
 		bool hasStarted;
 		std::queue<GameObject*> collisionEnterQueue;
+		std::queue<GameObject*> collisionStayQueue;
 		std::queue<GameObject*> collisionExitQueue;
 	};
 }
