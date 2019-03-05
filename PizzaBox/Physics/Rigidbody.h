@@ -107,7 +107,7 @@ namespace PizzaBox{
 		[[deprecated("This won't work correctly with ReactPhysics")]] void LinearMotion(const float deltaTime_);
 		[[deprecated("This won't work correctly with ReactPhysics")]] void AngularMotion(const float deltaTime_);
 
-		void HandleCollision(GameObject* collider_);
+		[[deprecated("This function is now redundant")]] void HandleCollision(GameObject* collider_);
 
 		void ClampLinearVelocity();
 	};

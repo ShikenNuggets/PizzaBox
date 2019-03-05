@@ -242,10 +242,10 @@ void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
 
 void Rigidbody::HandleCollision(GameObject* collider_){
 	//Tell any scripts this object has about the collision
-	std::vector<Script*> scripts = gameObject->GetComponents<Script>();
+	/*std::vector<Script*> scripts = gameObject->GetComponents<Script>();
 	for(Script* s : scripts){
 		s->RegisterCollisionEnter(collider_);
-	}
+	}*/
 }
 
 void Rigidbody::ClampLinearVelocity(){

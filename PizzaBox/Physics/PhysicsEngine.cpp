@@ -165,12 +165,12 @@ void PhysicsEngine::Update(const float deltaTime_){
 			if(v == CollisionPair(go1, go2)){
 				//This collision is still happening
 				foundCollision = true;
-				UpdateCollisionPair(go1, go2);
+				UpdateCollisionPair(go1, go2, collisions);
 			}
 		}
 
 		if(!foundCollision){
-			AddCollisionPair(go1, go2);
+			AddCollisionPair(go1, go2, collisions);
 		}
 	}
 
@@ -275,7 +275,7 @@ rp3d::Transform PhysicsEngine::SetupTransform(const GameObject* go_){
 	return rp3d::Transform(pos, rot);
 }
 
-void PhysicsEngine::AddCollisionPair(GameObject* go1_, GameObject* go2_){
+void PhysicsEngine::AddCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_){
 	CollisionPair pair = CollisionPair(go1_, go2_);
 
 	for(const auto& cp : currentCollisions){
@@ -287,32 +287,48 @@ void PhysicsEngine::AddCollisionPair(GameObject* go1_, GameObject* go2_){
 	pair.checkedThisFrame = true;
 	currentCollisions.push_back(pair);
 
+	Vector3 normal = Vector3::Zero();
+
+	auto contactPoint = contactInfo_->getContactPoints();
+	if(contactPoint != nullptr){
+		auto rp3dNormal = contactPoint->getNormal();
+		normal = Vector3(rp3dNormal.x, rp3dNormal.y, rp3dNormal.z);
+	}
+
 	auto scripts = go1_->GetComponents<Script>();
 	for(Script* s : scripts){
-		s->RegisterCollisionEnter(go2_);
+		s->RegisterCollisionEnter(CollisionInfo(go2_, normal));
 	}
 
 	scripts = go2_->GetComponents<Script>();
 	for(Script* s : scripts){
-		s->RegisterCollisionEnter(go1_);
+		s->RegisterCollisionEnter(CollisionInfo(go1_, normal));
 	}
 }
 
-void PhysicsEngine::UpdateCollisionPair(GameObject* go1_, GameObject* go2_){
+void PhysicsEngine::UpdateCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_){
 	CollisionPair pair = CollisionPair(go1_, go2_);
 
 	for(auto& cp : currentCollisions){
 		if(cp == pair){
 			cp.checkedThisFrame = true;
 
+			Vector3 normal = Vector3::Zero();
+
+			auto contactPoint = contactInfo_->getContactPoints();
+			if(contactPoint != nullptr){
+				auto rp3dNormal = contactPoint->getNormal();
+				normal = Vector3(rp3dNormal.x, rp3dNormal.y, rp3dNormal.z);
+			}
+
 			auto scripts = go1_->GetComponents<Script>();
 			for(Script* s : scripts){
-				s->RegisterCollisionStay(go2_);
+				s->RegisterCollisionStay(CollisionInfo(go2_, normal));
 			}
 
 			scripts = go2_->GetComponents<Script>();
 			for(Script* s : scripts){
-				s->RegisterCollisionStay(go1_);
+				s->RegisterCollisionStay(CollisionInfo(go1_, normal));
 			}
 		}
 	}

@@ -41,10 +41,10 @@ void Collider::PreUpdate(){
 
 void Collider::HandleCollision(GameObject* collider_){
 	//Tell any scripts this object has about the collision
-	std::vector<Script*> scripts = gameObject->GetComponents<Script>();
+	/*std::vector<Script*> scripts = gameObject->GetComponents<Script>();
 	for(Script* s : scripts){
 		s->RegisterCollisionEnter(collider_);
-	}
+	}*/
 }
 
 bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c2_){

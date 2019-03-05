@@ -17,7 +17,7 @@ namespace PizzaBox{
 		
 		void PreUpdate();
 
-		void HandleCollision(GameObject* collider_);
+		[[deprecated("This function is now redundant")]] void HandleCollision(GameObject* collider_);
 
 		static bool CheckCollision(const Collider* const c1_, const Collider* const c2_);
 

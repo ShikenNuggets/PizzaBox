@@ -24,6 +24,7 @@ namespace PizzaBox{
 
 		GameObject* obj1;
 		GameObject* obj2;
+		Vector3 contactNormal;
 		bool checkedThisFrame;
 	};
 
@@ -62,8 +63,8 @@ namespace PizzaBox{
 
 		static std::vector<CollisionPair> currentCollisions;
 
-		static void AddCollisionPair(GameObject* go1_, GameObject* go2_);
-		static void UpdateCollisionPair(GameObject* go1_, GameObject* go2_);
+		static void AddCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_);
+		static void UpdateCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_);
 		static void RemoveCollisionPair(GameObject* go1_, GameObject* go2_);
 	};
 }
