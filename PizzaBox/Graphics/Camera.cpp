@@ -82,7 +82,7 @@ ViewportRect Camera::GetViewportRect() const{
 	return viewportRect;
 }
 
-Camera::RenderMode Camera::GetRenderMode() const {
+Camera::RenderMode Camera::GetRenderMode() const{
 	return renderMode;
 }
 

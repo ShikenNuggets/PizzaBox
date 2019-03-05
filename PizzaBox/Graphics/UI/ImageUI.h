@@ -2,15 +2,15 @@
 #define IMAGE_UI_H
 
 #include "UIElement.h"
-#include "../Texture.h"
-#include "../Shader.h"
-#include "../LowLevel/VAO.h"
-#include "../LowLevel/Buffer.h"
+#include "Graphics/Shader.h"
+#include "Graphics/Texture.h"
+#include "Graphics/LowLevel/Buffer.h"
+#include "Graphics/LowLevel/VAO.h"
 
 namespace PizzaBox{
 	class ImageUI : public UIElement{
 	public:
-		ImageUI(std::string name_, std::string textureName_, const Rect& rect_ = Rect(), float transparency_ = 1.0f, Script* obj = nullptr);
+		ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_ = Rect(), float transparency_ = 1.0f, Script* obj = nullptr);
 		virtual ~ImageUI() override;
 
 		virtual bool Initialize() override;
@@ -24,9 +24,9 @@ namespace PizzaBox{
 	
 	private: 
 		float transparency; 
-		std::string textureResource;
+		std::string textureName;
 		Texture* texture;
-		Shader* textureShader;
+		Shader* shader;
 		VAO vao;
 		Buffer vbo;
 	};

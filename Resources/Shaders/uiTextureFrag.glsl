@@ -1,14 +1,14 @@
 #version 330 core
 
-in vec2 TexCoords;
+in vec2 texCoords;
 
 out vec4 fragColor;
-vec4 color;
+
 uniform sampler2D text;
 uniform float transparency;
-void main(){    
-	
-    color = texture(text, TexCoords);
+
+void main(){
+	vec4 color = texture(text, texCoords);
 	color.w = color.w * transparency;
 	
 	fragColor = color;

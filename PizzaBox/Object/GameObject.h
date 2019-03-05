@@ -5,8 +5,8 @@
 #include <set>
 #include <vector>
 
-#include "Transform.h"
 #include "Component.h"
+#include "Transform.h"
 
 namespace PizzaBox{
 	class GameObject{

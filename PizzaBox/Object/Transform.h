@@ -1,10 +1,10 @@
 #ifndef TRANSFORM_H
 #define TRANSFORM_H
 
-#include "../Math/Vector.h"
-#include "../Math/Euler.h"
-#include "../Math/Matrix.h"
-#include "../Math/Quaternion.h"
+#include "Math/Euler.h"
+#include "Math/Matrix.h"
+#include "Math/Quaternion.h"
+#include "Math/Vector.h"
 
 namespace PizzaBox{
 	class Transform{
@@ -52,15 +52,6 @@ namespace PizzaBox{
 		void SetScale(const Vector3& scale_);
 		void SetScale(const float x, const float y, const float z);
 		void SetScale(const float s);
-
-		//We can't adjust the rotation based on the direction vectors (yet?)
-		//So I'm just commenting all this out for now
-		/*void SetForward(const Vector3& position_);
-		void SetForward(const float x, const float y, const float z);
-		void SetUp(const Vector3& position_);
-		void SetUp(const float x, const float y, const float z);
-		void SetRight(const Vector3& position_);
-		void SetRight(const float x, const float y, const float z);*/
 
 	private:
 		Transform* parent;
