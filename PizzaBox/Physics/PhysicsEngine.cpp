@@ -2,7 +2,11 @@
 
 #include <algorithm>
 
+#include <collision/ContactManifold.h>
+#include <constraint/ContactPoint.h>
+
 #include "Script/Script.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -115,8 +119,69 @@ void PhysicsEngine::Update(const float deltaTime_){
 		rb->Update(deltaTime_);
 	}
 
+	//We haven't checked any collision pairs this frame so set everything to 
+	for(auto& c : currentCollisions){
+		c.checkedThisFrame = false;
+	}
+
+	for(const auto& collisions : world->getContactsList()){
+		auto b1 = collisions->getBody1();
+		auto b2 = collisions->getBody2();
+
+		GameObject* go1 = nullptr;
+		GameObject* go2 = nullptr;
+
+		for(Rigidbody* rb : rbs){
+			if(rb->externalBody == b1){
+				go1 = rb->GetGameObject();
+			}else if(rb->externalBody == b2){
+				go2 = rb->GetGameObject();
+			}
+
+			if(go1 && go2){
+				break;
+			}
+		}
+
+		for(Collider* col : cols){
+			if(col->externalBody == b1){
+				go1 = col->GetGameObject();
+			}else if(col->externalBody == b2){
+				go2 = col->GetGameObject();
+			}
+
+			if(go1 && go2){
+				break;
+			}
+		}
+
+		if(go1 == nullptr || go2 == nullptr){
+			Debug::LogError("Unregistered components are somehow colliding!", __FILE__, __LINE__);
+			continue;
+		}
+
+		bool foundCollision = false;
+		for(auto& v : currentCollisions){
+			if(v == CollisionPair(go1, go2)){
+				//This collision is still happening
+				foundCollision = true;
+				UpdateCollisionPair(go1, go2);
+			}
+		}
+
+		if(!foundCollision){
+			AddCollisionPair(go1, go2);
+		}
+	}
+
+	for(const auto& c : currentCollisions){
+		if(!c.checkedThisFrame){
+			RemoveCollisionPair(c.obj1, c.obj2);
+		}
+	}
+
 	//Handle collision for rigidbodies
-	for(unsigned int i = 0; i < rbs.size(); i++){
+	/*for(unsigned int i = 0; i < rbs.size(); i++){
 		for(unsigned int j = i + 1; j < rbs.size(); j++){
 			if(i == j || !rbs[i]->GetEnable() || !rbs[j]->GetEnable() || (rbs[i]->GetGameObject()->IsStatic() && rbs[j]->GetGameObject()->IsStatic())){
 				continue;
@@ -192,7 +257,7 @@ void PhysicsEngine::Update(const float deltaTime_){
 				RemoveCollisionPair(rb->gameObject, col->gameObject);
 			}
 		}
-	}
+	}*/
 }
 
 void PhysicsEngine::SetGravity(const Vector3& vec){
@@ -219,7 +284,38 @@ void PhysicsEngine::AddCollisionPair(GameObject* go1_, GameObject* go2_){
 		}
 	}
 
+	pair.checkedThisFrame = true;
 	currentCollisions.push_back(pair);
+
+	auto scripts = go1_->GetComponents<Script>();
+	for(Script* s : scripts){
+		s->RegisterCollisionEnter(go2_);
+	}
+
+	scripts = go2_->GetComponents<Script>();
+	for(Script* s : scripts){
+		s->RegisterCollisionEnter(go1_);
+	}
+}
+
+void PhysicsEngine::UpdateCollisionPair(GameObject* go1_, GameObject* go2_){
+	CollisionPair pair = CollisionPair(go1_, go2_);
+
+	for(auto& cp : currentCollisions){
+		if(cp == pair){
+			cp.checkedThisFrame = true;
+
+			auto scripts = go1_->GetComponents<Script>();
+			for(Script* s : scripts){
+				s->RegisterCollisionStay(go2_);
+			}
+
+			scripts = go2_->GetComponents<Script>();
+			for(Script* s : scripts){
+				s->RegisterCollisionStay(go1_);
+			}
+		}
+	}
 }
 
 void PhysicsEngine::RemoveCollisionPair(GameObject* go1_, GameObject* go2_){
