@@ -104,15 +104,12 @@ float Axis::GetAxis(){
 
 	if(mouse != nullptr){
 		ScreenCoordinate screenSize = RenderEngine::ScreenSize();
-		ScreenCoordinate currentMousePos = InputManager::GetMousePosition();
-		int mouseDeltaX = static_cast<int>(currentMousePos.x) - static_cast<int>(oldMousePos.x);
-		int mouseDeltaY = static_cast<int>(currentMousePos.y) - static_cast<int>(oldMousePos.y);
-		oldMousePos = currentMousePos;
+		MouseDelta mouseDelta = InputManager::GetMouseDelta();
 
-		if(*mouse == AxisType::X && mouseDeltaX != 0){
-			return static_cast<float>(mouseDeltaX) / static_cast<float>(screenSize.x);
-		}else if(*mouse == AxisType::Y && mouseDeltaY != 0){
-			return static_cast<float>(mouseDeltaY) / static_cast<float>(screenSize.y);
+		if(*mouse == AxisType::X && mouseDelta.x != 0){
+			return static_cast<float>(mouseDelta.x) / static_cast<float>(screenSize.x);
+		}else if(*mouse == AxisType::Y && mouseDelta.y != 0){
+			return static_cast<float>(mouseDelta.y) / static_cast<float>(screenSize.y);
 		}
 	}
 
