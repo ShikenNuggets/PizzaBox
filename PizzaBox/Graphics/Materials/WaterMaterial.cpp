@@ -156,7 +156,7 @@ void WaterMaterial::Update(){
 	time += Time::RealDeltaTime();
 }
 
-void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights, ShadowInfo* depthMap_) const{
+void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights, ShadowInfo info_) const{
 	shader->Use();
 
 	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());

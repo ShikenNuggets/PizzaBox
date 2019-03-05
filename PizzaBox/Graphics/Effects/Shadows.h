@@ -19,7 +19,7 @@ namespace PizzaBox {
 		bool Initialize();
 		void Destroy();
 
-		ShadowInfo* Render(std::vector<class Camera*> cams, std::vector<class MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<class DirectionalLight*> dirs);
+		void Render(ShadowInfo& info, std::vector<class Camera*> cams, std::vector<class MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<class DirectionalLight*> dirs);
 
 	private:
 		ShadowFBO* depthFBO; 

@@ -54,10 +54,9 @@ void Shadows::Destroy() {
 	}
 }
 
-ShadowInfo* Shadows::Render(std::vector<Camera*> cams, std::vector<MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<DirectionalLight*> dirs) {
-	ShadowInfo* info = new ShadowInfo();
+void Shadows::Render(ShadowInfo& info, std::vector<Camera*> cams, std::vector<MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<DirectionalLight*> dirs) {
 	if (dirs.size() <= 0) {		
-		return 0;
+		return;
 	}
 	depthFBO->Bind();
 	glClear(GL_DEPTH_BUFFER_BIT);
@@ -94,13 +93,10 @@ ShadowInfo* Shadows::Render(std::vector<Camera*> cams, std::vector<MeshRender*> 
 				depthShader->BindMatrix4(modelMatrixID->id, ar->GetGameObject()->GetTransform()->GetTransformation());
 				mesh->Render();
 			}
-		}
-
-
-
+		} 
 	} 
 	depthFBO->Unbind(); 
-	info->depthMap = depthFBO->GetDepthMap();
-	info->lightSpaceMatrix = lightSpaceMatrix;
-	return info;
+
+	info.depthMap = depthFBO->GetDepthMap();
+	info.lightSpaceMatrix = lightSpaceMatrix; 
 }

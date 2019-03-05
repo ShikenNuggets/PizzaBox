@@ -171,7 +171,8 @@ void RenderEngine::Render(){
 	auto amrList = animMeshRenders;
 	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
 
-	ShadowInfo* info = shadowHandler->Render(cameras, mrList, amrList, dirList);
+	ShadowInfo info;
+	shadowHandler->Render(info, cameras, mrList, amrList, dirList);
 
 	multisampleFBO->Bind();
 	ClearScreen();

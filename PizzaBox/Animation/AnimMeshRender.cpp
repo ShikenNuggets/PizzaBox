@@ -100,7 +100,7 @@ void AnimMeshRender::Update(float deltaTime_){
 	}
 }
 
-void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights, ShadowInfo* depthMap_) const{
+void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights, ShadowInfo info_) const{
 	//Make sure we're getting a valid Camera pointer
 	_ASSERT(camera_ != nullptr);
 	//Make sure we have a model to render
@@ -111,7 +111,7 @@ void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 
 	material->Update();
-	material->Render(camera_, modelMatrix, dirLights, pointLights, spotLights, depthMap_);
+	material->Render(camera_, modelMatrix, dirLights, pointLights, spotLights, info_);
 
 	if(animator != nullptr){
 		for(unsigned int i = 0; i < model->skeleton->GetJointCount(); i++){
