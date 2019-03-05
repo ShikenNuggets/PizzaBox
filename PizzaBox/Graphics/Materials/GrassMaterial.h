@@ -14,7 +14,7 @@ namespace PizzaBox{
 		virtual void Destroy() override;
 
 		virtual void Update() override;
-		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_, struct ShadowInfo* depthMap) const;
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_, struct ShadowInfo info_) const;
 
 		Texture* GetDiffuseMap() { return diffuseMap; }
 		Texture* GetSpecularMap() { return specularMap; }
