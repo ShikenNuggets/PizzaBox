@@ -37,14 +37,13 @@ void ResourceManager::AddResource(const std::string& resourceName_, Resource* re
 	std::string name;
 	std::transform(resourceName_.begin(), resourceName_.end(), std::back_inserter(name), tolower);
 
-	//This assertion will trigger if a resource with this name is already in the map
-	_ASSERT(resources.find(name) == resources.end());
-
-	if(resources.find(name) == resources.end()){
-		//If there isn't a resource with this name in the map then create one
-		ResourceProfile* r = new ResourceProfile(resource_, false);
-		resources.insert(std::make_pair(name, r));
+	if(resources.find(name) != resources.end()){
+		Debug::LogWarning("Resource with name [" + resourceName_ + "] already exists in ResourceManager!");
+		return;
 	}
+
+	ResourceProfile* r = new ResourceProfile(resource_, false);
+	resources.insert(std::make_pair(name, r));
 }
 
 void ResourceManager::AddPermanentResource(const std::string& resourceName_, Resource* resource_){
