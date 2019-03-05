@@ -219,10 +219,10 @@ void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
 	const auto& newPos = transform_.getPosition();
 	const auto& newRot = transform_.getOrientation();
 
-	gameObject->SetPosition(newPos.x, newPos.y, newPos.z);
+	gameObject->GetTransform()->SetGlobalPosition(newPos.x, newPos.y, newPos.z);
 
 	if(!freezeRotation){
-		gameObject->SetRotation(Quaternion(newRot.w, newRot.x, newRot.y, newRot.z).ToEuler());
+		gameObject->GetTransform()->SetGlobalRotation(Quaternion(newRot.w, newRot.x, newRot.y, newRot.z).ToEuler());
 	}
 }
 

@@ -203,7 +203,7 @@ void PhysicsEngine::SetGravity(const Vector3& vec){
 
 rp3d::Transform PhysicsEngine::SetupTransform(const GameObject* go_){
 	const Vector3& objectPos = go_->GetTransform()->GlobalPosition();
-	const Quaternion& objectRot = go_->GetTransform()->GlobalRotation().ToQuaternion();
+	const Quaternion& objectRot = go_->GetTransform()->GlobalRotationQuat();
 
 	rp3d::Vector3 pos(objectPos.x, objectPos.y, objectPos.z);
 	rp3d::Quaternion rot(objectRot.x, objectRot.y, objectRot.z, objectRot.w);

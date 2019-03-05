@@ -65,19 +65,21 @@ Transform::~Transform(){
 
 Matrix4 Transform::GetTransformation() const{
 	//Translation Matrix
-	Matrix4 positionMatrix = Matrix4::Translate(localPosition);
+	Matrix4 positionMatrix = Matrix4::Translate(GlobalPosition());
 
 	//Rotation Matrix
-	Matrix4 rotationMatrix = localRotation.ToMatrix4();
+	Matrix4 rotationMatrix = GlobalRotationQuat().ToMatrix4();
 
 	//Scale Matrix
-	Matrix4 scaleMatrix = Matrix4::Scale(localScale);
+	Matrix4 scaleMatrix = Matrix4::Scale(GlobalScale());
+
+	return (positionMatrix * (rotationMatrix * scaleMatrix));
 	
-	if(parent == nullptr){
-		return (positionMatrix * (rotationMatrix * scaleMatrix));
-	}else{
-		return parent->GetTransformation() * (positionMatrix * (rotationMatrix * scaleMatrix));
-	}
+	//if(parent == nullptr){
+	//	return (positionMatrix * (rotationMatrix * scaleMatrix));
+	//}else{
+	//	return parent->GetTransformation() * (positionMatrix * (rotationMatrix * scaleMatrix));
+	//}
 }
 
 void Transform::Translate(const Vector3& translation_){
@@ -172,14 +174,23 @@ void Transform::SetInitialParent(Transform* parent_){
 }
 
 void Transform::SetParent(Transform* parent_){
-	parent = parent_;
-	if(parent != nullptr){
-		SetPosition(GlobalPosition() - parent->GlobalPosition()); //This makes sure we keep our global position when we attach to the parent
+	if(parent == parent_){
+		return;
 	}
+
+	auto oldGlobalPos = GlobalPosition();
+	auto oldGlobalRot = GlobalRotation();
+	auto oldGlobalScale = GlobalScale();
+
+	parent = parent_;
+
+	SetGlobalPosition(oldGlobalPos);
+	SetGlobalRotation(oldGlobalRot);
+	SetGlobalScale(oldGlobalScale);
 }
 
-void Transform::SetPosition(const Vector3& postion_){
-	localPosition = postion_;
+void Transform::SetPosition(const Vector3& position_){
+	localPosition = position_;
 }
 
 void Transform::SetPosition(const float x, const float y, const float z){
@@ -214,6 +225,59 @@ void Transform::SetScale(const float x, const float y, const float z){
 
 void Transform::SetScale(const float s_){
 	SetScale(Vector3(s_, s_, s_));
+}
+
+void Transform::SetGlobalPosition(const Vector3& position_){
+	if(parent == nullptr){
+		SetPosition(position_);
+	}else{
+		localPosition = position_ - parent->GlobalPosition();
+	}
+}
+
+void Transform::SetGlobalPosition(const float x, const float y, const float z){
+	SetGlobalPosition(Vector3(x, y, z));
+}
+
+void Transform::SetGlobalRotation(const Euler& rotation_){
+	SetGlobalRotation(rotation_.ToQuaternion());
+}
+
+void Transform::SetGlobalRotation(const float x, const float y, const float z){
+	SetGlobalRotation(Euler(x, y, z).ToQuaternion());
+}
+
+void Transform::SetGlobalRotation(const Matrix3& rotation_){
+	SetGlobalRotation(rotation_.ToQuaternion());
+}
+
+//All other SetGlobalRotation overloads should use this
+void Transform::SetGlobalRotation(const Quaternion& rotation_){
+	if(parent == nullptr){
+		localRotation = rotation_;
+	}else{
+		localRotation = GlobalRotationQuat() * parent->GlobalRotationQuat().Inverse();
+	}
+
+	CalculateDirectionVectors();
+}
+
+void Transform::SetGlobalScale(const Vector3& scale_){
+	if(parent == nullptr){
+		localScale = scale_;
+	}else{
+		localScale.x = localScale.x / parent->GlobalScale().x;
+		localScale.y = localScale.y / parent->GlobalScale().y;
+		localScale.z = localScale.z / parent->GlobalScale().z;
+	}
+}
+
+void Transform::SetGlobalScale(const float x, const float y, const float z){
+	SetGlobalScale(Vector3(x, y, z));
+}
+
+void Transform::SetGlobalScale(const float s_){
+	SetGlobalScale(Vector3(s_, s_, s_));
 }
 
 void Transform::CalculateDirectionVectors(){
