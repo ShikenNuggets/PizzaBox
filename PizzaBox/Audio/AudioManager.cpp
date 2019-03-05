@@ -51,6 +51,13 @@ bool AudioManager::Initialize(){
 	//system->setAdvancedSettings(FMOD_STUDIO_ADVANCEDSETTINGS);
 
 	int maxChannels = Config::GetInt("MaxAudioChannels");
+	if(maxChannels > 4095){
+		Debug::LogWarning("FMOD cannot handle more than 4095 max channels, attempted to use [" + std::to_string(maxChannels) + "!", __FILE__, __LINE__);
+		maxChannels = 4095;
+	}else if(maxChannels < 0){
+		Debug::LogError("Max number of audio channels must be a positive value!", __FILE__, __LINE__);
+		return false;
+	}
 
 	//Initialize the FMOD studio system (which also initialized the low level system)
 	result = studioSystem->initialize(maxChannels, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, 0);
@@ -101,19 +108,17 @@ void AudioManager::UnregisterSource(AudioSource* source_){
 
 void AudioManager::Update(){
 	//Audio Listener(s) need to be updated every frame
-	int i = 0;
-	for(AudioListener* aL : listeners){
+	for(size_t i = 0; i < listeners.size(); i++){
 		//Don't do anything to this one if it's not enabled
-		if(!aL->GetEnable()){
+		if(!listeners[i]->GetEnable()){
 			continue;
 		}
 
-		FMOD_VECTOR pos = aL->Position();
-		FMOD_VECTOR vel = aL->Velocity();
-		FMOD_VECTOR forw = aL->Forward();
-		FMOD_VECTOR up = aL->Up();
-		system->set3DListenerAttributes(i, &pos, &vel, &forw, &up);
-		i++;
+		FMOD_VECTOR pos = listeners[i]->Position();
+		FMOD_VECTOR vel = listeners[i]->Velocity();
+		FMOD_VECTOR forw = listeners[i]->Forward();
+		FMOD_VECTOR up = listeners[i]->Up();
+		system->set3DListenerAttributes(static_cast<int>(i), &pos, &vel, &forw, &up);
 	}
 
 	//Audio Sources that are looping also need to be updated every frame
@@ -135,14 +140,14 @@ bool AudioManager::CreateSound(const std::string& filePath_, FMOD::Sound** sound
 	//Load the sound as a 2D sound
 	FMOD_RESULT result = system->createSound(filePath_.c_str(), FMOD_2D, 0, sound2D_);
 	if(result != FMOD_OK){
-		Debug::LogError("Sound could not be created! FMOD Error Code: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
+		Debug::LogError("2D Sound could not be created! FMOD Error Code: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		return false;
 	}
 
 	//Load the sound as a 3D sound
 	result = system->createSound(filePath_.c_str(), FMOD_3D, 0, sound3D_);
 	if(result != FMOD_OK){
-		Debug::LogError("Sound could not be created! FMOD Error Code: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
+		Debug::LogError("3D Sound could not be created! FMOD Error Code: " + std::string(FMOD_ErrorString(result)), __FILE__, __LINE__);
 		return false;
 	}
 

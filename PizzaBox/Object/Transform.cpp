@@ -38,6 +38,7 @@ RTTR_REGISTRATION{
 		.method("GetForward", &Transform::GetForward)
 		.method("GetUp", &Transform::GetUp)
 		.method("GetRight", &Transform::GetRight)
+		.method("SetInitialParent", &Transform::SetInitialParent)
 		.method("SetParent", &Transform::SetParent)
 		.method("SetPosition", static_cast<void(Transform::*)(const Vector3&)>(&Transform::SetPosition))
 		.method("SetPosition", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetPosition))
@@ -166,8 +167,15 @@ Vector3 Transform::GetRight() const{
 	return right;
 }
 
+void Transform::SetInitialParent(Transform* parent_){
+	parent = parent_;
+}
+
 void Transform::SetParent(Transform* parent_){
 	parent = parent_;
+	if(parent != nullptr){
+		SetPosition(GlobalPosition() - parent->GlobalPosition()); //This makes sure we keep our global position when we attach to the parent
+	}
 }
 
 void Transform::SetPosition(const Vector3& postion_){
@@ -207,30 +215,6 @@ void Transform::SetScale(const float x, const float y, const float z){
 void Transform::SetScale(const float s_){
 	SetScale(Vector3(s_, s_, s_));
 }
-
-//void Transform::SetForward(const Vector3& forward_){
-//	forward = forward_;
-//}
-//
-//void Transform::SetForward(const float x, const float y, const float z){
-//	forward = Vector3(x, y, z);
-//}
-//
-//void Transform::SetUp(const Vector3& up_){
-//	up = up_;
-//}
-//
-//void Transform::SetUp(const float x, const float y, const float z){
-//	up = Vector3(x, y, z);
-//}
-//
-//void Transform::SetRight(const Vector3& right_){
-//	right = right_;
-//}
-//
-//void Transform::SetRight(const float x, const float y, const float z){
-//	right = Vector3(x, y, z);
-//}
 
 void Transform::CalculateDirectionVectors(){
 	Matrix4 rotationMatrix = GlobalRotation().ToMatrix4();

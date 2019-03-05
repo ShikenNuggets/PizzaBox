@@ -30,6 +30,9 @@ RTTR_REGISTRATION{
 		.method("GetScale", &GameObject::GetScale)
 		.method("GlobalScale", &GameObject::GlobalScale)
 		.method("IsStatic", &GameObject::IsStatic)
+		.method("GetForward", &GameObject::GetForward)
+		.method("GetUp", &GameObject::GetUp)
+		.method("GetRight", &GameObject::GetRight)
 		.method("SetPosition", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::SetPosition))
 		.method("SetPosition", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetPosition))
 		.method("SetRotation", static_cast<void(GameObject::*)(const Euler&)>(&GameObject::SetRotation))
@@ -166,7 +169,7 @@ bool GameObject::Update(){
 		createChildQueue.pop();
 
 		children.push_back(go);
-		go->GetTransform()->SetParent(&transform);
+		go->GetTransform()->SetInitialParent(&transform);
 
 		if(hasInitialized && go->Initialize() == false){
 			Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");

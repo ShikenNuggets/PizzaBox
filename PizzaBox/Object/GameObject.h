@@ -5,8 +5,8 @@
 #include <set>
 #include <vector>
 
-#include "Transform.h"
 #include "Component.h"
+#include "Transform.h"
 
 namespace PizzaBox{
 	class GameObject{
@@ -35,6 +35,10 @@ namespace PizzaBox{
 		Vector3 GetScale() const;
 		Vector3 GlobalScale() const;
 		bool IsStatic() const;
+
+		inline Vector3 GetForward() const{ return transform.GetForward(); }
+		inline Vector3 GetUp() const{ return transform.GetUp(); }
+		inline Vector3 GetRight() const{ return transform.GetRight(); }
 
 		void SetPosition(const Vector3& position_);
 		void SetPosition(float x_, float y_, float z_);

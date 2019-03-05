@@ -2,15 +2,15 @@
 #define BUTTON_UI_H
 
 #include "UIElement.h"
-#include "../Texture.h"
-#include "../Shader.h"
-#include "../LowLevel/VAO.h"
-#include "../LowLevel/Buffer.h"
+#include "Graphics/Shader.h"
+#include "Graphics/Texture.h"
+#include "Graphics/LowLevel/Buffer.h"
+#include "Graphics/LowLevel/VAO.h"
 
 namespace PizzaBox{
 	class ButtonUI : public UIElement{
 	public:
-		ButtonUI(std::string name_, Rect rect_ = Rect(), std::string image_ = "DefaultButtonTexture", float transparency_ = 1.0f, Script* obj = nullptr);
+		ButtonUI(const std::string& name_, const Rect& rect_ = Rect(), const std::string& image_ = "DefaultButtonTexture", float transparency_ = 1.0f, Script* obj = nullptr);
 		~ButtonUI();
 
 		virtual bool Initialize() override;
@@ -19,12 +19,13 @@ namespace PizzaBox{
 		virtual void Render() override;
 		virtual void OnClick() override;
 		virtual void OnRelease() override;
+
 	private:
 		float transparency;
 		std::string text;
 		std::string image;
 		Texture* texture;
-		Shader* textureShader;
+		Shader* shader;
 		VAO vao;
 		Buffer vbo;
 	};

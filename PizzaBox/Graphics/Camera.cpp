@@ -64,20 +64,10 @@ Matrix4& Camera::GetProjectionMatrix() const{
 }
 
 Matrix4 Camera::GetViewMatrix() const{
-	Euler rot = -gameObject->GetTransform()->GlobalRotation();
-
 	Matrix4 viewMatrix = Matrix4::Identity();
-	viewMatrix *= Matrix4::Rotate(rot.x, Vector3(1.0f, 0.0f, 0.0f));
-	viewMatrix *= Matrix4::Rotate(rot.z, Vector3(0.0f, 0.0f, 1.0f));
-	viewMatrix *= Matrix4::Rotate(rot.y, Vector3(0.0f, 1.0f, 0.0f));
-	viewMatrix *= Matrix4::Translate(-gameObject->GetTransform()->GlobalPosition());
+	viewMatrix *= gameObject->GlobalRotationQuat().ToMatrix4().Inverse();
+	viewMatrix *= Matrix4::Translate(gameObject->GetTransform()->GlobalPosition()).Inverse();
 	return viewMatrix;
-
-	//The old way
-	//This REALLY doesn't work for some reason
-	/*return MatrixMath::LookAt(gameObject->GetTransform()->GlobalPosition(),
-							  gameObject->GetTransform()->GlobalPosition() + gameObject->GetTransform()->GetForward(), 
-							  gameObject->GetTransform()->GetUp());*/
 }
 
 Matrix4 Camera::GetPerspective() const{
@@ -92,7 +82,7 @@ ViewportRect Camera::GetViewportRect() const{
 	return viewportRect;
 }
 
-Camera::RenderMode Camera::GetRenderMode() const {
+Camera::RenderMode Camera::GetRenderMode() const{
 	return renderMode;
 }
 

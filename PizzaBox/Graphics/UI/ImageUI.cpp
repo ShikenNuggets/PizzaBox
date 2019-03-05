@@ -2,8 +2,9 @@
 
 #include <rttr/registration.h>
 
-#include "Resource/ResourceManager.h" 
+#include "Math/Math.h"
 #include "Math/Matrix.h"
+#include "Resource/ResourceManager.h" 
 
 using namespace PizzaBox;
 
@@ -25,22 +26,22 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-ImageUI::ImageUI(std::string name_,  std::string textureName_, const Rect& rect_, float transparency_, Script* obj) : UIElement(name_, rect_, obj), transparency(transparency_), textureResource(textureName_), texture(nullptr), textureShader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
+ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_, float transparency_, Script* obj_) : UIElement(name_, rect_, obj_), transparency(transparency_), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 }
 
 ImageUI::~ImageUI(){
 }
 
 bool ImageUI::Initialize(){  
-	textureShader = ResourceManager::LoadResource<Shader>("UITextureShader");
-	if(textureShader == nullptr){
+	shader = ResourceManager::LoadResource<Shader>("UITextureShader");
+	if(shader == nullptr){
 		Debug::LogError("Could not load texture shader!");
 		return false;
 	}
 
-	texture = ResourceManager::LoadResource<Texture>(textureResource);
+	texture = ResourceManager::LoadResource<Texture>(textureName);
 	if(texture == nullptr){
-		Debug::LogError("Texture " + textureResource + " could not be loaded!", __FILE__, __LINE__);
+		Debug::LogError("Texture " + textureName + " could not be loaded!", __FILE__, __LINE__);
 		return false;
 	}
 
@@ -48,7 +49,7 @@ bool ImageUI::Initialize(){
 	vao.Bind();
 	vbo.Bind();
 
-	vbo.SetBufferData(sizeof(GLfloat) * 6 * 4, nullptr, GL_STATIC_DRAW);
+	vbo.SetBufferData(sizeof(GLfloat) * 6 * 4, nullptr, GL_DYNAMIC_DRAW);
 	vao.SetupVertexAttribute(0, 4, 4 * sizeof(GLfloat), 0);
 
 	vbo.Unbind();
@@ -59,18 +60,18 @@ bool ImageUI::Initialize(){
 
 void ImageUI::Destroy(){
 	if(texture != nullptr){
-		ResourceManager::UnloadResource(textureResource);
+		ResourceManager::UnloadResource(textureName);
 		texture = nullptr;
 	}
 
-	if(textureShader != nullptr){
+	if(shader != nullptr){
 		ResourceManager::UnloadResource("UITextureShader");
-		textureShader = nullptr;
+		shader = nullptr;
 	}
 }
 
 void ImageUI::Render(){
-	// Update VBO for each character
+	//Update VBO for each character
 	Vector4 vertices[6] = {
 		Vector4(rect.x,             rect.y + rect.h,	0.0f, 0.0f),
 		Vector4(rect.x,				rect.y,				0.0f, 1.0f),
@@ -85,18 +86,15 @@ void ImageUI::Render(){
 	vbo.SetBufferSubData(0, sizeof(vertices), vertices);
 	vbo.Unbind();
 
-	//Activate corresponding render state	
-	textureShader->Use();
-	//This really isn't the best solution but it works for now
-	textureShader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(1.0f), 0.0f, static_cast<float>(1.0f)));
-	textureShader->BindTexture(GL_TEXTURE0, texture->TextureID());
-	textureShader->BindFloat("transparency", transparency);
+	shader->Use();
+	shader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(1.0f), 0.0f, static_cast<float>(1.0f)));
+	shader->BindTexture(GL_TEXTURE0, texture->TextureID());
+	shader->BindFloat("transparency", transparency);
 	vao.Bind();
 
-	// Render quad
 	glDrawArrays(GL_TRIANGLES, 0, 6);
 
-	textureShader->BindTexture(GL_TEXTURE0, 0);
+	shader->BindTexture(GL_TEXTURE0, 0);
 	vao.Unbind();
 }
 
@@ -113,11 +111,5 @@ void ImageUI::OnRelease(){
 }
 
 void ImageUI::SetTransparency(float transparency_){
-	if(transparency_ > 1.0f){
-		transparency = 1.0f;
-	}else if(transparency_ < 0.0f){
-		transparency = 0.0f;
-	}else{
-		transparency = transparency_;
-	}
+	transparency = Math::Clamp(0.0f, 1.0f, transparency_);
 }
