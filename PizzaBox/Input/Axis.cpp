@@ -110,7 +110,6 @@ float Axis::GetAxis(){
 		oldMousePos = currentMousePos;
 
 		if(*mouse == AxisType::X && mouseDeltaX != 0){
-			Debug::Log(std::to_string(mouseDeltaX));
 			return static_cast<float>(mouseDeltaX) / static_cast<float>(screenSize.x);
 		}else if(*mouse == AxisType::Y && mouseDeltaY != 0){
 			return static_cast<float>(mouseDeltaY) / static_cast<float>(screenSize.y);
