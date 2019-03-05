@@ -41,6 +41,7 @@ namespace PizzaBox{
 		Vector3 GetUp() const;
 		Vector3 GetRight() const;
 		
+		void SetInitialParent(Transform* parent_);
 		void SetParent(Transform* parent_);
 		void SetPosition(const Vector3& position_);
 		void SetPosition(const float x, const float y, const float z);

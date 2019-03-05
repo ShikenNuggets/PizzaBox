@@ -38,6 +38,7 @@ RTTR_REGISTRATION{
 		.method("GetForward", &Transform::GetForward)
 		.method("GetUp", &Transform::GetUp)
 		.method("GetRight", &Transform::GetRight)
+		.method("SetInitialParent", &Transform::SetInitialParent)
 		.method("SetParent", &Transform::SetParent)
 		.method("SetPosition", static_cast<void(Transform::*)(const Vector3&)>(&Transform::SetPosition))
 		.method("SetPosition", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetPosition))
@@ -166,8 +167,15 @@ Vector3 Transform::GetRight() const{
 	return right;
 }
 
+void Transform::SetInitialParent(Transform* parent_){
+	parent = parent_;
+}
+
 void Transform::SetParent(Transform* parent_){
 	parent = parent_;
+	if(parent != nullptr){
+		SetPosition(GlobalPosition() - parent->GlobalPosition()); //This makes sure we keep our global position when we attach to the parent
+	}
 }
 
 void Transform::SetPosition(const Vector3& postion_){

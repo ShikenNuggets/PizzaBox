@@ -166,7 +166,7 @@ bool GameObject::Update(){
 		createChildQueue.pop();
 
 		children.push_back(go);
-		go->GetTransform()->SetParent(&transform);
+		go->GetTransform()->SetInitialParent(&transform);
 
 		if(hasInitialized && go->Initialize() == false){
 			Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
