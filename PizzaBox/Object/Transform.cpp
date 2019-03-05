@@ -48,7 +48,16 @@ RTTR_REGISTRATION{
 		.method("SetRotation", static_cast<void(Transform::*)(const Quaternion&)>(&Transform::SetRotation))
 		.method("SetScale", static_cast<void(Transform::*)(const Vector3&)>(&Transform::SetScale))
 		.method("SetScale", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetScale))
-		.method("SetScale", static_cast<void(Transform::*)(float)>(&Transform::SetScale));
+		.method("SetScale", static_cast<void(Transform::*)(float)>(&Transform::SetScale))
+		.method("SetGlobalPosition", static_cast<void(Transform::*)(const Vector3&)>(&Transform::SetGlobalPosition))
+		.method("SetGlobalPosition", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetGlobalPosition))
+		.method("SetGlobalRotation", static_cast<void(Transform::*)(const Euler&)>(&Transform::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(Transform::*)(const Matrix3&)>(&Transform::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(Transform::*)(const Quaternion&)>(&Transform::SetGlobalRotation))
+		.method("SetGlobalScale", static_cast<void(Transform::*)(const Vector3&)>(&Transform::SetGlobalScale))
+		.method("SetGlobalScale", static_cast<void(Transform::*)(float, float, float)>(&Transform::SetGlobalScale))
+		.method("SetGlobalScale", static_cast<void(Transform::*)(float)>(&Transform::SetGlobalScale));
 }
 #pragma warning( pop )
 
@@ -65,21 +74,19 @@ Transform::~Transform(){
 
 Matrix4 Transform::GetTransformation() const{
 	//Translation Matrix
-	Matrix4 positionMatrix = Matrix4::Translate(GlobalPosition());
+	Matrix4 positionMatrix = Matrix4::Translate(localPosition);
 
 	//Rotation Matrix
-	Matrix4 rotationMatrix = GlobalRotationQuat().ToMatrix4();
+	Matrix4 rotationMatrix = localRotation.ToMatrix4();
 
 	//Scale Matrix
-	Matrix4 scaleMatrix = Matrix4::Scale(GlobalScale());
-
-	return (positionMatrix * (rotationMatrix * scaleMatrix));
+	Matrix4 scaleMatrix = Matrix4::Scale(localScale);
 	
-	//if(parent == nullptr){
-	//	return (positionMatrix * (rotationMatrix * scaleMatrix));
-	//}else{
-	//	return parent->GetTransformation() * (positionMatrix * (rotationMatrix * scaleMatrix));
-	//}
+	if(parent == nullptr){
+		return (positionMatrix * (rotationMatrix * scaleMatrix));
+	}else{
+		return parent->GetTransformation() * (positionMatrix * (rotationMatrix * scaleMatrix));
+	}
 }
 
 void Transform::Translate(const Vector3& translation_){

@@ -16,6 +16,11 @@ RTTR_REGISTRATION{
 		rttr::value("OnRelease", UIEvent::OnRelease)
 	);
 
+	rttr::registration::class_<CollisionInfo>("CollisionInfo")
+		.constructor<GameObject*, const Vector3&>()
+		.property("other", &CollisionInfo::other)
+		.property("normal", &CollisionInfo::normal);
+
 	rttr::registration::class_<Script>("Script")
 		.method("Initialize", &Script::Initialize)
 		.method("Destroy", &Script::Destroy)
@@ -24,9 +29,11 @@ RTTR_REGISTRATION{
 		.method("Update", &Script::Update)
 		.method("OnDestroy", &Script::OnDestroy)
 		.method("OnCollision", &Script::OnCollision)
+		.method("OnCollisionStay", &Script::OnCollisionStay)
 		.method("OnCollisionExit", &Script::OnCollisionExit)
 		.method("OnUI", &Script::OnUI)
 		.method("RegisterCollisionEnter", &Script::RegisterCollisionEnter)
+		.method("RegisterCollisionStay", &Script::RegisterCollisionStay)
 		.method("RegisterCollisionExit", &Script::RegisterCollisionExit);
 }
 #pragma warning( pop )

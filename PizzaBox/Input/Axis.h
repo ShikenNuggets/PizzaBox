@@ -3,7 +3,7 @@
 
 #include <SDL.h>
 
-#include "../Core/ScreenCoordinate.h"
+#include "Core/ScreenCoordinate.h"
 
 namespace PizzaBox{
 	class Axis{
@@ -16,14 +16,14 @@ namespace PizzaBox{
 		Axis();
 		~Axis();
 
-		void SetKeyInput(const SDL_Keycode positive_, const SDL_Keycode negative_);
-		void SetMouseAxis(const AxisType type_);
-		void SetMouseAxis(const unsigned int type_);
-		void SetScrollAxis(const AxisType type_);
-		void SetScrollAxis(const unsigned int type_);
-		void SetGamepadAxis(const unsigned int gamepadIndex_, const unsigned int axis_, const float deadzone = 0.25f);
-		void SetGamepadPad(const unsigned int gamepadIndex_, const AxisType type_, const unsigned int pad_ = 0);
-		void SetGamepadPad(const unsigned int gamepadIndex_, const unsigned int type_, const unsigned int pad_ = 0);
+		void SetKeyInput(SDL_Keycode positive_, SDL_Keycode negative_);
+		void SetMouseAxis(AxisType type_);
+		void SetMouseAxis(unsigned int type_);
+		void SetScrollAxis(AxisType type_);
+		void SetScrollAxis(unsigned int type_);
+		void SetGamepadAxis(unsigned int gamepadIndex_, unsigned int axis_, float deadzone = 0.25f);
+		void SetGamepadPad(unsigned int gamepadIndex_, AxisType type_, unsigned int pad_ = 0);
+		void SetGamepadPad(unsigned int gamepadIndex_, unsigned int type_, unsigned int pad_ = 0);
 
 		float GetAxis();
 

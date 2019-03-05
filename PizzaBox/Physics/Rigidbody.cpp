@@ -240,14 +240,6 @@ void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
 //	gameObject->GetTransform()->Rotate(Euler(angularVelocity) * (deltaTime / 2.0f));
 //}
 
-void Rigidbody::HandleCollision(GameObject* collider_){
-	//Tell any scripts this object has about the collision
-	/*std::vector<Script*> scripts = gameObject->GetComponents<Script>();
-	for(Script* s : scripts){
-		s->RegisterCollisionEnter(collider_);
-	}*/
-}
-
 void Rigidbody::ClampLinearVelocity(){
 	linearVelocity.x = Math::Clamp(minLinearVelocity.x, maxLinearVelocity.x, linearVelocity.x);
 	linearVelocity.y = Math::Clamp(minLinearVelocity.y, maxLinearVelocity.y, linearVelocity.y);

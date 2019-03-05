@@ -1,10 +1,34 @@
 #include "Axis.h"
 
+#include <rttr/registration.h>
+
 #include "InputManager.h"
-#include "../Graphics/RenderEngine.h"
-#include "../Tools/Debug.h"
+#include "Graphics/RenderEngine.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Axis>("Axis")
+		.enumeration<Axis::AxisType>("AxisType")(
+			rttr::value("OnClick", Axis::AxisType::X),
+			rttr::value("OnRelease", Axis::AxisType::Y)
+		)
+		.constructor()
+		.method("SetKeyInput", &Axis::SetKeyInput)
+		.method("SetMouseAxis", static_cast<void(Axis::*)(Axis::AxisType)>(&Axis::SetMouseAxis))
+		.method("SetMouseAxis", static_cast<void(Axis::*)(unsigned int)>(&Axis::SetMouseAxis))
+		.method("SetScrollAxis", static_cast<void(Axis::*)(Axis::AxisType)>(&Axis::SetScrollAxis))
+		.method("SetScrollAxis", static_cast<void(Axis::*)(unsigned int)>(&Axis::SetScrollAxis))
+		.method("SetGamepadAxis", &Axis::SetGamepadAxis)
+		.method("SetGamepadPaed", static_cast<void(Axis::*)(unsigned int, Axis::AxisType, unsigned int)>(&Axis::SetGamepadPad))
+		.method("SetGamepadPaed", static_cast<void(Axis::*)(unsigned int, unsigned int, unsigned int)>(&Axis::SetGamepadPad))
+		.method("GetAxis", &Axis::GetAxis);
+}
+#pragma warning( pop )
 
 Axis::Axis() : negativeKey(nullptr), positiveKey(nullptr), mouse(nullptr), scrollWheel(nullptr), gamepadIndex(0), gamepadDeadZone(8000), gamepadAxis(nullptr), padType(nullptr), padIndex(nullptr), oldMousePos(){
 }
@@ -41,7 +65,7 @@ Axis::~Axis(){
 	}
 }
 
-void Axis::SetKeyInput(const SDL_Keycode positive_, const SDL_Keycode negative_){
+void Axis::SetKeyInput(SDL_Keycode positive_, SDL_Keycode negative_){
 	#ifdef _DEBUG
 	if(positive_ == negative_){
 		Debug::LogWarning("Positive and negative keys are the same, axis value will always be zero!", __FILE__, __LINE__);
@@ -53,23 +77,23 @@ void Axis::SetKeyInput(const SDL_Keycode positive_, const SDL_Keycode negative_)
 	positiveKey = new SDL_Keycode(positive_);
 }
 
-void Axis::SetMouseAxis(const AxisType type_){
+void Axis::SetMouseAxis(AxisType type_){
 	mouse = new AxisType(type_);
 }
 
-void Axis::SetMouseAxis(const unsigned int type_) {
+void Axis::SetMouseAxis(unsigned int type_){
 	mouse = new AxisType(static_cast<AxisType>(type_));
 }
 
-void Axis::SetScrollAxis(const AxisType type_){
+void Axis::SetScrollAxis(AxisType type_){
 	scrollWheel = new AxisType(type_);
 }
 
-void Axis::SetScrollAxis(const unsigned int type_) {
+void Axis::SetScrollAxis(unsigned int type_){
 	scrollWheel = new AxisType(static_cast<AxisType>(type_));
 }
 
-void Axis::SetGamepadAxis(const unsigned int gamepadIndex_, const unsigned int axis_, const float deadzone){
+void Axis::SetGamepadAxis(unsigned int gamepadIndex_, unsigned int axis_, float deadzone){
 	_ASSERT(deadzone > 0.0f);
 	_ASSERT(deadzone < 1.0f);
 
@@ -78,13 +102,13 @@ void Axis::SetGamepadAxis(const unsigned int gamepadIndex_, const unsigned int a
 	gamepadAxis = new unsigned int(axis_);
 }
 
-void Axis::SetGamepadPad(const unsigned int gamepadIndex_, const AxisType type_, const unsigned int pad_){
+void Axis::SetGamepadPad(unsigned int gamepadIndex_, AxisType type_, unsigned int pad_){
 	gamepadIndex = gamepadIndex_;
 	padType = new AxisType(type_);
 	padIndex = new unsigned int(pad_);
 }
 
-void Axis::SetGamepadPad(const unsigned int gamepadIndex_, const unsigned int type_, const unsigned int pad_) {
+void Axis::SetGamepadPad(unsigned int gamepadIndex_, unsigned int type_, unsigned int pad_){
 	gamepadIndex = gamepadIndex_;
 	padType = new AxisType(static_cast<AxisType>(type_));
 	padIndex = new unsigned int(pad_);

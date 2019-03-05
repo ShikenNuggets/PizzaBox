@@ -39,14 +39,6 @@ void Collider::PreUpdate(){
 	externalBody->setTransform(PhysicsEngine::SetupTransform(gameObject));
 }
 
-void Collider::HandleCollision(GameObject* collider_){
-	//Tell any scripts this object has about the collision
-	/*std::vector<Script*> scripts = gameObject->GetComponents<Script>();
-	for(Script* s : scripts){
-		s->RegisterCollisionEnter(collider_);
-	}*/
-}
-
 bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c2_){
 	Vector3 c1Pos = c1_->gameObject->GlobalPosition() + c1_->offset;
 	Vector3 c2Pos = c2_->gameObject->GlobalPosition() + c2_->offset;
