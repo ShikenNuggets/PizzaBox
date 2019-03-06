@@ -83,7 +83,7 @@ bool ModelLoader::LoadAnimClips(const std::string& filePath_, AnimClip& clip_, u
 	return true;
 }
 
-std::vector<MeshMaterial*> ModelLoader::LoadMaterials(const std::string& filePath_){
+std::vector<MeshMaterial*> ModelLoader::LoadMaterials(const std::string& filePath_, bool animated_){
 	std::vector<MeshMaterial*> materialList = std::vector<MeshMaterial*>();
 
 	Assimp::Importer importer;
@@ -107,7 +107,7 @@ std::vector<MeshMaterial*> ModelLoader::LoadMaterials(const std::string& filePat
 		curMat->Get(AI_MATKEY_SHININESS, shiny);
 
 		Color c = Color(color.r, color.g, color.b, color.a);
-		materialList.push_back(new PizzaBox::ColorMaterial(c, false, shiny));
+		materialList.push_back(new PizzaBox::ColorMaterial(c, animated_, shiny));
 	}
 
 	return materialList;

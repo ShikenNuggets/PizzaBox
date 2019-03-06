@@ -11,20 +11,32 @@
 
 using namespace PizzaBox;
 
-MeshRender::MeshRender(const std::string& modelName_) : Component(), modelName(modelName_), model(nullptr), material(nullptr){
+MeshRender::MeshRender(const std::string& modelName_) : Component(), modelName(modelName_), model(nullptr), materials(){
 	_ASSERT(!modelName_.empty());
 }
 
-MeshRender::MeshRender(const std::string modelName_, MeshMaterial* material_) : Component(), modelName(modelName_), model(nullptr), material(material_){
+MeshRender::MeshRender(const std::string modelName_, MeshMaterial* material_) : Component(), modelName(modelName_), model(nullptr), materials(){
 	_ASSERT(!modelName_.empty());
+	_ASSERT(material_ != nullptr);
+	materials.push_back(material_);
 }
 
 MeshRender::MeshRender(const std::string modelName_, const std::string textureName_) : Component(), modelName(modelName_), model(nullptr){
 	_ASSERT(!textureName_.empty());
-	material = new TexturedMaterial(textureName_);
+	materials.push_back(new TexturedMaterial(textureName_));
 }
 
 MeshRender::~MeshRender(){
+	for(auto& m : materials){
+		if(m != nullptr){
+			m->Destroy();
+			delete m;
+			m = nullptr;
+		}
+	}
+
+	materials.clear();
+	materials.shrink_to_fit();
 }
 
 bool MeshRender::Initialize(GameObject* go_){
@@ -39,19 +51,19 @@ bool MeshRender::Initialize(GameObject* go_){
 		return false;
 	}
 
-	if(material == nullptr){
-		auto mats = ModelLoader::LoadMaterials(model->GetFileName());
-		if(mats.size() < 0){
+	if(materials.empty()){
+		materials = ModelLoader::LoadMaterials(model->GetFileName(), false);
+		if(materials.empty()){
 			Debug::LogError("Materials could not be loaded from model file!", __FILE__, __LINE__);
 			return false;
 		}
-
-		material = mats[0];
 	}
 
-	if(material->Initialize() == false){
-		Debug::LogError("Material could not be initialized!", __FILE__, __LINE__);
-		return false;
+	for(auto& m : materials){
+		if(m->Initialize() == false){
+			Debug::LogError("Material could not be initialized!", __FILE__, __LINE__);
+			return false;
+		}
 	}
 
 	RenderEngine::RegisterMeshRender(this);
@@ -66,10 +78,10 @@ void MeshRender::Destroy(){
 		model = nullptr;
 	}
 
-	if(material != nullptr){
-		material->Destroy();
-		delete material;
-		material = nullptr;
+	for(auto& m : materials){
+		if(m != nullptr){
+			m->Destroy();
+		}
 	}
 
 	gameObject = nullptr;
@@ -81,29 +93,41 @@ void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& 
 	//Make sure we have a model to render
 	_ASSERT(model != nullptr);
 	//Make sure we have a material
-	_ASSERT(material != nullptr);
+	_ASSERT(!materials.empty());
+	_ASSERT(materials.front() != nullptr);
 
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 
-	material->Update();
-	material->Render(camera_, modelMatrix, DirLight, PointLight, SpotLight);
-	for(Mesh* mesh : model->meshList){
-		mesh->Render();
+	for(unsigned int i = 0; i < model->meshList.size(); i++){
+		MeshMaterial* materialToUse = nullptr;
+		if(i < materials.size() && materials[i] != nullptr){
+			materialToUse = materials[i];
+		}else{
+			materialToUse = materials.front();
+		}
+
+		materialToUse->Update();
+		materialToUse->Render(camera_, modelMatrix, DirLight, PointLight, SpotLight);
+		model->meshList[i]->Render();
 	}
 }
 
-void MeshRender::SetMaterial(MeshMaterial* material_){
+void MeshRender::SetMaterial(MeshMaterial* material_, unsigned int index_){
 	//Must be a valid MeshMaterial pointer
 	_ASSERT(material_ != nullptr);
 
-	if(material != nullptr){
-		material->Destroy();
-		delete material;
-		material = nullptr;
+	while(index_ >= materials.size()){
+		materials.push_back(nullptr);
 	}
 
-	material = material_;
-	if(material->Initialize() == false){
+	if(materials[index_] != nullptr){
+		materials[index_]->Destroy();
+		delete materials[index_];
+		materials[index_] = nullptr;
+	}
+
+	materials[index_] = material_;
+	if(materials[index_]->Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Material Initialization Error", "New material could not be initialized!");
 		GameManager::Stop();
 	}

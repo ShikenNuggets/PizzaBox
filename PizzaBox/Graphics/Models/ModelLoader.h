@@ -17,7 +17,7 @@ namespace PizzaBox{
 		static bool LoadAnimModel(std::string filePath_, AnimModel& model_);
 		static bool LoadAnimClips(const std::string& filePath_, AnimClip& clip_, unsigned int clipID_ = 0);
 
-		static std::vector<MeshMaterial*> LoadMaterials(const std::string& filePath_);
+		static std::vector<MeshMaterial*> LoadMaterials(const std::string& filePath_, bool animated_);
 
 	private:
 		static void ProcessSimpleNode(const aiNode* node, const aiScene* scene, std::vector<Mesh*>& meshList_);

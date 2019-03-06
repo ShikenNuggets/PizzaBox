@@ -17,11 +17,11 @@ namespace PizzaBox{
 		void Destroy() override;
 
 		void Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight);
-		void SetMaterial(MeshMaterial* material_);
+		void SetMaterial(MeshMaterial* material_, unsigned int index_ = 0);
 	private:
 		std::string modelName;
 		Model* model;
-		MeshMaterial* material;
+		std::vector<MeshMaterial*> materials;
 	};
 }
 
