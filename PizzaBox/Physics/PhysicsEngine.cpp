@@ -85,6 +85,18 @@ void PhysicsEngine::UnregisterRigidbody(Rigidbody* rb_){
 
 	world->destroyRigidBody(rb_->externalBody);
 	rb_->externalBody = nullptr;
+
+	for(auto& c : currentCollisions){
+		if(c.obj1 == rb_->GetGameObject()){
+			c.obj1 = nullptr;
+		}else if(c.obj2 == rb_->GetGameObject()){
+			c.obj2 = nullptr;
+		}
+	}
+
+	currentCollisions.erase(std::remove_if(currentCollisions.begin(), currentCollisions.end(), [](CollisionPair& cp){
+		return (cp.obj1 == nullptr) || (cp.obj2 == nullptr);
+	}), currentCollisions.end());
 }
 
 void PhysicsEngine::UnregisterCollider(Collider* col_){
@@ -95,6 +107,18 @@ void PhysicsEngine::UnregisterCollider(Collider* col_){
 		world->destroyRigidBody(col_->externalBody);
 		col_->externalBody = nullptr;
 	}
+
+	for(auto& c : currentCollisions){
+		if(c.obj1 == col_->GetGameObject()){
+			c.obj1 = nullptr;
+		} else if(c.obj2 == col_->GetGameObject()){
+			c.obj2 = nullptr;
+		}
+	}
+
+	currentCollisions.erase(std::remove_if(currentCollisions.begin(), currentCollisions.end(), [](CollisionPair& cp){
+		return (cp.obj1 == nullptr) || (cp.obj2 == nullptr);
+	}), currentCollisions.end());
 }
 
 void PhysicsEngine::Update(const float deltaTime_){
@@ -345,7 +369,7 @@ void PhysicsEngine::RemoveCollisionPair(GameObject* go1_, GameObject* go2_){
 		}
 	}
 
-	std::remove(currentCollisions.begin(), currentCollisions.end(), pair);
+	currentCollisions.erase(std::remove(currentCollisions.begin(), currentCollisions.end(), pair), currentCollisions.end());
 
 	if(handleCollisionExit){
 		auto scripts = go1_->GetComponents<Script>();
