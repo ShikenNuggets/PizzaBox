@@ -5,6 +5,8 @@
 #include "../FBO/MainFBO.h"
 #include "../LowLevel/Uniform.h"
 #include "../../Math/Matrix.h"
+#include "ShadowBox.h"
+
 namespace PizzaBox {
 	struct ShadowInfo{
 		Matrix4 lightSpaceMatrix;
@@ -22,12 +24,15 @@ namespace PizzaBox {
 		void Render(ShadowInfo& info, std::vector<class Camera*> cams, std::vector<class MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<class DirectionalLight*> dirs);
 
 	private:
+		ShadowBox* box;
+
 		ShadowFBO* depthFBO; 
 		// depth shader uniforms
 		Uniform* modelMatrixID, *lightSpaceMatrixID; 
+
 		class Shader* depthShader;
 		std::string depthShaderName;
-
+		 
 	};
 
 } 

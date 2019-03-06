@@ -34,6 +34,8 @@ bool Shadows::Initialize() {
 	lightSpaceMatrixID = new Uniform(depthShader, "lightSpaceMatrix");
 	modelMatrixID = new Uniform(depthShader, "model");
 
+	box = new ShadowBox();
+	
 	return true;
 }
 
@@ -58,44 +60,60 @@ void Shadows::Render(ShadowInfo& info, std::vector<Camera*> cams, std::vector<Me
 	if (dirs.size() <= 0) {		
 		return;
 	}
+	box->UpdateBox(cams[0]);
+	  
+	Vector3 lightPos = dirs[0]->GetGameObject()->GetPosition();
+	Vector3 lightDir = dirs[0]->GetGameObject()->GetTransform()->GetForward(); 
+	Matrix4 lightSpaceMatrix = Matrix4();
+	 
+	//-------------------------------------------------------------------------------------
+	// Update projection
+	Matrix4 lightProjection = Matrix4::Identity();
+	lightProjection[0] = 2.0f / box->GetWidth();
+	lightProjection[5] = 2.0f / box->GetHeight();
+	lightProjection[10] = -2.0f / box->GetLength();
+	lightProjection[15] = 1.0f;
+	//-------------------------------------------------------------------------------------
+	// Update Light View
+	Matrix4 lightView = Matrix4::Identity(); 
+	Vector3 direction = lightDir.Normalized(); 
+	float pitch = Math::Acos(Vector2(direction.x, direction.z).Magnitude());
+	lightView *= Matrix4::Rotate(-pitch, Vector3(1.0f, 0.0f, 0.0f));
+	float yaw = Math::Atan(direction.x / direction.z);
+	yaw = direction.z > 0 ? yaw - 180 : yaw;
+	lightView *= Matrix4::Rotate(-yaw, Vector3(0.0f, 1.0f, 0.0f));
+	lightView *= Matrix4::Translate(-(box->GetCenter()));
+	// ------------------------------------------------------------------------------------
+	lightSpaceMatrix = lightProjection * lightView; 
+	box->SetLightSpaceMatrix(lightSpaceMatrix);
+
+	glEnable(GL_DEPTH_TEST);
+	glCullFace(GL_FRONT);
+	// Render Scene for depth map
 	depthFBO->Bind();
 	glClear(GL_DEPTH_BUFFER_BIT);
-
-	//lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, near_plane, far_plane);
-	//lightView = glm::lookAt(lightPos, glm::vec3(0.0f), glm::vec3(0.0, 1.0, 0.0));
-	//Matrix4 lightSpaceMatrix = lightProjection * lightView; 
-	Matrix4 lightProjection;
-	//lightProjection = Matrix4::Orthographic(-20.0, 20.0f, -20.0f, 20.0f, 1.0f, 7.5f);
-	//lightProjection = cams[0]->GetOrthographic();
-	Vector3 lightPos = dirs[0]->GetGameObject()->GetPosition();
-	Matrix4 lightView = Matrix4::LookAt(lightPos, Vector3(), Vector3(0.0, 1.0, 0.0));
-	Matrix4 lightSpaceMatrix; 
-
-	for (Camera* cam : cams) {
-
+	  
+	for (Camera* cam : cams) { 
 		glViewport(0, 0, 1024, 1024);
-		depthShader->Use();
-		lightProjection = cam->GetOrthographic();
-		for (MeshRender* mr : mrs) { 			
-			lightSpaceMatrix = lightProjection * lightView;
-
+		depthShader->Use(); 
+		for (MeshRender* mr : mrs) { 		 
 			depthShader->BindMatrix4(lightSpaceMatrixID->id, lightSpaceMatrix);
 			for (Mesh* mesh : mr->GetModel()->meshList) {
 				depthShader->BindMatrix4(modelMatrixID->id, mr->GetGameObject()->GetTransform()->GetTransformation());
 				mesh->Render();
 			}
 		}
-		for (AnimMeshRender* ar : amr) {
-			lightSpaceMatrix = lightProjection * lightView;
-
+		/*for (AnimMeshRender* ar : amr) { 
 			depthShader->BindMatrix4(lightSpaceMatrixID->id, lightSpaceMatrix);
 			for (AnimMesh* mesh : ar->GetAnimModel()->meshList) {
 				depthShader->BindMatrix4(modelMatrixID->id, ar->GetGameObject()->GetTransform()->GetTransformation());
 				mesh->Render();
 			}
-		} 
+		}*/ 
 	} 
 	depthFBO->Unbind(); 
+
+	glCullFace(GL_BACK);
 
 	info.depthMap = depthFBO->GetDepthMap();
 	info.lightSpaceMatrix = lightSpaceMatrix; 

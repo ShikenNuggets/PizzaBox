@@ -7,7 +7,7 @@ in vec2 vTexture;
 out vec3 vertPos;
 out vec3 vertNormal;
 out vec2 texCoords; 
-out vec4 FragPosLightSpace;
+out vec4 shadowCoords;
 
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
@@ -23,6 +23,8 @@ void main(){
 	mat4 modelViewMatrix = viewMatrix * modelMatrix; 
 
 	vertPos = vec3((modelMatrix * vVertex));
-	FragPosLightSpace = lightSpaceMatrix * vec4(vertPos, 1.0);
+	
+	shadowCoords = lightSpaceMatrix * (modelMatrix * vVertex);
+	
 	gl_Position =  projectionMatrix * modelViewMatrix * vVertex;
 }

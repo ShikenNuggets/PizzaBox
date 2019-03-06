@@ -98,6 +98,7 @@
     <ClCompile Include="Graphics\Effects\GrassSimulation.cpp" />
     <ClCompile Include="Graphics\FBO\ShadowFBO.cpp" />
     <ClCompile Include="Graphics\Effects\Shadows.cpp" />
+    <ClCompile Include="Graphics\Effects\ShadowBox.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -213,5 +214,6 @@
     <ClInclude Include="Graphics\Effects\GrassSimulation.h" />
     <ClInclude Include="Graphics\FBO\ShadowFBO.h" />
     <ClInclude Include="Graphics\Effects\Shadows.h" />
+    <ClInclude Include="Graphics\Effects\ShadowBox.h" />
   </ItemGroup>
 </Project>

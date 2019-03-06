@@ -212,6 +212,7 @@ void TexturedMaterial::CleanupUniforms(){
 		delete resizeTextureID;
 		resizeTextureID = nullptr;
 	}
+
 	if (lightSpaceMatrixID != nullptr) {
 		delete lightSpaceMatrixID;
 		lightSpaceMatrixID = nullptr;

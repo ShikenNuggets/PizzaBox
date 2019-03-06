@@ -227,8 +227,7 @@ void RenderEngine::Render(){
 
 	postProcessFBO->Unbind();
 	
-	//PostProcessing::DoPostProcessing(info);
-	
+	//PostProcessing::DoPostProcessing(info.depthMap); 
 	PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
 	  
 	//print out the id of the frame buffer being used
