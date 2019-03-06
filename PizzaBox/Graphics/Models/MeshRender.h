@@ -8,6 +8,7 @@
 namespace PizzaBox{
 	class MeshRender : public Component{
 	public:
+		MeshRender(const std::string& modelName_);
 		MeshRender(const std::string modelName_, MeshMaterial* material_);
 		MeshRender(const std::string modelName_, const std::string textureName_);
 		~MeshRender();

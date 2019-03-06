@@ -1,5 +1,6 @@
 #include "ModelLoader.h"
 
+#include "Graphics/Materials/ColorMaterial.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
@@ -80,6 +81,36 @@ bool ModelLoader::LoadAnimClips(const std::string& filePath_, AnimClip& clip_, u
 	Debug::Log("Total Key Frames for this animation: " + std::to_string(totalKeyFrames), __FILE__, __LINE__);
 
 	return true;
+}
+
+std::vector<MeshMaterial*> ModelLoader::LoadMaterials(const std::string& filePath_){
+	std::vector<MeshMaterial*> materialList = std::vector<MeshMaterial*>();
+
+	Assimp::Importer importer;
+	const aiScene* scene = importer.ReadFile(filePath_, aiProcess_Triangulate | aiProcess_FlipUVs | aiProcess_JoinIdenticalVertices);
+	if(!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode){
+		Debug::LogError("AssImp could not load model! AssImp Error: " + std::string(importer.GetErrorString()));
+		//Return the empty mesh list so that we know an error has occured
+		return materialList;
+	}
+
+	for(unsigned int i = 0; i < scene->mNumMaterials; i++){
+		auto curMat = scene->mMaterials[i];
+		if(curMat->GetTextureCount(aiTextureType_DIFFUSE) > 0){
+			Debug::LogError("Cannot process materials with textures!");
+			return materialList;
+		}
+
+		aiColor4D color;
+		float shiny;
+		curMat->Get(AI_MATKEY_COLOR_DIFFUSE, color);
+		curMat->Get(AI_MATKEY_SHININESS, shiny);
+
+		Color c = Color(color.r, color.g, color.b, color.a);
+		materialList.push_back(new PizzaBox::ColorMaterial(c, false, shiny));
+	}
+
+	return materialList;
 }
 
 void ModelLoader::ProcessSimpleNode(const aiNode* node, const aiScene* scene, std::vector<Mesh*>& meshList_){

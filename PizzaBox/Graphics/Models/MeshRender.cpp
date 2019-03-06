@@ -6,11 +6,17 @@
 #include "Resource/ResourceManager.h"
 #include "Graphics/Color.h"
 #include "Graphics/Materials/TexturedMaterial.h"
+#include "Graphics/Models/ModelLoader.h"
 #include "Core/GameManager.h"
 
 using namespace PizzaBox;
 
+MeshRender::MeshRender(const std::string& modelName_) : Component(), modelName(modelName_), model(nullptr), material(nullptr){
+	_ASSERT(!modelName_.empty());
+}
+
 MeshRender::MeshRender(const std::string modelName_, MeshMaterial* material_) : Component(), modelName(modelName_), model(nullptr), material(material_){
+	_ASSERT(!modelName_.empty());
 }
 
 MeshRender::MeshRender(const std::string modelName_, const std::string textureName_) : Component(), modelName(modelName_), model(nullptr){
@@ -31,6 +37,16 @@ bool MeshRender::Initialize(GameObject* go_){
 	if(model == nullptr){
 		Debug::LogError("Model was not loaded correctly", __FILE__, __LINE__);
 		return false;
+	}
+
+	if(material == nullptr){
+		auto mats = ModelLoader::LoadMaterials(model->GetFileName());
+		if(mats.size() < 0){
+			Debug::LogError("Materials could not be loaded from model file!", __FILE__, __LINE__);
+			return false;
+		}
+
+		material = mats[0];
 	}
 
 	if(material->Initialize() == false){
