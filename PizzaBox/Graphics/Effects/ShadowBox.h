@@ -10,7 +10,7 @@ namespace PizzaBox {
 	public:
 		ShadowBox();
 		~ShadowBox();
-
+		
 		void UpdateBox(const class Camera* cam);
 		Vector3 GetCenter();
 		 
