@@ -29,8 +29,8 @@ bool ModelLoader::LoadAnimModel(std::string filePath_, AnimModel& model_){
 	}
 
 	Skeleton* skeleton = MakeSkeleton(scene);
-	SkinningData skinningData = LoadSkinningData(scene);
-	ProcessAnimNode(scene, model_.meshList, skinningData);
+	SkinningData skinningData = LoadSkinningData(skeleton, scene);
+	ProcessAnimNode(scene, model_.meshList, skeleton, skinningData);
 
 	model_.skeleton = skeleton;
 	model_.globalInverse = Matrix4(scene->mRootNode->mTransformation).Inverse();
@@ -117,7 +117,7 @@ void ModelLoader::ProcessSimpleNode(const aiNode* node, const aiScene* scene, st
 	}
 }
 
-void ModelLoader::ProcessAnimNode(const aiScene* scene_, std::vector<AnimMesh*>& meshList_, const SkinningData& skinningData_){
+void ModelLoader::ProcessAnimNode(const aiScene* scene_, std::vector<AnimMesh*>& meshList_, Skeleton* skeleton_, const SkinningData& skinningData_){
 	//Reserve the appropriate capacity for the number of meshes on this node
 	meshList_.reserve(meshList_.size() + scene_->mNumMeshes);
 
@@ -144,40 +144,8 @@ void ModelLoader::ProcessAnimNode(const aiScene* scene_, std::vector<AnimMesh*>&
 			}
 		}
 
-		meshList_.push_back(new AnimMesh(verts, indices, skinningData_, i));
+		meshList_.push_back(new AnimMesh(verts, indices, skeleton_, skinningData_, i));
 	}
-
-	/*for(unsigned int i = 0; i < node_->mNumMeshes; i++){
-		aiMesh* mesh = scene_->mMeshes[node_->mMeshes[i]];
-
-		std::vector<AnimVertex> verts;
-		std::vector<unsigned int> indices;
-
-		verts.reserve(mesh->mNumVertices);
-		indices.reserve(mesh->mNumFaces * 3);
-
-		for(unsigned int j = 0; j < mesh->mNumVertices; j++){
-			verts.push_back(AnimVertex(
-				Vector3(mesh->mVertices[j].x, mesh->mVertices[j].y, mesh->mVertices[j].z),
-				Vector3(mesh->mNormals[j].x, mesh->mNormals[j].y, mesh->mNormals[j].z),
-				Vector2(mesh->mTextureCoords[0][j].x, mesh->mTextureCoords[0][j].y)
-			));
-		}
-
-		for(unsigned int j = 0; j < mesh->mNumFaces; j++){
-			for(unsigned int k = 0; k < mesh->mFaces[j].mNumIndices; k++){
-				indices.push_back(mesh->mFaces[j].mIndices[k]);
-			}
-		}
-
-		AnimMesh* animMesh = new AnimMesh(verts, indices, skinningData_, meshIndex_);
-		meshList_.push_back(animMesh);
-		meshIndex_++;
-	}
-
-	for(unsigned int i = 0; i < node_->mNumChildren; i++){
-		ProcessAnimNode(meshIndex_, node_->mChildren[i], scene_, meshList_, skinningData_);
-	}*/
 }
 
 Skeleton* ModelLoader::MakeSkeleton(const aiScene* scene_){
@@ -202,43 +170,22 @@ Skeleton* ModelLoader::MakeSkeleton(const aiScene* scene_){
 	return BuildSkeleton(joints, scene_);
 }
 
-SkinningData ModelLoader::LoadSkinningData(const aiScene* scene_){
+SkinningData ModelLoader::LoadSkinningData(Skeleton* skeleton_, const aiScene* scene_){
 	SkinningData data = SkinningData();
+	data.meshData.reserve(scene_->mNumMeshes);
 
-	std::map<std::string, unsigned int> foundBones;
+	for(unsigned int i = 0; i < scene_->mNumMeshes; i++){
+		data.meshData.push_back(MeshData());
 
-	for(unsigned int h = 0; h < scene_->mNumMeshes; h++){
-		const aiMesh* mesh = scene_->mMeshes[h];
+		for(unsigned int j = 0; j < scene_->mMeshes[i]->mNumBones; j++){
+			const auto& bone = scene_->mMeshes[i]->mBones[j];
+			data.meshData[i].vertexWeights[bone->mName.C_Str()].reserve(bone->mNumWeights);
 
-		for(unsigned int i = 0; i < mesh->mNumBones; i++){
-			const aiBone* bone = mesh->mBones[i];
-
-			if(foundBones.find(bone->mName.C_Str()) != foundBones.end()){
-				unsigned int joint = foundBones[bone->mName.C_Str()];
-
-				while(data.GetDataForJoint(joint).meshVertexWeights.size() <= h){
-					data.GetDataForJoint(joint).meshVertexWeights.push_back(PerMeshData());
-				}
-
-				for(unsigned int j = 0; j < bone->mNumWeights; j++){
-					data.GetVertexWeights(joint, h).push_back(VertexWeight(bone->mWeights[j].mVertexId, bone->mWeights[j].mWeight));
-				}
-
-				continue;
-			}else{
-				foundBones[bone->mName.C_Str()] = i;
-			}
-
-			while(data.GetJoints() <= i){
-				data.jointVertexWeights.push_back(PerJointData());
-			}
-
-			while(data.GetMeshes(i) <= h){
-				data.GetDataForJoint(i).meshVertexWeights.push_back(PerMeshData());
-			}
-
-			for(unsigned int j = 0; j < bone->mNumWeights; j++){
-				data.GetVertexWeights(i, h).push_back(VertexWeight(bone->mWeights[j].mVertexId, bone->mWeights[j].mWeight));
+			for(unsigned int k = 0; k < bone->mNumWeights; k++){
+				data.meshData[i].vertexWeights[bone->mName.C_Str()].push_back(VertexWeight(
+					bone->mWeights[k].mVertexId,
+					bone->mWeights[k].mWeight
+				));
 			}
 		}
 	}

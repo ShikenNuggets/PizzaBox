@@ -4,8 +4,8 @@
 
 using namespace PizzaBox;
 
-AnimMesh::AnimMesh(const std::vector<AnimVertex>& verts_, const std::vector<unsigned int>& indices_, const SkinningData& skinningData_, unsigned int meshIndex_) : vertices(verts_), indices(indices_), vao(), vbo(GL_ARRAY_BUFFER), ebo(GL_ELEMENT_ARRAY_BUFFER){
-	SetVertexWeights(skinningData_, meshIndex_);
+AnimMesh::AnimMesh(const std::vector<AnimVertex>& verts_, const std::vector<unsigned int>& indices_, const Skeleton* skeleton_, const SkinningData& skinningData_, unsigned int meshIndex_) : vertices(verts_), indices(indices_), vao(), vbo(GL_ARRAY_BUFFER), ebo(GL_ELEMENT_ARRAY_BUFFER){
+	SetVertexWeights(skeleton_, skinningData_, meshIndex_);
 	GenerateBuffers();
 }
 
@@ -25,32 +25,27 @@ void AnimMesh::Render() const{
 	ebo.Unbind();
 }
 
-void AnimMesh::SetVertexWeights(const SkinningData& skinningData_, unsigned int meshIndex_){
-	//This algorithm sucks
-	//There's probably a more efficient way to do this... TODO
-	for(unsigned int i = 0; i < vertices.size(); i++){
-		std::vector<VertexWeight> allPairsForVertex;
+void AnimMesh::SetVertexWeights(const Skeleton* skeleton_, const SkinningData& skinningData_, unsigned int meshIndex_){
+	std::map<unsigned int, std::vector<VertexWeight>> allPairsByVertex;
+	for(size_t i = 0; i < vertices.size(); i++){
+		allPairsByVertex[i] = std::vector<VertexWeight>();
+		allPairsByVertex[i].reserve(4);
+	}
 
-		for(unsigned int j = 0; j < skinningData_.GetJoints(); j++){
-			if(skinningData_.GetDataForJoint(j).meshVertexWeights.size() <= meshIndex_){
-				continue;
-			}
-
-			for(const auto& k : skinningData_.GetVertexWeights(j, meshIndex_)){
-				if(k.id == i){
-					allPairsForVertex.push_back(VertexWeight(j, k.weight));
-				}
+	for(unsigned int i = 0; i < skeleton_->GetJointCount(); i++){
+		std::string jointName = skeleton_->GetJoint(i).name;
+		if(skinningData_.HasDataForJoint(meshIndex_, jointName)){
+			auto dataForThis = skinningData_.GetDataForJoint(meshIndex_, jointName);
+			for(unsigned int j = 0; j < dataForThis.size(); j++){
+				allPairsByVertex[dataForThis[j].id].push_back(VertexWeight(i, dataForThis[j].weight));
 			}
 		}
+	}
 
-		if(allPairsForVertex.empty()){
-			Debug::LogWarning("No joint weight data found for vertex " + std::to_string(i) + "!", __FILE__, __LINE__);
-			continue;
-		}
-
-		for(unsigned int j = 0; j < allPairsForVertex.size() && j < AnimVertex::maxJointWeights; j++){
-			vertices[i].jointIDs[j] = allPairsForVertex[j].id;
-			vertices[i].jointWeights[j] = allPairsForVertex[j].weight;
+	for(size_t i = 0; i < vertices.size(); i++){
+		for(size_t j = 0; j < allPairsByVertex[i].size() && j < AnimVertex::maxJointWeights; j++){
+			vertices[i].jointIDs[j] = allPairsByVertex[i][j].id;
+			vertices[i].jointWeights[j] = allPairsByVertex[i][j].weight;
 		}
 	}
 }

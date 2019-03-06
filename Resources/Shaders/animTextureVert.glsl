@@ -15,7 +15,7 @@ uniform mat4 viewMatrix;
 uniform mat4 modelMatrix;
 uniform mat3 normalMatrix;
 
-uniform mat4 bones[64];
+uniform mat4 bones[128];
 
 void main(){
 	mat4 modelViewMatrix = viewMatrix * modelMatrix; 
