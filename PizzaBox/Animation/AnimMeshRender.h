@@ -19,6 +19,7 @@ namespace PizzaBox{
 		AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_ = nullptr);
 		AnimMeshRender(const std::string& modelName_, const Color& color_, Animator* animator_ = nullptr);
 		AnimMeshRender(const std::string& modelName_, const std::vector<MeshMaterial*>& materials_, Animator* animator_ = nullptr);
+		AnimMeshRender(const std::string& modelName_, Animator* animator_ = nullptr);
 		virtual ~AnimMeshRender() override;
 
 		virtual bool Initialize(GameObject* go_) override;
@@ -27,7 +28,7 @@ namespace PizzaBox{
 		void Update(float deltaTime_);
 		void Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const;
 
-		void SetMaterial(MeshMaterial* material_, unsigned int index_ = 0);
+		void SetMaterial(MeshMaterial* material_, size_t index_ = 0);
 		void SetAnimator(Animator* animator_);
 
 	private:
@@ -35,7 +36,7 @@ namespace PizzaBox{
 		AnimModel* model;
 		std::vector<MeshMaterial*> materials;
 		Animator* animator;
-		std::vector<std::vector<Uniform>> jointUniforms;
+		std::vector<std::vector<Uniform>> jointUniforms; //Uniforms Per Material[] Per Joint[]
 
 		void SetupJointUniforms();
 	};

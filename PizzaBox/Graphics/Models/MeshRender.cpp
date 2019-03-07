@@ -1,13 +1,13 @@
 #include "MeshRender.h"
 
-#include "Graphics/RenderEngine.h"
-#include "Math/Matrix.h"
-#include "Tools/Debug.h"
-#include "Resource/ResourceManager.h"
+#include "Core/GameManager.h"
 #include "Graphics/Color.h"
 #include "Graphics/Materials/TexturedMaterial.h"
 #include "Graphics/Models/ModelLoader.h"
-#include "Core/GameManager.h"
+#include "Graphics/RenderEngine.h"
+#include "Math/Matrix.h"
+#include "Resource/ResourceManager.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -15,13 +15,13 @@ MeshRender::MeshRender(const std::string& modelName_) : Component(), modelName(m
 	_ASSERT(!modelName_.empty());
 }
 
-MeshRender::MeshRender(const std::string modelName_, MeshMaterial* material_) : Component(), modelName(modelName_), model(nullptr), materials(){
+MeshRender::MeshRender(const std::string& modelName_, MeshMaterial* material_) : Component(), modelName(modelName_), model(nullptr), materials(){
 	_ASSERT(!modelName_.empty());
 	_ASSERT(material_ != nullptr);
 	materials.push_back(material_);
 }
 
-MeshRender::MeshRender(const std::string modelName_, const std::string textureName_) : Component(), modelName(modelName_), model(nullptr){
+MeshRender::MeshRender(const std::string& modelName_, const std::string& textureName_) : Component(), modelName(modelName_), model(nullptr){
 	_ASSERT(!textureName_.empty());
 	materials.push_back(new TexturedMaterial(textureName_));
 }
@@ -92,7 +92,7 @@ void MeshRender::Destroy(){
 	gameObject = nullptr;
 }
 
-void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight){
+void MeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_){
 	//Make sure we're getting a valid Camera pointer
 	_ASSERT(camera_ != nullptr);
 	//Make sure we have a model to render
@@ -112,12 +112,12 @@ void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& 
 		}
 
 		materialToUse->Update();
-		materialToUse->Render(camera_, modelMatrix, DirLight, PointLight, SpotLight);
+		materialToUse->Render(camera_, modelMatrix, dirLights_, pointLights_, spotLights_);
 		model->meshList[i]->Render();
 	}
 }
 
-void MeshRender::SetMaterial(MeshMaterial* material_, unsigned int index_){
+void MeshRender::SetMaterial(MeshMaterial* material_, size_t index_){
 	//Must be a valid MeshMaterial pointer
 	_ASSERT(material_ != nullptr);
 

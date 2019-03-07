@@ -36,6 +36,10 @@ AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::vector<
 	_ASSERT(!materials_.empty());
 }
 
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), materials(), animator(animator_), jointUniforms(){
+	_ASSERT(!modelName_.empty());
+}
+
 AnimMeshRender::~AnimMeshRender(){
 	for(auto& m : materials){
 		if(m != nullptr){
@@ -127,7 +131,7 @@ void AnimMeshRender::Update(float deltaTime_){
 	}
 }
 
-void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const{
+void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const{
 	//Make sure we're getting a valid Camera pointer
 	_ASSERT(camera_ != nullptr);
 	//Make sure we have a model to render
@@ -148,7 +152,7 @@ void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*
 		}
 
 		materials[mi]->Update();
-		materials[mi]->Render(camera_, modelMatrix, dirLights, pointLights, spotLights);
+		materials[mi]->Render(camera_, modelMatrix, dirLights_, pointLights_, spotLights_);
 
 		if(animator != nullptr){
 			for(unsigned int j = 0; j < model->skeleton->GetJointCount(); j++){
@@ -160,7 +164,7 @@ void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*
 	}
 }
 
-void AnimMeshRender::SetMaterial(MeshMaterial* material_, unsigned int index_){
+void AnimMeshRender::SetMaterial(MeshMaterial* material_, size_t index_){
 	//Must be a valid AnimMaterial pointer
 	_ASSERT(material_ != nullptr);
 
