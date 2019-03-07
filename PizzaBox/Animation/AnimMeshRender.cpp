@@ -147,14 +147,15 @@ void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*
 			mi = 0;
 		}
 
+		materials[mi]->Update();
+		materials[mi]->Render(camera_, modelMatrix, dirLights, pointLights, spotLights);
+
 		if(animator != nullptr){
 			for(unsigned int j = 0; j < model->skeleton->GetJointCount(); j++){
 				materials[mi]->GetShader()->BindMatrix4(jointUniforms[mi][j], animator->GetJointTransform(j));
 			}
 		}
 
-		materials[mi]->Update();
-		materials[mi]->Render(camera_, modelMatrix, dirLights, pointLights, spotLights);
 		model->meshList[i]->Render();
 	}
 }
