@@ -11,6 +11,7 @@ namespace PizzaBox{
 		MeshRender(const std::string& modelName_);
 		MeshRender(const std::string modelName_, MeshMaterial* material_);
 		MeshRender(const std::string modelName_, const std::string textureName_);
+		MeshRender(const std::string& modelName_, const std::vector<MeshMaterial*>& materials_);
 		~MeshRender();
 
 		bool Initialize(GameObject* go_) override;

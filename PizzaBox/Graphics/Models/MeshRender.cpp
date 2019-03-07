@@ -26,6 +26,11 @@ MeshRender::MeshRender(const std::string modelName_, const std::string textureNa
 	materials.push_back(new TexturedMaterial(textureName_));
 }
 
+MeshRender::MeshRender(const std::string& modelName_, const std::vector<MeshMaterial*>& materials_) : Component(), modelName(modelName_), model(nullptr), materials(materials_){
+	_ASSERT(!modelName_.empty());
+	_ASSERT(!materials_.empty());
+}
+
 MeshRender::~MeshRender(){
 	for(auto& m : materials){
 		if(m != nullptr){
