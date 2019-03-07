@@ -4,35 +4,52 @@
 #include "Graphics/RenderEngine.h"
 #include "Graphics/Materials/ColorMaterial.h"
 #include "Graphics/Materials/TexturedMaterial.h"
+#include "Graphics/Models/ModelLoader.h"
 #include "Resource/ResourceManager.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
-AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), material(nullptr), animator(animator_), jointUniforms(){
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), materials(), animator(animator_), jointUniforms(){
 	_ASSERT(!modelName.empty());
 	_ASSERT(!textureName_.empty());
 
 	if(animator != nullptr){
-		material = new TexturedMaterial(textureName_, true);
+		materials.push_back(new TexturedMaterial(textureName_, true));
 	}else{
-		material = new TexturedMaterial(textureName_);
+		materials.push_back(new TexturedMaterial(textureName_));
 	}
 }
 
-AnimMeshRender::AnimMeshRender(const std::string& modelName_, const Color& color_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), material(nullptr), animator(animator_), jointUniforms(){
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, const Color& color_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), materials(), animator(animator_), jointUniforms(){
 	_ASSERT(!modelName_.empty());
 
 	if(animator != nullptr){
-		material = new ColorMaterial(color_, true);
+		materials.push_back(new ColorMaterial(color_, true));
 	}else{
-		material = new ColorMaterial(color_);
+		materials.push_back(new ColorMaterial(color_));
 	}
 }
 
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::vector<MeshMaterial*>& materials_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), materials(materials_), animator(animator_), jointUniforms(){
+	_ASSERT(!modelName_.empty());
+	_ASSERT(!materials_.empty());
+}
+
 AnimMeshRender::~AnimMeshRender(){
+	for(auto& m : materials){
+		if(m != nullptr){
+			m->Destroy();
+			delete m;
+			m = nullptr;
+		}
+	}
+
+	materials.clear();
+	materials.shrink_to_fit();
+
 	#ifdef _DEBUG
-	if(model != nullptr || material != nullptr || animator != nullptr || !jointUniforms.empty()){
+	if(model != nullptr || /*material != nullptr ||*/ animator != nullptr || !jointUniforms.empty()){
 		Debug::LogWarning("Memory leak detected in AnimMeshRender!", __FILE__, __LINE__);
 		Destroy();
 	}
@@ -51,9 +68,19 @@ bool AnimMeshRender::Initialize(GameObject* go_){
 		return false;
 	}
 
-	if(material->Initialize() == false){
-		Debug::LogError("Material could not be initialized!", __FILE__, __LINE__);
-		return false;
+	if(materials.empty()){
+		materials = ModelLoader::LoadMaterials(model->GetFileName(), true);
+		if(materials.empty()){
+			Debug::LogError("Materials could not be loaded from model file!", __FILE__, __LINE__);
+			return false;
+		}
+	}
+
+	for(auto& m : materials){
+		if(m->Initialize() == false){
+			Debug::LogError("Material could not be initialized!", __FILE__, __LINE__);
+			return false;
+		}
 	}
 
 	if(animator != nullptr && animator->Initialize(model) == false){
@@ -80,10 +107,10 @@ void AnimMeshRender::Destroy(){
 		animator = nullptr;
 	}
 
-	if(material != nullptr){
-		material->Destroy();
-		delete material;
-		material = nullptr;
+	for(auto& m : materials){
+		if(m != nullptr){
+			m->Destroy();
+		}
 	}
 
 	if(model != nullptr){
@@ -106,38 +133,48 @@ void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*
 	//Make sure we have a model to render
 	_ASSERT(model != nullptr);
 	//Make sure we have a material
-	_ASSERT(material != nullptr);
+	_ASSERT(!materials.empty());
+	_ASSERT(materials[0] != nullptr);
 
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 
-	material->Update();
-	material->Render(camera_, modelMatrix, dirLights, pointLights, spotLights);
-
-	if(animator != nullptr){
-		for(unsigned int i = 0; i < model->skeleton->GetJointCount(); i++){
-			material->GetShader()->BindMatrix4(jointUniforms[i], animator->GetJointTransform(i));
+	for(unsigned int i = 0; i < model->meshList.size(); i++){
+		MeshMaterial* materialToUse = nullptr;
+		if(i < materials.size() && materials[i] != nullptr){
+			materialToUse = materials[i];
+		}else{
+			materialToUse = materials.front();
 		}
-	}
 
-	for(AnimMesh* mesh : model->meshList){
-		mesh->Render();
+		if(animator != nullptr){
+			for(unsigned int i = 0; i < model->skeleton->GetJointCount(); i++){
+				materialToUse->GetShader()->BindMatrix4(jointUniforms[i], animator->GetJointTransform(i));
+			}
+		}
+
+		materialToUse->Update();
+		materialToUse->Render(camera_, modelMatrix, dirLights, pointLights, spotLights);
+		model->meshList[i]->Render();
 	}
 }
 
-void AnimMeshRender::SetMaterial(MeshMaterial* material_){
+void AnimMeshRender::SetMaterial(MeshMaterial* material_, unsigned int index_){
 	//Must be a valid AnimMaterial pointer
 	_ASSERT(material_ != nullptr);
 
-	if(material != nullptr){
-		jointUniforms.clear();
-		
-		material->Destroy();
-		delete material;
-		material = nullptr;
+	while(index_ >= materials.size()){
+		materials.push_back(nullptr);
 	}
 
-	material = material_;
-	if(material->Initialize() == false){
+	if(materials[index_] != nullptr){
+		jointUniforms.clear();
+		materials[index_]->Destroy();
+		delete materials[index_];
+		materials[index_] = nullptr;
+	}
+
+	materials[index_] = material_;
+	if(materials[index_]->Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Material Initialization Error", "New material could not be initialized!");
 		GameManager::Stop();
 	}
@@ -173,8 +210,10 @@ void AnimMeshRender::SetupJointUniforms(){
 	jointUniforms.clear();
 	jointUniforms.reserve(model->skeleton->GetJointCount());
 
-	for(unsigned int i = 0; i < model->skeleton->GetJointCount(); i++){
-		jointUniforms.push_back(Uniform(material->GetShader(), "bones[" + std::to_string(i) + "]"));
+	for(const auto& m : materials){
+		for(unsigned int i = 0; i < model->skeleton->GetJointCount(); i++){
+			jointUniforms.push_back(Uniform(m->GetShader(), "bones[" + std::to_string(i) + "]"));
+		}
 	}
 
 	jointUniforms.shrink_to_fit();
