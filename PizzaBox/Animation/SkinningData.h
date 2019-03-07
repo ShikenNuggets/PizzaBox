@@ -7,10 +7,10 @@
 
 namespace PizzaBox{
 	struct VertexWeight{
-		VertexWeight(unsigned int id_, float weight_) : id(id_), weight(weight_){
+		VertexWeight(size_t id_, float weight_) : id(id_), weight(weight_){
 		}
 
-		unsigned int id;
+		size_t id;
 		float weight;
 	};
 
@@ -34,15 +34,15 @@ namespace PizzaBox{
 			return meshData[mesh_].vertexWeights.at(joint_).size();
 		}
 
-		inline const std::vector<VertexWeight>& GetDataForJoint(unsigned int mesh_, const std::string& joint_) const{
+		inline const std::vector<VertexWeight>& GetDataForJoint(size_t mesh_, const std::string& joint_) const{
 			return meshData[mesh_].vertexWeights.at(joint_);
 		}
 
-		inline std::vector<VertexWeight>& GetDataForJoint(unsigned int mesh_, const std::string& joint_){
+		inline std::vector<VertexWeight>& GetDataForJoint(size_t mesh_, const std::string& joint_){
 			return meshData[mesh_].vertexWeights.at(joint_);
 		}
 
-		inline bool HasDataForJoint(unsigned int mesh_, const std::string& joint_) const{
+		inline bool HasDataForJoint(size_t mesh_, const std::string& joint_) const{
 			return (meshData[mesh_].vertexWeights.find(joint_) != meshData[mesh_].vertexWeights.end());
 		}
 	};

@@ -12,7 +12,7 @@
 namespace PizzaBox{
 	class AnimMesh{
 	public:
-		AnimMesh(const std::vector<AnimVertex>& verts_, const std::vector<unsigned int>& indices_, const Skeleton* skeleton_, const SkinningData& skinningData_, unsigned int meshIndex_);
+		AnimMesh(const std::vector<AnimVertex>& verts_, const std::vector<unsigned int>& indices_, const Skeleton* skeleton_, const SkinningData& skinningData_, size_t meshIndex_);
 		~AnimMesh();
 
 		std::vector<AnimVertex> vertices;
@@ -25,7 +25,7 @@ namespace PizzaBox{
 		Buffer vbo;
 		Buffer ebo;
 
-		void SetVertexWeights(const Skeleton* skeleton_, const SkinningData& skinningData_, unsigned int meshIndex_);
+		void SetVertexWeights(const Skeleton* skeleton_, const SkinningData& skinningData_, size_t meshIndex_);
 		void GenerateBuffers();
 	};
 }

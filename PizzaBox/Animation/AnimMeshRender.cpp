@@ -139,21 +139,22 @@ void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 
 	for(unsigned int i = 0; i < model->meshList.size(); i++){
-		MeshMaterial* materialToUse = nullptr;
+		int mi = i;
+
 		if(i < materials.size() && materials[i] != nullptr){
-			materialToUse = materials[i];
+			mi = i;
 		}else{
-			materialToUse = materials.front();
+			mi = 0;
 		}
 
 		if(animator != nullptr){
-			for(unsigned int i = 0; i < model->skeleton->GetJointCount(); i++){
-				materialToUse->GetShader()->BindMatrix4(jointUniforms[i], animator->GetJointTransform(i));
+			for(unsigned int j = 0; j < model->skeleton->GetJointCount(); j++){
+				materials[mi]->GetShader()->BindMatrix4(jointUniforms[mi][j], animator->GetJointTransform(j));
 			}
 		}
 
-		materialToUse->Update();
-		materialToUse->Render(camera_, modelMatrix, dirLights, pointLights, spotLights);
+		materials[mi]->Update();
+		materials[mi]->Render(camera_, modelMatrix, dirLights, pointLights, spotLights);
 		model->meshList[i]->Render();
 	}
 }
@@ -208,11 +209,14 @@ void AnimMeshRender::SetupJointUniforms(){
 	}
 
 	jointUniforms.clear();
-	jointUniforms.reserve(model->skeleton->GetJointCount());
+	jointUniforms.reserve(materials.size());
 
-	for(const auto& m : materials){
-		for(unsigned int i = 0; i < model->skeleton->GetJointCount(); i++){
-			jointUniforms.push_back(Uniform(m->GetShader(), "bones[" + std::to_string(i) + "]"));
+	for(unsigned int i = 0; i < materials.size(); i++){
+		jointUniforms.push_back(std::vector<Uniform>());
+		jointUniforms.reserve(model->skeleton->GetJointCount());
+
+		for(unsigned int j = 0; j < model->skeleton->GetJointCount(); j++){
+			jointUniforms[i].push_back(Uniform(materials[i]->GetShader(), "bones[" + std::to_string(j) + "]"));
 		}
 	}
 

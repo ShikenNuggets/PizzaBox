@@ -4,7 +4,7 @@
 
 using namespace PizzaBox;
 
-AnimMesh::AnimMesh(const std::vector<AnimVertex>& verts_, const std::vector<unsigned int>& indices_, const Skeleton* skeleton_, const SkinningData& skinningData_, unsigned int meshIndex_) : vertices(verts_), indices(indices_), vao(), vbo(GL_ARRAY_BUFFER), ebo(GL_ELEMENT_ARRAY_BUFFER){
+AnimMesh::AnimMesh(const std::vector<AnimVertex>& verts_, const std::vector<unsigned int>& indices_, const Skeleton* skeleton_, const SkinningData& skinningData_, size_t meshIndex_) : vertices(verts_), indices(indices_), vao(), vbo(GL_ARRAY_BUFFER), ebo(GL_ELEMENT_ARRAY_BUFFER){
 	SetVertexWeights(skeleton_, skinningData_, meshIndex_);
 	GenerateBuffers();
 }
@@ -25,8 +25,8 @@ void AnimMesh::Render() const{
 	ebo.Unbind();
 }
 
-void AnimMesh::SetVertexWeights(const Skeleton* skeleton_, const SkinningData& skinningData_, unsigned int meshIndex_){
-	std::map<unsigned int, std::vector<VertexWeight>> allPairsByVertex;
+void AnimMesh::SetVertexWeights(const Skeleton* skeleton_, const SkinningData& skinningData_, size_t meshIndex_){
+	std::map<size_t, std::vector<VertexWeight>> allPairsByVertex;
 	for(size_t i = 0; i < vertices.size(); i++){
 		allPairsByVertex[i] = std::vector<VertexWeight>();
 		allPairsByVertex[i].reserve(4);
@@ -44,7 +44,7 @@ void AnimMesh::SetVertexWeights(const Skeleton* skeleton_, const SkinningData& s
 
 	for(size_t i = 0; i < vertices.size(); i++){
 		for(size_t j = 0; j < allPairsByVertex[i].size() && j < AnimVertex::maxJointWeights; j++){
-			vertices[i].jointIDs[j] = allPairsByVertex[i][j].id;
+			vertices[i].jointIDs[j] = static_cast<unsigned int>(allPairsByVertex[i][j].id);
 			vertices[i].jointWeights[j] = allPairsByVertex[i][j].weight;
 		}
 	}
