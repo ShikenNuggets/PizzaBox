@@ -20,7 +20,10 @@ namespace PizzaBox{
 		virtual void Render() override;
 
 		std::string GetText();
+		Color GetColor();
+
 		void SetText(const std::string& text_);
+		void SetColor(const Color& color_);
 
 	private:
 		std::string text;

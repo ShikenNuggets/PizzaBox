@@ -3,9 +3,23 @@
 #include <sstream>
 #include <iomanip>
 
+#include <rttr/registration.h>
+
 #include "../../Tools/EngineStats.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<StatsTextUI>("StatsTextUI")
+		.constructor<const std::string&, const Rect&, const std::string&>()
+		.constructor<const std::string&, const Rect&, const std::string&, const Color&>()
+		.method("Render", &StatsTextUI::Render);
+}
+#pragma warning( pop )
+
 
 StatsTextUI::StatsTextUI(std::string name_, const Rect& rect_, std::string fontName_, Color color_) : TextUI(name_, rect_, "FPS: 0.00", fontName_, color_, nullptr){
 }

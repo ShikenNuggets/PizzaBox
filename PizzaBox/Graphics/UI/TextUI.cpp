@@ -1,10 +1,32 @@
 #include "TextUI.h"
 
+#include <rttr/registration.h>
+
+#include "Graphics/UI/ImageUI.h"
 #include "Graphics/RenderEngine.h"
+#include "Math/Math.h"
 #include "Math/Matrix.h"
 #include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<TextUI>("TextUI")
+		.constructor<const std::string&, const Rect&, const std::string&, const std::string&>()
+		.constructor<const std::string&, const Rect&, const std::string&, const std::string&, const Color&>()
+		.constructor<const std::string&, const Rect&, const std::string&, const std::string&, const Color&, Script*>()
+		.method("Initialize", &TextUI::Initialize)
+		.method("Destroy", &TextUI::Destroy)
+		.method("Render", &TextUI::Render)
+		.method("GetText", &TextUI::GetText)
+		.method("GetColor", &TextUI::GetColor)
+		.method("SetText", &TextUI::SetText)
+		.method("SetColor", &TextUI::SetColor);
+}
+#pragma warning( pop )
 
 TextUI::TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, const Color& color_, Script* script_) : UIElement(name_, rect_, script_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(color_), vao(), vbo(GL_ARRAY_BUFFER){
 	_ASSERT(!fontName.empty());
@@ -137,6 +159,14 @@ std::string TextUI::GetText(){
 	return text;
 }
 
+Color TextUI::GetColor(){
+	return color;
+}
+
 void TextUI::SetText(const std::string& text_){
 	text = text_;
+}
+
+void TextUI::SetColor(const Color& color_){
+	color = color_;
 }

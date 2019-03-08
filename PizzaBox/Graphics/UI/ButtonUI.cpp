@@ -1,10 +1,30 @@
 #include "ButtonUI.h"
 
+#include <rttr/registration.h>
+
 #include "Graphics/RenderEngine.h"
 #include "Resource/ResourceManager.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<ButtonUI>("ButtonUI")
+		.constructor<std::string>()
+		.constructor<std::string, const Rect&>()
+		.constructor<std::string, const Rect&, std::string, float>()
+		.constructor<std::string, const Rect&, std::string, float, Script*>()
+		.method("Initialize", &ButtonUI::Initialize)
+		.method("Destroy", &ButtonUI::Destroy)
+		.method("Render", &ButtonUI::Render)
+		.method("OnClick", &ButtonUI::OnClick)
+		.method("OnRelease", &ButtonUI::OnRelease);
+}
+#pragma warning( pop )
+
 
 ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, const std::string& image_, float transparency_, Script* obj) : UIElement(name_, rect_, obj), transparency(transparency_), text(""), image(image_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 }
