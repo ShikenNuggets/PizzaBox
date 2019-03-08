@@ -6,7 +6,7 @@
 using namespace PizzaBox;
 
 ShadowBox::ShadowBox() : offset(10.0f), shadowDistance(100.0f), up(Vector4(0.0f, 1.0f, 0.0f, 0.0f)),
-							forward(Vector4(0.0f, 0.0f, -1.0f, 0.0f)), lightSpaceMatrix(Matrix4()){
+							forward(Vector4(0.0f, 0.0f, -1.0f, 0.0f)), lightViewMatrix(Matrix4::Identity()){
 
 											//    FOV
 	float fov = 45.0f;
@@ -82,7 +82,10 @@ Vector3 ShadowBox::GetCenter() {
 	float y = (minY + maxY) / 2.0f;
 	float z = (minZ + maxZ) / 2.0f; 
 	Vector4 center = Vector4(x, y, z, 1.0f);
-	  
+	
+	Matrix4 temp = lightViewMatrix.Inverse(); 
+	center = temp * center;
+
 	return  Vector3(center.x, center.y, center.z);
 }
 
@@ -123,6 +126,7 @@ std::vector<Vector4> ShadowBox::CalculateFrustumVertices(Matrix4 rot, Vector3 fo
 Vector4 ShadowBox::CalculateLightSpaceFrustumCorner(Vector3 startPoint, Vector3 direction, float width) {
 	Vector3 point = startPoint + (direction * width);
 	Vector4 point4 = Vector4(point.x, point.y, point.z, 1.0f); 
+	point4 = lightViewMatrix * point4;
 	return point4;
 }
 

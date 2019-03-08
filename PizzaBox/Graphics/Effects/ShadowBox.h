@@ -18,13 +18,13 @@ namespace PizzaBox {
 		inline float GetHeight() { return maxY - minY; }
 		inline float GetLength() { return maxZ - minZ; }
 
-		inline void SetLightSpaceMatrix(Matrix4 lspm) { lightSpaceMatrix = lspm; }
+		inline void SetlightViewMatrix(Matrix4 lvm) { lightViewMatrix = lvm; }
 	private:
 		const float offset;  const float shadowDistance;
 		const Vector4 up;  const Vector4 forward;
 		float farHeight, farWidth, nearHeight, nearWidth;
 		float maxX, minX, maxY, minY, maxZ, minZ;
-		Matrix4 lightSpaceMatrix;
+		Matrix4 lightViewMatrix;
 
 		std::vector<Vector4> CalculateFrustumVertices(Matrix4 rot, Vector3 forward, Vector3 Near, Vector3 Far);
 		Vector4 CalculateLightSpaceFrustumCorner(Vector3 startPoint, Vector3 direction, float width);

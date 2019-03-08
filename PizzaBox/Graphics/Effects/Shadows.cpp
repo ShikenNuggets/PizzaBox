@@ -59,10 +59,9 @@ void Shadows::Destroy() {
 void Shadows::Render(ShadowInfo& info, std::vector<Camera*> cams, std::vector<MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<DirectionalLight*> dirs) {
 	if (dirs.size() <= 0) {		
 		return;
-	}
+	} 
 	box->UpdateBox(cams[0]);
-	  
-	Vector3 lightPos = dirs[0]->GetGameObject()->GetPosition();
+	 
 	Vector3 lightDir = dirs[0]->GetGameObject()->GetTransform()->GetForward(); 
 	Matrix4 lightSpaceMatrix = Matrix4();
 	 
@@ -78,14 +77,15 @@ void Shadows::Render(ShadowInfo& info, std::vector<Camera*> cams, std::vector<Me
 	Matrix4 lightView = Matrix4::Identity(); 
 	Vector3 direction = lightDir.Normalized(); 
 	float pitch = Math::Acos(Vector2(direction.x, direction.z).Magnitude());
-	lightView *= Matrix4::Rotate(-pitch, Vector3(1.0f, 0.0f, 0.0f));
+	lightView *= Matrix4::Rotate(pitch, Vector3(1.0f, 0.0f, 0.0f));
 	float yaw = Math::Atan(direction.x / direction.z);
 	yaw = direction.z > 0 ? yaw - 180 : yaw;
 	lightView *= Matrix4::Rotate(-yaw, Vector3(0.0f, 1.0f, 0.0f));
 	lightView *= Matrix4::Translate(-(box->GetCenter()));
 	// ------------------------------------------------------------------------------------
 	lightSpaceMatrix = lightProjection * lightView; 
-	box->SetLightSpaceMatrix(lightSpaceMatrix);
+	 
+	box->SetlightViewMatrix(lightView);
 
 	glEnable(GL_DEPTH_TEST);
 	glCullFace(GL_FRONT);
@@ -115,6 +115,10 @@ void Shadows::Render(ShadowInfo& info, std::vector<Camera*> cams, std::vector<Me
 
 	glCullFace(GL_BACK);
 
+	Matrix4 offset = Matrix4::Identity();
+	offset *= Matrix4::Translate(Vector3(0.5f, 0.5f, 0.5f));
+	offset *= Matrix4::Scale(Vector3(0.5f, 0.5f, 0.5f));
+
 	info.depthMap = depthFBO->GetDepthMap();
-	info.lightSpaceMatrix = lightSpaceMatrix; 
+	info.lightSpaceMatrix = lightSpaceMatrix * offset;
 }
