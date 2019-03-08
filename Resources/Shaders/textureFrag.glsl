@@ -51,9 +51,10 @@ in vec3 vertPos;
 in vec3 vertNormal;
 in vec2 texCoords; 
 in vec4 shadowCoords;
+in vec3 viewPos_;
 
 uniform Material material;  
-uniform vec3 viewPos;
+
 uniform sampler2D shadowMap;
 
 //Base Light in the event no lighting is there
@@ -75,24 +76,17 @@ out vec4 fragColor;
 vec4 CalculatePointLighting(PointLight light, vec3 fragPos, vec3 viewDir,vec3 normal);	//Point
 vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 normal, float lightFactor_); 	//Directional	
 vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 normal);	//Spot
-float ShadowCalculation(vec4 fragPosLightSpace_, DirectionalLight light);
 
-<<<<<<< HEAD
 void main(){ 
 	// Shadow
 	float lightFactor = 1.0;
 	
-	if(texture(shadowMap, shadowCoords.xz).y < shadowCoords.z){
-		lightFactor = 0.5;
+	if(shadowCoords.z > texture(shadowMap, shadowCoords.xy).z){
+		lightFactor = 1.0 - (shadowCoords.w * 0.4);
 	}
 	
-	// ---------------------------
-=======
-
-void main(){ 
->>>>>>> 7e7561f2a8b08a069de82e16b81382ef2406a314
 	vec3 norm = normalize(vertNormal);
-	vec3 viewDir = normalize(viewPos - vertPos);
+	vec3 viewDir = normalize(viewPos_ - vertPos);
    
 	vec4 totalLight = BaseAmbient;
 	//Cacualte Point Lighting
@@ -136,6 +130,8 @@ vec4 CalculatePointLighting(PointLight light, vec3 fragPos, vec3 viewDir, vec3 n
 
 //Cacualte Directional Lights
 vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 normal, float lightFactor_){
+	vec4 color = vec4(texture(material.diffuseMap, texCoords*resizeTexture));
+	
 	vec3 lightDir = normalize(-light.direction);
 	// diffuse shading
     float diff = max(dot(normal, lightDir), 0.0);
@@ -143,23 +139,15 @@ vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 nor
     vec3 halfwayDir = normalize(lightDir + viewDir);
     float spec = pow(max(dot(normal, halfwayDir), 0.0), material.shininess);
 	// combine results
-    vec4 ambient  = light.ambient  * 		 vec4(texture(material.diffuseMap, texCoords*resizeTexture));
-    vec4 diffuse  = light.diffuse  * diff *  vec4(texture(material.diffuseMap, texCoords*resizeTexture));
-    vec4 specular = light.specular * spec *  vec4(texture(material.specularMap, texCoords*resizeTexture));
+    vec4 ambient  = light.ambient;
+    vec4 diffuse  = light.diffuse  * diff;
+    vec4 specular = light.specular * spec;
 	ambient  *= light.lightIntensity;	 
     diffuse  *= light.lightIntensity;	 
     specular *= light.lightIntensity;	
 	//shadows
-<<<<<<< HEAD
 	diffuse = diffuse * lightFactor_;
-	specular = specular * lightFactor_;
-   // return (ambient + (diffuse + specular)) * light.lightColor ; 
-	return (ambient + diffuse + specular) * light.lightColor ; 
-=======
-	float shadow = ShadowCalculation(FragPosLightSpace,light);
-	
-    return (ambient + (1.0 - shadow) * (diffuse + specular)) * light.lightColor ; 
->>>>>>> 7e7561f2a8b08a069de82e16b81382ef2406a314
+	return (ambient + diffuse + specular) * color * light.lightColor ; 
 }
 
 //Cacualte Spot Lights
@@ -186,42 +174,4 @@ vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 norm
     specular *= attenuation * intensity * light.lightIntensity;
     return (ambient + diffuse + specular) * light.lightColor ;
 }
-<<<<<<< HEAD
 
-=======
- float ShadowCalculation(vec4 fragPosLightSpace_, DirectionalLight light) {    
-    if(NumDirLight <= 0){
-        return 0.0;
-    }
-    
-    //perform perspective devide
-    vec3 projCoords = fragPosLightSpace_.xyz / fragPosLightSpace_.w;
-    
-    //transform to [0,1]
-    projCoords = projCoords * 0.5 + 0.5;
-     
-    // get depth of current fragment from light's perspective
-    float currentDepth = projCoords.z; 
-    
-    vec3 lightDir = normalize(light.direction);
-    
-    float bias = max(0.05 * (1.0 - dot(vertNormal, lightDir)), 0.005);
-
-    float shadow = 0.0;
-    
-    vec2 texelSize = textureSize(shadowMap, 0) / 1.0;
-    
-    for(int x = -1; x <= 1; ++x){
-        for(int y = -1; y <= 1; ++y){
-            float pcfDepth = texture(shadowMap, projCoords.xy + vec2(x, y)* texelSize).r; 
-            shadow += currentDepth - bias > pcfDepth  ? 1.0 : 0.0;        
-        }    
-    }
-    shadow /= 9.0;
-	 if(projCoords.z > 1.0){
-        shadow = 0.0;
-    } 
-  
-    return shadow;
-}
->>>>>>> 7e7561f2a8b08a069de82e16b81382ef2406a314
