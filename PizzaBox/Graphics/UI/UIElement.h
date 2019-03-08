@@ -2,8 +2,9 @@
 #define UI_ELEMENT_H
 
 #include <string>
-#include "../../Math/Rect.h"
-#include "../../Script/Script.h" 
+
+#include "Math/Rect.h"
+#include "Script/Script.h"
 
 namespace PizzaBox{ 
 	class UIElement{
@@ -11,7 +12,7 @@ namespace PizzaBox{
 		std::string name;
 		Rect rect;
 
-		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj= nullptr) : name(name_), rect(rect_), isEnabled(true){ script = obj; } 
+		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj_ = nullptr) : name(name_), rect(rect_), isEnabled(true), script(obj_){} 
 		virtual ~UIElement(){} 
 
 		inline void SetEnable(bool isEnabled_) { isEnabled = isEnabled_; };
@@ -25,8 +26,18 @@ namespace PizzaBox{
 
 		virtual void Render() = 0;
 
-		virtual void OnClick() {}
-		virtual void OnRelease(){} 
+		virtual void OnClick(){
+			if(script != nullptr){
+				script->OnUI(UIEvent::OnClick);
+			}
+		}
+
+		virtual void OnRelease(){
+			if(script != nullptr){
+				script->OnUI(UIEvent::OnRelease);
+			}
+		}
+
 	protected:
 		Script* script;
 	private: 

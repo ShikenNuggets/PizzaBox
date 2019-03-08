@@ -10,24 +10,24 @@
 namespace PizzaBox{
 	class ButtonUI : public UIElement{
 	public:
-		ButtonUI(const std::string& name_, const Rect& rect_ = Rect(), const std::string& image_ = "DefaultButtonTexture", float transparency_ = 1.0f, Script* obj = nullptr);
+		ButtonUI(const std::string& name_, const Rect& rect_ = Rect(), const std::string& image_ = "DefaultButtonTexture", float transparency_ = 1.0f, Script* script_ = nullptr);
 		~ButtonUI();
 
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
 
 		virtual void Render() override;
-		virtual void OnClick() override;
-		virtual void OnRelease() override;
 
 	private:
 		float transparency;
-		std::string text;
 		std::string image;
 		Texture* texture;
 		Shader* shader;
 		VAO vao;
 		Buffer vbo;
+
+		Uniform* projectionUniform;
+		Uniform* transparencyUniform;
 	};
 }
 

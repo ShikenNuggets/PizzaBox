@@ -10,15 +10,13 @@
 namespace PizzaBox{
 	class ImageUI : public UIElement{
 	public:
-		ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_ = Rect(), float transparency_ = 1.0f, Script* obj = nullptr);
+		ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_ = Rect(), float transparency_ = 1.0f, Script* script_ = nullptr);
 		virtual ~ImageUI() override;
 
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
 
 		virtual void Render() override;
-		virtual void OnClick() override;
-		virtual void OnRelease() override;
 
 		void SetTransparency(float transparency_);
 	
@@ -29,6 +27,9 @@ namespace PizzaBox{
 		Shader* shader;
 		VAO vao;
 		Buffer vbo;
+
+		Uniform* projectionUniform;
+		Uniform* transparencyUniform;
 	};
 }
 

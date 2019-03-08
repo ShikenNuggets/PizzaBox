@@ -4,8 +4,8 @@
 #include "UIElement.h"
 #include "Graphics/Color.h"
 #include "Graphics/Shader.h"
-#include "Graphics/LowLevel/VAO.h"
 #include "Graphics/LowLevel/Buffer.h"
+#include "Graphics/LowLevel/VAO.h"
 #include "Graphics/Text/Font.h"
 
 namespace PizzaBox{
@@ -20,7 +20,10 @@ namespace PizzaBox{
 		virtual void Render() override;
 
 		std::string GetText();
+		Color GetColor();
+
 		void SetText(const std::string& text_);
+		void SetColor(const Color& color_);
 
 	private:
 		std::string text;
