@@ -198,6 +198,10 @@ void RenderEngine::Render(){
 			ps->Update();
 			ps->Render(cam);
 		}
+		//Render raycast if we're in the Debug configuration
+		#ifdef _DEBUG
+				Debug::DrawRayCast(cam);
+		#endif //_DEBUG
 	}
 	multisampleFBO->ResolveToFBO(postProcessFBO);
 
@@ -213,11 +217,7 @@ void RenderEngine::Render(){
 		//Loop through all TextRender components in the scene and render them if they're enabled
 		for(TextRender* tr : trList){
 			tr->Render(cam);
-		}
-		//Render raycast if we're in the Debug configuration
-	#ifdef _DEBUG
-		Debug::DrawRayCast(cam);
-	#endif //_DEBUG
+		} 
 	}
 
 	//Reset the viewport to fullscreen before rendering UI
