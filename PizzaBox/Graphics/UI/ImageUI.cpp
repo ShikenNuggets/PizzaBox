@@ -20,13 +20,13 @@ RTTR_REGISTRATION{
 		.method("Initialize", &ImageUI::Initialize)
 		.method("Destroy", &ImageUI::Destroy)
 		.method("Render", &ImageUI::Render)
-		.method("OnClick", &ImageUI::OnClick)
-		.method("OnRelease", &ImageUI::OnRelease)
 		.method("SetTransparency", &ImageUI::SetTransparency);
 }
 #pragma warning( pop )
 
-ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_, float transparency_, Script* obj_) : UIElement(name_, rect_, obj_), transparency(transparency_), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
+ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_, float transparency_, Script* script_) : UIElement(name_, rect_, script_), transparency(transparency_), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
+	projectionUniform = nullptr;
+	transparencyUniform = nullptr;
 }
 
 ImageUI::~ImageUI(){
@@ -55,10 +55,23 @@ bool ImageUI::Initialize(){
 	vbo.Unbind();
 	vao.Unbind();
 
+	projectionUniform = new Uniform(shader, "projection");
+	transparencyUniform = new Uniform(shader, "transparency");
+
 	return true;
 }
 
 void ImageUI::Destroy(){
+	if(projectionUniform != nullptr){
+		delete projectionUniform;
+		projectionUniform = nullptr;
+	}
+
+	if(transparencyUniform != nullptr){
+		delete transparencyUniform;
+		transparencyUniform = nullptr;
+	}
+
 	if(texture != nullptr){
 		ResourceManager::UnloadResource(textureName);
 		texture = nullptr;
@@ -87,27 +100,15 @@ void ImageUI::Render(){
 	vbo.Unbind();
 
 	shader->Use();
-	shader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(1.0f), 0.0f, static_cast<float>(1.0f)));
+	shader->BindMatrix4(*projectionUniform, Matrix4::Orthographic(0.0f, static_cast<float>(1.0f), 0.0f, static_cast<float>(1.0f)));
 	shader->BindTexture(GL_TEXTURE0, texture->TextureID());
-	shader->BindFloat("transparency", transparency);
+	shader->BindFloat(*transparencyUniform, transparency);
 	vao.Bind();
 
 	glDrawArrays(GL_TRIANGLES, 0, 6);
 
 	shader->BindTexture(GL_TEXTURE0, 0);
 	vao.Unbind();
-}
-
-void ImageUI::OnClick(){ 
-	if(script != nullptr){ 
-		script->OnUI(UIEvent::OnClick);
-	}
-}
-
-void ImageUI::OnRelease(){
-	if(script != nullptr){ 
-		script->OnUI(UIEvent::OnRelease);
-	}
 }
 
 void ImageUI::SetTransparency(float transparency_){

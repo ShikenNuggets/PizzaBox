@@ -5,7 +5,7 @@
 
 #include <rttr/registration.h>
 
-#include "../../Tools/EngineStats.h"
+#include "Tools/EngineStats.h"
 
 using namespace PizzaBox;
 
@@ -21,7 +21,7 @@ RTTR_REGISTRATION{
 #pragma warning( pop )
 
 
-StatsTextUI::StatsTextUI(std::string name_, const Rect& rect_, std::string fontName_, Color color_) : TextUI(name_, rect_, "FPS: 0.00", fontName_, color_, nullptr){
+StatsTextUI::StatsTextUI(const std::string& name_, const Rect& rect_, const std::string& fontName_, const Color& color_) : TextUI(name_, rect_, "FPS: 0.00", fontName_, color_, nullptr){
 }
 
 StatsTextUI::~StatsTextUI(){

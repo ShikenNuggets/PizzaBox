@@ -19,14 +19,13 @@ RTTR_REGISTRATION{
 		.constructor<std::string, const Rect&, std::string, float, Script*>()
 		.method("Initialize", &ButtonUI::Initialize)
 		.method("Destroy", &ButtonUI::Destroy)
-		.method("Render", &ButtonUI::Render)
-		.method("OnClick", &ButtonUI::OnClick)
-		.method("OnRelease", &ButtonUI::OnRelease);
+		.method("Render", &ButtonUI::Render);
 }
 #pragma warning( pop )
 
-
-ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, const std::string& image_, float transparency_, Script* obj) : UIElement(name_, rect_, obj), transparency(transparency_), text(""), image(image_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
+ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, const std::string& image_, float transparency_, Script* script_) : UIElement(name_, rect_, script_), transparency(transparency_), image(image_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
+	projectionUniform = nullptr;
+	transparencyUniform = nullptr;
 }
 
 ButtonUI::~ButtonUI(){
@@ -35,13 +34,13 @@ ButtonUI::~ButtonUI(){
 bool ButtonUI::Initialize(){
 	shader = ResourceManager::LoadResource<Shader>("UITextureShader");
 	if(shader == nullptr){
-		Debug::LogError("Could not load texture shader!");
+		Debug::LogError("Could not load [UITextureShader] shader!");
 		return false;
 	}
 
 	texture = ResourceManager::LoadResource<Texture>(image);
-	if (texture == nullptr) {
-		Debug::LogError("Texture " + image + " could not be loaded!", __FILE__, __LINE__);
+	if(texture == nullptr){
+		Debug::LogError("Texture [" + image + "] could not be loaded!", __FILE__, __LINE__);
 		return false;
 	}
 
@@ -55,10 +54,23 @@ bool ButtonUI::Initialize(){
 	vbo.Unbind();
 	vao.Unbind();
 
+	projectionUniform = new Uniform(shader, "projection");
+	transparencyUniform = new Uniform(shader, "transparency");
+
 	return true;
 }
 
 void ButtonUI::Destroy(){
+	if(projectionUniform != nullptr){
+		delete projectionUniform;
+		projectionUniform = nullptr;
+	}
+
+	if(transparencyUniform != nullptr){
+		delete transparencyUniform;
+		transparencyUniform = nullptr;
+	}
+
 	if(texture != nullptr){
 		ResourceManager::UnloadResource(image);
 		texture = nullptr;
@@ -89,26 +101,14 @@ void ButtonUI::Render(){
 	//Activate corresponding render state	
 	shader->Use();
 	//This really isn't the best solution but it works for now
-	shader->BindMatrix4("projection", Matrix4::Orthographic(0.0f, static_cast<float>(1.0f), 0.0f, static_cast<float>(1.0f)));
+	shader->BindMatrix4(*projectionUniform, Matrix4::Orthographic(0.0f, static_cast<float>(1.0f), 0.0f, static_cast<float>(1.0f)));
 	shader->BindTexture(GL_TEXTURE0, texture->TextureID());
-	shader->BindFloat("transparency", transparency);
+	shader->BindFloat(*transparencyUniform, transparency);
 	vao.Bind();
 
-	// Render quad
+	//Render quad
 	glDrawArrays(GL_TRIANGLES, 0, 6);
 
 	shader->BindTexture(GL_TEXTURE0, 0);
 	vao.Unbind();
-}
-
-void ButtonUI::OnClick(){ 
-	if(script != nullptr){ 
-		script->OnUI(UIEvent::OnClick);
-	}
-}
-
-void ButtonUI::OnRelease(){
-	if(script != nullptr){
-		script->OnUI(UIEvent::OnRelease);
-	}
 }

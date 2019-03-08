@@ -4,8 +4,8 @@
 #include "UIElement.h"
 #include "Graphics/Color.h"
 #include "Graphics/Shader.h"
-#include "Graphics/LowLevel/VAO.h"
 #include "Graphics/LowLevel/Buffer.h"
+#include "Graphics/LowLevel/VAO.h"
 #include "Graphics/Text/Font.h"
 
 namespace PizzaBox{

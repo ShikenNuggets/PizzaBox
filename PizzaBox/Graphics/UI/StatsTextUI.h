@@ -6,7 +6,7 @@
 namespace PizzaBox{
 	class StatsTextUI : public TextUI{
 	public:
-		StatsTextUI(std::string name_, const Rect& rect_, std::string fontName_, Color color_ = Color::White);
+		StatsTextUI(const std::string& name_, const Rect& rect_, const std::string& fontName_, const Color& color_ = Color::White);
 		virtual ~StatsTextUI() override;
 
 		virtual void Render() override;
