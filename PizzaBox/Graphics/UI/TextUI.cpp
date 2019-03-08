@@ -34,6 +34,12 @@ TextUI::TextUI(const std::string& name_, const Rect& rect_, const std::string& t
 	projectionUniform = nullptr;
 }
 
+TextUI::TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, std::function<void(PizzaBox::UIEvent)>* function_, const Color& color_) : UIElement(name_, rect_, function_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(color_), vao(), vbo(GL_ARRAY_BUFFER){
+	_ASSERT(!fontName.empty());
+	textColorUniform = nullptr;
+	projectionUniform = nullptr;
+}
+
 TextUI::~TextUI(){
 	#ifdef _DEBUG
 	if(font != nullptr || textShader != nullptr || textColorUniform != nullptr || projectionUniform != nullptr){
