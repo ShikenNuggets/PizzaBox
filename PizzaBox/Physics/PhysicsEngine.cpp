@@ -284,6 +284,43 @@ void PhysicsEngine::Update(const float deltaTime_){
 	}*/
 }
 
+std::vector<RaycastInfo> PhysicsEngine::Raycast(const Vector3& start_, const Vector3& end_){
+	std::vector<RaycastInfo> infos;
+
+	rp3d::Ray ray = rp3d::Ray(rp3d::Vector3(start_.x, start_.y, start_.z), rp3d::Vector3(end_.x, end_.y, end_.z));
+	rp3d::RaycastInfo in;
+
+	for(Rigidbody* rb : rbs){
+		if(!rb->GetEnable()){
+			continue;
+		}
+
+		if(rb->externalBody->raycast(ray, in)){
+			infos.push_back(PizzaBox::RaycastInfo(
+				Vector3(in.worldPoint.x, in.worldPoint.y, in.worldPoint.z),
+				Vector3(in.worldNormal.x, in.worldNormal.y, in.worldNormal.z),
+				in.hitFraction, rb->GetGameObject()
+			));
+		}
+	}
+
+	for(Collider* col : cols){
+		if(!col->GetEnable()){
+			continue;
+		}
+
+		if(col->externalBody->raycast(ray, in)){
+			infos.push_back(PizzaBox::RaycastInfo(
+				Vector3(in.worldPoint.x, in.worldPoint.y, in.worldPoint.z),
+				Vector3(in.worldNormal.x, in.worldNormal.y, in.worldNormal.z),
+				in.hitFraction, col->GetGameObject()
+			));
+		}
+	}
+
+	return infos;
+}
+
 void PhysicsEngine::SetGravity(const Vector3& vec){
 	gravity = vec;
 	auto rpGravity = rp3d::Vector3(gravity.x, gravity.y, gravity.z);
