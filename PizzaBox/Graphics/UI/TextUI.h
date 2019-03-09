@@ -12,7 +12,7 @@ namespace PizzaBox{
 	class TextUI : public UIElement{
 	public:
 		TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, const Color& color_ = Color::White, Script* script_ = nullptr);
-		TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, std::function<void(PizzaBox::UIEvent)>* function_, const Color& color_ = Color::White);
+		TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, const std::function<void(PizzaBox::UIEvent)>& function_, const Color& color_ = Color::White);
 		virtual ~TextUI() override;
 
 		virtual bool Initialize() override;

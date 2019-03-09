@@ -10,20 +10,12 @@
 namespace PizzaBox{ 
 	class UIElement{
 	public:
-		std::string name;
-		Rect rect;
-
-		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj_ = nullptr) : name(name_), rect(rect_), isEnabled(true), script(obj_), function(nullptr){} 
-		UIElement(const std::string& name_, const Rect& rect_, std::function<void(PizzaBox::UIEvent)>* function_) : name(name_), rect(rect_), isEnabled(true), script(nullptr), function(function_){}
+		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj_ = nullptr) : name(name_), rect(rect_), isEnabled(true), script(obj_), function([](PizzaBox::UIEvent){}){}
+		UIElement(const std::string& name_, const Rect& rect_, const std::function<void(PizzaBox::UIEvent)>& function_) : name(name_), rect(rect_), isEnabled(true), script(nullptr), function(function_){}
 		virtual ~UIElement(){} 
 
-		inline void SetEnable(bool isEnabled_) { isEnabled = isEnabled_; };
-		inline bool GetEnable() const{ return isEnabled; }; 
-
-		inline Script* GetScript(){ return script; };
-		inline std::function<void(PizzaBox::UIEvent)>* GetFunction(){ return function; }
-		inline void SetScript(Script* script_){ script = script_; };
-		inline void SetFunction(std::function<void(PizzaBox::UIEvent)>* function_){ function = function_; }
+		std::string name;
+		Rect rect;
 
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
@@ -34,7 +26,7 @@ namespace PizzaBox{
 			if(script != nullptr){
 				script->OnUI(UIEvent::OnClick);
 			}else if(function != nullptr){
-				(*function)(UIEvent::OnClick);
+				function(UIEvent::OnClick);
 			}
 		}
 
@@ -42,17 +34,30 @@ namespace PizzaBox{
 			if(script != nullptr){
 				script->OnUI(UIEvent::OnRelease);
 			}else if(function != nullptr){
-				(*function)(UIEvent::OnRelease);
+				function(UIEvent::OnRelease);
 			}
 		}
 
+		inline void SetEnable(bool isEnabled_){ isEnabled = isEnabled_; };
+		inline bool GetEnable() const{ return isEnabled; };
+
+		inline std::string GetName(){ return name; }
+		inline Rect GetRect(){ return rect; }
+		inline Script* GetScript(){ return script; };
+		inline std::function<void(PizzaBox::UIEvent)> GetFunction(){ return function; }
+
+		inline void SetName(const std::string& name_){ name = name_; }
+		inline void SetRect(const Rect& rect_){ rect = rect_; }
+		inline void SetScript(Script* script_){ script = script_; };
+		inline void SetFunction(const std::function<void(PizzaBox::UIEvent)>& function_){ function = function_; }
+
 	protected:
 		Script* script;
-		std::function<void(PizzaBox::UIEvent)>* function;
+		std::function<void(PizzaBox::UIEvent)> function;
+
 	private: 
 		bool isEnabled;
 	};
-
 }
 
 #endif //!UI_ELEMENT_H
