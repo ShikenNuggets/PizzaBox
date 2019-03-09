@@ -34,7 +34,7 @@ namespace PizzaBox{
 			if(script != nullptr){
 				script->OnUI(UIEvent::OnClick);
 			}else if(function != nullptr){
-				(*function)(UIEvent::OnRelease);
+				(*function)(UIEvent::OnClick);
 			}
 		}
 
