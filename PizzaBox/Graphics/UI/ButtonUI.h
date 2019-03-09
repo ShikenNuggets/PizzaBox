@@ -11,6 +11,7 @@ namespace PizzaBox{
 	class ButtonUI : public UIElement{
 	public:
 		ButtonUI(const std::string& name_, const Rect& rect_ = Rect(), const std::string& image_ = "DefaultButtonTexture", float transparency_ = 1.0f, Script* script_ = nullptr);
+		ButtonUI(const std::string& name_, const std::function<void(PizzaBox::UIEvent)>& function_, const Rect& rect_ = Rect(), const std::string& image_ = "DefaultButtonTexture", float transparency_ = 1.0f);
 		~ButtonUI();
 
 		virtual bool Initialize() override;
