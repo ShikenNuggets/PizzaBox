@@ -1,10 +1,26 @@
 #include "UISet.h"
 
-#include "../../Tools/Debug.h"
+#include <rttr/registration.h>
+
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
-UISet::UISet(std::string name_) : name(name_), elements(){
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<UISet>("UISet")
+		.property("name", &UISet::name)
+		.property("elements", &UISet::elements)
+		.method("Initialize", &UISet::Initialize)
+		.method("Destroy", &UISet::Destroy)
+		.method("AddElement", &UISet::AddElement)
+		.method("Render", &UISet::Render);
+}
+#pragma warning( pop )
+
+UISet::UISet(const std::string& name_) : name(name_), elements(){
 }
 
 UISet::~UISet(){
@@ -33,6 +49,10 @@ void UISet::Destroy(){
 	for(UIElement* e : elements){
 		e->Destroy();
 	}
+}
+
+void UISet::AddElement(UIElement* element_){
+	elements.push_back(element_);
 }
 
 void UISet::Render(){
