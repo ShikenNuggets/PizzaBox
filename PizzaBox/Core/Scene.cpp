@@ -17,6 +17,8 @@ RTTR_REGISTRATION{
 		.method("Update", &Scene::Update)
 		//TODO - Template Functions
 		.method("DestroyObject", &Scene::DestroyObject)
+		.method("AttachObject", &Scene::AttachObject)
+		.method("DetachObject", &Scene::DetachObject)
 		.method("FindWithTag", &Scene::FindWithTag)
 		.method("FindObjectsWithTag", &Scene::FindObjectsWithTag)
 		.method("GetSky", &Scene::GetSky)
@@ -78,6 +80,72 @@ void Scene::Destroy(){
 }
 
 bool Scene::Update(){
+	if(MaintainQueues() == false){
+		Debug::LogError("Scene Queue Maintenance Error!", __FILE__, __LINE__);
+		return false;
+	}
+
+	for(GameObject* go : gameObjectList){
+		if(go->Update() == false){
+			Debug::LogError("GameObject could not be updated!", __FILE__, __LINE__);
+			return false;
+		}
+	}
+
+	if(MaintainQueues() == false){
+		Debug::LogError("Scene Queue Maintenance Error!", __FILE__, __LINE__);
+		return false;
+	}
+
+	return true;
+}
+
+void Scene::DestroyObject(GameObject* go_){
+	//Must be a valid GameObject pointer
+	_ASSERT(go_ != nullptr);
+	destroyQueue.push(go_);
+}
+
+void Scene::AttachObject(GameObject* go_){
+	attachQueue.push(go_);
+}
+
+void Scene::DetachObject(GameObject* go_){
+	detachQueue.push(go_);
+}
+
+GameObject* Scene::FindWithTag(const std::string& tag_){
+	for(GameObject* go : gameObjectList){
+		if(go->HasTag(tag_)){
+			return go;
+		}
+	}
+
+	return nullptr;
+}
+
+std::vector<GameObject*> Scene::FindObjectsWithTag(const std::string& tag_){
+	std::vector<GameObject*> objectsWithTag;
+
+	for(GameObject* go : gameObjectList){
+		if(go->HasTag(tag_)){
+			objectsWithTag.push_back(go);
+		}
+	}
+
+	return objectsWithTag;
+}
+
+Sky* Scene::GetSky(){
+	return sky;
+}
+
+void Scene::SetSky(Sky* sky_){
+	_ASSERT(sky_ != nullptr);
+	skyQueue.push(sky_);
+}
+
+bool Scene::MaintainQueues(){
 	//Create any objects that are set to be created
 	while(!createQueue.empty()){
 		_ASSERT(createQueue.front() != nullptr);
@@ -119,48 +187,21 @@ bool Scene::Update(){
 		}
 	}
 
-	for(GameObject* go : gameObjectList){
-		if(go->Update() == false){
-			return false;
-		}
+	while(!attachQueue.empty()){
+		_ASSERT(attachQueue.front() != nullptr);
+		GameObject* go = attachQueue.front();
+		attachQueue.pop();
+
+		gameObjectList.push_back(go);
+	}
+
+	while(!detachQueue.empty()){
+		_ASSERT(detachQueue.front() != nullptr);
+		GameObject* go = detachQueue.front();
+		detachQueue.pop();
+
+		gameObjectList.erase(std::remove(gameObjectList.begin(), gameObjectList.end(), go), gameObjectList.end());
 	}
 
 	return true;
-}
-
-void Scene::DestroyObject(GameObject* go_){
-	//Must be a valid GameObject pointer
-	_ASSERT(go_ != nullptr);
-	destroyQueue.push(go_);
-}
-
-GameObject* Scene::FindWithTag(const std::string& tag_){
-	for(GameObject* go : gameObjectList){
-		if(go->HasTag(tag_)){
-			return go;
-		}
-	}
-
-	return nullptr;
-}
-
-std::vector<GameObject*> Scene::FindObjectsWithTag(const std::string& tag_){
-	std::vector<GameObject*> objectsWithTag;
-
-	for(GameObject* go : gameObjectList){
-		if(go->HasTag(tag_)){
-			objectsWithTag.push_back(go);
-		}
-	}
-
-	return objectsWithTag;
-}
-
-Sky* Scene::GetSky(){
-	return sky;
-}
-
-void Scene::SetSky(Sky* sky_){
-	_ASSERT(sky_ != nullptr);
-	skyQueue.push(sky_);
 }

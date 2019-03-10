@@ -3,6 +3,7 @@
 #include <rttr/registration.h>
 
 #include "Core/GameManager.h"
+#include "Core/SceneManager.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
@@ -18,6 +19,10 @@ RTTR_REGISTRATION{
 		.method("Update", &GameObject::Update)
 		.method("AddChild", &GameObject::AddChild)
 		.method("AddComponent", &GameObject::AddComponent)
+		.method("RemoveChild", &GameObject::RemoveChild)
+		.method("RemoveAllChildren", &GameObject::RemoveAllChildren)
+		.method("AttachChild", &GameObject::AttachChild)
+		.method("DetachChild", &GameObject::DetachChild)
 		.method("GetTransform", static_cast<Transform*(GameObject::*)()>(&GameObject::GetTransform))
 		.method("GetTransform", static_cast<const Transform*(GameObject::*)() const>(&GameObject::GetTransform))
 		.method("GetChild", &GameObject::GetChild)
@@ -204,6 +209,22 @@ bool GameObject::Update(){
 		go = nullptr;
 	}
 
+	while(!attachChildQueue.empty()){
+		GameObject* go = createChildQueue.front();
+		createChildQueue.pop();
+		SceneManager::CurrentScene()->DetachObject(go);
+		children.push_back(go);
+		go->GetTransform()->SetParent(&transform);
+	}
+
+	while(!detachChildQueue.empty()){
+		GameObject* go = detachChildQueue.front();
+		detachChildQueue.pop();
+		SceneManager::CurrentScene()->AttachObject(go);
+		go->GetTransform()->SetParent(nullptr);
+		children.erase(std::remove(children.begin(), children.end(), go), children.end());
+	}
+
 	for(GameObject* child : children){
 		if(child->hasInitialized){
 			child->Update();
@@ -234,6 +255,14 @@ void GameObject::RemoveAllChildren(){
 	for(GameObject* go : children){
 		removeChildQueue.push(go);
 	}
+}
+
+void GameObject::AttachChild(GameObject* child_){
+	attachChildQueue.push(child_);
+}
+
+void GameObject::DetachChild(GameObject* child_){
+	detachChildQueue.push(child_);
 }
 
 Transform* GameObject::GetTransform(){
