@@ -64,6 +64,12 @@ Rigidbody::Rigidbody(const float mass_, bool useGravity_, bool freezeRotation_) 
 }
 
 Rigidbody::~Rigidbody(){
+	#ifdef _DEBUG
+	if(externalBody != nullptr || !colliders.empty() || !colliderData.empty() || !colliderAddQueue.empty() || !colliderOffsetQueue.empty()){
+		Debug::LogWarning("Memory leak detected in Rigidbody!", __FILE__, __LINE__);
+		Destroy();
+	}
+	#endif //_DEBUG
 }
 
 bool Rigidbody::Initialize(GameObject* go_){
