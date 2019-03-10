@@ -3,6 +3,7 @@
 #include <rttr/registration.h>
 
 #include "Core/GameManager.h"
+#include "Core/SceneManager.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
@@ -18,6 +19,10 @@ RTTR_REGISTRATION{
 		.method("Update", &GameObject::Update)
 		.method("AddChild", &GameObject::AddChild)
 		.method("AddComponent", &GameObject::AddComponent)
+		.method("RemoveChild", &GameObject::RemoveChild)
+		.method("RemoveAllChildren", &GameObject::RemoveAllChildren)
+		.method("AttachChild", &GameObject::AttachChild)
+		.method("DetachChild", &GameObject::DetachChild)
 		.method("GetTransform", static_cast<Transform*(GameObject::*)()>(&GameObject::GetTransform))
 		.method("GetTransform", static_cast<const Transform*(GameObject::*)() const>(&GameObject::GetTransform))
 		.method("GetChild", &GameObject::GetChild)
@@ -71,7 +76,7 @@ GameObject::GameObject() :	transform(Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(
 
 GameObject::~GameObject(){
 	#ifdef _DEBUG
-	if(!children.empty() || !components.empty() || !tags.empty() || !addComponentQueue.empty() || !removeComponentQueue.empty() || !createChildQueue.empty()){
+	if(!children.empty() || !components.empty() || !tags.empty() || !addComponentQueue.empty() || !removeComponentQueue.empty() || !createChildQueue.empty() || !removeChildQueue.empty()){
 		Debug::LogWarning("Memory leak detected in GameObject!", __FILE__, __LINE__);
 		Destroy();
 	}
@@ -144,6 +149,11 @@ void GameObject::Destroy(){
 		delete createChildQueue.front();
 		createChildQueue.pop();
 	}
+
+	while(!removeChildQueue.empty()){
+		//Everything in this queue has already been deleted by this point
+		removeChildQueue.pop();
+	}
 }
 
 bool GameObject::Update(){
@@ -186,6 +196,35 @@ bool GameObject::Update(){
 		}
 	}
 
+	while(!removeChildQueue.empty()){
+		GameObject* go = removeChildQueue.front();
+		removeChildQueue.pop();
+
+		if(go != nullptr){
+			go->Destroy();
+			delete go;
+		}
+
+		children.erase(std::remove(children.begin(), children.end(), go), children.end());
+		go = nullptr;
+	}
+
+	while(!attachChildQueue.empty()){
+		GameObject* go = attachChildQueue.front();
+		attachChildQueue.pop();
+		SceneManager::CurrentScene()->DetachObject(go);
+		children.push_back(go);
+		go->GetTransform()->SetParent(&transform);
+	}
+
+	while(!detachChildQueue.empty()){
+		GameObject* go = detachChildQueue.front();
+		detachChildQueue.pop();
+		SceneManager::CurrentScene()->AttachObject(go);
+		go->GetTransform()->SetParent(nullptr);
+		children.erase(std::remove(children.begin(), children.end(), go), children.end());
+	}
+
 	for(GameObject* child : children){
 		if(child->hasInitialized){
 			child->Update();
@@ -205,6 +244,25 @@ void GameObject::AddComponent(Component* component_){
 	_ASSERT(component_ != nullptr);
 
 	addComponentQueue.push(component_);
+}
+
+void GameObject::RemoveChild(GameObject* child_) {
+	_ASSERT(child_ != nullptr);
+	removeChildQueue.push(child_);
+}
+
+void GameObject::RemoveAllChildren(){
+	for(GameObject* go : children){
+		removeChildQueue.push(go);
+	}
+}
+
+void GameObject::AttachChild(GameObject* child_){
+	attachChildQueue.push(child_);
+}
+
+void GameObject::DetachChild(GameObject* child_){
+	detachChildQueue.push(child_);
 }
 
 Transform* GameObject::GetTransform(){

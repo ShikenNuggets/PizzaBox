@@ -46,6 +46,9 @@ namespace PizzaBox{
 
 		void DestroyObject(GameObject* go_);
 
+		void AttachObject(GameObject* go_);
+		void DetachObject(GameObject* go_);
+
 		template <class T> T* GetComponentInScene(){
 			static_assert(std::is_base_of<Component, T>::value, "T must inherit from Component");
 			T* component = nullptr;
@@ -97,7 +100,11 @@ namespace PizzaBox{
 		Sky *sky;
 		std::queue<GameObject*> createQueue;
 		std::queue<GameObject*> destroyQueue;
+		std::queue<GameObject*> attachQueue;
+		std::queue<GameObject*> detachQueue;
 		std::queue<Sky*> skyQueue;
+
+		bool MaintainQueues();
 	};
 }
 
