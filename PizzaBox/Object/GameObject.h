@@ -21,6 +21,8 @@ namespace PizzaBox{
 
 		void AddChild(GameObject* child_);
 		void AddComponent(Component* component_);
+		void RemoveChild(GameObject* child_);
+		void RemoveAllChildren();
 
 		Transform* GetTransform();
 		const Transform* GetTransform() const;
@@ -198,6 +200,7 @@ namespace PizzaBox{
 		std::queue<Component*> addComponentQueue;
 		std::queue<Component**> removeComponentQueue;
 		std::queue<GameObject*> createChildQueue;
+		std::queue<GameObject**> removeChildQueue;
 	};
 }
 
