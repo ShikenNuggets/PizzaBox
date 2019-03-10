@@ -75,6 +75,40 @@ bool Rigidbody::Initialize(GameObject* go_){
 }
 
 void Rigidbody::Destroy(){
+	std::vector<rp3d::ProxyShape*> shapes;
+	auto proxShape = externalBody->getProxyShapesList();
+	while(proxShape != nullptr){
+		shapes.push_back(proxShape);
+		proxShape = proxShape->getNext();
+	}
+
+	for(const auto& ps : shapes){
+		externalBody->removeCollisionShape(ps);
+	}
+
+	for(rp3d::CollisionShape* shape : colliders){
+		delete shape;
+		shape = nullptr;
+	}
+
+	colliders.clear();
+	colliders.shrink_to_fit();
+
+	for(BaseCollider* data : colliderData){
+		delete data;
+		data = nullptr;
+	}
+
+	colliderData.clear();
+	colliderData.shrink_to_fit();
+
+	while(!colliderAddQueue.empty()){
+		BaseCollider* data = colliderAddQueue.front();
+		colliderAddQueue.pop();
+		delete data;
+		data = nullptr;
+	}
+
 	PhysicsEngine::UnregisterRigidbody(this);
 	gameObject = nullptr;
 }

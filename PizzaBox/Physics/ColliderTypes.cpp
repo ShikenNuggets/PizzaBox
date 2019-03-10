@@ -82,3 +82,20 @@ ConcaveCollider::ConcaveCollider(const std::string& modelName_) : BaseCollider(S
 
 	ResourceManager::UnloadResource(modelName_);
 }
+
+ConcaveCollider::~ConcaveCollider(){
+	if(shape != nullptr){
+		delete shape;
+		shape = nullptr;
+	}
+
+	if(mesh != nullptr){
+		delete mesh;
+		mesh = nullptr;
+	}
+
+	if(triangleArray != nullptr){
+		delete triangleArray;
+		triangleArray = nullptr;
+	}
+}

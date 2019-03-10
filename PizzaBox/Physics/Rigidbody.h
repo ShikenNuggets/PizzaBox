@@ -92,6 +92,7 @@ namespace PizzaBox{
 		PhysicsMaterial material;
 		rp3d::RigidBody* externalBody;
 		std::vector<rp3d::CollisionShape*> colliders;
+		std::vector<BaseCollider*> colliderData;
 
 		std::queue<BaseCollider*> colliderAddQueue;
 		std::queue<Vector3> colliderOffsetQueue;

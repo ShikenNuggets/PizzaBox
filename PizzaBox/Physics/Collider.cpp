@@ -28,7 +28,19 @@ bool Collider::Initialize(GameObject* go_){
 }
 
 void Collider::Destroy(){
+	std::vector<rp3d::ProxyShape*> shapes;
+	auto proxShape = externalBody->getProxyShapesList();
+	while(proxShape != nullptr){
+		shapes.push_back(proxShape);
+		proxShape = proxShape->getNext();
+	}
+
+	for(const auto& ps : shapes){
+		externalBody->removeCollisionShape(ps);
+	}
+
 	PhysicsEngine::UnregisterCollider(this);
+	gameObject = nullptr;
 }
 
 void Collider::PreUpdate(){

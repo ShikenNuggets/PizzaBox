@@ -50,6 +50,7 @@ namespace PizzaBox{
 
 	struct ConcaveCollider : public BaseCollider{
 		ConcaveCollider(const std::string& modelName_);
+		~ConcaveCollider();
 
 		std::vector<float> vertices;
 		std::vector<int> indices;
