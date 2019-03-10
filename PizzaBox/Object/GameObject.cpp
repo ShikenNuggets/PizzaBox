@@ -210,8 +210,8 @@ bool GameObject::Update(){
 	}
 
 	while(!attachChildQueue.empty()){
-		GameObject* go = createChildQueue.front();
-		createChildQueue.pop();
+		GameObject* go = attachChildQueue.front();
+		attachChildQueue.pop();
 		SceneManager::CurrentScene()->DetachObject(go);
 		children.push_back(go);
 		go->GetTransform()->SetParent(&transform);
