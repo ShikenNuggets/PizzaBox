@@ -200,7 +200,7 @@ namespace PizzaBox{
 		std::queue<Component*> addComponentQueue;
 		std::queue<Component**> removeComponentQueue;
 		std::queue<GameObject*> createChildQueue;
-		std::queue<GameObject**> removeChildQueue;
+		std::queue<GameObject*> removeChildQueue;
 	};
 }
 

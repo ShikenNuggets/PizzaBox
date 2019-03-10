@@ -187,14 +187,16 @@ bool GameObject::Update(){
 	}
 
 	while (!removeChildQueue.empty()) {
-		GameObject** go = removeChildQueue.front();
+		GameObject* go = removeChildQueue.front();
 		removeChildQueue.pop();
 
-		if ((*go) != nullptr) {
-			(*go)->Destroy();
-			delete (*go);
-			(*go) = nullptr;
+		if (go != nullptr) {
+			go->Destroy();
+			delete go;
 		}
+
+		children.erase(std::remove(children.begin(), children.end(), go), children.end());
+		go = nullptr;
 	}
 
 	//Removes all nullptrs from the children list
@@ -224,12 +226,12 @@ void GameObject::AddComponent(Component* component_){
 void GameObject::RemoveChild(GameObject* child_) {
 	_ASSERT(child_ != nullptr);
 
-	removeChildQueue.push(&child_);
+	removeChildQueue.push(child_);
 }
 
 void GameObject::RemoveAllChildren() {
 	for (auto go : children) {
-		removeChildQueue.push(&go);
+		removeChildQueue.push(go);
 	}
 }
 
