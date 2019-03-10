@@ -51,7 +51,7 @@ bool Button::GetDown(){
 	}
 
 	if(gamepad != nullptr){
-		if(InputManager::GetGamepadButtonUp(gamepadIndex, *gamepad)){
+		if(InputManager::GetGamepadButtonDown(gamepadIndex, *gamepad)){
 			return true;
 		}
 	}
