@@ -61,11 +61,11 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-Transform::Transform(Vector3 pos, Euler rot, Vector3 scale) : parent(nullptr), localPosition(pos), localRotation(rot.ToQuaternion()), localScale(scale){
+Transform::Transform(Vector3 pos, Euler rot, Vector3 scale) : parent(nullptr), localPosition(pos), localRotation(rot.ToQuaternion()), localScale(scale), forward(worldForward), up(worldUp), right(worldRight){
 	CalculateDirectionVectors();
 }
 
-Transform::Transform(Transform* parent_, Vector3 pos, Euler rot, Vector3 scale) : parent(parent_), localPosition(pos), localRotation(rot.ToQuaternion()), localScale(scale){
+Transform::Transform(Transform* parent_, Vector3 pos, Euler rot, Vector3 scale) : parent(parent_), localPosition(pos), localRotation(rot.ToQuaternion()), localScale(scale), forward(worldForward), up(worldUp), right(worldRight){
 	CalculateDirectionVectors();
 }
 
@@ -200,16 +200,16 @@ void Transform::SetPosition(const Vector3& position_){
 	localPosition = position_;
 }
 
-void Transform::SetPosition(const float x, const float y, const float z){
-	localPosition = Vector3(x, y, z);
+void Transform::SetPosition(float x_, float y_, float z_){
+	localPosition = Vector3(x_, y_, z_);
 }
 
 void Transform::SetRotation(const Euler& rotation_){
 	SetRotation(rotation_.ToQuaternion());
 }
 
-void Transform::SetRotation(const float x, const float y, const float z){
-	SetRotation(Euler(x, y, z).ToQuaternion());
+void Transform::SetRotation(float x_, float y_, float z_){
+	SetRotation(Euler(x_, y_, z_).ToQuaternion());
 }
 
 void Transform::SetRotation(const Matrix3& rotation_){
@@ -226,11 +226,11 @@ void Transform::SetScale(const Vector3& scale_){
 	localScale = scale_;
 }
 
-void Transform::SetScale(const float x, const float y, const float z){
-	SetScale(Vector3(x, y, z));
+void Transform::SetScale(float x_, float y_, float z_){
+	SetScale(Vector3(x_, y_, z_));
 }
 
-void Transform::SetScale(const float s_){
+void Transform::SetScale(float s_){
 	SetScale(Vector3(s_, s_, s_));
 }
 
@@ -242,16 +242,16 @@ void Transform::SetGlobalPosition(const Vector3& position_){
 	}
 }
 
-void Transform::SetGlobalPosition(const float x, const float y, const float z){
-	SetGlobalPosition(Vector3(x, y, z));
+void Transform::SetGlobalPosition(float x_, float y_, float z_){
+	SetGlobalPosition(Vector3(x_, y_, z_));
 }
 
 void Transform::SetGlobalRotation(const Euler& rotation_){
 	SetGlobalRotation(rotation_.ToQuaternion());
 }
 
-void Transform::SetGlobalRotation(const float x, const float y, const float z){
-	SetGlobalRotation(Euler(x, y, z).ToQuaternion());
+void Transform::SetGlobalRotation(float x_, float y_, float z_){
+	SetGlobalRotation(Euler(x_, y_, z_).ToQuaternion());
 }
 
 void Transform::SetGlobalRotation(const Matrix3& rotation_){
@@ -279,11 +279,11 @@ void Transform::SetGlobalScale(const Vector3& scale_){
 	}
 }
 
-void Transform::SetGlobalScale(const float x, const float y, const float z){
-	SetGlobalScale(Vector3(x, y, z));
+void Transform::SetGlobalScale(float x_, const float y_, const float z_){
+	SetGlobalScale(Vector3(x_, y_, z_));
 }
 
-void Transform::SetGlobalScale(const float s_){
+void Transform::SetGlobalScale(float s_){
 	SetGlobalScale(Vector3(s_, s_, s_));
 }
 

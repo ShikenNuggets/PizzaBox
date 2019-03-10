@@ -44,6 +44,7 @@ namespace PizzaBox{
 
 	struct ConvexCollider : public BaseCollider{
 		ConvexCollider(const std::string& modelName_);
+		~ConvexCollider();
 
 		rp3d::ConvexMeshShape* shape;
 	};

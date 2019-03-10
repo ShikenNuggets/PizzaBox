@@ -47,6 +47,13 @@ ConvexCollider::ConvexCollider(const std::string& modelName_) : BaseCollider(Sha
 	ResourceManager::UnloadResource(modelName_);
 }
 
+ConvexCollider::~ConvexCollider(){
+	if(shape != nullptr){
+		delete shape;
+		shape = nullptr;
+	}
+}
+
 ConcaveCollider::ConcaveCollider(const std::string& modelName_) : BaseCollider(Shape::Concave), vertices(), indices(), triangleArray(nullptr), mesh(nullptr), shape(nullptr){
 	_ASSERT(!modelName_.empty());
 	Model* model = ResourceManager::LoadResource<Model>(modelName_);

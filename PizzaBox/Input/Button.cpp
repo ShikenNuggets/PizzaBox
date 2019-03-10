@@ -24,15 +24,15 @@ Button::~Button(){
 	}
 }
 
-void Button::SetKeyInput(const SDL_Keycode key_){
+void Button::SetKeyInput(SDL_Keycode key_){
 	key = new SDL_Keycode(key_);
 }
 
-void Button::SetMouseInput(const Uint8 mouse_){
+void Button::SetMouseInput(Uint8 mouse_){
 	mouse = new Uint8(mouse_);
 }
 
-void Button::SetGamepadInput(const unsigned int gamepadIndex_, const Uint8 gamepad_){
+void Button::SetGamepadInput(unsigned int gamepadIndex_, Uint8 gamepad_){
 	gamepadIndex = gamepadIndex_;
 	gamepad = new Uint8(gamepad_);
 }
