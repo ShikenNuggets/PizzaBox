@@ -71,7 +71,7 @@ GameObject::GameObject() :	transform(Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(
 
 GameObject::~GameObject(){
 	#ifdef _DEBUG
-	if(!children.empty() || !components.empty() || !tags.empty() || !addComponentQueue.empty() || !removeComponentQueue.empty() || !createChildQueue.empty()){
+	if(!children.empty() || !components.empty() || !tags.empty() || !addComponentQueue.empty() || !removeComponentQueue.empty() || !createChildQueue.empty() || !removeChildQueue.empty()){
 		Debug::LogWarning("Memory leak detected in GameObject!", __FILE__, __LINE__);
 		Destroy();
 	}
@@ -144,6 +144,11 @@ void GameObject::Destroy(){
 		delete createChildQueue.front();
 		createChildQueue.pop();
 	}
+
+	while(!removeChildQueue.empty()){
+		//Everything in this queue has already been deleted by this point
+		removeChildQueue.pop();
+	}
 }
 
 bool GameObject::Update(){
@@ -186,11 +191,11 @@ bool GameObject::Update(){
 		}
 	}
 
-	while (!removeChildQueue.empty()) {
+	while(!removeChildQueue.empty()){
 		GameObject* go = removeChildQueue.front();
 		removeChildQueue.pop();
 
-		if (go != nullptr) {
+		if(go != nullptr){
 			go->Destroy();
 			delete go;
 		}
@@ -198,9 +203,6 @@ bool GameObject::Update(){
 		children.erase(std::remove(children.begin(), children.end(), go), children.end());
 		go = nullptr;
 	}
-
-	//Removes all nullptrs from the children list
-	children.erase(std::remove(children.begin(), children.end(), nullptr), children.end());
 
 	for(GameObject* child : children){
 		if(child->hasInitialized){
@@ -225,12 +227,11 @@ void GameObject::AddComponent(Component* component_){
 
 void GameObject::RemoveChild(GameObject* child_) {
 	_ASSERT(child_ != nullptr);
-
 	removeChildQueue.push(child_);
 }
 
-void GameObject::RemoveAllChildren() {
-	for (auto go : children) {
+void GameObject::RemoveAllChildren(){
+	for(GameObject* go : children){
 		removeChildQueue.push(go);
 	}
 }
