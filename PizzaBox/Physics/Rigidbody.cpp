@@ -55,7 +55,7 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-Rigidbody::Rigidbody(const float mass_, bool useGravity_, bool freezeRotation_) : Component(), mass(mass_), useGravity(useGravity_), externalBody(nullptr), freezeRotation(freezeRotation_), material(0.5f, 0.5f), dampingValue(0.0f){
+Rigidbody::Rigidbody(float mass_, bool useGravity_, bool freezeRotation_) : Component(), mass(mass_), useGravity(useGravity_), externalBody(nullptr), freezeRotation(freezeRotation_), material(0.5f, 0.5f), dampingValue(0.0f){
 	//Make sure that mass is positive
 	_ASSERT(mass >= 0.0f);
 
@@ -64,6 +64,12 @@ Rigidbody::Rigidbody(const float mass_, bool useGravity_, bool freezeRotation_) 
 }
 
 Rigidbody::~Rigidbody(){
+	#ifdef _DEBUG
+	if(externalBody != nullptr || !colliders.empty() || !colliderData.empty() || !colliderAddQueue.empty() || !colliderOffsetQueue.empty()){
+		Debug::LogWarning("Memory leak detected in Rigidbody!", __FILE__, __LINE__);
+		Destroy();
+	}
+	#endif //_DEBUG
 }
 
 bool Rigidbody::Initialize(GameObject* go_){
@@ -75,6 +81,40 @@ bool Rigidbody::Initialize(GameObject* go_){
 }
 
 void Rigidbody::Destroy(){
+	std::vector<rp3d::ProxyShape*> shapes;
+	auto proxShape = externalBody->getProxyShapesList();
+	while(proxShape != nullptr){
+		shapes.push_back(proxShape);
+		proxShape = proxShape->getNext();
+	}
+
+	for(const auto& ps : shapes){
+		externalBody->removeCollisionShape(ps);
+	}
+
+	for(rp3d::CollisionShape* shape : colliders){
+		delete shape;
+		shape = nullptr;
+	}
+
+	colliders.clear();
+	colliders.shrink_to_fit();
+
+	for(BaseCollider* data : colliderData){
+		delete data;
+		data = nullptr;
+	}
+
+	colliderData.clear();
+	colliderData.shrink_to_fit();
+
+	while(!colliderAddQueue.empty()){
+		BaseCollider* data = colliderAddQueue.front();
+		colliderAddQueue.pop();
+		delete data;
+		data = nullptr;
+	}
+
 	PhysicsEngine::UnregisterRigidbody(this);
 	gameObject = nullptr;
 }
@@ -152,7 +192,7 @@ void Rigidbody::PreUpdate(){
 	}
 }
 
-void Rigidbody::Update(const float deltaTime_){
+void Rigidbody::Update(float deltaTime_){
 	//Make sure deltaTime is greater than 0
 	_ASSERT(deltaTime_ >= 0.0f);
 
@@ -183,21 +223,21 @@ void Rigidbody::AddCollider(BaseCollider* collider_, const Vector3& offset_){
 	colliderOffsetQueue.push(offset_);
 }
 
-Vector3 Rigidbody::GetLinearVelocity(){
+Vector3 Rigidbody::GetLinearVelocity() const{
 	return linearVelocity;
 }
 
-Vector3 Rigidbody::GetAngularVelocity(){
+Vector3 Rigidbody::GetAngularVelocity() const{
 	return angularVelocity;
 }
 
-Vector3 Rigidbody::GetAcceleration(){
+Vector3 Rigidbody::GetAcceleration() const{
 	//return acceleration; ////We can't access acceleration directly with ReactPhysics
 	Debug::LogWarning("Getting acceleration directly is not currently possible!", __FILE__, __LINE__);
 	return Vector3::Zero();
 }
 
-float Rigidbody::GetMass(){
+float Rigidbody::GetMass() const{
 	return mass;
 }
 
@@ -226,7 +266,7 @@ void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
 	}
 }
 
-//void Rigidbody::LinearMotion(const float deltaTime){
+//void Rigidbody::LinearMotion(float deltaTime){
 //	if(useGravity){
 //		gameObject->GetTransform()->Translate(linearVelocity * deltaTime + 0.5f * (acceleration + PhysicsEngine::Gravity()) * deltaTime * deltaTime);
 //		linearVelocity += (acceleration + PhysicsEngine::Gravity()) * deltaTime;
@@ -236,7 +276,7 @@ void Rigidbody::ApplyTransform(const rp3d::Transform& transform_){
 //	}
 //}
 //
-//void Rigidbody::AngularMotion(const float deltaTime){
+//void Rigidbody::AngularMotion(float deltaTime){
 //	gameObject->GetTransform()->Rotate(Euler(angularVelocity) * (deltaTime / 2.0f));
 //}
 

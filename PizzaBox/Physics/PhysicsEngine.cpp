@@ -87,9 +87,8 @@ void PhysicsEngine::UnregisterRigidbody(Rigidbody* rb_){
 	rb_->externalBody = nullptr;
 
 	for(auto& c : currentCollisions){
-		if(c.obj1 == rb_->GetGameObject()){
+		if(c.obj1 == rb_->GetGameObject() || c.obj2 == rb_->GetGameObject()){
 			c.obj1 = nullptr;
-		}else if(c.obj2 == rb_->GetGameObject()){
 			c.obj2 = nullptr;
 		}
 	}
@@ -109,9 +108,8 @@ void PhysicsEngine::UnregisterCollider(Collider* col_){
 	}
 
 	for(auto& c : currentCollisions){
-		if(c.obj1 == col_->GetGameObject()){
+		if(c.obj1 == col_->GetGameObject() || c.obj2 == col_->GetGameObject()){
 			c.obj1 = nullptr;
-		} else if(c.obj2 == col_->GetGameObject()){
 			c.obj2 = nullptr;
 		}
 	}

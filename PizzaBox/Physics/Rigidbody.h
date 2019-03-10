@@ -30,24 +30,24 @@ namespace PizzaBox{
 
 	class Rigidbody : public Component{
 	public:
-		explicit Rigidbody(const float mass_ = 1.0f, bool useGravity_ = true, bool freezeRotation_ = false);
+		explicit Rigidbody(float mass_ = 1.0f, bool useGravity_ = true, bool freezeRotation_ = false);
 		virtual ~Rigidbody() override;
 
 		virtual bool Initialize(GameObject* go_) override;
 		virtual void Destroy() override;
 
 		void PreUpdate();
-		void Update(const float deltaTime_);
+		void Update(float deltaTime_);
 		void Impulse(const Vector3& impulse_);
 		void AngularImpulse(const Vector3& impulse_);
 
 		void AddCollider(BaseCollider* collider_, const Vector3& offset_ = Vector3::Zero());
 
 		//Getters
-		Vector3 GetLinearVelocity();
-		Vector3 GetAngularVelocity();
-		Vector3 GetAcceleration();
-		float GetMass();
+		Vector3 GetLinearVelocity() const;
+		Vector3 GetAngularVelocity() const;
+		Vector3 GetAcceleration() const;
+		float GetMass() const;
 		const PhysicsMaterial& GetMaterial() const{ return material; }
 		PhysicsMaterial& GetMaterial(){ return material; }
 		float GetFriction() const{ return material.friction; }
@@ -92,6 +92,7 @@ namespace PizzaBox{
 		PhysicsMaterial material;
 		rp3d::RigidBody* externalBody;
 		std::vector<rp3d::CollisionShape*> colliders;
+		std::vector<BaseCollider*> colliderData;
 
 		std::queue<BaseCollider*> colliderAddQueue;
 		std::queue<Vector3> colliderOffsetQueue;
@@ -104,8 +105,8 @@ namespace PizzaBox{
 		float dampingValue;
 
 		void ApplyTransform(const rp3d::Transform& transform_);
-		[[deprecated("This won't work correctly with ReactPhysics")]] void LinearMotion(const float deltaTime_);
-		[[deprecated("This won't work correctly with ReactPhysics")]] void AngularMotion(const float deltaTime_);
+		[[deprecated("This won't work correctly with ReactPhysics")]] void LinearMotion(float deltaTime_);
+		[[deprecated("This won't work correctly with ReactPhysics")]] void AngularMotion(float deltaTime_);
 
 		void ClampLinearVelocity();
 	};

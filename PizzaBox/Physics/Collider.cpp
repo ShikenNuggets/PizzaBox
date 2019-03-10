@@ -4,6 +4,7 @@
 #include "Rigidbody.h"
 #include "PhysicsEngine.h"
 #include "Script/Script.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -11,6 +12,12 @@ Collider::Collider(const Vector3& scale_, const Vector3& offset_, bool isTrigger
 }
 
 Collider::~Collider(){
+	#ifdef _DEBUG
+	if(externalBody != nullptr){
+		Debug::LogWarning("Memory leak detected in Collider!", __FILE__, __LINE__);
+		Destroy();
+	}
+	#endif //_DEBUG
 }
 
 bool Collider::Initialize(GameObject* go_){
@@ -28,7 +35,19 @@ bool Collider::Initialize(GameObject* go_){
 }
 
 void Collider::Destroy(){
+	std::vector<rp3d::ProxyShape*> shapes;
+	auto proxShape = externalBody->getProxyShapesList();
+	while(proxShape != nullptr){
+		shapes.push_back(proxShape);
+		proxShape = proxShape->getNext();
+	}
+
+	for(const auto& ps : shapes){
+		externalBody->removeCollisionShape(ps);
+	}
+
 	PhysicsEngine::UnregisterCollider(this);
+	gameObject = nullptr;
 }
 
 void Collider::PreUpdate(){
