@@ -263,7 +263,7 @@ void Transform::SetGlobalRotation(const Quaternion& rotation_){
 	if(parent == nullptr){
 		localRotation = rotation_;
 	}else{
-		localRotation = GlobalRotationQuat() * parent->GlobalRotationQuat().Inverse();
+		localRotation = rotation_ * parent->GlobalRotationQuat().Inverse();
 	}
 
 	CalculateDirectionVectors();
@@ -273,9 +273,9 @@ void Transform::SetGlobalScale(const Vector3& scale_){
 	if(parent == nullptr){
 		localScale = scale_;
 	}else{
-		localScale.x = localScale.x / parent->GlobalScale().x;
-		localScale.y = localScale.y / parent->GlobalScale().y;
-		localScale.z = localScale.z / parent->GlobalScale().z;
+		localScale.x = scale_.x / parent->GlobalScale().x;
+		localScale.y = scale_.y / parent->GlobalScale().y;
+		localScale.z = scale_.z / parent->GlobalScale().z;
 	}
 }
 
