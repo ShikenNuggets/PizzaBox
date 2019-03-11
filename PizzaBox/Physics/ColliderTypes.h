@@ -19,6 +19,7 @@ namespace PizzaBox{
 		};
 
 		BaseCollider(Shape shape_) : shape(shape_){}
+		virtual ~BaseCollider(){}
 
 		Shape shape;
 	};

@@ -28,7 +28,7 @@ bool Collider::Initialize(GameObject* go_){
 
 	if(externalBody != nullptr){
 		rp3d::Vector3 rpOffset(offset.x, offset.y, offset.z);
-		externalBody->addCollisionShape(new rp3d::BoxShape(rp3d::Vector3(scale.x, scale.y, scale.z)), rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), 0.0f);
+		externalBody->addCollisionShape(new rp3d::BoxShape(rp3d::Vector3(scale.x / 2.0f, scale.y / 2.0f, scale.z / 2.0f)), rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), 0.0f);
 	}
 
 	return true;
