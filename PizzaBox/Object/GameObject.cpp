@@ -14,6 +14,9 @@ using namespace PizzaBox;
 RTTR_REGISTRATION{
 	rttr::registration::class_<GameObject>("GameObject")
 		.constructor()
+		.constructor<const Vector3&>()
+		.constructor<const Vector3&, const Euler&>()
+		.constructor<const Vector3&, const Euler&, const Vector3&>()
 		.method("Initialize", &GameObject::Initialize)
 		.method("Destroy", &GameObject::Destroy)
 		.method("Update", &GameObject::Update)
@@ -70,8 +73,7 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-GameObject::GameObject() :	transform(Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))),
-							components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false), isStatic(false){
+GameObject::GameObject(const Vector3& position_, const Euler& rotation_, const Vector3& scale_) : transform(Transform(position_, rotation_, scale_)), components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false), isStatic(false){
 }
 
 GameObject::~GameObject(){
