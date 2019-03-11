@@ -122,6 +122,7 @@ void Rigidbody::Destroy(){
 void Rigidbody::PreUpdate(){
 	while(!colliderAddQueue.empty()){
 		BaseCollider* col = colliderAddQueue.front();
+		colliderData.push_back(col);
 		Vector3 offset = colliderOffsetQueue.front();
 
 		rp3d::Vector3 rpOffset(offset.x, offset.y, offset.z);
@@ -133,7 +134,7 @@ void Rigidbody::PreUpdate(){
 
 		switch(col->shape){
 			case BaseCollider::Shape::Box:
-				scale = static_cast<BoxCollider*>(col)->scale;
+				scale = static_cast<BoxCollider*>(col)->scale / 2.0f;
 				shape = new rp3d::BoxShape(rp3d::Vector3(scale.x, scale.y, scale.z));
 				externalBody->addCollisionShape(shape, rp3d::Transform(rpOffset, rp3d::Quaternion::identity()), mass);
 				colliders.push_back(shape);
