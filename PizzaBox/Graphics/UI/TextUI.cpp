@@ -1,9 +1,7 @@
 #include "TextUI.h"
 
 #include <rttr/registration.h>
-
-#include "Graphics/RenderEngine.h"
-#include "Graphics/UI/ImageUI.h"
+ 
 #include "Math/Math.h"
 #include "Math/Matrix.h"
 #include "Resource/ResourceManager.h"
@@ -16,8 +14,7 @@ using namespace PizzaBox;
 RTTR_REGISTRATION{
 	rttr::registration::class_<TextUI>("TextUI")
 		.constructor<const std::string&, const Rect&, const std::string&, const std::string&>()
-		.constructor<const std::string&, const Rect&, const std::string&, const std::string&, const Color&>()
-		.constructor<const std::string&, const Rect&, const std::string&, const std::string&, const Color&, Script*>()
+		.constructor<const std::string&, const Rect&, const std::string&, const std::string&, Script*>()
 		.method("Initialize", &TextUI::Initialize)
 		.method("Destroy", &TextUI::Destroy)
 		.method("Render", &TextUI::Render)
@@ -28,36 +25,36 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-TextUI::TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, const Color& color_, Script* script_) : UIElement(name_, rect_, script_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(color_), vao(), vbo(GL_ARRAY_BUFFER){
+TextUI::TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, Script* script_) : UIElement(name_, rect_, script_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(Color::White), vao(), vbo(GL_ARRAY_BUFFER) {
 	_ASSERT(!fontName.empty());
 	textColorUniform = nullptr;
 	projectionUniform = nullptr;
 }
 
-TextUI::TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, const std::function<void(PizzaBox::UIEvent)>& function_, const Color& color_) : UIElement(name_, rect_, function_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(color_), vao(), vbo(GL_ARRAY_BUFFER){
+TextUI::TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, const UIEventFunc function_) : UIElement(name_, rect_, function_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(Color::White), vao(), vbo(GL_ARRAY_BUFFER) {
 	_ASSERT(!fontName.empty());
 	textColorUniform = nullptr;
 	projectionUniform = nullptr;
 }
 
-TextUI::~TextUI(){
-	#ifdef _DEBUG
-	if(font != nullptr || textShader != nullptr || textColorUniform != nullptr || projectionUniform != nullptr){
+TextUI::~TextUI() {
+#ifdef _DEBUG
+	if (font != nullptr || textShader != nullptr || textColorUniform != nullptr || projectionUniform != nullptr) {
 		Debug::LogWarning("Memory leak detected in TextUI!", __FILE__, __LINE__);
 		Destroy();
 	}
-	#endif //_DEBUG
+#endif //_DEBUG
 }
 
-bool TextUI::Initialize(){
+bool TextUI::Initialize() {
 	textShader = ResourceManager::LoadResource<Shader>("TextShader");
-	if(textShader == nullptr){
+	if (textShader == nullptr) {
 		Debug::LogError("Could not load text shader!");
 		return false;
 	}
 
 	font = ResourceManager::LoadResource<Font>(fontName);
-	if(font == nullptr){
+	if (font == nullptr) {
 		Debug::LogError("Font " + fontName + " could not be loaded!", __FILE__, __LINE__);
 		return false;
 	}
@@ -78,46 +75,47 @@ bool TextUI::Initialize(){
 	return true;
 }
 
-void TextUI::Destroy(){
-	if(textColorUniform != nullptr){
+void TextUI::Destroy() {
+	if (textColorUniform != nullptr) {
 		delete textColorUniform;
 		textColorUniform = nullptr;
 	}
 
-	if(projectionUniform != nullptr){
+	if (projectionUniform != nullptr) {
 		delete projectionUniform;
 		projectionUniform = nullptr;
 	}
 
-	if(font != nullptr){
+	if (font != nullptr) {
 		ResourceManager::UnloadResource(fontName);
 		font = nullptr;
 	}
 
-	if(textShader != nullptr){
+	if (textShader != nullptr) {
 		ResourceManager::UnloadResource("TextShader");
 		textShader = nullptr;
 	}
 }
 
-void TextUI::Render(){
-	ScreenCoordinate size = RenderEngine::ScreenSize();
-	float x = rect.x;
-	float y = rect.y;
+void TextUI::Render() { 
 	float width = rect.w / 200.0f;
 	float height = rect.h / 200.0f;
+	// x position becomes the center of the rect
+	float x = rect.x - rect.w / 2.0f; 
+	float y = rect.y;
+	
 
 	//Activate corresponding render state
 	textShader->Use();
-	textShader->BindColor(*textColorUniform, color);
+	textShader->BindColor(textColorUniform->id, color);
 
 	//This really isn't the best solution but it works for now
-	textShader->BindMatrix4(*projectionUniform, Matrix4::Orthographic(0.0f, 0.8f, 0.0f, 0.6f));
+	textShader->BindMatrix4(projectionUniform->id, Matrix4::Orthographic(0.0f, 1.0f, 0.0f, 1.0f));
 
 	vao.Bind();
 
 	//Iterate through all characters in text
-	for(char c : text){
+	for (char c : text) {
 		FontCharacter ch = font->Characters().at(c);
 
 		GLfloat xpos = x + ch.offsetX * width;
@@ -135,12 +133,11 @@ void TextUI::Render(){
 			{ xpos + w, ypos,       1.0, 1.0 },
 			{ xpos + w, ypos + h,   1.0, 0.0 }
 		};
-		
+
 		//Don't bind the texture if it's a space, for some reason doing so causes OpenGL warnings
-		if(c != 32){
+		if (c != 32) {
 			//Render glyph texture over quad
-			textShader->BindTexture(GL_TEXTURE0, ch.textureID);
-			//glBindTexture(GL_TEXTURE_2D, ch.textureID);
+			textShader->BindTexture(GL_TEXTURE0, ch.textureID); 
 		}
 
 		// Update content of VBO memory
@@ -151,9 +148,7 @@ void TextUI::Render(){
 		// Render quad
 		glDrawArrays(GL_TRIANGLES, 0, 6);
 		// Now advance cursors for next glyph (note that advance is number of 1/64 pixels)
-		x += (ch.next >> 6) * width; // Bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th pixels by 64 to get amount of pixels))
-		
-		//textShader->BindTexture(GL_TEXTURE0, 0);
+		x += (ch.next >> 6) * width; // Bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th pixels by 64 to get amount of pixels)) 
 	}
 
 	vao.Unbind();
@@ -161,18 +156,18 @@ void TextUI::Render(){
 	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-std::string TextUI::GetText(){
+std::string TextUI::GetText() {
 	return text;
 }
 
-Color TextUI::GetColor(){
+Color TextUI::GetColor() {
 	return color;
 }
 
-void TextUI::SetText(const std::string& text_){
+void TextUI::SetText(const std::string& text_) {
 	text = text_;
 }
 
-void TextUI::SetColor(const Color& color_){
+void TextUI::SetColor(const Color& color_) {
 	color = color_;
 }

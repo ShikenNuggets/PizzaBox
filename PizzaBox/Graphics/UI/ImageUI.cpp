@@ -14,9 +14,8 @@ using namespace PizzaBox;
 RTTR_REGISTRATION{
 	rttr::registration::class_<ImageUI>("ImageUI")
 		.constructor<std::string, std::string>()
-		.constructor<std::string, std::string, const Rect&>()
-		.constructor<std::string, std::string, const Rect&, float>()
-		.constructor<std::string, std::string, const Rect&, float, Script*>()
+		.constructor<std::string, std::string, const Rect&>() 
+		.constructor<std::string, std::string, const Rect&, Script*>()
 		.method("Initialize", &ImageUI::Initialize)
 		.method("Destroy", &ImageUI::Destroy)
 		.method("Render", &ImageUI::Render)
@@ -24,12 +23,12 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_, float transparency_, Script* script_) : UIElement(name_, rect_, script_), transparency(transparency_), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
+ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_, Script* script_) : UIElement(name_, rect_, script_), transparency(1.0f), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 	projectionUniform = nullptr;
 	transparencyUniform = nullptr;
 }
 
-ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const std::function<void(PizzaBox::UIEvent)>& function_, const Rect& rect_, float transparency_) : UIElement(name_, rect_, function_), transparency(transparency_), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
+ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const UIEventFunc function_, const Rect& rect_) : UIElement(name_, rect_, function_), transparency(1.0f), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 	projectionUniform = nullptr;
 	transparencyUniform = nullptr;
 }

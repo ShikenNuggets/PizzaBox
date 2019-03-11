@@ -7,11 +7,13 @@
 #include "Math/Rect.h"
 #include "Script/Script.h"
 
+typedef std::function<void(PizzaBox::UIEvent)>& UIEventFunc;
+
 namespace PizzaBox{ 
 	class UIElement{
 	public:
 		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj_ = nullptr) : name(name_), rect(rect_), isEnabled(true), script(obj_), function([](PizzaBox::UIEvent){}){}
-		UIElement(const std::string& name_, const Rect& rect_, const std::function<void(PizzaBox::UIEvent)>& function_) : name(name_), rect(rect_), isEnabled(true), script(nullptr), function(function_){}
+		UIElement(const std::string& name_, const Rect& rect_, const UIEventFunc function_) : name(name_), rect(rect_), isEnabled(true), script(nullptr), function(function_){}
 		virtual ~UIElement(){} 
 
 		std::string name;
