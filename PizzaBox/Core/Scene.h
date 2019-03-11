@@ -18,15 +18,15 @@ namespace PizzaBox{
 
 		bool Update();
 
-		template <class T> T* CreateObject(const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
+		template <class T, typename... ARGS> T* CreateObject(const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f), const ARGS&... args_){
 			static_assert(std::is_base_of<GameObject, T>::value, "T must inherit from GameObject");
-			return CreateObject<T>(nullptr, pos_, rot_, scale_);
+			return CreateObject<T>(nullptr, pos_, rot_, scale_, args_...);
 		}
 
-		template <class T> T* CreateObject(GameObject* parent_, const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f)){
+		template <class T, typename... ARGS> T* CreateObject(GameObject* parent_, const Vector3& pos_ = Vector3(), const Euler& rot_ = Euler(), const Vector3& scale_ = Vector3(1.0f, 1.0f, 1.0f), const ARGS&... args_){
 			static_assert(std::is_base_of<GameObject, T>::value, "T must inherit from GameObject");
 
-			T* t = new T(pos_, rot_, scale_);
+			T* t = new T(pos_, rot_, scale_, args_...);
 
 			//If this object has a parent, then the parent will handle object construction
 			//If not then we have to do it ourselves
