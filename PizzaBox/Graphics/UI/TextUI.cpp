@@ -13,8 +13,8 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<TextUI>("TextUI")
-		.constructor<const std::string&, const Rect&, const std::string&, const std::string&>()
-		.constructor<const std::string&, const Rect&, const std::string&, const std::string&, Script*>()
+		.constructor<const std::string&, const Rect&, bool, const std::string&, const std::string&>()
+		.constructor<const std::string&, const Rect&, bool, const std::string&, const std::string&, Script*>()
 		.method("Initialize", &TextUI::Initialize)
 		.method("Destroy", &TextUI::Destroy)
 		.method("Render", &TextUI::Render)
@@ -25,16 +25,58 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-TextUI::TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, Script* script_) : UIElement(name_, rect_, script_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(Color::White), vao(), vbo(GL_ARRAY_BUFFER) {
+TextUI::TextUI(const std::string& name_, const Rect& rect_, bool clamp, const std::string& text_, const std::string& fontName_, Script* script_) : UIElement(name_, rect_, script_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(Color::White), vao(), vbo(GL_ARRAY_BUFFER), Clamp(clamp) {
 	_ASSERT(!fontName.empty());
 	textColorUniform = nullptr;
 	projectionUniform = nullptr;
+	// Centers button rect
+	rect.x = rect.x - rect.w / 2.0f;
+	rect.y = rect.y + rect.h / 2.0f;
+	if (Clamp = true) {
+		if (rect.x - rect.w / 2.0f < 0.0f) {
+			float difference = rect.x - rect.w / 2.0f;
+			rect.x += Math::Abs(difference);
+		}
+		if (rect.x + rect.w / 2.0f > 1.0f) {
+			float difference = rect.x + rect.w / 2.0f;
+			rect.x -= Math::Abs(difference);
+		}
+		if (rect.y - rect.h / 2.0f < 0.0f) {
+			float difference = rect.y - rect.h / 2.0f;
+			rect.x += Math::Abs(difference);
+		}
+		if (rect.y + rect.h / 2.0f > 1.0f) {
+			float difference = rect.y + rect.h / 2.0f;
+			rect.x -= Math::Abs(difference);
+		}
+	}
 }
 
-TextUI::TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, const UIEventFunc function_) : UIElement(name_, rect_, function_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(Color::White), vao(), vbo(GL_ARRAY_BUFFER) {
+TextUI::TextUI(const std::string& name_, const Rect& rect_, bool clamp, const std::string& text_, const std::string& fontName_, const UIEventFunc function_) : UIElement(name_, rect_, function_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(Color::White), vao(), vbo(GL_ARRAY_BUFFER), Clamp(clamp) {
 	_ASSERT(!fontName.empty());
 	textColorUniform = nullptr;
 	projectionUniform = nullptr;
+	// Centers button rect
+	rect.x = rect.x + rect.w / 2.0f;
+	rect.y = rect.y + rect.h / 2.0f;
+	if (Clamp = true) {
+		if (rect.x - rect.w / 2.0f < 0.0f) {
+			float difference = rect.x - rect.w / 2.0f;
+			rect.x += Math::Abs(difference);
+		}
+		if (rect.x + rect.w / 2.0f > 1.0f) {
+			float difference = rect.x + rect.w / 2.0f;
+			rect.x -= Math::Abs(difference);
+		}
+		if (rect.y - rect.h / 2.0f < 0.0f) {
+			float difference = rect.y - rect.h / 2.0f;
+			rect.x += Math::Abs(difference);
+		}
+		if (rect.y + rect.h / 2.0f > 1.0f) {
+			float difference = rect.y + rect.h / 2.0f;
+			rect.x -= Math::Abs(difference);
+		}
+	}
 }
 
 TextUI::~TextUI() {
@@ -98,11 +140,11 @@ void TextUI::Destroy() {
 }
 
 void TextUI::Render() { 
-	float width = rect.w / 200.0f;
-	float height = rect.h / 200.0f;
+	float width = rect.w / 100.0f;
+	float height = rect.h / 100.0f;
 	// x position becomes the center of the rect
-	float x = rect.x - rect.w / 2.0f; 
-	float y = rect.y;
+	float x = rect.x - rect.w;
+	float y = rect.y - rect.h / 2.0f;
 	
 
 	//Activate corresponding render state
