@@ -11,7 +11,7 @@
 namespace PizzaBox{
 	class GameObject{
 	public:
-		GameObject(const Vector3& position_ = PizzaBox::Vector3(), const Euler& rotation_ = PizzaBox::Euler(), const Vector3& scale_ = PizzaBox::Vector3());
+		GameObject(const Vector3& position_ = PizzaBox::Vector3(), const Euler& rotation_ = PizzaBox::Euler(), const Vector3& scale_ = PizzaBox::Vector3(1.0f, 1.0f, 1.0f));
 		virtual ~GameObject();
 
 		bool Initialize();
