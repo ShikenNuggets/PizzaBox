@@ -20,7 +20,7 @@ RTTR_REGISTRATION{
 #pragma warning( pop )
 
 
-StatsTextUI::StatsTextUI(const std::string& name_, const Rect& rect_, const std::string& fontName_) : TextUI(name_, rect_, "FPS: 0.00", fontName_, nullptr){
+StatsTextUI::StatsTextUI(const std::string& name_, const Rect& rect_, const std::string& fontName_) : TextUI(name_, rect_, false, "FPS: 0.00", fontName_, nullptr){
 }
 
 StatsTextUI::~StatsTextUI(){

@@ -10,8 +10,8 @@
 namespace PizzaBox{
 	class ImageUI : public UIElement{
 	public:
-		ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_ = Rect(), bool clamp = true, Script* script_ = nullptr);
-		ImageUI(const std::string& name_, const std::string& textureName_, const UIEventFunc function_, const Rect& rect_ = Rect(), bool clamp = true);
+		ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_ = Rect(), bool clamp_ = true, Script* script_ = nullptr);
+		ImageUI(const std::string& name_, const std::string& textureName_, const UIEventFunc& function_, const Rect& rect_ = Rect(), bool clamp_ = true);
 		virtual ~ImageUI() override;
 
 		virtual bool Initialize() override;
@@ -21,15 +21,14 @@ namespace PizzaBox{
 
 		void SetTransparency(float transparency_);
 	
-	private: 
-		float transparency; 
+	private:
+		float transparency;
 		std::string textureName;
 		Texture* texture;
 		Shader* shader;
 		VAO vao;
-		Buffer vbo; 
+		Buffer vbo;
 		Uniform* projectionUniform, *transparencyUniform;
-		bool Clamp;
 	};
 }
 

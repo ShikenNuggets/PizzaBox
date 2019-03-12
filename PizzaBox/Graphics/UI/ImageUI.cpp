@@ -4,7 +4,7 @@
 
 #include "Math/Math.h"
 #include "Math/Matrix.h"
-#include "Resource/ResourceManager.h" 
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
@@ -14,7 +14,7 @@ using namespace PizzaBox;
 RTTR_REGISTRATION{
 	rttr::registration::class_<ImageUI>("ImageUI")
 		.constructor<std::string, std::string>()
-		.constructor<std::string, std::string, const Rect&, bool>() 
+		.constructor<std::string, std::string, const Rect&, bool>()
 		.constructor<std::string, std::string, const Rect&, bool, Script*>()
 		.method("Initialize", &ImageUI::Initialize)
 		.method("Destroy", &ImageUI::Destroy)
@@ -23,62 +23,32 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_, bool clamp, Script* script_) : UIElement(name_, rect_, script_), transparency(1.0f), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER), Clamp(clamp) {
+ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_, bool clamp_, Script* script_) : UIElement(name_, rect_, script_), transparency(1.0f), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 	projectionUniform = nullptr;
 	transparencyUniform = nullptr;
-	// Centers button rect
+	//Centers button rect
 	rect.x = rect.x + rect.w / 2.0f;
 	rect.y = rect.y + rect.h / 2.0f;
-	if (Clamp = true) {
-		if (rect.x - rect.w / 2.0f < 0.0f) {
-			float difference = rect.x - rect.w / 2.0f;
-			rect.x += Math::Abs(difference);
-		}
-		if (rect.x + rect.w / 2.0f > 1.0f) {
-			float difference = rect.x + rect.w / 2.0f;
-			rect.x -= Math::Abs(difference);
-		}
-		if (rect.y - rect.h / 2.0f < 0.0f) {
-			float difference = rect.y - rect.h / 2.0f;
-			rect.x += Math::Abs(difference);
-		}
-		if (rect.y + rect.h / 2.0f > 1.0f) {
-			float difference = rect.y + rect.h / 2.0f;
-			rect.x -= Math::Abs(difference);
-		}
-	}
+
+	clampToScreen = clamp_;
+	Clamp();
 }
 
-ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const UIEventFunc function_, const Rect& rect_, bool clamp) : UIElement(name_, rect_, function_), transparency(1.0f), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER), Clamp(clamp) {
+ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const UIEventFunc& function_, const Rect& rect_, bool clamp_) : UIElement(name_, rect_, function_), transparency(1.0f), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 	projectionUniform = nullptr;
 	transparencyUniform = nullptr;
-	// Centers button rect
+	//Centers button rect
 	rect.x = rect.x + rect.w / 2.0f;
 	rect.y = rect.y + rect.h / 2.0f;
-	if (Clamp = true) {
-		if (rect.x - rect.w / 2.0f < 0.0f) {
-			float difference = rect.x - rect.w / 2.0f;
-			rect.x += Math::Abs(difference);
-		}
-		if (rect.x + rect.w / 2.0f > 1.0f) {
-			float difference = rect.x + rect.w / 2.0f;
-			rect.x -= Math::Abs(difference);
-		}
-		if (rect.y - rect.h / 2.0f < 0.0f) {
-			float difference = rect.y - rect.h / 2.0f;
-			rect.x += Math::Abs(difference);
-		}
-		if (rect.y + rect.h / 2.0f > 1.0f) {
-			float difference = rect.y + rect.h / 2.0f;
-			rect.x -= Math::Abs(difference);
-		}
-	}
+
+	clampToScreen = clamp_;
+	Clamp();
 }
 
 ImageUI::~ImageUI(){
 }
 
-bool ImageUI::Initialize(){  
+bool ImageUI::Initialize(){
 	shader = ResourceManager::LoadResource<Shader>("UITextureShader");
 	if(shader == nullptr){
 		Debug::LogError("Could not load texture shader!");
