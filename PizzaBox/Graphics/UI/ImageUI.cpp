@@ -4,7 +4,7 @@
 
 #include "Math/Math.h"
 #include "Math/Matrix.h"
-#include "Resource/ResourceManager.h" 
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
@@ -14,9 +14,8 @@ using namespace PizzaBox;
 RTTR_REGISTRATION{
 	rttr::registration::class_<ImageUI>("ImageUI")
 		.constructor<std::string, std::string>()
-		.constructor<std::string, std::string, const Rect&>()
-		.constructor<std::string, std::string, const Rect&, float>()
-		.constructor<std::string, std::string, const Rect&, float, Script*>()
+		.constructor<std::string, std::string, const Rect&, bool>()
+		.constructor<std::string, std::string, const Rect&, bool, Script*>()
 		.method("Initialize", &ImageUI::Initialize)
 		.method("Destroy", &ImageUI::Destroy)
 		.method("Render", &ImageUI::Render)
@@ -24,20 +23,32 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_, float transparency_, Script* script_) : UIElement(name_, rect_, script_), transparency(transparency_), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
+ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_, bool clamp_, Script* script_) : UIElement(name_, rect_, script_), transparency(1.0f), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 	projectionUniform = nullptr;
 	transparencyUniform = nullptr;
+	//Centers button rect
+	rect.x = rect.x + rect.w / 2.0f;
+	rect.y = rect.y + rect.h / 2.0f;
+
+	clampToScreen = clamp_;
+	Clamp();
 }
 
-ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const std::function<void(PizzaBox::UIEvent)>& function_, const Rect& rect_, float transparency_) : UIElement(name_, rect_, function_), transparency(transparency_), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
+ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const UIEventFunc& function_, const Rect& rect_, bool clamp_) : UIElement(name_, rect_, function_), transparency(1.0f), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 	projectionUniform = nullptr;
 	transparencyUniform = nullptr;
+	//Centers button rect
+	rect.x = rect.x + rect.w / 2.0f;
+	rect.y = rect.y + rect.h / 2.0f;
+
+	clampToScreen = clamp_;
+	Clamp();
 }
 
 ImageUI::~ImageUI(){
 }
 
-bool ImageUI::Initialize(){  
+bool ImageUI::Initialize(){
 	shader = ResourceManager::LoadResource<Shader>("UITextureShader");
 	if(shader == nullptr){
 		Debug::LogError("Could not load texture shader!");
@@ -89,15 +100,20 @@ void ImageUI::Destroy(){
 }
 
 void ImageUI::Render(){
+	float w = rect.w / 2.0f;
+	float h = rect.h / 2.0f;
+
+	float x = rect.x - rect.w;
+	float y = rect.y - h; 
 	//Update VBO for each character
 	Vector4 vertices[6] = {
-		Vector4(rect.x,             rect.y + rect.h,	0.0f, 0.0f),
-		Vector4(rect.x,				rect.y,				0.0f, 1.0f),
-		Vector4(rect.x + rect.w,	rect.y,				1.0f, 1.0f),
+		Vector4(x - w,	y + h,	0.0f, 0.0f),
+		Vector4(x - w,	y - h,	0.0f, 1.0f),
+		Vector4(x + w,	y - h,	1.0f, 1.0f),
 
-		Vector4(rect.x,             rect.y + rect.h,	0.0f, 0.0f),
-		Vector4(rect.x + rect.w,	rect.y,				1.0f, 1.0f),
-		Vector4(rect.x + rect.w,    rect.y + rect.h,	1.0f, 0.0f)
+		Vector4(x - w,	y + h,	0.0f, 0.0f),
+		Vector4(x + w,	y - h,	1.0f, 1.0f),
+		Vector4(x + w,	y + h,	1.0f, 0.0f)
 	};
 
 	vbo.Bind();
@@ -105,9 +121,9 @@ void ImageUI::Render(){
 	vbo.Unbind();
 
 	shader->Use();
-	shader->BindMatrix4(*projectionUniform, Matrix4::Orthographic(0.0f, static_cast<float>(1.0f), 0.0f, static_cast<float>(1.0f)));
+	shader->BindMatrix4(projectionUniform->id, Matrix4::Orthographic(0.0f, static_cast<float>(1.0f), 0.0f, static_cast<float>(1.0f)));
 	shader->BindTexture(GL_TEXTURE0, texture->TextureID());
-	shader->BindFloat(*transparencyUniform, transparency);
+	shader->BindFloat(transparencyUniform->id, transparency);
 	vao.Bind();
 
 	glDrawArrays(GL_TRIANGLES, 0, 6);

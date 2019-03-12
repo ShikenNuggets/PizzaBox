@@ -15,13 +15,12 @@ using namespace PizzaBox;
 RTTR_REGISTRATION{
 	rttr::registration::class_<StatsTextUI>("StatsTextUI")
 		.constructor<const std::string&, const Rect&, const std::string&>()
-		.constructor<const std::string&, const Rect&, const std::string&, const Color&>()
 		.method("Render", &StatsTextUI::Render);
 }
 #pragma warning( pop )
 
 
-StatsTextUI::StatsTextUI(const std::string& name_, const Rect& rect_, const std::string& fontName_, const Color& color_) : TextUI(name_, rect_, "FPS: 0.00", fontName_, color_, nullptr){
+StatsTextUI::StatsTextUI(const std::string& name_, const Rect& rect_, const std::string& fontName_) : TextUI(name_, rect_, false, "FPS: 0.00", fontName_, nullptr){
 }
 
 StatsTextUI::~StatsTextUI(){

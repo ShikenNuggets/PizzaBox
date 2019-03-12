@@ -2,8 +2,6 @@
 
 #include <rttr/registration.h>
 
-#include "Graphics/RenderEngine.h"
-#include "Graphics/UI/ImageUI.h"
 #include "Math/Math.h"
 #include "Math/Matrix.h"
 #include "Resource/ResourceManager.h"
@@ -15,9 +13,8 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<TextUI>("TextUI")
-		.constructor<const std::string&, const Rect&, const std::string&, const std::string&>()
-		.constructor<const std::string&, const Rect&, const std::string&, const std::string&, const Color&>()
-		.constructor<const std::string&, const Rect&, const std::string&, const std::string&, const Color&, Script*>()
+		.constructor<const std::string&, const Rect&, bool, const std::string&, const std::string&>()
+		.constructor<const std::string&, const Rect&, bool, const std::string&, const std::string&, Script*>()
 		.method("Initialize", &TextUI::Initialize)
 		.method("Destroy", &TextUI::Destroy)
 		.method("Render", &TextUI::Render)
@@ -28,25 +25,37 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-TextUI::TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, const Color& color_, Script* script_) : UIElement(name_, rect_, script_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(color_), vao(), vbo(GL_ARRAY_BUFFER){
+TextUI::TextUI(const std::string& name_, const Rect& rect_, bool clamp_, const std::string& text_, const std::string& fontName_, Script* script_) : UIElement(name_, rect_, script_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(Color::White), vao(), vbo(GL_ARRAY_BUFFER){
 	_ASSERT(!fontName.empty());
 	textColorUniform = nullptr;
 	projectionUniform = nullptr;
+	// Centers button rect
+	rect.x = rect.x - rect.w / 2.0f;
+	rect.y = rect.y + rect.h / 2.0f;
+
+	clampToScreen = clamp_;
+	Clamp();
 }
 
-TextUI::TextUI(const std::string& name_, const Rect& rect_, const std::string& text_, const std::string& fontName_, const std::function<void(PizzaBox::UIEvent)>& function_, const Color& color_) : UIElement(name_, rect_, function_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(color_), vao(), vbo(GL_ARRAY_BUFFER){
+TextUI::TextUI(const std::string& name_, const Rect& rect_, bool clamp_, const std::string& text_, const std::string& fontName_, const UIEventFunc& function_) : UIElement(name_, rect_, function_), text(text_), fontName(fontName_), font(nullptr), textShader(nullptr), color(Color::White), vao(), vbo(GL_ARRAY_BUFFER){
 	_ASSERT(!fontName.empty());
 	textColorUniform = nullptr;
 	projectionUniform = nullptr;
+	// Centers button rect
+	rect.x = rect.x + rect.w / 2.0f;
+	rect.y = rect.y + rect.h / 2.0f;
+
+	clampToScreen = clamp_;
+	Clamp();
 }
 
 TextUI::~TextUI(){
-	#ifdef _DEBUG
+#ifdef _DEBUG
 	if(font != nullptr || textShader != nullptr || textColorUniform != nullptr || projectionUniform != nullptr){
 		Debug::LogWarning("Memory leak detected in TextUI!", __FILE__, __LINE__);
 		Destroy();
 	}
-	#endif //_DEBUG
+#endif //_DEBUG
 }
 
 bool TextUI::Initialize(){
@@ -101,18 +110,18 @@ void TextUI::Destroy(){
 }
 
 void TextUI::Render(){
-	ScreenCoordinate size = RenderEngine::ScreenSize();
-	float x = rect.x;
-	float y = rect.y;
-	float width = rect.w / 200.0f;
-	float height = rect.h / 200.0f;
+	float width = rect.w / 100.0f;
+	float height = rect.h / 100.0f;
+	// x position becomes the center of the rect
+	float x = rect.x - rect.w;
+	float y = rect.y - rect.h / 2.0f;
 
 	//Activate corresponding render state
 	textShader->Use();
-	textShader->BindColor(*textColorUniform, color);
+	textShader->BindColor(textColorUniform->id, color);
 
 	//This really isn't the best solution but it works for now
-	textShader->BindMatrix4(*projectionUniform, Matrix4::Orthographic(0.0f, 0.8f, 0.0f, 0.6f));
+	textShader->BindMatrix4(projectionUniform->id, Matrix4::Orthographic(0.0f, 1.0f, 0.0f, 1.0f));
 
 	vao.Bind();
 
@@ -135,25 +144,22 @@ void TextUI::Render(){
 			{ xpos + w, ypos,       1.0, 1.0 },
 			{ xpos + w, ypos + h,   1.0, 0.0 }
 		};
-		
+
 		//Don't bind the texture if it's a space, for some reason doing so causes OpenGL warnings
 		if(c != 32){
 			//Render glyph texture over quad
-			textShader->BindTexture(GL_TEXTURE0, ch.textureID);
-			//glBindTexture(GL_TEXTURE_2D, ch.textureID);
+			textShader->BindTexture(GL_TEXTURE0, ch.textureID); 
 		}
 
-		// Update content of VBO memory
+		//Update content of VBO memory
 		vbo.Bind();
 		vbo.SetBufferSubData(0, sizeof(vertices), vertices);
 		vbo.Unbind();
 
-		// Render quad
+		//Render quad
 		glDrawArrays(GL_TRIANGLES, 0, 6);
-		// Now advance cursors for next glyph (note that advance is number of 1/64 pixels)
-		x += (ch.next >> 6) * width; // Bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th pixels by 64 to get amount of pixels))
-		
-		//textShader->BindTexture(GL_TEXTURE0, 0);
+		//Now advance cursors for next glyph (note that advance is number of 1/64 pixels)
+		x += (ch.next >> 6) * width; //Bitshift by 6 to get value in pixels (2^6 = 64 (divide amount of 1/64th pixels by 64 to get amount of pixels)) 
 	}
 
 	vao.Unbind();

@@ -2,16 +2,14 @@
 #define BUTTON_UI_H
 
 #include "UIElement.h"
-#include "Graphics/Shader.h"
-#include "Graphics/Texture.h"
-#include "Graphics/LowLevel/Buffer.h"
-#include "Graphics/LowLevel/VAO.h"
+#include "TextUI.h"
+#include "ImageUI.h"
 
 namespace PizzaBox{
 	class ButtonUI : public UIElement{
 	public:
-		ButtonUI(const std::string& name_, const Rect& rect_ = Rect(), const std::string& image_ = "DefaultButtonTexture", float transparency_ = 1.0f, Script* script_ = nullptr);
-		ButtonUI(const std::string& name_, const std::function<void(PizzaBox::UIEvent)>& function_, const Rect& rect_ = Rect(), const std::string& image_ = "DefaultButtonTexture", float transparency_ = 1.0f);
+		ButtonUI(const std::string& name_, const Rect& rect_ = Rect(), bool clamp_ = true, const std::string& image_ = "DefaultButtonTexture", Script* script_ = nullptr);
+		ButtonUI(const std::string& name_, const UIEventFunc& function_, const Rect& rect_ = Rect(), bool clamp = true, const std::string& image_ = "DefaultButtonTexture");
 		~ButtonUI();
 
 		virtual bool Initialize() override;
@@ -19,16 +17,26 @@ namespace PizzaBox{
 
 		virtual void Render() override;
 
+		inline void SetTransparency(float transparency_){
+			transparency = transparency_;
+
+			if(image != nullptr){
+				image->SetTransparency(transparency_);
+			}
+
+			if(text != nullptr){
+				Color c = text->GetColor();
+				text->SetColor(Color(c.r, c.g, c.b, transparency));
+			}
+		}
+
+		void AddText(const std::string& words_);
+
 	private:
 		float transparency;
-		std::string image;
-		Texture* texture;
-		Shader* shader;
-		VAO vao;
-		Buffer vbo;
-
-		Uniform* projectionUniform;
-		Uniform* transparencyUniform;
+		std::string imageName;
+		TextUI* text;
+		ImageUI* image;
 	};
 }
 
