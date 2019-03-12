@@ -26,26 +26,28 @@ RTTR_REGISTRATION{
 #pragma warning( pop )
 
 ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, bool clamp_, const std::string& imageName_, Script* script_) : UIElement(name_, rect_, script_), transparency(1.0f), imageName(imageName_){
+	image = new ImageUI(name_ + "Image", imageName_, rect, clampToScreen);
+	SetTransparency(transparency); //Reset transparency on image and text
 	//Centers button rect
-	rect.x = rect.x + (rect.w / 2.0f);
+	rect.x = rect.x - (rect.w / 2.0f);
 	rect.y = rect.y + (rect.h / 2.0f);
-
+	
 	clampToScreen = clamp_;
 	Clamp();
 
-	image = new ImageUI(name_ + "Image", imageName_, rect, clampToScreen);
 	text = nullptr;
 }
 
 ButtonUI::ButtonUI(const std::string& name_, const UIEventFunc& function_, const Rect& rect_, bool clamp_, const std::string& imageName_) : UIElement(name_, rect_, function_), transparency(1.0f), imageName(imageName_){
-	rect.x = rect.x + rect.w / 2.0f;
+	image = new ImageUI(name_ + "Image", imageName_, rect, clampToScreen);
+	SetTransparency(transparency); //Reset transparency on image and text
+	//Centers button rect
+	rect.x = rect.x - rect.w / 2.0f;
 	rect.y = rect.y + rect.h / 2.0f;
 
 	clampToScreen = clamp_;
 	Clamp();
 
-	image = new ImageUI(name_ + "Image", imageName_, rect, clampToScreen);
-	SetTransparency(transparency); //Reset transparency on image and text
 	text = nullptr;
 }
 
@@ -92,10 +94,10 @@ void ButtonUI::Render(){
 
 void ButtonUI::AddText(const std::string& words_){
 	Rect textRect = rect;
-	textRect.w = textRect.w / 2.0f;
-	textRect.h = textRect.h / 1.5f;
-	textRect.x = textRect.x - textRect.w / 5.0f;
-	textRect.y = textRect.y - textRect.h / 6.0f;
+	textRect.w = rect.w / 2.0f;
+	textRect.h = rect.h / 1.5f;
+	textRect.x = rect.x + rect.w / 3.0f;
+	textRect.y = rect.y - rect.h / 1.8f;
 
 	if(text != nullptr){
 		text->Destroy();
