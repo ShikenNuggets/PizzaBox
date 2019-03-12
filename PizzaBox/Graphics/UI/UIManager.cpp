@@ -90,8 +90,10 @@ void UIManager::Update(){
 				if(e->GetEnable() == false){
 					continue;
 				}  
-				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
-					if(mY < (1.0f - e->rect.y) && mY >((1.0f - e->rect.y) - e->rect.h)){
+				float halfWidth = e->rect.w / 2.0f;
+				float halfHeight = e->rect.h / 2.0f;
+				if (mX > e->rect.x - halfWidth && mX < e->rect.x + halfWidth) {
+					if (mY < (1.0f - e->rect.y) + halfHeight && mY >((1.0f - e->rect.y) - halfHeight)) {
 						e->OnClick();
 					} //end of y check
 				}// end of x check
@@ -106,9 +108,10 @@ void UIManager::Update(){
 				if(e->GetEnable() == false){
 					continue;
 				}
-
-				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
-					if (mY < (1.0f - e->rect.y) && mY >((1.0f - e->rect.y) - e->rect.h)){
+				float halfWidth = e->rect.w / 2.0f;
+				float halfHeight = e->rect.h / 2.0f;
+				if(mX > e->rect.x - halfWidth && mX < e->rect.x + halfWidth){
+					if (mY < (1.0f - e->rect.y) + halfHeight && mY >((1.0f - e->rect.y) - halfHeight)){
 						//Debug::Log("Release");
 						e->OnRelease();
 					}//end of y check
