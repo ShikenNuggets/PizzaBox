@@ -69,7 +69,7 @@ vec3 waveNormal(float x, float y){
 
 
 void main(){
-	vec4 pos = vVertex;
+	vec4 pos = vVertex; 
 	
 	pos.y = waterHeight + waveHeight(pos.x, pos.z);
 	

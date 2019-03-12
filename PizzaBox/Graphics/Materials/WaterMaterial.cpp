@@ -8,7 +8,9 @@
 
 using namespace PizzaBox;
 
-WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float textureScale_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(textureScale_), waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f), transparency(0.9f){
+WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float textureScale_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), 
+diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(textureScale_), 
+waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f), transparency(0.9f), flowDirection(Vector2()){
 	_ASSERT(!diffuseMapName.empty());
 
 #ifdef _DEBUG
@@ -43,7 +45,8 @@ WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& spe
 	viewMatrixID = nullptr;
 	modelMatrixID = nullptr;
 	normalMatrixID = nullptr;
-	timeID = nullptr;
+	timeID = nullptr; 
+	flowDirectionID = nullptr;
 	waterHeightID = nullptr;
 	waveAmountID = nullptr;
 	baseAmbientID = nullptr;
@@ -163,8 +166,8 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindMatrix4(viewMatrixID->id, camera_->GetViewMatrix());
 	shader->BindMatrix4(modelMatrixID->id, model_);
 	shader->BindMatrix3(normalMatrixID->id, Matrix3(model_));
-	shader->BindFloat(timeID->id, time);
-
+	shader->BindFloat(timeID->id, time); 
+	shader->BindVector2(flowDirectionID->id, flowDirection * (time / 1000.0f));
 	for(unsigned int i = 0; i < amplitudeList.size(); i++){
 		shader->BindFloat(amplitudeIDs[i]->id, amplitudeList[i]);
 		shader->BindFloat(waveLengthIDs[i]->id, waveLengthList[i]);
@@ -242,7 +245,8 @@ void WaterMaterial::SetupUniforms(){
 	viewMatrixID = new Uniform(shader, "viewMatrix");
 	modelMatrixID = new Uniform(shader, "modelMatrix");
 	normalMatrixID = new Uniform(shader, "normalMatrix");
-	timeID = new Uniform(shader, "time");
+	timeID = new Uniform(shader, "time"); 
+	flowDirectionID = new Uniform(shader, "flowDirection");
 	waterHeightID = new Uniform(shader, "waterHeight");
 	waveAmountID = new Uniform(shader, "waveAmount");
 	baseAmbientID = new Uniform(shader, "BaseAmbient");
@@ -285,13 +289,15 @@ void WaterMaterial::CleanupUniforms(){
 	if(normalMatrixID != nullptr){
 		delete normalMatrixID;
 		normalMatrixID = nullptr;
+	} 
+	if (flowDirectionID != nullptr) {
+		delete flowDirectionID;
+		flowDirectionID = nullptr;
 	}
-
 	if(timeID != nullptr){
 		delete timeID;
 		timeID = nullptr;
-	}
-
+	}  
 	if(waterHeightID != nullptr){
 		delete waterHeightID;
 		waterHeightID = nullptr;
