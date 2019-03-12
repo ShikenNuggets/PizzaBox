@@ -23,6 +23,8 @@ namespace PizzaBox{
 		inline float GetTransparency(){ return transparency; }
 		inline void SetTransparency(const float transparency_) { transparency = Math::Clamp(0.0f, 1.0f, transparency_); }
 
+		inline void SetFlowDirection(const Vector2& flow_){ flowDirection = flow_.Normalized(); }
+
 		void SetWaveParamaters(const Vector4& waveLengthList_ = Vector4(12.0f, 12.0f, 12.0f, 12.0f), const Vector4& amplitudeList_ = Vector4(0.4f, 0.4f, 0.4f, 0.4f), const Vector4& speedList_ = Vector4(0.5225f, 0.555f, 0.5425f, 0.25550f), const Vector3& waveDirection1_ = Vector3(-5.0f, 1.51f, 0.0f) , const Vector3& waveDirection2_ = Vector3(12.0f, -4.58f, 0.0f) , const Vector3& waveDirection3_ = Vector3(-12.0f, 4.52f, 0.0f), const Vector3& waveDirection4_ = Vector3(-12.50f, 5.58f, 0.0f));
 	
 	private:
@@ -42,12 +44,13 @@ namespace PizzaBox{
 		std::vector<float> speedList;
 		std::vector<float> waveLengthList;
 		std::vector<Vector3> directionList;
-
+		Vector2 flowDirection;
 		Uniform* projectionMatrixID;
 		Uniform* viewMatrixID;
 		Uniform* modelMatrixID;
 		Uniform* normalMatrixID;
-		Uniform* timeID;
+		Uniform* timeID; 
+		Uniform* flowDirectionID;
 		Uniform* waterHeightID;
 		Uniform* waveAmountID;
 		Uniform* baseAmbientID;
