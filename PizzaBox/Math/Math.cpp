@@ -15,7 +15,6 @@ RTTR_REGISTRATION{
 		.method("Infinity", &Math::Infinity)
 		.method("Pow", &Math::Pow)
 		.method("Sqrt", &Math::Sqrt)
-		.method("Clamp", &Math::Clamp)
 		.method("NearZero", static_cast<float(*)()>(&Math::NearZero))
 		.method("NearZero", static_cast<bool(*)(float)>(&Math::NearZero))
 		.method("Near", &Math::Near)
