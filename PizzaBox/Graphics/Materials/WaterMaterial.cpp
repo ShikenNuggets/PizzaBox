@@ -1,27 +1,20 @@
 #include "WaterMaterial.h"
 
-#include "../RenderEngine.h"
-#include "../../Core/Time.h"
-#include "../../Math/Math.h"
-#include "../../Resource/ResourceManager.h"
-#include "../../Tools/Random.h"
+#include "Graphics/RenderEngine.h"
+#include "Core/Time.h"
+#include "Math/Math.h"
+#include "Resource/ResourceManager.h"
+#include "Tools/Random.h"
 
 using namespace PizzaBox;
 
 WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float textureScale_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), 
-diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(textureScale_), 
-waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f), transparency(0.9f), flowDirection(Vector2()){
+	diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(textureScale_), 
+	waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f), transparency(0.9f), flowDirection(Vector2()){
+
 	_ASSERT(!diffuseMapName.empty());
 
-#ifdef _DEBUG
-	if(waveAmount > 4){
-		Debug::LogWarning("Do not instatiate wave amount higher then 4, defaulting to 4");
-		waveAmount = 4;
-	}else if (waveAmount < 1){
-		Debug::LogWarning("Do not instatiate wave amount lower then 1, defaulting to 1");
-		waveAmount = 1;
-	}
-#endif //_DEBUG
+	waveAmount = Math::Clamp(1, 4, waveAmount);
 
 	if(specMap_.empty()){
 		specularMapName = diffuseMapName;
@@ -104,7 +97,6 @@ bool WaterMaterial::Initialize(){
 	directionList.reserve(4);
 
 	for(unsigned int i = 0; i < 4; i++){
-
 		waveLength *= Math::PI() / (i + 1);
 		//speed of the waves
 		speed += 2 * i;
@@ -117,7 +109,6 @@ bool WaterMaterial::Initialize(){
 		amplitude /= (i + 1);
 		waveLength *= Math::PI() / (i + 1);
 		speed += 2 * i;
-
 
 		amplitudeList.push_back(amplitude);
 		waveLengthList.push_back(waveLength);
@@ -202,14 +193,15 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 
 	//Material
 	shader->BindFloat(materialShininessID->id, shininess);
+
 	//Transparency
 	shader->BindFloat(transparencyID->id, transparency);
+
 	//Texture
 	shader->BindTexture(GL_TEXTURE0, diffuseMap->TextureID());
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 	shader->BindTexture(GL_TEXTURE2, normalMap->TextureID());
 	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
-	
 }
 
 void WaterMaterial::SetWaveParamaters(const Vector4& waveLengthList_, const Vector4& amplitudeList_, const Vector4& speedList_, const Vector3& waveDirection1_, const Vector3& waveDirection2_, const Vector3& waveDirection3_, const Vector3& waveDirection4_){
@@ -289,15 +281,18 @@ void WaterMaterial::CleanupUniforms(){
 	if(normalMatrixID != nullptr){
 		delete normalMatrixID;
 		normalMatrixID = nullptr;
-	} 
-	if (flowDirectionID != nullptr) {
+	}
+
+	if(flowDirectionID != nullptr){
 		delete flowDirectionID;
 		flowDirectionID = nullptr;
 	}
+
 	if(timeID != nullptr){
 		delete timeID;
 		timeID = nullptr;
-	}  
+	}
+
 	if(waterHeightID != nullptr){
 		delete waterHeightID;
 		waterHeightID = nullptr;
