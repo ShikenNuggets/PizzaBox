@@ -26,14 +26,15 @@ RTTR_REGISTRATION{
 #pragma warning( pop )
 
 ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, bool clamp_, const std::string& imageName_, Script* script_) : UIElement(name_, rect_, script_), transparency(1.0f), imageName(imageName_){
-	//Centers button rect
-	rect.x = rect.x + (rect.w / 2.0f);
-	rect.y = rect.y + (rect.h / 2.0f);
-
+	 
 	clampToScreen = clamp_;
 	Clamp();
 
 	image = new ImageUI(name_ + "Image", imageName_, rect, clampToScreen);
+	//Centers button rect
+	rect.x = rect.x + (rect.w / 2.0f);
+	rect.y = rect.y + (rect.h / 2.0f);
+	
 	text = nullptr;
 }
 
