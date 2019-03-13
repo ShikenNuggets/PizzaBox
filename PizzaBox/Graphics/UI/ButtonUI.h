@@ -20,13 +20,13 @@ namespace PizzaBox{
 		inline void SetTransparency(float transparency_){
 			transparency = transparency_;
 
-			if(image != nullptr){
-				image->SetTransparency(transparency_);
+			if(imageUI != nullptr){
+				imageUI->SetTransparency(transparency_);
 			}
 
-			if(text != nullptr){
-				Color c = text->GetColor();
-				text->SetColor(Color(c.r, c.g, c.b, transparency));
+			if(textUI != nullptr){
+				Color c = textUI->GetColor();
+				textUI->SetColor(Color(c.r, c.g, c.b, transparency));
 			}
 		}
 
@@ -35,8 +35,10 @@ namespace PizzaBox{
 	private:
 		float transparency;
 		std::string imageName;
-		TextUI* text;
-		ImageUI* image;
+		std::string fontName;
+		std::string text;
+		TextUI* textUI;
+		ImageUI* imageUI;
 	};
 }
 

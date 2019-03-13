@@ -2,6 +2,7 @@
 
 #include <rttr/registration.h>
 
+#include "Graphics/RenderEngine.h"
 #include "Math/Math.h"
 #include "Math/Matrix.h"
 #include "Resource/ResourceManager.h"
@@ -29,10 +30,7 @@ TextUI::TextUI(const std::string& name_, const Rect& rect_, bool clamp_, const s
 	_ASSERT(!fontName.empty());
 	textColorUniform = nullptr;
 	projectionUniform = nullptr;
-	// Centers button rect
-	rect.x = rect.x - rect.w / 2.0f;
-	rect.y = rect.y + rect.h / 2.0f;
-
+	
 	clampToScreen = clamp_;
 	Clamp();
 }
@@ -41,9 +39,6 @@ TextUI::TextUI(const std::string& name_, const Rect& rect_, bool clamp_, const s
 	_ASSERT(!fontName.empty());
 	textColorUniform = nullptr;
 	projectionUniform = nullptr;
-	// Centers button rect
-	rect.x = rect.x + rect.w / 2.0f;
-	rect.y = rect.y + rect.h / 2.0f;
 
 	clampToScreen = clamp_;
 	Clamp();
@@ -110,12 +105,6 @@ void TextUI::Destroy(){
 }
 
 void TextUI::Render(){
-	float width = rect.w / 100.0f;
-	float height = rect.h / 100.0f;
-	// x position becomes the center of the rect
-	float x = rect.x - rect.w;
-	float y = rect.y - rect.h / 2.0f;
-
 	//Activate corresponding render state
 	textShader->Use();
 	textShader->BindColor(textColorUniform->id, color);
@@ -124,6 +113,24 @@ void TextUI::Render(){
 	textShader->BindMatrix4(projectionUniform->id, Matrix4::Orthographic(0.0f, 1.0f, 0.0f, 1.0f));
 
 	vao.Bind();
+
+	int totalWidthInPixels = 0;
+	int biggestHeightInPixels = 0;
+	for(char c : text){
+		FontCharacter ch = font->Characters().at(c);
+		totalWidthInPixels += ch.sizeX + ch.offsetX;
+
+		if(ch.sizeY - ch.offsetY > biggestHeightInPixels){
+			biggestHeightInPixels = ch.sizeY - ch.offsetY;
+		}
+	}
+
+	float screenWidthPerPixel = rect.w / totalWidthInPixels;
+
+	float x = rect.x - (rect.w / 2.0f);
+	float y = rect.y + (rect.h / 2.0f);
+	float width = screenWidthPerPixel;
+	float height = rect.h / 100.0f;
 
 	//Iterate through all characters in text
 	for(char c : text){
