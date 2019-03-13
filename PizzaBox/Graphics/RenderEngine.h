@@ -55,7 +55,8 @@ namespace PizzaBox{
 		static void UnregisterAnimMeshRender(AnimMeshRender* amr_);
 
 		static Color baseAmbient;
-
+		static void SetFogColor(Color fogColor_);
+		static Color GetFogColor();
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		RenderEngine() = delete;
 		RenderEngine(const RenderEngine&) = delete;
@@ -77,6 +78,7 @@ namespace PizzaBox{
 		static Window* window;
 		static MultisampleFBO* multisampleFBO;
 		static MainFBO* postProcessFBO;
+		static Color fogColor;
 
 		static void ClearScreen();
 		static void SetClearColor(const Color& color_);

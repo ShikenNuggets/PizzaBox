@@ -20,6 +20,7 @@ Window* RenderEngine::window = nullptr;
 MultisampleFBO* RenderEngine::multisampleFBO = nullptr;
 MainFBO* RenderEngine::postProcessFBO = nullptr;
 Color RenderEngine::baseAmbient = Color(0.1f,0.1f,0.1f);
+Color RenderEngine::fogColor = Color(0.5444f, 0.62f, 0.69f);
 std::vector<Camera*> RenderEngine::cams;
 std::vector<MeshRender*> RenderEngine::mrs;
 std::vector<TextRender*> RenderEngine::trs;
@@ -408,4 +409,12 @@ void RenderEngine::SetViewport(const ViewportRect& v_){
 				static_cast<GLint>(window->GetHeight() * v_.y),
 				static_cast<GLsizei>(window->GetWidth() * v_.width),
 				static_cast<GLsizei>(window->GetHeight() * v_.height));
+}
+
+void RenderEngine::SetFogColor(Color fogColor_) {
+	fogColor = fogColor_;
+}
+
+Color RenderEngine::GetFogColor() {
+	return fogColor;
 }
