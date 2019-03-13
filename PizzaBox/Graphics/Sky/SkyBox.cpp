@@ -28,6 +28,10 @@ bool SkyBox::Initialize(){
 		return false;
 	}  
 
+	for (float& vert : skyboxVertices) {
+		vert *= size;
+	}
+
 	vao.Bind();
 	vbo.Bind();
 
@@ -82,7 +86,7 @@ void SkyBox::Render(Camera* camera){
 	} else if (camera->GetRenderMode() == Camera::RenderMode::Perspective && size < 1000.0f) {
 		SetSize(1000.0f);
 	}
-	viewMatrix *= Matrix4::Scale(Vector3(size, size, size));
+	//viewMatrix *= Matrix4::Scale(Vector3(size, size, size));
 	//end of Scale
 
 	shader->BindMatrix4(projectionMatrixID->id, camera->GetProjectionMatrix());
