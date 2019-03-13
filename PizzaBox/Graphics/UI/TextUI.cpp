@@ -105,11 +105,6 @@ void TextUI::Destroy(){
 }
 
 void TextUI::Render(){
-	float width = rect.w / 100.0f;
-	float height = rect.h / 100.0f;
-	float x = rect.x;
-	float y = rect.y;
-
 	//Activate corresponding render state
 	textShader->Use();
 	textShader->BindColor(textColorUniform->id, color);
@@ -119,19 +114,23 @@ void TextUI::Render(){
 
 	vao.Bind();
 
-	float totalWidth = 0.0;
-	float biggestHeight = 0.0;
+	int totalWidthInPixels = 0;
+	int biggestHeightInPixels = 0;
 	for(char c : text){
 		FontCharacter ch = font->Characters().at(c);
-		totalWidth += static_cast<float>(ch.sizeX + ch.offsetX) * width;
+		totalWidthInPixels += ch.sizeX + ch.offsetX;
 
-		if(static_cast<float>(ch.sizeY - ch.offsetY) * height > biggestHeight){
-			biggestHeight = static_cast<float>(ch.sizeY - ch.offsetY) * height;
+		if(ch.sizeY - ch.offsetY > biggestHeightInPixels){
+			biggestHeightInPixels = ch.sizeY - ch.offsetY;
 		}
 	}
 
-	x = rect.x - (totalWidth / 2.0f);
-	y = rect.y + (biggestHeight / 2.0f);
+	float screenWidthPerPixel = rect.w / totalWidthInPixels;
+
+	float x = rect.x - (rect.w / 2.0f);
+	float y = rect.y + (rect.h / 2.0f);
+	float width = screenWidthPerPixel;
+	float height = rect.h / 100.0f;
 
 	//Iterate through all characters in text
 	for(char c : text){
