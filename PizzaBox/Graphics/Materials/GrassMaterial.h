@@ -52,6 +52,9 @@ namespace PizzaBox{
 		Uniform* ySwayID;
 		Uniform* zSwayID;
 		Uniform* frequencyID;
+		Uniform* fogColorID;
+		Uniform* fogDensityID;
+		Uniform* fogGradientID;
 
 		virtual void SetupUniforms() override;
 		virtual void CleanupUniforms() override;

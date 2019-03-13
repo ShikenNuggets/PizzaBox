@@ -55,6 +55,18 @@ namespace PizzaBox{
 		static void UnregisterAnimMeshRender(AnimMeshRender* amr_);
 
 		static Color baseAmbient;
+		
+		//Fog
+		static void SetFogColor(Color fogColor_);
+		static Color GetFogColor();
+		static float GetFogDensity();
+		static void SetFogDensity(float density_);
+		static float GetFogGradient();
+		static void SetFogGradient(float gradient_);
+		static float GetWaterFogDensity();
+		static void SetWaterFogDensity(float waterDensity_);
+		static float GetWaterFogGradient();
+		static void SetWaterFogGradient(float waterGradient_);
 
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		RenderEngine() = delete;
@@ -77,7 +89,11 @@ namespace PizzaBox{
 		static Window* window;
 		static MultisampleFBO* multisampleFBO;
 		static MainFBO* postProcessFBO;
-
+		
+		//Fog
+		static Color fogColor;
+		static float fogDensity, waterFogDensity;
+		static float fogGradient, waterFogGradient;
 		static void ClearScreen();
 		static void SetClearColor(const Color& color_);
 		static void SetViewport(const ViewportRect& v_);

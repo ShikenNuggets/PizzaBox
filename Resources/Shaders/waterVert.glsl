@@ -7,6 +7,7 @@ in vec2 vTexture;
 out vec3 vertPos;
 out vec3 vertNormal;
 out vec2 texCoords;
+out float visiblility;
 
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
@@ -22,6 +23,9 @@ uniform float speed[8];
 uniform vec3 direction[8];
 
 const float pi = 3.141592653589793238;
+
+uniform float density;
+uniform float gradient;
 
 float wave(int i, float x, float y){
 	float waveFrequency = 2 * pi/ waveLength[i];
@@ -84,5 +88,11 @@ void main(){
 
 	vertPos = vec3((modelMatrix * vVertex));
 
-	gl_Position =  projectionMatrix * modelViewMatrix *pos;
+	gl_Position =  projectionMatrix * modelViewMatrix * pos;
+	
+	//Fog calculations
+	vec4 positionRelativeToCam = viewMatrix * modelMatrix * vVertex;
+	float distance = length(positionRelativeToCam.xyz);
+	visiblility = exp(-pow((distance * density), gradient));
+	visiblility = clamp(visiblility, 0.0, 1.0);
 }

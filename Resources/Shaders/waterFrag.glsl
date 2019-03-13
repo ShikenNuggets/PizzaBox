@@ -53,6 +53,7 @@ struct SpotLight{
 in vec3 vertPos;
 in vec3 vertNormal;
 in vec2 texCoords;
+in float visiblility;
 
 uniform Material material;
 uniform vec3 viewPos;
@@ -77,6 +78,7 @@ vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 nor
 vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 normal);	//Spot
 
 vec2 TrueTextureCoords;
+uniform vec4 fogColor;
 
 void main(){
 	vec3 norm = normalize(vertNormal);
@@ -102,8 +104,7 @@ void main(){
 
 	totalLight.w = transparency;
 
-	//End Result
-	fragColor = totalLight;
+	fragColor = mix(fogColor, totalLight, visiblility);
 }
 
 //Calculate Point Lights

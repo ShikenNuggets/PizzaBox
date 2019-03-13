@@ -24,6 +24,9 @@ ColorMaterial::ColorMaterial(const Color& color_, bool animated_, float shiny_) 
 	spotLightCountID = nullptr;
 	materialShininessID = nullptr;
 	materialColorID = nullptr;
+	fogColorID = nullptr;
+	fogDensityID = nullptr;
+	fogGradientID = nullptr;
 }
 
 ColorMaterial::~ColorMaterial(){
@@ -31,7 +34,7 @@ ColorMaterial::~ColorMaterial(){
 	if(projectionMatrixID != nullptr || viewMatrixID != nullptr || modelMatrixID != nullptr ||
 		normalMatrixID != nullptr || viewPosID != nullptr || baseAmbientID != nullptr ||
 		dirLightCountID != nullptr || pointLightCountID != nullptr || spotLightCountID != nullptr ||
-		materialShininessID != nullptr || materialColorID != nullptr){
+		materialShininessID != nullptr || materialColorID != nullptr || fogColorID != nullptr || fogDensityID != nullptr || fogGradientID != nullptr){
 
 		Debug::LogError("Memory Leak Detected in ColorMaterial!", __FILE__, __LINE__);
 		Destroy();
@@ -68,7 +71,9 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindMatrix4(modelMatrixID->id, model_);
 	shader->BindMatrix3(normalMatrixID->id, model_.ToMatrix3());
 	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
-
+	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
+	shader->BindFloat(fogDensityID->id, RenderEngine::GetFogDensity());
+	shader->BindFloat(fogGradientID->id, RenderEngine::GetFogGradient());
 	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);
 
 	//Directional Lights
@@ -106,6 +111,9 @@ void ColorMaterial::SetupUniforms(){
 	spotLightCountID = new Uniform(shader, "NumSPLight");
 	materialShininessID = new Uniform(shader, "material.shininess");
 	materialColorID = new Uniform(shader, "material.color");
+	fogColorID = new Uniform(shader, "fogColor");
+	fogDensityID = new Uniform(shader, "density");
+	fogGradientID = new Uniform(shader, "gradient");
 }
 
 void ColorMaterial::CleanupUniforms(){
@@ -162,5 +170,20 @@ void ColorMaterial::CleanupUniforms(){
 	if(materialColorID != nullptr){
 		delete materialColorID;
 		materialColorID = nullptr;
+	}
+
+	if(fogColorID != nullptr){
+		delete fogColorID;
+		fogColorID = nullptr;
+	}
+
+	if(fogDensityID != nullptr){
+		delete fogDensityID;
+		fogDensityID = nullptr;
+	}
+
+	if(fogGradientID != nullptr){
+		delete fogGradientID;
+		fogGradientID = nullptr;
 	}
 }

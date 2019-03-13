@@ -30,6 +30,9 @@ namespace PizzaBox{
 		Uniform* viewPosID;
 		Uniform* isReflectiveID;
 		Uniform* refractionIndexID;
+		Uniform* fogColorID;
+		Uniform* fogDensityID;
+		Uniform* fogGradientID;
 
 		virtual void SetupUniforms() override;
 		virtual void CleanupUniforms() override;
