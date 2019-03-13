@@ -21,6 +21,7 @@ namespace PizzaBox{
 	private:
 		VAO vao;
 		Buffer vbo;
+		Uniform* fogColorID;
 		std::string fileName;
 		SkyBoxResource* file;
 	};

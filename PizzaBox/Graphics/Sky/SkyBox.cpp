@@ -3,10 +3,12 @@
 #include "../../Resource/ResourceManager.h"
 #include "../../Core/Time.h"
 #include "../../Math/Matrix.h"
+#include "Graphics/RenderEngine.h"
 
 using namespace PizzaBox;
 
 SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), vao(), vbo(GL_ARRAY_BUFFER), fileName(skyboxFile_), file(nullptr){
+	fogColorID = nullptr;
 }
 
 SkyBox::~SkyBox(){
@@ -41,10 +43,16 @@ bool SkyBox::Initialize(){
 	vbo.Unbind();
 	vao.Unbind();
 
+	fogColorID = new Uniform(shader, "fogColor");
+
 	return true;
 }
 
 void SkyBox::Destroy(){ 
+	if (fogColorID != nullptr) {
+		delete fogColorID;
+		fogColorID = nullptr;
+	}
 	if(projectionMatrixID != nullptr){
 		delete projectionMatrixID;
 		projectionMatrixID = nullptr;
@@ -93,7 +101,8 @@ void SkyBox::Render(Camera* camera){
 	shader->BindMatrix4(viewMatrixID->id, viewMatrix);
 	
 	shader->BindCubeMap(GL_TEXTURE0, file->TextureID());
-	 
+	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
+
 	vao.Bind();
 	glDrawArrays(GL_TRIANGLES, 0, 36); 
 	vao.Unbind();
