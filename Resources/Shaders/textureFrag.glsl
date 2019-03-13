@@ -97,7 +97,7 @@ void main(){
 	} 
 	
 	//End Result
-	fragColor = mix(fogColor totalLight, visiblility);
+	fragColor = mix(fogColor, totalLight, visiblility);
 	
 }
 

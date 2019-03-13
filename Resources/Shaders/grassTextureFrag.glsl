@@ -50,6 +50,7 @@ struct SpotLight{
 in vec3 vertPos;
 in vec3 vertNormal;
 in vec2 texCoords; 
+in float visiblility;
 
 uniform Material material;  
 uniform vec3 viewPos;
@@ -64,6 +65,8 @@ uniform SpotLight spotLights[32];
 uniform int NumPntLight;
 uniform int NumDirLight;
 uniform int NumSPLight;
+ 
+uniform vec4 fogColor;
  
 out vec4 fragColor;
 
@@ -94,10 +97,11 @@ void main(){
 	vec4 textured;
 	textured = vec4(texture(material.diffuseMap, texCoords));
 	//End Result
-	  if(textured.a < 0.1)
+	if(textured.a < 0.1)
         discard;
-	fragColor = totalLight *textured;
+	fragColor = totalLight * textured;
 	
+	fragColor = mix(fogColor, fragColor, visiblility); 
 }
 
 //Cacualte Point Lights

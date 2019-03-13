@@ -7,7 +7,8 @@ in vec2 vTexture;
 out vec3 vertPos;
 out vec3 vertNormal;
 out vec2 texCoords; 
- 
+out float visiblility;
+
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 modelMatrix;
@@ -18,6 +19,10 @@ uniform	float y_sway;
 uniform	float z_sway;
 uniform float time;
 uniform float frequency;
+
+const float density = 0.007; 	
+const float gradient = 1.5; 
+
 void main(){
 
 	float phase = 2*pi*frequency*time;
@@ -42,4 +47,10 @@ void main(){
 	vertPos = vec3((modelMatrix * vVertex));
 	
 	gl_Position =  projectionMatrix * modelViewMatrix * grass_movement;
+	
+	//Fog calculations
+	vec4 positionRelativeToCam = viewMatrix * modelMatrix * vVertex;
+	float distance = length(positionRelativeToCam.xyz);
+	visiblility = exp(-pow((distance * density), gradient));
+	visiblility = clamp(visiblility, 0.0, 1.0);
 }

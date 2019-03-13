@@ -95,7 +95,7 @@ void main(){
 		totalLight += CalculateSpotLighting(spotLights[l], vertPos, viewDir, norm);
 	} 
 
-	fragColor = mix(vec4(fogColor, 1.0), totalLight, visiblility);
+	fragColor = mix(fogColor, totalLight, visiblility);
 }
 
 //Cacualte Point Lights
