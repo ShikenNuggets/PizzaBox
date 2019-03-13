@@ -18,12 +18,18 @@ namespace PizzaBox{
 		void Render(Camera* camera) override; 
 		GLuint GetSkyboxTexture() override;
 
+		inline void SetUseFog(bool useFog_) { useFog = useFog_; }
+		inline void SetLimits(float upper, float lower) { limits = Vector2(upper, lower); }
 	private:
 		VAO vao;
 		Buffer vbo;
 		Uniform* fogColorID;
+		Uniform* limitsID;
+		Uniform* useFogID;
 		std::string fileName;
 		SkyBoxResource* file;
+		bool useFog;
+		Vector2 limits;
 	};
 }
 

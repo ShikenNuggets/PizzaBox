@@ -7,8 +7,10 @@
 
 using namespace PizzaBox;
 
-SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), vao(), vbo(GL_ARRAY_BUFFER), fileName(skyboxFile_), file(nullptr){
+SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), vao(), vbo(GL_ARRAY_BUFFER), fileName(skyboxFile_), file(nullptr), useFog(false), limits(Vector2()){
 	fogColorID = nullptr;
+	limitsID = nullptr;
+	useFogID = nullptr;
 }
 
 SkyBox::~SkyBox(){
@@ -23,6 +25,9 @@ bool SkyBox::Initialize(){
 
 	projectionMatrixID = new Uniform(shader, "projectionMatrix");
 	viewMatrixID = new Uniform(shader, "viewMatrix");
+	fogColorID = new Uniform(shader, "fogColor");
+	limitsID = new Uniform(shader, "limits");
+	useFogID = new Uniform(shader, "useFog");
 
 	file = ResourceManager::LoadResource<SkyBoxResource>(fileName);
 	if(file == nullptr){
@@ -42,9 +47,7 @@ bool SkyBox::Initialize(){
 
 	vbo.Unbind();
 	vao.Unbind();
-
-	fogColorID = new Uniform(shader, "fogColor");
-
+	 
 	return true;
 }
 
@@ -52,6 +55,16 @@ void SkyBox::Destroy(){
 	if(fogColorID != nullptr){
 		delete fogColorID;
 		fogColorID = nullptr;
+	}
+
+	if(limitsID != nullptr){
+		delete limitsID;
+		limitsID = nullptr;
+	}
+
+	if(useFogID != nullptr){
+		delete useFogID;
+		useFogID = nullptr;
 	}
 
 	if(projectionMatrixID != nullptr){
@@ -62,7 +75,7 @@ void SkyBox::Destroy(){
 	if(viewMatrixID != nullptr){
 		delete viewMatrixID;
 		viewMatrixID = nullptr;
-	}
+	} 
 
 	if(file != nullptr){
 		ResourceManager::UnloadResource(fileName);
@@ -101,6 +114,8 @@ void SkyBox::Render(Camera* camera){
 	
 	shader->BindCubeMap(GL_TEXTURE0, file->TextureID());
 	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
+	shader->BindInt(useFogID->id, useFog);
+	shader->BindVector2(limitsID->id, limits);
 
 	vao.Bind();
 	glDrawArrays(GL_TRIANGLES, 0, 36); 
