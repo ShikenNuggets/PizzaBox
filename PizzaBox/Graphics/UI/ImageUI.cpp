@@ -26,9 +26,6 @@ RTTR_REGISTRATION{
 ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const Rect& rect_, bool clamp_, Script* script_) : UIElement(name_, rect_, script_), transparency(1.0f), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 	projectionUniform = nullptr;
 	transparencyUniform = nullptr;
-	//Centers button rect
-	rect.x = rect.x + rect.w / 2.0f;
-	rect.y = rect.y + rect.h / 2.0f;
 
 	clampToScreen = clamp_;
 	Clamp();
@@ -37,9 +34,6 @@ ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, cons
 ImageUI::ImageUI(const std::string& name_, const std::string& textureName_, const UIEventFunc& function_, const Rect& rect_, bool clamp_) : UIElement(name_, rect_, function_), transparency(1.0f), textureName(textureName_), texture(nullptr), shader(nullptr), vao(), vbo(GL_ARRAY_BUFFER){
 	projectionUniform = nullptr;
 	transparencyUniform = nullptr;
-	//Centers button rect
-	rect.x = rect.x + rect.w / 2.0f;
-	rect.y = rect.y + rect.h / 2.0f;
 
 	clampToScreen = clamp_;
 	Clamp();
@@ -100,11 +94,11 @@ void ImageUI::Destroy(){
 }
 
 void ImageUI::Render(){
+	float x = rect.x;
+	float y = rect.y;
 	float w = rect.w / 2.0f;
 	float h = rect.h / 2.0f;
 
-	float x = rect.x - rect.w;
-	float y = rect.y - h; 
 	//Update VBO for each character
 	Vector4 vertices[6] = {
 		Vector4(x - w,	y + h,	0.0f, 0.0f),

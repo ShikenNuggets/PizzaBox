@@ -29,9 +29,8 @@ TextUI::TextUI(const std::string& name_, const Rect& rect_, bool clamp_, const s
 	_ASSERT(!fontName.empty());
 	textColorUniform = nullptr;
 	projectionUniform = nullptr;
-	// Centers button rect
-	rect.x = rect.x - rect.w / 2.0f;
-	rect.y = rect.y + rect.h / 2.0f;
+	
+	rect = rect.Centered();
 
 	clampToScreen = clamp_;
 	Clamp();
@@ -41,9 +40,8 @@ TextUI::TextUI(const std::string& name_, const Rect& rect_, bool clamp_, const s
 	_ASSERT(!fontName.empty());
 	textColorUniform = nullptr;
 	projectionUniform = nullptr;
-	// Centers button rect
-	rect.x = rect.x + rect.w / 2.0f;
-	rect.y = rect.y + rect.h / 2.0f;
+	
+	rect = rect.Centered();
 
 	clampToScreen = clamp_;
 	Clamp();
