@@ -3,8 +3,8 @@
 
 #include "Sky.h"
 #include "SkyBoxResource.h"
-#include "../LowLevel/VAO.h"
-#include "../LowLevel/Buffer.h"
+#include "Graphics/LowLevel/VAO.h"
+#include "Graphics/LowLevel/Buffer.h"
 
 namespace PizzaBox{
 	class SkyBox : public Sky{

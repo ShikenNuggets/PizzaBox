@@ -27,7 +27,6 @@ ColorMaterial::ColorMaterial(const Color& color_, bool animated_, float shiny_) 
 	fogColorID = nullptr;
 	fogDensityID = nullptr;
 	fogGradientID = nullptr;
-
 }
 
 ColorMaterial::~ColorMaterial(){
@@ -35,7 +34,7 @@ ColorMaterial::~ColorMaterial(){
 	if(projectionMatrixID != nullptr || viewMatrixID != nullptr || modelMatrixID != nullptr ||
 		normalMatrixID != nullptr || viewPosID != nullptr || baseAmbientID != nullptr ||
 		dirLightCountID != nullptr || pointLightCountID != nullptr || spotLightCountID != nullptr ||
-		materialShininessID != nullptr || materialColorID != nullptr){
+		materialShininessID != nullptr || materialColorID != nullptr || fogColorID != nullptr || fogDensityID != nullptr || fogGradientID != nullptr){
 
 		Debug::LogError("Memory Leak Detected in ColorMaterial!", __FILE__, __LINE__);
 		Destroy();
@@ -172,15 +171,18 @@ void ColorMaterial::CleanupUniforms(){
 		delete materialColorID;
 		materialColorID = nullptr;
 	}
-	if (fogColorID != nullptr) {
+
+	if(fogColorID != nullptr){
 		delete fogColorID;
 		fogColorID = nullptr;
 	}
-	if (fogDensityID != nullptr) {
+
+	if(fogDensityID != nullptr){
 		delete fogDensityID;
 		fogDensityID = nullptr;
 	}
-	if (fogGradientID != nullptr) {
+
+	if(fogGradientID != nullptr){
 		delete fogGradientID;
 		fogGradientID = nullptr;
 	}

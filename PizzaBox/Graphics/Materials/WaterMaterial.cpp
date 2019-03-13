@@ -383,15 +383,18 @@ void WaterMaterial::CleanupUniforms(){
 
 	directionIDs.clear();
 	directionIDs.shrink_to_fit();
-	if (fogColorID != nullptr) {
+
+	if(fogColorID != nullptr){
 		delete fogColorID;
 		fogColorID = nullptr;
 	}
-	if (fogDensityID != nullptr) {
+
+	if(fogDensityID != nullptr){
 		delete fogDensityID;
 		fogDensityID = nullptr;
 	}
-	if (fogGradientID != nullptr) {
+
+	if(fogGradientID != nullptr){
 		delete fogGradientID;
 		fogGradientID = nullptr;
 	}

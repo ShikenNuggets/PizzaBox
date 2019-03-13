@@ -415,35 +415,42 @@ void RenderEngine::SetViewport(const ViewportRect& v_){
 				static_cast<GLsizei>(window->GetHeight() * v_.height));
 }
 
-void RenderEngine::SetFogColor(Color fogColor_) {
+void RenderEngine::SetFogColor(Color fogColor_){
 	fogColor = fogColor_;
 }
 
-Color RenderEngine::GetFogColor() {
+Color RenderEngine::GetFogColor(){
 	return fogColor;
 }
 
-float RenderEngine::GetFogDensity() {
+float RenderEngine::GetFogDensity(){
 	return fogDensity;
 }
-void RenderEngine::SetFogDensity(float density_) {
+
+void RenderEngine::SetFogDensity(float density_){
 	fogDensity = density_;
 }
-float RenderEngine::GetFogGradient() {
+
+float RenderEngine::GetFogGradient(){
 	return fogGradient;
 }
-void RenderEngine::SetFogGradient(float gradient_) {
+
+void RenderEngine::SetFogGradient(float gradient_){
 	fogGradient = gradient_;
 }
-float RenderEngine::GetWaterFogDensity() {
+
+float RenderEngine::GetWaterFogDensity(){
 	return waterFogDensity;
 }
-void RenderEngine::SetWaterFogDensity(float waterDensity_) {
+
+void RenderEngine::SetWaterFogDensity(float waterDensity_){
 	waterFogDensity = waterDensity_;
 }
-float RenderEngine::GetWaterFogGradient() {
+
+float RenderEngine::GetWaterFogGradient(){
 	return waterFogGradient;
 }
-void RenderEngine::SetWaterFogGradient(float waterGradient_) {
+
+void RenderEngine::SetWaterFogGradient(float waterGradient_){
 	waterFogGradient = waterGradient_;
 }
