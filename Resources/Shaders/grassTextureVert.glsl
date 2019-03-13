@@ -20,8 +20,8 @@ uniform	float z_sway;
 uniform float time;
 uniform float frequency;
 
-const float density = 0.007; 	
-const float gradient = 1.5; 
+uniform float density;
+uniform float gradient;
 
 void main(){
 
@@ -36,9 +36,7 @@ void main(){
 	vec4 grass_movement = vec4(
 	vVertex.x + movement.x, 
 	vVertex.y + movement.y,
-	vVertex.z + movement.z + movement.x/5.0 + movement.y/2.0,
-	1.0);
-	
+	vVertex.z + movement.z + movement.x/5.0 + movement.y/2.0, 1.0);
 	
 	vertNormal = normalize(normalMatrix * vNormal.xyz); //Rotate the normal to the correct orientation 
 	

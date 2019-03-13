@@ -105,8 +105,6 @@ void main(){
 	totalLight.w = transparency;
 
 	fragColor = mix(fogColor, totalLight, visiblility);
-	//End Result
-	//fragColor = totalLight;
 }
 
 //Calculate Point Lights

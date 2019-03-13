@@ -24,8 +24,8 @@ uniform vec3 direction[8];
 
 const float pi = 3.141592653589793238;
 
-const float density = 0.0045; 		//0.0035			// Distance to fog (lower makes it go father)
-const float gradient = 5.0; 		//5.0				// fog thickness
+uniform float density;
+uniform float gradient;
 
 float wave(int i, float x, float y){
 	float waveFrequency = 2 * pi/ waveLength[i];
