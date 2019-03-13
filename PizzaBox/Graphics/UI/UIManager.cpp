@@ -83,39 +83,38 @@ void UIManager::Update(){
 	float mX = static_cast<float>(mousePos.x) / static_cast<float>(RenderEngine::ScreenSize().x);
 	float mY = static_cast<float>(mousePos.y) / static_cast<float>(RenderEngine::ScreenSize().y);
 
+	bool mouseDown = false;
+	bool mouseUp = false;
+
 	if(PizzaBox::InputManager::GetMouseDown(SDL_BUTTON_LEFT)){
-		for(UISet* set : activeSets){
-			for(UIElement* e : set->elements){
-				//Skip this button if it's not active
-				if(e->GetEnable() == false){
-					continue;
-				}  
-				float halfWidth = e->rect.w / 2.0f; 
-				if (mX > e->rect.x - halfWidth && mX < e->rect.x + halfWidth) {
-					if (mY < (1.0f - e->rect.y) + e->rect.h  && mY >((1.0f - e->rect.y))) {
-						e->OnClick();
-					} //end of y check
-				}// end of x check
-			}// end of for(set->elements)
-		}// end of for(activeSets)
+		mouseDown = true;
 	}
 
 	if(PizzaBox::InputManager::GetMouseUp(SDL_BUTTON_LEFT)){
-		for(UISet* set : activeSets){
-			for(UIElement* e : set->elements){
-				//Skip this button if it's not active
-				if(e->GetEnable() == false){
-					continue;
+		mouseUp = true;
+	}
+
+	if(!mouseDown && !mouseUp){
+		return;
+	}
+
+	for(UISet* set : activeSets){
+		for(UIElement* e : set->elements){
+			//Skip this element if it's not active
+			if(e->GetEnable() == false){
+				continue;
+			}
+
+			if(e->rect.Intersects(mX, mY)){
+				if(mouseDown){
+					e->OnClick();
 				}
-				float halfWidth = e->rect.w / 2.0f; 
-				if(mX > e->rect.x - halfWidth && mX < e->rect.x + halfWidth){
-					if (mY < (1.0f - e->rect.y) + e->rect.h  && mY >((1.0f - e->rect.y))){
-						//Debug::Log("Release");
-						e->OnRelease();
-					}//end of y check
-				}// end of x check
-			}// end of for(set->elements)
-		}// end of for(activeSets)
+				
+				if(mouseUp){
+					e->OnRelease();
+				}
+			}
+		}
 	}
 }
 

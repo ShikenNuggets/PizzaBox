@@ -28,8 +28,6 @@ RTTR_REGISTRATION{
 
 ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, bool clamp_, const std::string& imageName_, Script* script_) : UIElement(name_, rect_, script_), transparency(1.0f), imageName(imageName_), fontName("ArialFont"), text(""), textUI(nullptr), imageUI(nullptr){
 	SetTransparency(transparency);
-
-	rect = rect.Centered();
 	
 	clampToScreen = clamp_;
 	Clamp();
@@ -37,8 +35,6 @@ ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, bool clamp_, con
 
 ButtonUI::ButtonUI(const std::string& name_, const UIEventFunc& function_, const Rect& rect_, bool clamp_, const std::string& imageName_) : UIElement(name_, rect_, function_), transparency(1.0f), imageName(imageName_), fontName("ArialFont"), text(""), textUI(nullptr), imageUI(nullptr){
 	SetTransparency(transparency);
-
-	rect = rect.Centered();
 
 	clampToScreen = clamp_;
 	Clamp();
@@ -48,14 +44,14 @@ ButtonUI::~ButtonUI(){
 }
 
 bool ButtonUI::Initialize(){
-	imageUI = new ImageUI(name + "Image", imageName, rect.Uncentered(), clampToScreen);
+	imageUI = new ImageUI(name + "Image", imageName, rect, clampToScreen);
 	if(imageUI->Initialize() == false){
 		Debug::LogError("Could not initialize ImageUI!", __FILE__, __LINE__);
 		return false;
 	}
 
 	//Hardcoded fudge values - TODO
-	Rect textRect = rect.Uncentered();
+	Rect textRect = rect;
 	textRect.w /= 2.0f;
 	textRect.h /= 1.5f;
 	textRect.x -= textRect.w / 16.0f;
