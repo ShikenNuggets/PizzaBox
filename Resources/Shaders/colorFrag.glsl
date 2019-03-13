@@ -49,6 +49,7 @@ struct SpotLight{
 in vec3 vertPos;
 in vec3 vertNormal;
 in vec2 texCoords; 
+in float visiblility;
 
 uniform Material material;  
 uniform vec3 viewPos;
@@ -63,6 +64,8 @@ uniform SpotLight spotLights[32];
 uniform int NumPntLight;
 uniform int NumDirLight;
 uniform int NumSPLight;
+
+vec3 fogColor = vec3(0.5444, 0.62, 0.69);
 
 out vec4 fragColor;
 
@@ -92,7 +95,7 @@ void main(){
 		totalLight += CalculateSpotLighting(spotLights[l], vertPos, viewDir, norm);
 	} 
 
-	fragColor = totalLight;
+	fragColor = mix(vec4(fogColor, 1.0), totalLight, visiblility);
 }
 
 //Cacualte Point Lights
