@@ -14,6 +14,9 @@ uniform mat4 viewMatrix;
 uniform mat4 modelMatrix;
 uniform mat3 normalMatrix;
 
+const float density = 0.007; 	
+const float gradient = 1.5; 	
+
 void main(){
 	texCoords = vTexture;
 	

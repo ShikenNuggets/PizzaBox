@@ -11,7 +11,7 @@ uniform samplerCube skybox;
 uniform bool isReflective;
 uniform float refractionIndex;
 
-vec3 fogColor = vec3(0.5444, 0.62, 0.69);
+uniform vec4 fogColor;
 
 void main(){
 	vec3 R = vec3(0,0,0);
@@ -26,5 +26,5 @@ void main(){
 	
 	FragColor = vec4(texture(skybox, R).rgb, 1.0);
 	
-	FragColor = mix(vec4(fogColor, 1.0), FragColor, visiblility);
+	FragColor = mix(fogColor, FragColor, visiblility);
 }

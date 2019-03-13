@@ -70,7 +70,7 @@ uniform int NumSPLight;
 uniform float resizeTexture;
 out vec4 fragColor;
 
-vec3 fogColor = vec3(0.5444, 0.62, 0.69);
+uniform vec4 fogColor;
 
 //Prototype Functions
 vec4 CalculatePointLighting(PointLight light, vec3 fragPos, vec3 viewDir,vec3 normal);	//Point
@@ -97,7 +97,7 @@ void main(){
 	} 
 	
 	//End Result
-	fragColor = mix(vec4(fogColor, 1.0), totalLight, visiblility);
+	fragColor = mix(fogColor totalLight, visiblility);
 	
 }
 

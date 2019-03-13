@@ -78,7 +78,7 @@ vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 nor
 vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 normal);	//Spot
 
 vec2 TrueTextureCoords;
-vec3 fogColor = vec3(0.5444, 0.62, 0.69);
+uniform vec4 fogColor;
 
 void main(){
 	vec3 norm = normalize(vertNormal);
@@ -104,7 +104,7 @@ void main(){
 
 	totalLight.w = transparency;
 
-	fragColor = mix(vec4(fogColor, 1.0), totalLight, visiblility);
+	fragColor = mix(fogColor, totalLight, visiblility);
 	//End Result
 	//fragColor = totalLight;
 }

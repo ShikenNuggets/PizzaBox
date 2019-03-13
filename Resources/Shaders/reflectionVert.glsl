@@ -11,6 +11,9 @@ uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 modelMatrix; 
 
+const float density = 0.007; 	
+const float gradient = 1.5; 	
+
 void main(){
 	vertNormal= mat3(transpose(inverse(modelMatrix))) * vNormal.xyz;
 	vertPos = vec3((modelMatrix * vVertex));

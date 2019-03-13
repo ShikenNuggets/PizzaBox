@@ -65,7 +65,7 @@ uniform int NumPntLight;
 uniform int NumDirLight;
 uniform int NumSPLight;
 
-vec3 fogColor = vec3(0.5444, 0.62, 0.69);
+uniform vec4 fogColor;
 
 out vec4 fragColor;
 
