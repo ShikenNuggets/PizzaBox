@@ -62,6 +62,9 @@ namespace PizzaBox{
 		Uniform* resizeTextureID;
 		Uniform* transparencyID;
 		Uniform* fogColorID;
+		Uniform* fogDensityID;
+		Uniform* fogGradientID;
+
 		std::vector<Uniform*> amplitudeIDs;
 		std::vector<Uniform*> waveLengthIDs;
 		std::vector<Uniform*> speedIDs;

@@ -38,6 +38,8 @@ GrassMaterial::GrassMaterial(const std::string& diffMap_, const std::string& spe
 	frequencyID = nullptr;
 	timeID = nullptr;
 	fogColorID = nullptr;
+	fogDensityID = nullptr;
+	fogGradientID = nullptr;
 }
 
 GrassMaterial::~GrassMaterial(){
@@ -137,6 +139,8 @@ void GrassMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	//Texture
 	shader->BindTexture(GL_TEXTURE0, diffuseMap->TextureID());
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
+	shader->BindFloat(fogDensityID->id, RenderEngine::GetFogDensity());
+	shader->BindFloat(fogGradientID->id, RenderEngine::GetFogGradient());
 }
 
 void GrassMaterial::SetupUniforms(){
@@ -156,6 +160,8 @@ void GrassMaterial::SetupUniforms(){
 	zSwayID = new Uniform(shader, "z_sway");
 	frequencyID = new Uniform(shader, "frequency");	
 	fogColorID = new Uniform(shader, "fogColor");
+	fogDensityID = new Uniform(shader, "density");
+	fogGradientID = new Uniform(shader, "gradient");
 }
 
 void GrassMaterial::Update(){
@@ -240,5 +246,13 @@ void GrassMaterial::CleanupUniforms(){
 	if (fogColorID != nullptr) {
 		delete fogColorID;
 		fogColorID = nullptr;
+	}
+	if (fogDensityID != nullptr) {
+		delete fogDensityID;
+		fogDensityID = nullptr;
+	}
+	if (fogGradientID != nullptr) {
+		delete fogGradientID;
+		fogGradientID = nullptr;
 	}
 }

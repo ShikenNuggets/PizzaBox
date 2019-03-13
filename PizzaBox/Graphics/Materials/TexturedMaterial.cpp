@@ -36,6 +36,8 @@ TexturedMaterial::TexturedMaterial(const std::string& diffMap_, bool animated_, 
 	materialShininessID = nullptr;
 	resizeTextureID = nullptr;
 	fogColorID = nullptr;
+	fogDensityID = nullptr;
+	fogGradientID = nullptr;
 }
 
 TexturedMaterial::~TexturedMaterial(){
@@ -139,6 +141,8 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 
 	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
+	shader->BindFloat(fogDensityID->id, RenderEngine::GetFogDensity());
+	shader->BindFloat(fogGradientID->id, RenderEngine::GetFogGradient());
 }
 
 void TexturedMaterial::SetupUniforms(){
@@ -154,6 +158,8 @@ void TexturedMaterial::SetupUniforms(){
 	materialShininessID = new Uniform(shader, "material.shininess");
 	resizeTextureID = new Uniform(shader, "resizeTexture");
 	fogColorID = new Uniform(shader, "fogColor");
+	fogDensityID = new Uniform(shader, "density");
+	fogGradientID = new Uniform(shader, "gradient");
 }
 
 void TexturedMaterial::CleanupUniforms(){
@@ -214,5 +220,13 @@ void TexturedMaterial::CleanupUniforms(){
 	if (fogColorID != nullptr) {
 		delete fogColorID;
 		fogColorID = nullptr;
+	}
+	if (fogDensityID != nullptr) {
+		delete fogDensityID;
+		fogDensityID = nullptr;
+	}
+	if (fogGradientID != nullptr) {
+		delete fogGradientID;
+		fogGradientID = nullptr;
 	}
 }

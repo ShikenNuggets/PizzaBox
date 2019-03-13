@@ -25,6 +25,9 @@ ColorMaterial::ColorMaterial(const Color& color_, bool animated_, float shiny_) 
 	materialShininessID = nullptr;
 	materialColorID = nullptr;
 	fogColorID = nullptr;
+	fogDensityID = nullptr;
+	fogGradientID = nullptr;
+
 }
 
 ColorMaterial::~ColorMaterial(){
@@ -70,6 +73,8 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindMatrix3(normalMatrixID->id, model_.ToMatrix3());
 	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
 	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
+	shader->BindFloat(fogDensityID->id, RenderEngine::GetFogDensity());
+	shader->BindFloat(fogGradientID->id, RenderEngine::GetFogGradient());
 	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);
 
 	//Directional Lights
@@ -108,6 +113,8 @@ void ColorMaterial::SetupUniforms(){
 	materialShininessID = new Uniform(shader, "material.shininess");
 	materialColorID = new Uniform(shader, "material.color");
 	fogColorID = new Uniform(shader, "fogColor");
+	fogDensityID = new Uniform(shader, "density");
+	fogGradientID = new Uniform(shader, "gradient");
 }
 
 void ColorMaterial::CleanupUniforms(){
@@ -168,5 +175,13 @@ void ColorMaterial::CleanupUniforms(){
 	if (fogColorID != nullptr) {
 		delete fogColorID;
 		fogColorID = nullptr;
+	}
+	if (fogDensityID != nullptr) {
+		delete fogDensityID;
+		fogDensityID = nullptr;
+	}
+	if (fogGradientID != nullptr) {
+		delete fogGradientID;
+		fogGradientID = nullptr;
 	}
 }
