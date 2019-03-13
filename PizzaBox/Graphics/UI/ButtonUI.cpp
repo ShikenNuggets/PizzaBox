@@ -54,11 +54,12 @@ bool ButtonUI::Initialize(){
 		return false;
 	}
 
-	Rect textRect = rect;
-	textRect.w = rect.w / 2.0f;
-	textRect.h = rect.h / 1.5f;
-	textRect.x = rect.Uncentered().x + rect.w / 3.0f;
-	textRect.y = rect.y - rect.h / 1.8f;
+	//Hardcoded fudge values - TODO
+	Rect textRect = rect.Uncentered();
+	textRect.w /= 2.0f;
+	textRect.h /= 1.5f;
+	textRect.x -= textRect.w / 16.0f;
+	textRect.y -= textRect.h / 1.5f;
 
 	textUI = new TextUI("ButtonText", textRect, clampToScreen, text, fontName);
 	if(textUI->Initialize() == false){
