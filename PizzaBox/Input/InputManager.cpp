@@ -140,7 +140,7 @@ void InputManager::PollInput(){
 					GameManager::Stop();
 					break;
 				}
-				Debug::Log("Gamepad " + std::to_string(event.jdevice.which) + " connected successfully", __FILE__, __LINE__);
+				Debug::Log("Gamepad " + std::to_string(gamepads.back()->id) + " connected successfully", __FILE__, __LINE__);
 				break;
 			case SDL_JOYDEVICEREMOVED:
 				RemoveGamepad(event.jdevice.which);
@@ -357,6 +357,10 @@ void InputManager::RemoveGamepad(unsigned int index_){
 
 Gamepad* InputManager::GetGamepadByID(unsigned int id_){
 	for(Gamepad* gp : gamepads){
+		if(gp == nullptr){
+			continue;
+		}
+
 		if(gp->id == id_){
 			return gp;
 		}

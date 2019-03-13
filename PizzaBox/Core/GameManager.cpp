@@ -188,6 +188,9 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	//Seed our random number generation
 	Random::SetSeed();
 
+	//Load our permanent resources
+	ResourceManager::LoadPermanentResources();
+
 	//Initialize the GameInterface
 	if(gameInterface->Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "GameInterface could not be initialized!");
@@ -224,6 +227,9 @@ void GameManager::Destroy(){
 		gameInterface->Destroy();
 		gameInterface = nullptr;
 	}
+
+	//Unload our permanent resources
+	ResourceManager::UnloadPermanentResources();
 
 	//SceneManager needs to be unloaded before any other engine subsystems
 	SceneManager::Destroy();

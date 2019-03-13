@@ -100,7 +100,17 @@ void Camera::SetViewportRect(const ViewportRect& vr_){
 	Reset();
 }
 
-void Camera::SetFOV(float fov_) {
+void Camera::SetFOV(float fov_){
 	fieldOfView = fov_;
+	Reset();
+}
+
+void Camera::SetNearPlane(float near_){
+	nearPlane = near_;
+	Reset();
+}
+
+void Camera::SetFarPlane(float far_){
+	farPlane = far_;
 	Reset();
 }
