@@ -98,7 +98,13 @@ void UIManager::Update(){
 		return;
 	}
 
-	for(UISet* set : activeSets){
+	std::vector<UISet*> currentActiveSets = std::vector<UISet*>(activeSets);
+
+	for(UISet* set : currentActiveSets){
+		if(!IsSetActive(set->name)){
+			continue; //This set is no longer active, skip it
+		}
+
 		for(UIElement* e : set->elements){
 			//Skip this element if it's not active
 			if(e->GetEnable() == false){
