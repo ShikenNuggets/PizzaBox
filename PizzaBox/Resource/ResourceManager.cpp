@@ -78,3 +78,27 @@ void ResourceManager::UnloadResource(const std::string& resourceName_){
 		resources[name]->resourcePtr->Unload();
 	}
 }
+
+void ResourceManager::LoadPermanentResources(){
+	for(const auto& r : resources){
+		if(r.second->isPermanent){
+			continue;
+		}
+
+		LoadResource<Resource>(r.first);
+	}
+}
+
+void ResourceManager::UnloadPermanentResources(){
+	for(const auto& r : resources){
+		if(!r.second->isPermanent){
+			continue;
+		}
+
+		while(r.second->loadCount > 0){
+			UnloadResource(r.first);
+		}
+
+		r.second->resourcePtr->Unload();
+	}
+}
