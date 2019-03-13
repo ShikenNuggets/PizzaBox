@@ -13,6 +13,7 @@ ReflectiveMaterial::ReflectiveMaterial(bool isReflective_, float refractionIndex
 	viewPosID = nullptr;
 	isReflectiveID = nullptr;
 	refractionIndexID = nullptr;
+	fogColorID = nullptr;
 }
 
 ReflectiveMaterial::~ReflectiveMaterial(){
@@ -50,6 +51,7 @@ void ReflectiveMaterial::Render(const Camera* camera_, const Matrix4& model_, co
 	shader->BindInt(isReflectiveID->id, isReflective);
 	shader->BindFloat(refractionIndexID->id, refractionIndex);
 	shader->BindCubeMap(GL_TEXTURE0, SceneManager::CurrentScene()->GetSky()->GetSkyboxTexture());
+	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
 }
 
 void ReflectiveMaterial::SetupUniforms(){
@@ -59,6 +61,7 @@ void ReflectiveMaterial::SetupUniforms(){
 	viewPosID = new Uniform(shader, "viewPos");
 	isReflectiveID = new Uniform(shader, "isReflective");
 	refractionIndexID = new Uniform(shader, "refractionIndex");
+	fogColorID = new Uniform(shader, "fogColor");
 }
 
 void ReflectiveMaterial::CleanupUniforms(){
@@ -90,5 +93,9 @@ void ReflectiveMaterial::CleanupUniforms(){
 	if(refractionIndexID != nullptr){
 		delete refractionIndexID;
 		refractionIndexID = nullptr;
+	}
+	if (fogColorID != nullptr) {
+		delete fogColorID;
+		fogColorID = nullptr;
 	}
 }

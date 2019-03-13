@@ -50,6 +50,7 @@ WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& spe
 	viewPosID = nullptr;
 	resizeTextureID = nullptr;
 	transparencyID = nullptr;
+	fogColorID = nullptr;
 }
 
 WaterMaterial::~WaterMaterial(){
@@ -202,6 +203,7 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 	shader->BindTexture(GL_TEXTURE2, normalMap->TextureID());
 	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
+	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
 }
 
 void WaterMaterial::SetWaveParamaters(const Vector4& waveLengthList_, const Vector4& amplitudeList_, const Vector4& speedList_, const Vector3& waveDirection1_, const Vector3& waveDirection2_, const Vector3& waveDirection3_, const Vector3& waveDirection4_){
@@ -249,6 +251,7 @@ void WaterMaterial::SetupUniforms(){
 	viewPosID = new Uniform(shader, "viewPos");
 	resizeTextureID = new Uniform(shader, "resizeTexture");
 	transparencyID = new Uniform(shader, "transparency");
+	fogColorID = new Uniform(shader, "fogColor");
 	amplitudeIDs.reserve(amplitudeList.size());
 	waveLengthIDs.reserve(amplitudeList.size());
 	speedIDs.reserve(amplitudeList.size());
@@ -374,4 +377,8 @@ void WaterMaterial::CleanupUniforms(){
 
 	directionIDs.clear();
 	directionIDs.shrink_to_fit();
+	if (fogColorID != nullptr) {
+		delete fogColorID;
+		fogColorID = nullptr;
+	}
 }

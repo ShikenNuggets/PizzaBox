@@ -61,6 +61,7 @@ namespace PizzaBox{
 		Uniform* viewPosID;
 		Uniform* resizeTextureID;
 		Uniform* transparencyID;
+		Uniform* fogColorID;
 		std::vector<Uniform*> amplitudeIDs;
 		std::vector<Uniform*> waveLengthIDs;
 		std::vector<Uniform*> speedIDs;

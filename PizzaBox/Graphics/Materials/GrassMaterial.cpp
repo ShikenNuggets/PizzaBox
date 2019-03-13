@@ -37,6 +37,7 @@ GrassMaterial::GrassMaterial(const std::string& diffMap_, const std::string& spe
 	zSwayID = nullptr;
 	frequencyID = nullptr;
 	timeID = nullptr;
+	fogColorID = nullptr;
 }
 
 GrassMaterial::~GrassMaterial(){
@@ -103,8 +104,7 @@ void GrassMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindMatrix4(viewMatrixID->id, camera_->GetViewMatrix());
 	shader->BindMatrix4(modelMatrixID->id, model_);
 	shader->BindMatrix3(normalMatrixID->id, model_.ToMatrix3());
-	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
-
+	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition()); 
 	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);
 
 	shader->BindInt(dirLightCountID->id, static_cast<GLint>(dirLights_.size()));
@@ -130,7 +130,7 @@ void GrassMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindFloat(ySwayID->id, ySway);
 	shader->BindFloat(zSwayID->id, zSway);
 	shader->BindFloat(frequencyID->id, frequency);
-
+	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
 	//Material
 	shader->BindFloat(materialShininessID->id, shininess);
 
@@ -155,6 +155,7 @@ void GrassMaterial::SetupUniforms(){
 	ySwayID = new Uniform(shader, "y_sway");
 	zSwayID = new Uniform(shader, "z_sway");
 	frequencyID = new Uniform(shader, "frequency");	
+	fogColorID = new Uniform(shader, "fogColor");
 }
 
 void GrassMaterial::Update(){
@@ -235,5 +236,9 @@ void GrassMaterial::CleanupUniforms(){
 	if(frequencyID != nullptr){
 		delete frequencyID;
 		frequencyID = nullptr;
+	}
+	if (fogColorID != nullptr) {
+		delete fogColorID;
+		fogColorID = nullptr;
 	}
 }
