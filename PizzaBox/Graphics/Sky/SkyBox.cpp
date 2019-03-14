@@ -23,6 +23,7 @@ bool SkyBox::Initialize(){
 
 	projectionMatrixID = new Uniform(shader, "projectionMatrix");
 	viewMatrixID = new Uniform(shader, "viewMatrix");
+	scaleMatrixID = new Uniform(shader, "scaleMatrix");
 	fogColorID = new Uniform(shader, "fogColor");
 	limitsID = new Uniform(shader, "limits");
 	useFogID = new Uniform(shader, "useFog");
@@ -31,11 +32,7 @@ bool SkyBox::Initialize(){
 	if(file == nullptr){
 		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
-	}  
-
-	for(float& vert : skyboxVertices){
-		vert *= size;
-	}
+	}   
 
 	vao.Bind();
 	vbo.Bind();
@@ -75,6 +72,11 @@ void SkyBox::Destroy(){
 		viewMatrixID = nullptr;
 	} 
 
+	if(scaleMatrixID != nullptr){
+		delete scaleMatrixID;
+		scaleMatrixID = nullptr;
+	}
+
 	if(file != nullptr){
 		ResourceManager::UnloadResource(fileName);
 		file = nullptr;
@@ -106,6 +108,8 @@ void SkyBox::Render(Camera* camera){
 		SetSize(1000.0f);
 	} 
 
+	Matrix4 scaleMatrix = Matrix4::Identity() * Matrix4::Scale(Vector3(size, size, size));
+	shader->BindMatrix4(scaleMatrixID->id, scaleMatrix);
 	shader->BindMatrix4(projectionMatrixID->id, camera->GetProjectionMatrix());
 	shader->BindMatrix4(viewMatrixID->id, viewMatrix);
 	

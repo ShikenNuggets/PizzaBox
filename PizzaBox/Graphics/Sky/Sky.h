@@ -11,7 +11,7 @@ namespace PizzaBox{
 	class Sky{
 	public:
 		Sky(std::string shaderName_, float size_, float rotateSpeed_) : shaderName(shaderName_), shader(nullptr), size(size_), rotation(0.0f), rotateSpeed(rotateSpeed_), 
-			projectionMatrixID(nullptr), viewMatrixID(nullptr), fogColorID(nullptr), limitsID(nullptr), useFogID(nullptr), vao(), vbo(GL_ARRAY_BUFFER), useFog(false), limits(Vector2()) {}
+			projectionMatrixID(nullptr), viewMatrixID(nullptr), scaleMatrixID(nullptr), fogColorID(nullptr), limitsID(nullptr), useFogID(nullptr), vao(), vbo(GL_ARRAY_BUFFER), useFog(false), limits(Vector2()) {}
 		virtual ~Sky(){}
 
 		virtual bool Initialize() = 0;
@@ -46,6 +46,7 @@ namespace PizzaBox{
 		Uniform* useFogID;
 		Uniform* projectionMatrixID;
 		Uniform* viewMatrixID;
+		Uniform* scaleMatrixID;
 
 		float skyboxVertices[108] = {
 			// Positions          

@@ -21,6 +21,7 @@ bool MergeSkyBox::Initialize(){
 
 	projectionMatrixID = new Uniform(shader, "projectionMatrix");
 	viewMatrixID = new Uniform(shader, "viewMatrix");
+	scaleMatrixID = new Uniform(shader, "scaleMatrix");
 	blendFactorID = new Uniform(shader, "blendFactor");
 	fogColorID = new Uniform(shader, "fogColor");
 	limitsID = new Uniform(shader, "limits");
@@ -38,11 +39,7 @@ bool MergeSkyBox::Initialize(){
 	if(file2 == nullptr){
 		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
-	} 
-
-	for(float& vert : skyboxVertices) {
-		vert *= size;
-	}
+	}  
 
 	vao.Bind();
 	vbo.Bind();
@@ -92,6 +89,11 @@ void MergeSkyBox::Destroy(){
 		viewMatrixID = nullptr;
 	}
 
+	if(scaleMatrixID != nullptr){
+		delete scaleMatrixID;
+		scaleMatrixID = nullptr;
+	}
+
 	if(shader != nullptr){
 		ResourceManager::UnloadResource(shaderName);
 		shader = nullptr;
@@ -114,6 +116,8 @@ void MergeSkyBox::Render(Camera* camera){
 		SetSize(1000.0f);
 	}
 
+	Matrix4 scaleMatrix = Matrix4::Identity() * Matrix4::Scale(Vector3(size, size, size));
+	shader->BindMatrix4(scaleMatrixID->id, scaleMatrix);
 	shader->BindMatrix4(projectionMatrixID->id, camera->GetProjectionMatrix());
 	shader->BindMatrix4(viewMatrixID->id, viewMatrix);
 	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
