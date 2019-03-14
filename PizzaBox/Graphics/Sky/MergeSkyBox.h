@@ -3,9 +3,7 @@
 
 #include "Sky.h"
 #include "SkyBoxResource.h"
-#include "../LowLevel/VAO.h"
-#include "../LowLevel/Buffer.h"
-
+ 
 namespace PizzaBox{
 	class MergeSkyBox : public Sky{
 	public:

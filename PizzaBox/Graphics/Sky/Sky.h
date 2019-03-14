@@ -1,9 +1,11 @@
 #ifndef SKY_H
 #define SKY_H
 
-#include "../Shader.h"
-#include "../Camera.h"
-#include "../LowLevel/Uniform.h"
+#include "Graphics/Shader.h"
+#include "Graphics/Camera.h"
+#include "Graphics/LowLevel/Uniform.h"
+#include "Graphics/LowLevel/VAO.h"
+#include "Graphics/LowLevel/Buffer.h"
 
 namespace PizzaBox{
 	class Sky{

@@ -2,9 +2,7 @@
 #define SKY_BOX_H
 
 #include "Sky.h"
-#include "SkyBoxResource.h"
-#include "Graphics/LowLevel/VAO.h"
-#include "Graphics/LowLevel/Buffer.h"
+#include "SkyBoxResource.h" 
 
 namespace PizzaBox{
 	class SkyBox : public Sky{
