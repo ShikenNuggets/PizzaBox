@@ -1,11 +1,12 @@
 #include "MergeSkyBox.h"
 
-#include "../../Core/Time.h"
-#include "../../Resource/ResourceManager.h"
+#include "Core/Time.h"
+#include "Graphics/RenderEngine.h"
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
-MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), vao(), vbo(GL_ARRAY_BUFFER), fileName(skyboxFile_), fileName2(skyboxFile2), file(nullptr), file2(nullptr), time(0.0f), blendFactorID(nullptr), skybox1ID(false), skybox2ID(false){
+MergeSkyBox::MergeSkyBox(std::string skyboxFile_, std::string skyboxFile2, float size_, float rotateSpeed_, std::string shaderName_) : Sky(shaderName_, size_, rotateSpeed_), fileName(skyboxFile_), fileName2(skyboxFile2), file(nullptr), file2(nullptr), time(0.0f), blendFactorID(nullptr), skybox1ID(false), skybox2ID(false){
 }
  
 MergeSkyBox::~MergeSkyBox(){
@@ -21,6 +22,9 @@ bool MergeSkyBox::Initialize(){
 	projectionMatrixID = new Uniform(shader, "projectionMatrix");
 	viewMatrixID = new Uniform(shader, "viewMatrix");
 	blendFactorID = new Uniform(shader, "blendFactor");
+	fogColorID = new Uniform(shader, "fogColor");
+	limitsID = new Uniform(shader, "limits");
+	useFogID = new Uniform(shader, "useFog");
 	skybox1ID = new Uniform(shader, "skybox1");
 	skybox2ID = new Uniform(shader, "skybox2");
 
@@ -35,6 +39,11 @@ bool MergeSkyBox::Initialize(){
 		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
 		return false;
 	} 
+
+	for(float& vert : skyboxVertices) {
+		vert *= size;
+	}
+
 	vao.Bind();
 	vbo.Bind();
 	 
@@ -58,6 +67,31 @@ void MergeSkyBox::Destroy(){
 		file2 = nullptr;
 	}
 
+	if(fogColorID != nullptr){
+		delete fogColorID;
+		fogColorID = nullptr;
+	}
+
+	if(limitsID != nullptr){
+		delete limitsID;
+		limitsID = nullptr;
+	}
+
+	if(useFogID != nullptr){
+		delete useFogID;
+		useFogID = nullptr;
+	}
+
+	if(projectionMatrixID != nullptr){
+		delete projectionMatrixID;
+		projectionMatrixID = nullptr;
+	}
+
+	if(viewMatrixID != nullptr){
+		delete viewMatrixID;
+		viewMatrixID = nullptr;
+	}
+
 	if(shader != nullptr){
 		ResourceManager::UnloadResource(shaderName);
 		shader = nullptr;
@@ -71,8 +105,7 @@ void MergeSkyBox::Render(Camera* camera){
 	Matrix4 viewMatrix = Matrix4(Matrix3(camera->GetViewMatrix()));
 	//handles rotation
 	rotation += rotateSpeed * Time::DeltaTime();
-	viewMatrix *= Matrix4::Rotate(rotation, Vector3(0.0f, 1.0f, 0.0f));
-	//end of rotation
+	viewMatrix *= Matrix4::Rotate(rotation, Vector3(0.0f, 1.0f, 0.0f)); 
 
 	//handles Scale 
 	if(camera->GetRenderMode() == Camera::RenderMode::Orthographic && size > 20.0f){
@@ -80,12 +113,12 @@ void MergeSkyBox::Render(Camera* camera){
 	}else if(camera->GetRenderMode() == Camera::RenderMode::Perspective && size < 1000.0f){
 		SetSize(1000.0f);
 	}
-	viewMatrix *= Matrix4::Scale(Vector3(size, size, size));
-	//end of Scale
 
 	shader->BindMatrix4(projectionMatrixID->id, camera->GetProjectionMatrix());
 	shader->BindMatrix4(viewMatrixID->id, viewMatrix);
-
+	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
+	shader->BindInt(useFogID->id, useFog);
+	shader->BindVector2(limitsID->id, limits);
 	vao.Bind();
 
 	BindTexture();

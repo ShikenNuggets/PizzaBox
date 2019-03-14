@@ -8,7 +8,8 @@
 namespace PizzaBox{
 	class Sky{
 	public:
-		Sky(std::string shaderName_, float size_, float rotateSpeed_) : shaderName(shaderName_), shader(nullptr), size(size_), rotation(0.0f), rotateSpeed(rotateSpeed_), projectionMatrixID(nullptr), viewMatrixID(nullptr){}
+		Sky(std::string shaderName_, float size_, float rotateSpeed_) : shaderName(shaderName_), shader(nullptr), size(size_), rotation(0.0f), rotateSpeed(rotateSpeed_), 
+			projectionMatrixID(nullptr), viewMatrixID(nullptr), fogColorID(nullptr), limitsID(nullptr), useFogID(nullptr), vao(), vbo(GL_ARRAY_BUFFER), useFog(false), limits(Vector2()) {}
 		virtual ~Sky(){}
 
 		virtual bool Initialize() = 0;
@@ -24,15 +25,23 @@ namespace PizzaBox{
 			}
 		}
 		inline void SetSize(float size_) { size = size_; }
+		inline void SetUseFog(bool useFog_) { useFog = useFog_; }
+		inline void SetLimits(float upper, float lower) { limits = Vector2(upper, lower); }
 
 		virtual GLuint GetSkyboxTexture() = 0;
 	protected:
 		std::string shaderName;
 		Shader* shader;
 		float size; 
-		float rotation;
-		float rotateSpeed;
+		float rotation, rotateSpeed;
+		bool useFog;
+		Vector2 limits;
 
+		VAO vao;
+		Buffer vbo;
+		Uniform* fogColorID;
+		Uniform* limitsID;
+		Uniform* useFogID;
 		Uniform* projectionMatrixID;
 		Uniform* viewMatrixID;
 

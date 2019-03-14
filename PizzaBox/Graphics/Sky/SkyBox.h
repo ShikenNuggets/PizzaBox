@@ -9,27 +9,17 @@
 namespace PizzaBox{
 	class SkyBox : public Sky{
 	public:
-		explicit SkyBox(std::string skyboxFile, std::string shaderName = "SkyBoxShader", float size = 1000.0f, float rotateSpeed_ = 0.0f);
+		explicit SkyBox(std::string skyboxFile, float size = 1000.0f, float rotateSpeed_ = 0.0f, std::string shaderName = "SkyBoxShader");
 		virtual ~SkyBox() override;
 
 		bool Initialize() override;
 		void Destroy() override;
 
 		void Render(Camera* camera) override; 
-		GLuint GetSkyboxTexture() override;
-
-		inline void SetUseFog(bool useFog_) { useFog = useFog_; }
-		inline void SetLimits(float upper, float lower) { limits = Vector2(upper, lower); }
-	private:
-		VAO vao;
-		Buffer vbo;
-		Uniform* fogColorID;
-		Uniform* limitsID;
-		Uniform* useFogID;
+		GLuint GetSkyboxTexture() override; 
+	private: 
 		std::string fileName;
-		SkyBoxResource* file;
-		bool useFog;
-		Vector2 limits;
+		SkyBoxResource* file; 
 	};
 }
 

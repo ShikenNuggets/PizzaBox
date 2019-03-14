@@ -7,10 +7,8 @@
 
 using namespace PizzaBox;
 
-SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), vao(), vbo(GL_ARRAY_BUFFER), fileName(skyboxFile_), file(nullptr), useFog(false), limits(Vector2()){
-	fogColorID = nullptr;
-	limitsID = nullptr;
-	useFogID = nullptr;
+SkyBox::SkyBox(std::string skyboxFile_, std::string shaderName_, float size_, float rotateSpeed_) : Sky(shaderName_, size_, rotateSpeed_), fileName(skyboxFile_), file(nullptr){
+	
 }
 
 SkyBox::~SkyBox(){
@@ -106,8 +104,7 @@ void SkyBox::Render(Camera* camera){
 		SetSize(20.0f);
 	}else if(camera->GetRenderMode() == Camera::RenderMode::Perspective && size < 1000.0f){
 		SetSize(1000.0f);
-	}
-	//viewMatrix *= Matrix4::Scale(Vector3(size, size, size));
+	} 
 
 	shader->BindMatrix4(projectionMatrixID->id, camera->GetProjectionMatrix());
 	shader->BindMatrix4(viewMatrixID->id, viewMatrix);

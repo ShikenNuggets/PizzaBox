@@ -9,19 +9,16 @@
 namespace PizzaBox{
 	class MergeSkyBox : public Sky{
 	public:
-		explicit MergeSkyBox(std::string skyboxFile, std::string skyboxFile2, std::string shaderName = "MergeSkyBoxShader", float size = 1000.0f, float rotateSpeed_ = 0.0f);
+		explicit MergeSkyBox(std::string skyboxFile, std::string skyboxFile2, float size = 1000.0f, float rotateSpeed_ = 0.0f, std::string shaderName = "MergeSkyBoxShader");
 		virtual ~MergeSkyBox() override;
 
 		bool Initialize() override;
 		void Destroy() override;
 
-		void Render(Camera* camera) override;
-		void BindTexture();
+		void Render(Camera* camera) override; 
 		GLuint GetSkyboxTexture() override;
 
-	private:
-		VAO vao;
-		Buffer vbo;
+	private: 
 		std::string fileName, fileName2;
 		SkyBoxResource* file, *file2;
 		float time;
@@ -29,6 +26,8 @@ namespace PizzaBox{
 		Uniform* blendFactorID;
 		Uniform* skybox1ID;
 		Uniform* skybox2ID;
+
+		void BindTexture();
 	};
 }
 #endif //!MERGE_SKY_BOX_H
