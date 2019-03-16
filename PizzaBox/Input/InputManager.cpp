@@ -93,10 +93,10 @@ void InputManager::PollInput(){
 	keyboard->Reset();
 	mouse->Reset();
 	for(Gamepad* gp : gamepads){
-		if(gp != nullptr){
-			gp->Reset();
-		}
+		gp->Reset();
 	}
+
+	Gamepad* gp = nullptr;
 
 	SDL_Event event;
 	while(SDL_PollEvent(&event)){
@@ -147,18 +147,31 @@ void InputManager::PollInput(){
 				Debug::Log("Gamepad " + std::to_string(event.jdevice.which) + " disconnected successfully", __FILE__, __LINE__);
 				break;
 			case SDL_JOYBUTTONDOWN:
-				GetGamepadByID(event.jbutton.which)->AddButtonDown(event.jbutton.button);
-				GetGamepadByID(event.jbutton.which)->AddButtonHeld(event.jbutton.button);
+				gp = GetGamepadByID(event.jbutton.which);
+				if(gp != nullptr){
+					gp->AddButtonDown(event.jbutton.button);
+					gp->AddButtonHeld(event.jbutton.button);
+				}
 				break;
 			case SDL_JOYBUTTONUP:
-				GetGamepadByID(event.jbutton.which)->AddButtonUp(event.jbutton.button);
-				GetGamepadByID(event.jbutton.which)->RemoveButtonHeld(event.jbutton.button);
+				gp = GetGamepadByID(event.jbutton.which);
+				if(gp != nullptr){
+					gp->AddButtonUp(event.jbutton.button);
+					gp->RemoveButtonHeld(event.jbutton.button);
+				}
 				break;
 			case SDL_JOYAXISMOTION:
-				GetGamepadByID(event.jaxis.which)->SetAxisValue(event.jaxis.axis);
+				gp = GetGamepadByID(event.jaxis.which);
+				if(gp != nullptr){
+					gp->SetAxisValue(event.jaxis.axis);
+				}
 				break;
 			case SDL_JOYHATMOTION:
-				GetGamepadByID(event.jhat.which)->SetPadValue(event.jhat.hat);
+				gp = GetGamepadByID(event.jhat.which);
+				if(gp != nullptr){
+					gp->SetPadValue(event.jhat.hat);
+				}
+				break;
 			case SDL_WINDOWEVENT:
 				if(event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED){
 					RenderEngine::OnResize(event.window.data1, event.window.data2);
@@ -348,19 +361,17 @@ bool InputManager::AddGamepad(unsigned int index_){
 }
 
 void InputManager::RemoveGamepad(unsigned int index_){
-	_ASSERT(index_ >= 0);
-	_ASSERT(index_ < gamepads.size());
+	Gamepad* gp = GetGamepadByID(index_);
+	if(gp != nullptr){
+		delete gp;
+	}
 
-	delete gamepads[index_];
-	gamepads[index_] = nullptr;
+	//Remove all nullptrs from the gamepad list
+	gamepads.erase(std::remove(gamepads.begin(), gamepads.end(), gp), gamepads.end());
 }
 
 Gamepad* InputManager::GetGamepadByID(unsigned int id_){
 	for(Gamepad* gp : gamepads){
-		if(gp == nullptr){
-			continue;
-		}
-
 		if(gp->id == id_){
 			return gp;
 		}
