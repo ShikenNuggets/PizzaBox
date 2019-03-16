@@ -7,8 +7,7 @@
 
 using namespace PizzaBox;
 
-SkyBox::SkyBox(std::string skyboxFile_, float size_, float rotateSpeed_, std::string shaderName_) : Sky(shaderName_, size_, rotateSpeed_), fileName(skyboxFile_), file(nullptr){
-	
+SkyBox::SkyBox(const std::string& skyboxFile_, float size_, float rotateSpeed_, const std::string& shaderName_) : Sky(shaderName_, size_, rotateSpeed_), fileName(skyboxFile_), file(nullptr){
 }
 
 SkyBox::~SkyBox(){
@@ -92,25 +91,25 @@ GLuint SkyBox::GetSkyboxTexture(){
 	return file->TextureID();
 }
 
-void SkyBox::Render(Camera* camera){ 
+void SkyBox::Render(Camera* camera_){ 
 	glDepthFunc(GL_LEQUAL);
 	shader->Use();
 	   
-	Matrix4 viewMatrix = Matrix4(Matrix3(camera->GetViewMatrix()));
+	Matrix4 viewMatrix = Matrix4(Matrix3(camera_->GetViewMatrix()));
 	//Handles rotation
 	rotation += rotateSpeed * Time::DeltaTime();
 	viewMatrix *= Matrix4::Rotate(rotation, Vector3(0.0f, 1.0f, 0.0f));
 
 	//Handles Scale 
-	if(camera->GetRenderMode() == Camera::RenderMode::Orthographic && size > 20.0f){
+	if(camera_->GetRenderMode() == Camera::RenderMode::Orthographic && size > 20.0f){
 		SetSize(20.0f);
-	}else if(camera->GetRenderMode() == Camera::RenderMode::Perspective && size < 1000.0f){
+	}else if(camera_->GetRenderMode() == Camera::RenderMode::Perspective && size < 1000.0f){
 		SetSize(1000.0f);
 	} 
 
 	Matrix4 scaleMatrix = Matrix4::Identity() * Matrix4::Scale(Vector3(size, size, size));
 	shader->BindMatrix4(scaleMatrixID->id, scaleMatrix);
-	shader->BindMatrix4(projectionMatrixID->id, camera->GetProjectionMatrix());
+	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
 	shader->BindMatrix4(viewMatrixID->id, viewMatrix);
 	
 	shader->BindCubeMap(GL_TEXTURE0, file->TextureID());

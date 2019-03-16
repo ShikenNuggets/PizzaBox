@@ -7,14 +7,15 @@
 namespace PizzaBox{
 	class SkyBox : public Sky{
 	public:
-		explicit SkyBox(std::string skyboxFile, float size = 1000.0f, float rotateSpeed_ = 0.0f, std::string shaderName = "SkyBoxShader");
+		explicit SkyBox(const std::string& skyboxFile_, float size_ = 1000.0f, float rotateSpeed_ = 0.0f, const std::string& shaderName_ = "SkyBoxShader");
 		virtual ~SkyBox() override;
 
 		bool Initialize() override;
 		void Destroy() override;
 
-		void Render(Camera* camera) override; 
+		void Render(Camera* camera_) override; 
 		GLuint GetSkyboxTexture() override; 
+
 	private: 
 		std::string fileName;
 		SkyBoxResource* file; 

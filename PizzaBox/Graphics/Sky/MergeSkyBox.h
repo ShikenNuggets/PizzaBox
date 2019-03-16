@@ -7,7 +7,7 @@
 namespace PizzaBox{
 	class MergeSkyBox : public Sky{
 	public:
-		explicit MergeSkyBox(std::string skyboxFile, std::string skyboxFile2, float size = 1000.0f, float rotateSpeed_ = 0.0f, std::string shaderName = "MergeSkyBoxShader");
+		explicit MergeSkyBox(const std::string& skyboxFile_, const std::string& skyboxFile2_, float size = 1000.0f, float rotateSpeed_ = 0.0f, const std::string& shaderName_ = "MergeSkyBoxShader");
 		virtual ~MergeSkyBox() override;
 
 		bool Initialize() override;
