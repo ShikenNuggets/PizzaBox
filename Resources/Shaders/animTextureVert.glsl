@@ -8,12 +8,16 @@ layout (location = 4) in vec4 boneWeights;
 
 out vec3 vertPos;
 out vec3 vertNormal;
-out vec2 texCoords; 
+out vec2 texCoords;
+out float visiblility;
  
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 modelMatrix;
 uniform mat3 normalMatrix;
+
+uniform float density;
+uniform float gradient;
 
 uniform mat4 bones[128];
 
@@ -30,4 +34,10 @@ void main(){
 	texCoords = vTexture;
 	
 	gl_Position =  projectionMatrix * viewMatrix * modelMatrix * (boneTransform * vVertex);
+	
+	//Fog calculations
+	vec4 positionRelativeToCam = viewMatrix * modelMatrix * (boneTransform * vVertex);
+	float distance = length(positionRelativeToCam.xyz);
+	visiblility = exp(-pow((distance * density), gradient));
+	visiblility = clamp(visiblility, 0.0, 1.0);
 }
