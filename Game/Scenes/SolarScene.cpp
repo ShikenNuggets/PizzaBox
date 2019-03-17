@@ -24,7 +24,7 @@ SolarScene::~SolarScene(){
 }
 
 bool SolarScene::Initialize(){ 
-	SetSky(new PizzaBox::SkyBox("StarsSkybox", "SkyBoxShader", 1000.0f));
+	SetSky(new PizzaBox::SkyBox("StarsSkybox"));
 
 	PizzaBox::GameObject* mainCamera = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(0.0f, 0.0f, 130.0f)); //z can see neptune 560.0f
 	mainCamera->AddComponent(new PizzaBox::Camera(PizzaBox::ViewportRect::fullScreen, PizzaBox::Camera::RenderMode::Perspective));

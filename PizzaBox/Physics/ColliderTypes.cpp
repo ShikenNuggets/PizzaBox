@@ -92,7 +92,7 @@ ConcaveCollider::ConcaveCollider(const std::string& modelName_) : BaseCollider(S
 
 ConcaveCollider::~ConcaveCollider(){
 	if(shape != nullptr){
-		delete shape;
+		//delete shape;
 		shape = nullptr;
 	}
 
