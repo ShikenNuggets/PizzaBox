@@ -6,12 +6,17 @@ in vec2 vTexture;
 
 out vec3 vertPos;
 out vec3 vertNormal;
-out vec2 texCoords; 
+out vec2 texCoords;
+out vec4 shadowCoords;
 
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 modelMatrix;
 uniform mat3 normalMatrix;
+uniform mat4 lightSpaceMatrix;
+
+const float shadowDistance = 150.0;
+const float transitionDistance = 10.0;
 
 void main(){
 	texCoords = vTexture;
@@ -21,6 +26,13 @@ void main(){
 	mat4 modelViewMatrix = viewMatrix * modelMatrix;
 	
 	vertPos = vec3((modelMatrix * vVertex));
+	
+	shadowCoords = lightSpaceMatrix * vec4(vertPos,1.0);
+	
+	//float distance = length(viewMatrix * vec4(vertPos,1.0));
+	//distance = distance - (shadowDistance - transitionDistance);
+	//distance = distance / transitionDistance;
+	//shadowCoords.w = clamp(1.0 - distance, 0.0, 1.0);
 	
 	gl_Position =  projectionMatrix * modelViewMatrix * vVertex;
 }

@@ -30,6 +30,7 @@ namespace PizzaBox{
 		Uniform* spotLightCountID;
 		Uniform* materialShininessID;
 		Uniform* materialColorID;
+		Uniform* lightSpaceMatrixID;
 
 		virtual void SetupUniforms() override;
 		virtual void CleanupUniforms() override;

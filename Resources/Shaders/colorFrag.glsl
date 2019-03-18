@@ -48,10 +48,13 @@ struct SpotLight{
 
 in vec3 vertPos;
 in vec3 vertNormal;
-in vec2 texCoords; 
+in vec2 texCoords;
+in vec4 shadowCoords;
 
 uniform Material material;  
 uniform vec3 viewPos;
+
+uniform sampler2D shadowMap;
 
 //Base Light in the event no lighting is there
 uniform vec4 BaseAmbient;
@@ -70,8 +73,15 @@ out vec4 fragColor;
 vec4 CalculatePointLighting(PointLight light, vec3 fragPos, vec3 viewDir,vec3 normal);	//Point
 vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 normal); 	//Directional	
 vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 normal);	//Spot
+float ShadowCalculation(vec4 fragPosLightSpace);
 
-void main(){ 
+void main(){
+	float lightFactor = 1.0;
+	
+	if(shadowCoords.z > texture(shadowMap, shadowCoords.xy).z){
+		lightFactor = 1.0 - (shadowCoords.w * 0.4);
+	}
+	
 	vec3 norm = normalize(vertNormal); 
 	vec3 viewDir = normalize(viewPos - vertPos);
 	
@@ -128,7 +138,11 @@ vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 nor
     vec4 ambient  = light.ambient  *        material.color * light.lightIntensity;
     vec4 diffuse  = light.diffuse  * diff * material.color * light.lightIntensity;
     vec4 specular = light.specular * spec * material.color * light.lightIntensity;
-    return (ambient + diffuse + specular) * light.lightColor;
+    
+	float shadow = ShadowCalculation(shadowCoords);
+    return (ambient + (1.0 - shadow) * (diffuse + specular));
+	
+	//return (ambient + diffuse + specular) * light.lightColor;
 }
 //Cacualte Spot Lights
 vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 normal){
@@ -153,4 +167,19 @@ vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 norm
     diffuse  *= attenuation * intensity * light.lightIntensity;
     specular *= attenuation * intensity * light.lightIntensity;
     return (ambient + diffuse + specular) * light.lightColor;
+}
+
+float ShadowCalculation(vec4 fragPosLightSpace){
+    // perform perspective divide
+    vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
+    // transform to [0,1] range
+    projCoords = projCoords * 0.5 + 0.5;
+    // get closest depth value from light's perspective (using [0,1] range fragPosLight as coords)
+    float closestDepth = texture(shadowMap, projCoords.xy).r; 
+    // get depth of current fragment from light's perspective
+    float currentDepth = projCoords.z;
+    // check whether current frag pos is in shadow
+    float shadow = currentDepth > closestDepth  ? 1.0 : 0.0;
+
+    return shadow;
 }
