@@ -121,4 +121,6 @@ void Shadows::Render(ShadowInfo& info, std::vector<Camera*> cams, std::vector<Me
 
 	info.depthMap = depthFBO->GetDepthMap();
 	info.lightSpaceMatrix = lightSpaceMatrix * offset;
+
+	glBindTexture(GL_TEXTURE_2D, depthFBO->GetDepthMap());
 }
