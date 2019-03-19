@@ -36,6 +36,7 @@ TexturedMaterial::TexturedMaterial(const std::string& diffMap_, bool animated_, 
 	spotLightCountID = nullptr;
 	materialShininessID = nullptr;
 	resizeTextureID = nullptr;
+	lightSpaceMatrixID = nullptr;
 }
 
 TexturedMaterial::~TexturedMaterial(){
@@ -139,6 +140,8 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	shader->BindTexture(GL_TEXTURE0, diffuseMap->TextureID());
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 	shader->BindTexture(GL_TEXTURE2, info_.depthMap);
+
+	shader->BindTexture(GL_TEXTURE0, info_.depthMap);
 }
 
 void TexturedMaterial::SetupUniforms(){

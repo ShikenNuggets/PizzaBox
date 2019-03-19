@@ -24,7 +24,7 @@ ShadowBox::~ShadowBox() {
 }
 
 void ShadowBox::UpdateBox(const Camera* cam) {
-	Matrix4 rotation = CalculateCameraRotationMatrix(cam);
+	Matrix4 rotation = cam->GetGameObject()->GlobalRotationQuat().ToMatrix4();
 	Vector4 tempForward = rotation * forward;
 	Vector3 forwardVector = Vector3(tempForward.x, tempForward.y, tempForward.z);
 
