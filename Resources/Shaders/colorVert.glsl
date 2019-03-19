@@ -15,7 +15,7 @@ uniform mat4 modelMatrix;
 uniform mat3 normalMatrix;
 uniform mat4 lightSpaceMatrix;
 
-const float shadowDistance = 150.0;
+const float shadowDistance = 100.0;
 const float transitionDistance = 10.0;
 
 void main(){

@@ -1,105 +1,94 @@
 #include "ShadowBox.h"
+
 #include "Graphics/Camera.h"
+#include "Graphics/RenderEngine.h"
 #include "Math/Math.h"
 
-#include "Graphics/RenderEngine.h"
 using namespace PizzaBox;
 
-ShadowBox::ShadowBox() : offset(10.0f), shadowDistance(100.0f), up(Vector4(0.0f, 1.0f, 0.0f, 0.0f)),
-							forward(Vector4(0.0f, 0.0f, -1.0f, 0.0f)), lightViewMatrix(Matrix4::Identity()){
-
-											//    FOV
+ShadowBox::ShadowBox() : offset(10.0f), shadowDistance(100.0f), up(Vector4(0.0f, 1.0f, 0.0f, 0.0f)), forward(Vector4(0.0f, 0.0f, -1.0f, 0.0f)), lightViewMatrix(Matrix4::Identity()){
 	float fov = 45.0f;
 	float nearPlane = 0.1f;
-	float aspect = RenderEngine::ScreenSize().x / RenderEngine::ScreenSize().y;
+	float aspect = static_cast<float>(RenderEngine::ScreenSize().x) / static_cast<float>(RenderEngine::ScreenSize().y);
 	farWidth = shadowDistance * Math::Tan(fov);
 	nearWidth = nearPlane * Math::Tan(fov);
 	farHeight = farWidth / aspect;
 	nearHeight = nearWidth / aspect;
 }
 
-
-ShadowBox::~ShadowBox() {
-
+ShadowBox::~ShadowBox(){
 }
 
-void ShadowBox::UpdateBox(const Camera* cam) {
-	Matrix4 rotation = cam->GetGameObject()->GlobalRotationQuat().ToMatrix4();
+void ShadowBox::UpdateBox(Camera* camera_){
+	Matrix4 rotation = camera_->GetGameObject()->GlobalRotationQuat().ToMatrix4();
 	Vector4 tempForward = rotation * forward;
 	Vector3 forwardVector = Vector3(tempForward.x, tempForward.y, tempForward.z);
 
 	Vector3 toFar = forwardVector;
 	toFar = toFar * shadowDistance;
 	Vector3 toNear = forwardVector;
-	toNear *= 0.1f;				// <--- this would be the near plane hardcoded for now
-	Vector3 centerNear = toNear + cam->GetGameObject()->GetPosition();
-	Vector3 centerFar = toFar + cam->GetGameObject()->GetPosition();
+	toNear *= camera_->GetNearPlane();
+	Vector3 centerNear = toNear + camera_->GetGameObject()->GetPosition();
+	Vector3 centerFar = toFar + camera_->GetGameObject()->GetPosition();
 
 	std::vector<Vector4> points = CalculateFrustumVertices(rotation, forwardVector, centerNear, centerFar);
 
 	bool first = true;
-	for (Vector4 point : points) {
-		if (first) {
-			minX = point.x;
-			maxX = point.x;
-			minY = point.y;
-			maxY = point.y;
-			minZ = point.z;
-			maxZ = point.z;
+	for(Vector4 point : points){
+		if(first){
+			min.x = point.x;
+			max.x = point.x;
+			min.y = point.y;
+			max.y = point.y;
+			min.z = point.z;
+			max.z = point.z;
 			first = false;
 			continue;
 		}
 
-		if (point.x > maxX) {
-			maxX = point.x;
-		} else if (point.x < minX) {
-			minX = point.x;
+		if(point.x > max.x){
+			max.x = point.x;
+		}else if (point.x < min.x){
+			min.x = point.x;
 		}
 
-		if (point.y > maxY) {
-			maxY = point.y;
-		} else if (point.y < minY) {
-			minY = point.y;
+		if(point.y > max.y){
+			max.y = point.y;
+		}else if (point.y < min.y){
+			min.y = point.y;
 		}
 
-		if (point.z > maxZ) {
-			maxZ = point.z;
-		} else if (point.z < minZ) {
-			minZ = point.z;
+		if(point.z > max.z){
+			max.z = point.z;
+		}else if (point.z < min.z){
+			min.z = point.z;
 		}
 	}
-	maxZ += offset;
+	//maxZ += offset;
 }
  
-Vector3 ShadowBox::GetCenter() {
+Vector3 ShadowBox::GetCenter(){
 	/*
 		Calculates the center of the "view cuboid" in light space first, and then
 		converts this to world space using the inverse light's view matrix.
 
 		return The center of the "view cuboid" in world space.
 	*/
-	float x = (minX + maxX) / 2.0f;
-	float y = (minY + maxY) / 2.0f;
-	float z = (minZ + maxZ) / 2.0f; 
-	Vector4 center = Vector4(x, y, z, 1.0f);
-	
-	Matrix4 temp = lightViewMatrix.Inverse(); 
-	center = temp * center;
-
-	return  Vector3(center.x, center.y, center.z);
+	Vector3 center = (min + max) / 2.0f;
+	return lightViewMatrix.Inverse() * center;
 }
 
-std::vector<Vector4> ShadowBox::CalculateFrustumVertices(Matrix4 rot, Vector3 forward, Vector3 centerNear, Vector3 centerFar) {
+std::vector<Vector4> ShadowBox::CalculateFrustumVertices(const Matrix4& rot_, const Vector3& forward_, const Vector3& near_, const Vector3& far_){
 	Vector4 temp;
-	temp = rot * up;
+	temp = rot_ * up;
 	Vector3 upVector = Vector3(temp.x, temp.y, temp.z);
-	Vector3 rightVector = Vector3::Cross(forward, upVector);
+	Vector3 rightVector = Vector3::Cross(forward_, upVector);
 	Vector3 downVector = -upVector;
 	Vector3 leftVector = -rightVector;
-	Vector3 farTop = centerFar + (upVector * farHeight);
-	Vector3 farBottom = centerFar + (downVector * farHeight);
-	Vector3 nearTop = centerNear + (upVector * nearHeight);
-	Vector3 nearBottom = centerNear + (downVector * nearHeight);
+	Vector3 farTop = far_ + (upVector * farHeight);
+	Vector3 farBottom = far_ + (downVector * farHeight);
+	Vector3 nearTop = near_ + (upVector * nearHeight);
+	Vector3 nearBottom = near_ + (downVector * nearHeight);
 
 	std::vector<Vector4> points;
 	points.push_back(CalculateLightSpaceFrustumCorner(farTop, rightVector, farWidth));
@@ -123,16 +112,9 @@ std::vector<Vector4> ShadowBox::CalculateFrustumVertices(Matrix4 rot, Vector3 fo
 
 	 return - The relevant corner vertex of the view frustum in light space.
 */
-Vector4 ShadowBox::CalculateLightSpaceFrustumCorner(Vector3 startPoint, Vector3 direction, float width) {
-	Vector3 point = startPoint + (direction * width);
+Vector4 ShadowBox::CalculateLightSpaceFrustumCorner(const Vector3& startPoint_, const Vector3& direction_, float width_){
+	Vector3 point = startPoint_ + (direction_ * width_);
 	Vector4 point4 = Vector4(point.x, point.y, point.z, 1.0f); 
 	point4 = lightViewMatrix * point4;
 	return point4;
-}
-
-Matrix4 ShadowBox::CalculateCameraRotationMatrix(const Camera* cam) {
-	Matrix4 rotation = Matrix4::Identity();
-	rotation =  Matrix4::Rotate(-cam->GetGameObject()->GetRotation().y,   Vector3(0, 1, 0));
-	rotation *= Matrix4::Rotate(-cam->GetGameObject()->GetRotation().x,   Vector3(1, 0, 0));
-	return rotation;
 }

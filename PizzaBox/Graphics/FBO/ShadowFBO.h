@@ -3,8 +3,8 @@
 
 #include "BaseFBO.h"
 
-namespace PizzaBox {
-	class ShadowFBO : public BaseFBO {
+namespace PizzaBox{
+	class ShadowFBO : public BaseFBO{
 	public:
 		ShadowFBO(const ScreenCoordinate& screenSize_);
 		virtual ~ShadowFBO() override;
@@ -13,8 +13,10 @@ namespace PizzaBox {
 		virtual void Destroy() override;
 
 		inline GLuint GetDepthMap() { return depthMap; }
+
 	protected:
 		GLuint depthMap;
 	}; 
-} 
+}
+
 #endif //!SHADOW_FBO_H

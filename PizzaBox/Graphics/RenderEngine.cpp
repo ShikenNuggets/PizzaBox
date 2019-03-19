@@ -130,7 +130,7 @@ void RenderEngine::Destroy(){
 		postProcessFBO = nullptr;
 	}
 	
-	if (shadowHandler != nullptr) {
+	if(shadowHandler != nullptr){
 		shadowHandler->Destroy();
 		delete shadowHandler;
 		shadowHandler = nullptr;
@@ -171,12 +171,12 @@ void RenderEngine::Render(){
 	auto amrList = animMeshRenders;
 	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
 
-	glDisable(GL_CULL_FACE);
+	//glDisable(GL_CULL_FACE);
 
 	ShadowInfo info;
 	shadowHandler->Render(info, cameras, mrList, amrList, dirList);
 
-	glEnable(GL_CULL_FACE);
+	//glEnable(GL_CULL_FACE);
 
 	multisampleFBO->Bind();
 	ClearScreen();
@@ -202,9 +202,10 @@ void RenderEngine::Render(){
 			ps->Update();
 			ps->Render(cam);
 		}
+		
 		//Render raycast if we're in the Debug configuration
 		#ifdef _DEBUG
-				Debug::DrawRayCast(cam);
+		Debug::DrawRayCast(cam);
 		#endif //_DEBUG
 	}
 	multisampleFBO->ResolveToFBO(postProcessFBO);

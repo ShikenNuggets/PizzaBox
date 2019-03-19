@@ -2,20 +2,18 @@
 
 using namespace PizzaBox;
 
-ShadowFBO::ShadowFBO(const ScreenCoordinate& screenSize_) : BaseFBO(screenSize_) {
-
+ShadowFBO::ShadowFBO(const ScreenCoordinate& screenSize_) : BaseFBO(screenSize_), depthMap(0){
 }
 
-ShadowFBO::~ShadowFBO() {
-
+ShadowFBO::~ShadowFBO(){
 }
 
-bool ShadowFBO::Initialize() {
-	// Create framebuffer
+bool ShadowFBO::Initialize(){
+	//Create framebuffer
 	glGenFramebuffers(1, &frameBuffer);
 	Bind();
 
-	// Creates depth texture
+	//Creates depth texture
 	glGenTextures(1, &depthMap);
 	glBindTexture(GL_TEXTURE_2D, depthMap);
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT16, screenSize.x, screenSize.y, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
@@ -23,7 +21,11 @@ bool ShadowFBO::Initialize() {
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-	// Attach to frame buffer
+
+	Color borderColor = Color::White;
+	glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor);
+
+	//Attach to frame buffer
 	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depthMap, 0);
 	glDrawBuffer(GL_NONE); 
 
@@ -31,7 +33,7 @@ bool ShadowFBO::Initialize() {
 	return CheckFBOStatus();
 }
 
-void ShadowFBO::Destroy() {
+void ShadowFBO::Destroy(){
 	glDeleteFramebuffers(1, &frameBuffer);
 	glDeleteTextures(1, &depthMap);
 }

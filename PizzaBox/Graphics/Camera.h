@@ -30,6 +30,9 @@ namespace PizzaBox{
 		Matrix4 GetOrthographic() const;
 		ViewportRect GetViewportRect() const;
 		RenderMode GetRenderMode() const;
+		inline float GetNearPlane() const{ return nearPlane; }
+		inline float GetFarPlane() const{ return farPlane; }
+
 		//Setters
 		void SetRenderMode(const RenderMode switchMode);
 		void SetViewportRect(const ViewportRect& vr_);

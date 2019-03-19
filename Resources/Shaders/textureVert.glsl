@@ -33,10 +33,10 @@ void main(){
 	
 	shadowCoords = lightSpaceMatrix * vec4(vertPos,1.0);
 	
-	float distance = length(viewMatrix * vec4(vertPos,1.0));
-	distance = distance - (shadowDistance - transitionDistance);
-	distance = distance / transitionDistance;
-	shadowCoords.w = clamp(1.0 - distance, 0.0, 1.0);
+	//float distance = length(viewMatrix * vec4(vertPos,1.0));
+	//distance = distance - (shadowDistance - transitionDistance);
+	//distance = distance / transitionDistance;
+	//shadowCoords.w = clamp(1.0 - distance, 0.0, 1.0);
 	
 	gl_Position =  projectionMatrix * modelViewMatrix * vVertex;
 }

@@ -1,126 +1,119 @@
 #include "Shadows.h"
-#include "../Camera.h"
-#include "../Models/MeshRender.h"
-#include "../Shader.h"
-#include "../Lighting/DirectionalLight.h"
-#include "../../Resource/ResourceManager.h"
+
 #include "Animation/AnimMeshRender.h"
+#include "Graphics/Camera.h"
+#include "Graphics/Shader.h"
+#include "Graphics/Lighting/DirectionalLight.h"
+#include "Graphics/Models/MeshRender.h"
 #include "Math/Math.h"
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
-Shadows::Shadows(std::string depthShaderName_) : depthShaderName(depthShaderName_){
-	// Depth shader uniforms
-	modelMatrixID = nullptr;
-	lightSpaceMatrixID = nullptr;
+Shadows::Shadows(const std::string& depthShaderName_, unsigned int resolution_) : shadowResolution(resolution_), box(nullptr), depthFBO(nullptr), animDepthShader(nullptr), depthShader(nullptr), animDepthShaderName("AnimDepthShader"), depthShaderName(depthShaderName_){
 } 
 
-Shadows::~Shadows() {
-
+Shadows::~Shadows(){
 }
 
-bool Shadows::Initialize() {
-	depthFBO = new ShadowFBO(ScreenCoordinate(1024, 1024));
-	if (depthFBO->Initialize() == false) {
-		Debug::LogError("Shadow Fbo failed to init");
-		return false;
-	} 
-	depthShader = ResourceManager::LoadResource<Shader>(depthShaderName);
-	if (depthShader == nullptr) {
-		Debug::LogError("Shadow shader not found");
+bool Shadows::Initialize(){
+	depthFBO = new ShadowFBO(ScreenCoordinate(shadowResolution, shadowResolution));
+	if(depthFBO->Initialize() == false){
+		Debug::LogError("Shadow Fbo could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
-	// depth Shader uniforms
-	lightSpaceMatrixID = new Uniform(depthShader, "lightSpaceMatrix");
-	modelMatrixID = new Uniform(depthShader, "model");
+
+	depthShader = ResourceManager::LoadResource<Shader>(depthShaderName);
+	if(depthShader == nullptr){
+		Debug::LogError("Could not load " + depthShaderName + "!", __FILE__, __LINE__);
+		return false;
+	}
+
+	animDepthShader = ResourceManager::LoadResource<Shader>(animDepthShaderName);
+	if(animDepthShader == nullptr){
+		Debug::LogError("Could not load " + animDepthShaderName + "!", __FILE__, __LINE__);
+		return false;
+	}
 
 	box = new ShadowBox();
 	
 	return true;
 }
 
-void Shadows::Destroy() {
-	// Clean up Depth Shader
-	if (depthShader != nullptr) {
+void Shadows::Destroy(){
+	if(depthShader != nullptr){
 		ResourceManager::UnloadResource(depthShaderName);
 		depthShader = nullptr;
 	}
-	// Depth Shader uniforms
-	if (lightSpaceMatrixID != nullptr) {
-		delete lightSpaceMatrixID;
-		lightSpaceMatrixID = nullptr;
-	} 
-	if (modelMatrixID != nullptr) {
-		delete modelMatrixID;
-		modelMatrixID = nullptr;
+
+	if(animDepthShader != nullptr){
+		ResourceManager::UnloadResource(animDepthShaderName);
+		animDepthShader = nullptr;
 	}
 }
 
-void Shadows::Render(ShadowInfo& info, std::vector<Camera*> cams, std::vector<MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<DirectionalLight*> dirs) {
-	if (dirs.size() <= 0) {		
+void Shadows::Render(ShadowInfo& info, const std::vector<Camera*>& cams_, const std::vector<MeshRender*>& mrs_, const std::vector<AnimMeshRender*>& amrs_, const std::vector<DirectionalLight*>& dirs_){
+	if(dirs_.size() <= 0){
 		return;
-	} 
-	box->UpdateBox(cams[0]);
+	}
+
+	box->UpdateBox(cams_[0]);
 	 
-	Vector3 lightDir = dirs[0]->GetGameObject()->GetTransform()->GetForward(); 
+	Vector3 lightDir = dirs_[0]->GetGameObject()->GetTransform()->GetForward();
 	Matrix4 lightSpaceMatrix = Matrix4();
-	 
-	//-------------------------------------------------------------------------------------
-	// Update projection
+
+	//Update projection
 	Matrix4 lightProjection = Matrix4::Identity();
 	lightProjection[0] = 2.0f / box->GetWidth();
 	lightProjection[5] = 2.0f / box->GetHeight();
 	lightProjection[10] = -2.0f / box->GetLength();
 	lightProjection[15] = 1.0f;
-	//-------------------------------------------------------------------------------------
-	// Update Light View
-	Matrix4 lightView = Matrix4::Identity(); 
-	Vector3 direction = lightDir.Normalized(); 
-	float pitch = Math::Acos(Vector2(direction.x, direction.z).Magnitude());
-	lightView *= Matrix4::Rotate(pitch, Vector3(1.0f, 0.0f, 0.0f));
-	float yaw = Math::Atan(direction.x / direction.z);
-	yaw = direction.z > 0 ? yaw - 180 : yaw;
-	lightView *= Matrix4::Rotate(-yaw, Vector3(0.0f, 1.0f, 0.0f));
-	lightView *= Matrix4::Translate(-(box->GetCenter()));
-	// ------------------------------------------------------------------------------------
-	lightSpaceMatrix = lightProjection * lightView; 
-	 
-	box->SetlightViewMatrix(lightView);
+
+	//Update Light View
+	Matrix4 lightView = Matrix4::Identity();
+	lightView *= dirs_[0]->GetGameObject()->GlobalRotationQuat().ToMatrix4().Inverse();
+	lightView *= Matrix4::Translate(box->GetCenter()).Inverse();
+
+	lightSpaceMatrix = lightProjection * lightView;
+
+	box->SetLightViewMatrix(lightView);
 
 	glEnable(GL_DEPTH_TEST);
+
+	//Cull front faces while doing shadow calculations, prevents Peter Panning
 	glCullFace(GL_FRONT);
-	// Render Scene for depth map
+	//Render Scene for depth map
 	depthFBO->Bind();
 	glClear(GL_DEPTH_BUFFER_BIT);
-	  
-	for (Camera* cam : cams) { 
-		glViewport(0, 0, 1024, 1024);
+
+	for(Camera* cam : cams_){
+		glViewport(0, 0, shadowResolution, shadowResolution);
 		depthShader->Use(); 
-		for (MeshRender* mr : mrs) { 		 
-			depthShader->BindMatrix4(lightSpaceMatrixID->id, lightSpaceMatrix);
-			for (Mesh* mesh : mr->GetModel()->meshList) {
-				depthShader->BindMatrix4(modelMatrixID->id, mr->GetGameObject()->GetTransform()->GetTransformation());
+		for(MeshRender* mr : mrs_){
+			depthShader->BindMatrix4("lightSpaceMatrix", lightSpaceMatrix);
+			for(Mesh* mesh : mr->GetModel()->meshList){
+				depthShader->BindMatrix4("model", mr->GetGameObject()->GetTransform()->GetTransformation());
 				mesh->Render();
 			}
 		}
-		/*for (AnimMeshRender* ar : amr) { 
-			depthShader->BindMatrix4(lightSpaceMatrixID->id, lightSpaceMatrix);
-			for (AnimMesh* mesh : ar->GetAnimModel()->meshList) {
-				depthShader->BindMatrix4(modelMatrixID->id, ar->GetGameObject()->GetTransform()->GetTransformation());
+
+		animDepthShader->Use();
+		for(AnimMeshRender* ar : amrs_){
+			animDepthShader->BindMatrix4("lightSpaceMatrix", lightSpaceMatrix);
+			ar->BindSkeletonInstance(animDepthShader);
+
+			for(AnimMesh* mesh : ar->GetAnimModel()->meshList){
+				animDepthShader->BindMatrix4("model", ar->GetGameObject()->GetTransform()->GetTransformation());
 				mesh->Render();
 			}
-		}*/ 
-	} 
+		}
+	}
+
 	depthFBO->Unbind(); 
 
+	//Reset culling to cull back faces
 	glCullFace(GL_BACK);
 
-	Matrix4 offset = Matrix4::Identity();
-	offset *= Matrix4::Translate(Vector3(0.5f, 0.5f, 0.5f));
-	offset *= Matrix4::Scale(Vector3(0.5f, 0.5f, 0.5f));
-
 	info.depthMap = depthFBO->GetDepthMap();
-	info.lightSpaceMatrix = lightSpaceMatrix * offset;
-
-	glBindTexture(GL_TEXTURE_2D, depthFBO->GetDepthMap());
+	info.lightSpaceMatrix = lightSpaceMatrix;
 }

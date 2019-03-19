@@ -14,6 +14,9 @@
 #include "Object/Component.h"
 
 namespace PizzaBox{
+	//Forward declarations
+	struct ShadowInfo;
+
 	class AnimMeshRender : public Component{
 	public:
 		AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_ = nullptr);
@@ -24,19 +27,19 @@ namespace PizzaBox{
 		virtual void Destroy() override;
 
 		void Update(float deltaTime_);
-		void Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_, struct ShadowInfo info) const;
+		void Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_, const ShadowInfo& info_) const;
 
 		void SetMaterial(MeshMaterial* material_);
 		void SetAnimator(Animator* animator_);
 		inline AnimModel* GetAnimModel() { return model; }
+
+		void BindSkeletonInstance(Shader* shader_) const;
+
 	private:
 		std::string modelName;
 		AnimModel* model;
 		MeshMaterial* material;
 		Animator* animator;
-		std::vector<Uniform> jointUniforms;
-
-		void SetupJointUniforms();
 	};
 }
 

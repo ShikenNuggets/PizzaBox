@@ -1,39 +1,46 @@
 #ifndef SHADOWS_H
 #define SHADOWS_H
 
-#include "../FBO/ShadowFBO.h"
-#include "../FBO/MainFBO.h"
-#include "../LowLevel/Uniform.h"
-#include "../../Math/Matrix.h"
 #include "ShadowBox.h"
+#include "Graphics/FBO/ShadowFBO.h"
+#include "Graphics/FBO/MainFBO.h"
+#include "Graphics/LowLevel/Uniform.h"
+#include "Math/Matrix.h"
 
-namespace PizzaBox {
+namespace PizzaBox{
+	//Forward declarations
+	class Camera;
+	class MeshRender;
+	class AnimMeshRender;
+	class DirectionalLight;
+	class Shader;
+
 	struct ShadowInfo{
 		Matrix4 lightSpaceMatrix;
 		GLuint depthMap;
-
 	};
-	class Shadows {
+
+	class Shadows{
 	public:
-		Shadows(std::string shaderName_);
+		Shadows(const std::string& shaderName_, unsigned int resolution_ = 1024);
 		~Shadows();
 
 		bool Initialize();
 		void Destroy();
 
-		void Render(ShadowInfo& info, std::vector<class Camera*> cams, std::vector<class MeshRender*> mrs, std::vector<class AnimMeshRender*> amr, std::vector<class DirectionalLight*> dirs);
+		void Render(ShadowInfo& info_, const std::vector<Camera*>& cams_, const std::vector<MeshRender*>& mrs_, const std::vector<AnimMeshRender*>& amrs_, const std::vector<DirectionalLight*>& dirs_);
 
 	private:
+		unsigned int shadowResolution;
 		ShadowBox* box;
 
-		ShadowFBO* depthFBO; 
-		// depth shader uniforms
-		Uniform* modelMatrixID, *lightSpaceMatrixID; 
+		ShadowFBO* depthFBO;
 
-		class Shader* depthShader;
+		Shader* animDepthShader;
+		Shader* depthShader;
+		std::string animDepthShaderName;
 		std::string depthShaderName;
-		 
 	};
-
 } 
+
 #endif //!SHADOWS_H
