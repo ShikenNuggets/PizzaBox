@@ -101,6 +101,9 @@
     <ClCompile Include="Math\Math.cpp" />
     <ClCompile Include="Object\Component.cpp" />
     <ClCompile Include="Graphics\UI\UIElement.cpp" />
+    <ClCompile Include="Networking\Client.cpp" />
+    <ClCompile Include="Networking\Server.cpp" />
+    <ClCompile Include="Networking\NetworkManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -216,5 +219,8 @@
     <ClInclude Include="Graphics\Effects\GrassSimulation.h" />
     <ClInclude Include="Tools\LuaManager.h" />
     <ClInclude Include="Tools\LuaScript.h" />
+    <ClInclude Include="Networking\Server.h" />
+    <ClInclude Include="Networking\Client.h" />
+    <ClInclude Include="Networking\NetworkManager.h" />
   </ItemGroup>
 </Project>
