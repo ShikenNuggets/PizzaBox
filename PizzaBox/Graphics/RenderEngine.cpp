@@ -171,8 +171,12 @@ void RenderEngine::Render(){
 	auto amrList = animMeshRenders;
 	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
 
+	glDisable(GL_CULL_FACE);
+
 	ShadowInfo info;
 	shadowHandler->Render(info, cameras, mrList, amrList, dirList);
+
+	glEnable(GL_CULL_FACE);
 
 	multisampleFBO->Bind();
 	ClearScreen();
