@@ -17,7 +17,7 @@ namespace PizzaBox{
 		virtual void Destroy() override = 0;
 
 		virtual void Update(){}
-		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_, struct ShadowInfo info_) const = 0;
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const = 0;
 	};
 }
 

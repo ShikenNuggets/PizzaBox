@@ -89,7 +89,7 @@ void TexturedMaterial::Destroy(){
 	}
 }
 
-void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_, ShadowInfo info_) const{
+void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const{
 	shader->Use();
 
 	shader->BindMatrix4("projectionMatrix", camera_->GetProjectionMatrix());
@@ -99,7 +99,7 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 	shader->BindFloat("resizeTexture", textureScale);
 	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);
-	shader->BindMatrix4("lightSpaceMatrix", info_.lightSpaceMatrix);
+	//shader->BindMatrix4("lightSpaceMatrix", info_.lightSpaceMatrix);
 
 	shader->BindInt("NumDirLight", static_cast<GLint>(dirLights_.size()));
 	for(unsigned int i = 0; i < dirLights_.size(); i++){
@@ -120,7 +120,7 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	shader->BindFloat("material.shininess", shininess);
 
 	//Textures
-	shader->BindTexture("material.diffuseMap", GL_TEXTURE0, diffuseMap->TextureID());
-	shader->BindTexture("material.specularMap", GL_TEXTURE1, specularMap->TextureID());
-	shader->BindTexture("shadowMap", GL_TEXTURE2, info_.depthMap);
+	shader->BindTexture("material.diffuseMap", diffuseMap->TextureID());
+	shader->BindTexture("material.specularMap", specularMap->TextureID());
+	//shader->BindTexture("shadowMap", GL_TEXTURE2, info_.depthMap);
 }

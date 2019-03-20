@@ -19,17 +19,17 @@ using namespace PizzaBox;
 
 //Vertex and Fragment Shader filenames, then the number of attributes (in pairs)
 //The pair consists of an index and a name
-Shader::Shader(const std::string& vertPath_, const std::string& fragPath_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0){
+Shader::Shader(const std::string& vertPath_, const std::string& fragPath_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0), uniforms(), currentBoundTextures(0){
 	_ASSERT(FileSystem::FileExists(fileName));
 	_ASSERT(FileSystem::FileExists(fragmentFileName));
 }
 
-Shader::Shader(const std::string& vertPath_, const std::string& fragPath_, int numAttributes_, ...) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0){
+Shader::Shader(const std::string& vertPath_, const std::string& fragPath_, int numAttributes_, ...) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0), uniforms(), currentBoundTextures(0){
 	_ASSERT(FileSystem::FileExists(fileName));
 	_ASSERT(FileSystem::FileExists(fragmentFileName));
 }
 
-Shader::Shader(const std::string& vertPath_, const std::string& fragPath_, const std::vector<std::string>& args_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0){
+Shader::Shader(const std::string& vertPath_, const std::string& fragPath_, const std::vector<std::string>& args_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0), uniforms(), currentBoundTextures(0){
 	_ASSERT(FileSystem::FileExists(fileName));
 	_ASSERT(FileSystem::FileExists(fragmentFileName));
 }
@@ -171,6 +171,11 @@ void Shader::Use(){
 }
 
 void Shader::Unbind(){
+	int boundTextures = GL_TEXTURE0 + currentBoundTextures;
+	for(int i = GL_TEXTURE0; i < boundTextures; i++){
+		UnbindTexture(i);
+	}
+
 	glUseProgram(0);
 }
 
@@ -311,36 +316,30 @@ void Shader::BindTexture(int textureNumber_, GLuint textureID_){
 	glEnable(GL_TEXTURE_2D);
 	glBindTexture(GL_TEXTURE_2D, textureID_);
 	glDisable(GL_TEXTURE_2D);
+	currentBoundTextures++;
 }
 
-void Shader::BindTexture(GLuint uniformID_, int textureNumber_, GLuint textureID_){
+void Shader::BindTexture(const Uniform& uniform_, GLuint textureID_){
 	int maxTextureUnits = 0;
 	glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextureUnits);
 
-	const int tNum = textureNumber_ - GL_TEXTURE0;
-
-	if(tNum > maxTextureUnits){
+	if(currentBoundTextures >= maxTextureUnits){
 		Debug::LogError("Attempted to bind invalid texture number!", __FILE__, __LINE__);
 		return;
 	}
 
-	glUniform1i(uniformID_, tNum);
-
-	BindTexture(textureNumber_, textureID_);
+	glUniform1i(uniform_.id, currentBoundTextures);
+	BindTexture(GL_TEXTURE0 + currentBoundTextures, textureID_);
 }
 
-void Shader::BindTexture(const Uniform& uniform_, int textureNumber_, GLuint textureID_){
-	BindTexture(uniform_.id, textureNumber_, textureID_);
-}
-
-void Shader::BindTexture(const std::string& uniformName_, int textureNumber_, GLuint textureID_){
+void Shader::BindTexture(const std::string& uniformName_, GLuint textureID_){
 	if(uniforms.find(uniformName_) != uniforms.end()){
-		BindTexture(uniforms.at(uniformName_)->id, textureNumber_, textureID_);
+		BindTexture(*uniforms.at(uniformName_), textureID_);
 		return;
 	}
 
 	Debug::LogWarning("Uniform [" + uniformName_ + "] not found in uniform list!", __FILE__, __LINE__);
-	BindTexture(GetUniformID(uniformName_), textureNumber_, textureID_);
+	BindTexture(GetUniformID(uniformName_), textureID_);
 }
 
 void Shader::BindCubeMap(int textureNumber_, GLuint textureID_){
@@ -355,6 +354,7 @@ void Shader::UnbindTexture(int textureNumber_){
 	glEnable(GL_TEXTURE_2D);
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glDisable(GL_TEXTURE_2D);
+	currentBoundTextures--;
 }
 
 void Shader::UnbindCubeMap(int textureNumber_){
@@ -371,6 +371,8 @@ void Shader::BindDirectionalLight(unsigned int id_, const DirectionalLight* ligh
 	BindColor("directionalLights[" + std::to_string(id_) + "].specular", light_->GetSpecular());
 	BindFloat("directionalLights[" + std::to_string(id_) + "].lightIntensity", light_->GetIntensity());
 	BindColor("directionalLights[" + std::to_string(id_) + "].lightColor", light_->GetColor());
+	BindMatrix4("directionalLights[" + std::to_string(id_) + "].lightSpaceMatrix", light_->GetLightSpaceMatrix());
+	BindTexture("directionalLights[" + std::to_string(id_) + "].shadowMap", light_->GetDepthMap());
 }
 
 void Shader::BindPointLight(unsigned int id_, const PointLight* light_){

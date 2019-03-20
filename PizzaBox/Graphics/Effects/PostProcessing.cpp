@@ -57,7 +57,7 @@ void PostProcessing::DoPostProcessing(GLuint texture_){
 	Start();
 
 	//Regular screen
-	screenShader->BindTexture(GL_TEXTURE0, texture_);
+	screenShader->BindTexture("screenTexture", texture_);
 	 
 	End();
 } 
@@ -75,6 +75,7 @@ void PostProcessing::End(){
 	glDrawArrays(GL_TRIANGLES, 0, 6); 
 	glEnable(GL_DEPTH_TEST);
 	vao->Unbind();
+	screenShader->Unbind();
 }
 
 void PostProcessing::CreateQuad(){

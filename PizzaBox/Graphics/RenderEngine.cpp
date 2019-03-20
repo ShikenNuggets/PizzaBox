@@ -173,8 +173,8 @@ void RenderEngine::Render(){
 
 	//glDisable(GL_CULL_FACE);
 
-	ShadowInfo info;
-	shadowHandler->Render(info, cameras, mrList, amrList, dirList);
+	//ShadowInfo info;
+	shadowHandler->Render(cameras, mrList, amrList, dirList);
 
 	//glEnable(GL_CULL_FACE);
 
@@ -189,12 +189,12 @@ void RenderEngine::Render(){
 
 		//Loop through all MeshRender's in the scene and render them (if they're enabled)
 		for(MeshRender* mr : mrList){
-			mr->Render(cam, dirList, pointList, spotList, info);
+			mr->Render(cam, dirList, pointList, spotList);
 		}
 
 		//Do the same for all AnimMeshRenders
 		for(AnimMeshRender* amr : amrList){
-			amr->Render(cam, dirList, pointList, spotList, info);
+			amr->Render(cam, dirList, pointList, spotList);
 		}
 
 		//Loop through all ParticleSystem's in the scene and render them (if they're enabled)

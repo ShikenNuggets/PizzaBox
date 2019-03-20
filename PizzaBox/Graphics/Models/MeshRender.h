@@ -10,12 +10,13 @@ namespace PizzaBox{
 	public:
 		MeshRender(const std::string modelName_, MeshMaterial* material_);
 		MeshRender(const std::string modelName_, const std::string textureName_);
+		MeshRender(const std::string& modelName_, const Color& color_);
 		~MeshRender();
 
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		void Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight, struct ShadowInfo info_);
+		void Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight);
 		void SetMaterial(MeshMaterial* material_);
 		inline Model* GetModel() { return model; }
 	private:

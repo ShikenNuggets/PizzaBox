@@ -5,6 +5,7 @@
 #include "Tools/Debug.h"
 #include "Resource/ResourceManager.h"
 #include "Graphics/Color.h"
+#include "Graphics/Materials/ColorMaterial.h"
 #include "Graphics/Materials/TexturedMaterial.h"
 #include "Core/GameManager.h"
 
@@ -16,6 +17,11 @@ MeshRender::MeshRender(const std::string modelName_, MeshMaterial* material_) : 
 MeshRender::MeshRender(const std::string modelName_, const std::string textureName_) : Component(), modelName(modelName_), model(nullptr){
 	_ASSERT(!textureName_.empty());
 	material = new TexturedMaterial(textureName_);
+}
+
+MeshRender::MeshRender(const std::string& modelName_, const Color& color_) : Component(), modelName(modelName_), model(nullptr){
+	_ASSERT(!modelName_.empty());
+	material = new ColorMaterial(color_);
 }
 
 MeshRender::~MeshRender(){
@@ -59,7 +65,7 @@ void MeshRender::Destroy(){
 	gameObject = nullptr;
 }
 
-void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight, ShadowInfo info_){
+void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight){
 	//Make sure we're getting a valid Camera pointer
 	_ASSERT(camera_ != nullptr);
 	//Make sure we have a model to render
@@ -70,10 +76,12 @@ void MeshRender::Render(Camera* camera_, const std::vector <DirectionalLight*>& 
 	Matrix4 modelMatrix = gameObject->GetTransform()->GetTransformation();
 
 	material->Update();
-	material->Render(camera_, modelMatrix, DirLight, PointLight, SpotLight, info_);
+	material->Render(camera_, modelMatrix, DirLight, PointLight, SpotLight);
 	for(Mesh* mesh : model->meshList){
 		mesh->Render();
 	}
+
+	material->GetShader()->Unbind();
 }
 
 void MeshRender::SetMaterial(MeshMaterial* material_){

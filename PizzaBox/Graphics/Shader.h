@@ -67,9 +67,8 @@ namespace PizzaBox{
 		void BindMatrix4(const std::string& uniformName_, const Matrix4& value_);
 
 		void BindTexture(int textureNumber_, GLuint textureID_);
-		void BindTexture(GLuint uniformID_, int textureNumber_, GLuint textureID_);
-		void BindTexture(const Uniform& uniform_, int textureNumber_, GLuint textureID_);
-		void BindTexture(const std::string& uniformName_, int textureNumber_, GLuint textureID_);
+		void BindTexture(const Uniform& uniform_, GLuint textureID_);
+		void BindTexture(const std::string& uniformName_, GLuint textureID_);
 
 		void BindCubeMap(int textureNumber_, GLuint textureID_);
 		void UnbindTexture(int textureNumber_);
@@ -86,6 +85,7 @@ namespace PizzaBox{
 		GLuint shader;
 
 		std::map<std::string, Uniform*> uniforms;
+		int currentBoundTextures;
 
 		Shader(const Shader&) = delete;
 		Shader(Shader&&) = delete;

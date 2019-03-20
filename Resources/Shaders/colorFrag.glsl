@@ -27,6 +27,9 @@ struct DirectionalLight{
 	//--------------------
 	float lightIntensity;
 	vec4 lightColor;
+	
+	mat4 lightSpaceMatrix;
+	sampler2D shadowMap;
 };
 struct SpotLight{
 	vec3 position;
@@ -49,19 +52,16 @@ struct SpotLight{
 in vec3 vertPos;
 in vec3 vertNormal;
 in vec2 texCoords;
-in vec4 shadowCoords;
 
 uniform Material material;  
 uniform vec3 viewPos;
 
-uniform sampler2D shadowMap;
-
 //Base Light in the event no lighting is there
 uniform vec4 BaseAmbient;
 //Array of each Light type 
-uniform PointLight pointLights[32];
-uniform DirectionalLight directionalLights[32];
-uniform SpotLight spotLights[32];
+uniform PointLight pointLights[4];
+uniform DirectionalLight directionalLights[4];
+uniform SpotLight spotLights[4];
 //Number of each light in the game
 uniform int NumPntLight;
 uniform int NumDirLight;
@@ -70,18 +70,12 @@ uniform int NumSPLight;
 out vec4 fragColor;
 
 //Prototype Functions
-vec4 CalculatePointLighting(PointLight light, vec3 fragPos, vec3 viewDir,vec3 normal);	//Point
-vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 normal); 	//Directional	
-vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 normal);	//Spot
-float ShadowCalculation(vec4 fragPosLightSpace, vec3 normal, vec3 lightDir);
+vec4 CalculatePointLighting(PointLight light, vec3 fragPos, vec3 viewDir,vec3 normal);
+vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 normal);
+vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 normal);
+float ShadowCalculation(DirectionalLight light, vec3 normal, vec3 lightDir);
 
 void main(){
-	float lightFactor = 1.0;
-	
-	if(shadowCoords.z > texture(shadowMap, shadowCoords.xy).z){
-		lightFactor = 1.0 - (shadowCoords.w * 0.4);
-	}
-	
 	vec3 norm = normalize(vertNormal); 
 	vec3 viewDir = normalize(viewPos - vertPos);
 	
@@ -139,7 +133,7 @@ vec4 CalculateDirectionalLighting(DirectionalLight light, vec3 viewDir, vec3 nor
     vec4 diffuse  = light.diffuse  * diff * material.color * light.lightIntensity;
     vec4 specular = light.specular * spec * material.color * light.lightIntensity;
     
-	float shadow = ShadowCalculation(shadowCoords, normal, lightDir);
+	float shadow = ShadowCalculation(light, normal, lightDir);
     return (ambient + (1.0 - shadow) * (diffuse + specular));
 	
 	//return (ambient + diffuse + specular) * light.lightColor;
@@ -169,13 +163,15 @@ vec4 CalculateSpotLighting(SpotLight light, vec3 fragPos, vec3 viewDir,vec3 norm
     return (ambient + diffuse + specular) * light.lightColor;
 }
 
-float ShadowCalculation(vec4 fragPosLightSpace, vec3 normal, vec3 lightDir){
+float ShadowCalculation(DirectionalLight light, vec3 normal, vec3 lightDir){
+	vec4 fragPosLightSpace = light.lightSpaceMatrix * vec4(vertPos,1.0);
+	
     // perform perspective divide
     vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
     // transform to [0,1] range
     projCoords = projCoords * 0.5 + 0.5;
     // get closest depth value from light's perspective (using [0,1] range fragPosLight as coords)
-    float closestDepth = texture(shadowMap, projCoords.xy).r; 
+    float closestDepth = texture(light.shadowMap, projCoords.xy).r; 
     // get depth of current fragment from light's perspective
     float currentDepth = projCoords.z;
     // check whether current frag pos is in shadow
@@ -185,12 +181,12 @@ float ShadowCalculation(vec4 fragPosLightSpace, vec3 normal, vec3 lightDir){
 
 	// PCF
     shadow = 0.0;
-    vec2 texelSize = 1.0 / textureSize(shadowMap, 0);
+    vec2 texelSize = 1.0 / textureSize(light.shadowMap, 0);
     for(int x = -1; x <= 1; ++x)
     {
         for(int y = -1; y <= 1; ++y)
         {
-            float pcfDepth = texture(shadowMap, projCoords.xy + vec2(x, y) * texelSize).r; 
+            float pcfDepth = texture(light.shadowMap, projCoords.xy + vec2(x, y) * texelSize).r; 
             shadow += currentDepth - bias > pcfDepth  ? 1.0 : 0.0;        
         }    
     }

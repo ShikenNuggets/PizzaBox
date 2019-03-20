@@ -27,7 +27,7 @@ namespace PizzaBox{
 		virtual void Destroy() override;
 
 		void Update(float deltaTime_);
-		void Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_, const ShadowInfo& info_) const;
+		void Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const;
 
 		void SetMaterial(MeshMaterial* material_);
 		void SetAnimator(Animator* animator_);

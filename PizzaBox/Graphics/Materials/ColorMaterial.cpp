@@ -35,7 +35,7 @@ void ColorMaterial::Destroy(){
 	}
 }
 
-void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector <SpotLight*>& spotLights_, ShadowInfo info_) const{
+void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector <SpotLight*>& spotLights_) const{
 	shader->Use();
 
 	shader->BindMatrix4("projectionMatrix", camera_->GetProjectionMatrix());
@@ -43,7 +43,7 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindMatrix4("modelMatrix", model_);
 	shader->BindMatrix3("normalMatrix", model_.ToMatrix3());
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
-	shader->BindMatrix4("lightSpaceMatrix", info_.lightSpaceMatrix);
+	//shader->BindMatrix4("lightSpaceMatrix", info_.lightSpaceMatrix);
 
 	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);
 
@@ -69,5 +69,5 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindFloat("material.shininess", shininess);
 	shader->BindColor("material.color", color);
 
-	shader->BindTexture("shadowMap", GL_TEXTURE0, info_.depthMap);
+	//shader->BindTexture("shadowMap", GL_TEXTURE0, info_.depthMap);
 }
