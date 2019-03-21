@@ -29,9 +29,12 @@ namespace PizzaBox{
 		void Update(float deltaTime_);
 		void Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const;
 
+		inline bool CastsShadows(){ return castsShadows; }
+
 		void SetMaterial(MeshMaterial* material_);
 		void SetAnimator(Animator* animator_);
 		inline AnimModel* GetAnimModel() { return model; }
+		inline void SetCastsShadows(bool casts_){ castsShadows = casts_; }
 
 		void BindSkeletonInstance(Shader* shader_) const;
 
@@ -40,6 +43,7 @@ namespace PizzaBox{
 		AnimModel* model;
 		MeshMaterial* material;
 		Animator* animator;
+		bool castsShadows;
 	};
 }
 

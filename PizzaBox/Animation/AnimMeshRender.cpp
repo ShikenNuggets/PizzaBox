@@ -10,7 +10,7 @@
 
 using namespace PizzaBox;
 
-AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), material(nullptr), animator(animator_){
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), material(nullptr), animator(animator_), castsShadows(true){
 	_ASSERT(!modelName.empty());
 	_ASSERT(!textureName_.empty());
 
@@ -21,7 +21,7 @@ AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::string&
 	}
 }
 
-AnimMeshRender::AnimMeshRender(const std::string& modelName_, const Color& color_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), material(nullptr), animator(animator_){
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, const Color& color_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), material(nullptr), animator(animator_), castsShadows(true){
 	_ASSERT(!modelName_.empty());
 
 	if(animator != nullptr){

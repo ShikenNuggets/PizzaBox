@@ -11,15 +11,15 @@
 
 using namespace PizzaBox;
 
-MeshRender::MeshRender(const std::string modelName_, MeshMaterial* material_) : Component(), modelName(modelName_), model(nullptr), material(material_){
+MeshRender::MeshRender(const std::string modelName_, MeshMaterial* material_) : Component(), modelName(modelName_), model(nullptr), material(material_), castsShadows(true){
 }
 
-MeshRender::MeshRender(const std::string modelName_, const std::string textureName_) : Component(), modelName(modelName_), model(nullptr){
+MeshRender::MeshRender(const std::string modelName_, const std::string textureName_) : Component(), modelName(modelName_), model(nullptr), castsShadows(true){
 	_ASSERT(!textureName_.empty());
 	material = new TexturedMaterial(textureName_);
 }
 
-MeshRender::MeshRender(const std::string& modelName_, const Color& color_) : Component(), modelName(modelName_), model(nullptr){
+MeshRender::MeshRender(const std::string& modelName_, const Color& color_) : Component(), modelName(modelName_), model(nullptr), castsShadows(true){
 	_ASSERT(!modelName_.empty());
 	material = new ColorMaterial(color_);
 }

@@ -19,10 +19,15 @@ namespace PizzaBox{
 		void Render(Camera* camera_, const std::vector <DirectionalLight*>& DirLight, const std::vector <PointLight*>& PointLight, const std::vector <SpotLight*>& SpotLight);
 		void SetMaterial(MeshMaterial* material_);
 		inline Model* GetModel() { return model; }
+		inline bool CastsShadows(){ return castsShadows; }
+
+		inline void SetCastsShadows(bool casts_){ castsShadows = casts_; }
+
 	private:
 		std::string modelName;
 		Model* model;
 		MeshMaterial* material;
+		bool castsShadows;
 	};
 }
 
