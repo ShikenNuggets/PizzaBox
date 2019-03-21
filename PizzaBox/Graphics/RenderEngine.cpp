@@ -93,7 +93,10 @@ bool RenderEngine::Initialize(){
 		return false;
 	}
 
-	PostProcessing::Initialize("ScreenShader");
+	if(PostProcessing::Initialize("ScreenShader") == false){
+		Debug::LogError("PostProcessing could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
 
 	shadowHandler = new Shadows("DepthShader");
 	if (shadowHandler->Initialize() == false) {
