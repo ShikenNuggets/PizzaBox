@@ -21,22 +21,6 @@ GrassMaterial::GrassMaterial(const std::string& diffMap_, const std::string& spe
 	}else{
 		normalMapName = normalMap_;
 	}
-
-	projectionMatrixID = nullptr;
-	viewMatrixID = nullptr;
-	modelMatrixID = nullptr;
-	normalMatrixID = nullptr;
-	viewPosID = nullptr;
-	baseAmbientID = nullptr;
-	dirLightCountID = nullptr;
-	pointLightCountID = nullptr;
-	spotLightCountID = nullptr;
-	materialShininessID = nullptr;
-	xSwayID = nullptr;
-	ySwayID = nullptr;
-	zSwayID = nullptr;
-	frequencyID = nullptr;
-	timeID = nullptr;
 }
 
 GrassMaterial::~GrassMaterial(){
@@ -67,14 +51,10 @@ bool GrassMaterial::Initialize(){
 		return false;
 	}
 
-	SetupUniforms();
-
 	return true;
 }
 
 void GrassMaterial::Destroy(){
-	CleanupUniforms();
-
 	if(diffuseMap != nullptr){
 		ResourceManager::UnloadResource(diffuseMapName);
 		diffuseMap = nullptr;
@@ -99,141 +79,47 @@ void GrassMaterial::Destroy(){
 void GrassMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const{
 	shader->Use();
 
-	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
-	shader->BindMatrix4(viewMatrixID->id, camera_->GetViewMatrix());
-	shader->BindMatrix4(modelMatrixID->id, model_);
-	shader->BindMatrix3(normalMatrixID->id, model_.ToMatrix3());
-	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
+	shader->BindMatrix4("projectionMatrix", camera_->GetProjectionMatrix());
+	shader->BindMatrix4("viewMatrix", camera_->GetViewMatrix());
+	shader->BindMatrix4("modelMatrix", model_);
+	shader->BindMatrix3("normalMatrix", model_.ToMatrix3());
+	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
+	shader->BindFloat("resizeTexture", textureScale);
 
-	shader->BindColor(baseAmbientID->id, RenderEngine::baseAmbient);
+	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);
 
-	shader->BindInt(dirLightCountID->id, static_cast<GLint>(dirLights_.size()));
+	shader->BindInt("NumDirLight", static_cast<GLint>(dirLights_.size()));
 	for(unsigned int i = 0; i < dirLights_.size(); i++){
 		shader->BindDirectionalLight(i, dirLights_[i]);
 	}
 
-	shader->BindInt(pointLightCountID->id, static_cast<GLint>(pointLights_.size()));
+	shader->BindInt("NumPntLight", static_cast<GLint>(pointLights_.size()));
 	for(unsigned int i = 0; i < pointLights_.size(); i++){
 		shader->BindPointLight(i, pointLights_[i]);
 	}
 
-	shader->BindInt(spotLightCountID->id, static_cast<GLint>(spotLights_.size()));
+	shader->BindInt("NumSPLight", static_cast<GLint>(spotLights_.size()));
 	for(unsigned int i = 0; i < spotLights_.size(); i++){
 		shader->BindSpotLight(i, spotLights_[i]);
 	}
 
 	//Time
-	shader->BindFloat(timeID->id, time);
+	shader->BindFloat("time", time);
 
 	//Sway and frequency of grass
-	shader->BindFloat(xSwayID->id, xSway);
-	shader->BindFloat(ySwayID->id, ySway);
-	shader->BindFloat(zSwayID->id, zSway);
-	shader->BindFloat(frequencyID->id, frequency);
+	shader->BindFloat("x_sway", xSway);
+	shader->BindFloat("y_sway", ySway);
+	shader->BindFloat("z_sway", zSway);
+	shader->BindFloat("frequency", frequency);
 
 	//Material
-	shader->BindFloat(materialShininessID->id, shininess);
+	shader->BindFloat("material.shininess", shininess);
 
 	//Texture
-	shader->BindTexture(GL_TEXTURE0, diffuseMap->TextureID());
-	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
-}
-
-void GrassMaterial::SetupUniforms(){
-	projectionMatrixID = new Uniform(shader, "projectionMatrix");
-	viewMatrixID = new Uniform(shader, "viewMatrix");
-	modelMatrixID = new Uniform(shader, "modelMatrix");
-	normalMatrixID = new Uniform(shader, "normalMatrix");
-	viewPosID = new Uniform(shader, "viewPos");
-	baseAmbientID = new Uniform(shader, "BaseAmbient");
-	dirLightCountID = new Uniform(shader, "NumDirLight");
-	pointLightCountID = new Uniform(shader, "NumPntLight");
-	spotLightCountID = new Uniform(shader, "NumSPLight");
-	materialShininessID = new Uniform(shader, "material.shininess");
-	timeID = new Uniform(shader, "time");
-	xSwayID = new Uniform(shader, "x_sway");
-	ySwayID = new Uniform(shader, "y_sway");
-	zSwayID = new Uniform(shader, "z_sway");
-	frequencyID = new Uniform(shader, "frequency");	
+	shader->BindTexture("material.diffuseMap", diffuseMap->TextureID());
+	shader->BindTexture("material.specularMap", specularMap->TextureID());
 }
 
 void GrassMaterial::Update(){
 	time += Time::DeltaTime();
-}
-
-void GrassMaterial::CleanupUniforms(){
-	if(projectionMatrixID != nullptr){
-		delete projectionMatrixID;
-		projectionMatrixID = nullptr;
-	}
-
-	if(viewMatrixID != nullptr){
-		delete viewMatrixID;
-		viewMatrixID = nullptr;
-	}
-
-	if(modelMatrixID != nullptr){
-		delete modelMatrixID;
-		modelMatrixID = nullptr;
-	}
-
-	if(normalMatrixID != nullptr){
-		delete normalMatrixID;
-		normalMatrixID = nullptr;
-	}
-
-	if(viewPosID != nullptr){
-		delete viewPosID;
-		viewPosID = nullptr;
-	}
-
-	if(baseAmbientID != nullptr){
-		delete baseAmbientID;
-		baseAmbientID = nullptr;
-	}
-
-	if(pointLightCountID != nullptr){
-		delete pointLightCountID;
-		pointLightCountID = nullptr;
-	}
-
-	if(dirLightCountID != nullptr){
-		delete dirLightCountID;
-		dirLightCountID = nullptr;
-	}
-
-	if(spotLightCountID != nullptr){
-		delete spotLightCountID;
-		spotLightCountID = nullptr;
-	}
-
-	if(materialShininessID != nullptr){
-		delete materialShininessID;
-		materialShininessID = nullptr;
-	}
-
-	if(timeID != nullptr){
-		delete timeID;
-		timeID = nullptr;
-	}
-
-	if(xSwayID != nullptr){
-		delete xSwayID;
-		xSwayID = nullptr;
-	}
-
-	if(ySwayID != nullptr){
-		delete ySwayID;
-		ySwayID = nullptr;
-	}
-
-	if(zSwayID != nullptr){
-		delete zSwayID;
-		zSwayID = nullptr;
-	}
-
-	if(frequencyID != nullptr){
-		delete frequencyID;
-		frequencyID = nullptr;
-	}
 }

@@ -70,6 +70,10 @@ namespace PizzaBox{
 		void BindTexture(const Uniform& uniform_, GLuint textureID_);
 		void BindTexture(const std::string& uniformName_, GLuint textureID_);
 
+		void BindTexture3D(int textureNumber_, GLuint textureID_);
+		void BindTexture3D(const Uniform& uniform_, GLuint textureID_);
+		void BindTexture3D(const std::string& uniformName_, GLuint textureID_);
+
 		void BindCubeMap(int textureNumber_, GLuint textureID_);
 		void UnbindTexture(int textureNumber_);
 		void UnbindCubeMap(int textureNumber_);

@@ -4,8 +4,7 @@
 
 in vec3 vertPos;
 in vec3 vertNormal;
-in vec2 texCoords; 
-in vec4 shadowCoords;
+in vec2 texCoords;
 
 uniform TextureMaterial material;
 uniform vec3 viewPos;

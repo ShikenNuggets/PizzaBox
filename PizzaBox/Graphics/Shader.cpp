@@ -355,6 +355,37 @@ void Shader::BindTexture(const std::string& uniformName_, GLuint textureID_){
 	BindTexture(GetUniformID(uniformName_), textureID_);
 }
 
+void Shader::BindTexture3D(int textureNumber_, GLuint textureID_){
+	glActiveTexture(textureNumber_);
+	glEnable(GL_TEXTURE_3D);
+	glBindTexture(GL_TEXTURE_3D, textureID_);
+	glDisable(GL_TEXTURE_3D);
+	currentBoundTextures++;
+}
+
+void Shader::BindTexture3D(const Uniform& uniform_, GLuint textureID_){
+	int maxTextureUnits = 0;
+	glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextureUnits);
+
+	if(currentBoundTextures >= maxTextureUnits){
+		Debug::LogError("Attempted to bind invalid texture number!", __FILE__, __LINE__);
+		return;
+	}
+
+	glUniform1i(uniform_.id, currentBoundTextures);
+	BindTexture3D(GL_TEXTURE0 + currentBoundTextures, textureID_);
+}
+
+void Shader::BindTexture3D(const std::string& uniformName_, GLuint textureID_){
+	if(uniforms.find(uniformName_) != uniforms.end()){
+		BindTexture3D(*uniforms.at(uniformName_), textureID_);
+		return;
+	}
+
+	Debug::LogWarning("Uniform [" + uniformName_ + "] not found in uniform list!", __FILE__, __LINE__);
+	BindTexture3D(GetUniformID(uniformName_), textureID_);
+}
+
 void Shader::BindCubeMap(int textureNumber_, GLuint textureID_){
 	glActiveTexture(textureNumber_);
 	glEnable(GL_TEXTURE_CUBE_MAP);

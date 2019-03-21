@@ -22,6 +22,7 @@ namespace PizzaBox{
 		float GetShininess() { return shininess; }
 
 		void SetShininess(const float s_) { shininess = s_; }
+		inline void SetTextureScale(float scale_){ textureScale = scale_; }
 
 	private:
 		float xSway;
@@ -35,26 +36,8 @@ namespace PizzaBox{
 		Texture* specularMap;
 		Texture* normalMap;
 		float shininess;
+		float textureScale;
 		float time;
-
-		Uniform* projectionMatrixID;
-		Uniform* viewMatrixID;
-		Uniform* modelMatrixID;
-		Uniform* normalMatrixID;
-		Uniform* viewPosID;
-		Uniform* baseAmbientID;
-		Uniform* dirLightCountID;
-		Uniform* pointLightCountID;
-		Uniform* spotLightCountID;
-		Uniform* materialShininessID;
-		Uniform* timeID;
-		Uniform* xSwayID;
-		Uniform* ySwayID;
-		Uniform* zSwayID;
-		Uniform* frequencyID;
-
-		virtual void SetupUniforms() override;
-		virtual void CleanupUniforms() override;
 	};
 }
 

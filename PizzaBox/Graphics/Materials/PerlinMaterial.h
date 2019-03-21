@@ -29,6 +29,8 @@ namespace PizzaBox{
 		void Make3DNoiseTexture();
 		void SetNoiseFrequency(int frequency);
 
+		inline void SetTextureScale(float scale_){ textureScale = scale_; }
+
 	private:
 		bool textureIsMoving;
 		float shininess;
@@ -42,24 +44,8 @@ namespace PizzaBox{
 		Texture* specularMap;
 		Texture* normalMap;
 		Vector3 noisePosition;
-
-		Uniform* textureIsMovingID;
-		Uniform* projectionMatrixID;
-		Uniform* viewMatrixID;
-		Uniform* modelMatrixID;
-		Uniform* normalMatrixID;
-		Uniform* timeID;
-		Uniform* speedMultID;
-		Uniform* offsetMultID;
-		Uniform* baseAmbientID;
-		Uniform* pointLightCountID;
-		Uniform* dirLightCountID;
-		Uniform* spotLightCountID;
-		Uniform* materialShininessID;
-		Uniform* viewPosID;
-
-		virtual void SetupUniforms() override;
-		virtual void CleanupUniforms() override;
+		float textureScale;
+		GLuint noiseTexture;
 
 		static bool start;
 		static int B;

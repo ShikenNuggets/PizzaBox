@@ -52,8 +52,8 @@ vec4 Lighting(DirectionalLight light, ColorMaterial material, vec3 vertPos, vec3
 vec4 Lighting(SpotLight light, ColorMaterial material, vec3 fragPos, vec3 viewDir,vec3 normal);
 
 vec4 Lighting(PointLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir, vec3 normal, vec2 texCoords, float resizeTexture);
-//vec4 Lighting(DirectionalLight light, TextureMaterial material, vec3 vertPos, vec3 viewDir, vec3 normal, vec2 texCoords, float resizeTexture);
-//vec4 Lighting(SpotLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir,vec3 normal, vec2 texCoords, float resizeTexture);
+vec4 Lighting(DirectionalLight light, TextureMaterial material, vec3 vertPos, vec3 viewDir, vec3 normal, vec2 texCoords, float resizeTexture);
+vec4 Lighting(SpotLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir,vec3 normal, vec2 texCoords, float resizeTexture);
 
 float Shadows(DirectionalLight light, vec3 vertPos, vec3 normal, vec3 lightDir);
 
