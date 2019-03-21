@@ -12,6 +12,7 @@
 #include "Core/GameManager.h"
 #include "Core/SceneManager.h"
 #include "Resource/ResourceManager.h"
+#include "Core/FileSystem.h"
 
 using namespace PizzaBox;
 
@@ -29,8 +30,22 @@ std::vector<PointLight*> RenderEngine::points;
 std::vector<SpotLight*> RenderEngine::spots;
 std::vector<ParticleSystem*> RenderEngine::pSystems;
 std::vector<AnimMeshRender*> RenderEngine::animMeshRenders;
+std::string RenderEngine::sharedShaderName = "Resources/Shaders/_shared.glsl";
+std::string RenderEngine::sharedShaderCode = "";
 
 bool RenderEngine::Initialize(){
+	//Load shared source code for all shaders
+	if(!FileSystem::FileExists(sharedShaderName)){
+		Debug::LogError("Shared shader file does not exist!", __FILE__, __LINE__);
+		return false;
+	}
+
+	sharedShaderCode = FileSystem::ReadFileToString(sharedShaderName);
+	if(sharedShaderCode.empty()){
+		Debug::LogError("Could not load shared shader source!", __FILE__, __LINE__);
+		return false;
+	}
+
 	//Create and initialize a Window
 	ScreenCoordinate screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
 	window = new Window(GameManager::Name(), screenSize, Config::GetBool("Fullscreen"), Config::GetBool("Borderless"));

@@ -36,6 +36,7 @@ namespace PizzaBox{
 		static Window::VSYNC GetVSYNC();
 		static void SetVSYNC(Window::VSYNC vsync_);
 		static void ShowCursor(bool show_);
+		inline static std::string GetSharedShaderCode(){ return sharedShaderCode; }
 
 		static void RegisterCamera(Camera* cam_);
 		static void RegisterMeshRender(MeshRender* mr_);
@@ -79,6 +80,8 @@ namespace PizzaBox{
 		static MultisampleFBO* multisampleFBO;
 		static MainFBO* postProcessFBO;
 		static Shadows* shadowHandler;
+		static std::string sharedShaderName;
+		static std::string sharedShaderCode;
 
 		static void ClearScreen();
 		static void SetClearColor(const Color& color_);
