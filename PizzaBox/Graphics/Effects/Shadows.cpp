@@ -73,6 +73,16 @@ void Shadows::Render(const std::vector<Camera*>& cams_, const std::vector<MeshRe
 			depthFBO->Bind();
 			glClear(GL_DEPTH_BUFFER_BIT);
 
+			if(!dir->CastsShadows()){
+				dir->SetLightViewMatrix(Matrix4::Identity());
+				dir->SetLightSpaceMatrix(Matrix4::Identity());
+				dir->SetDepthMap(depthFBO->GetDepthMap());
+
+				depthFBO->Unbind();
+				fboIter++;
+				continue;
+			}
+
 			box->SetLightViewMatrix(dir->GetLightViewMatrix());
 			box->UpdateBox(cam);
 
@@ -85,7 +95,7 @@ void Shadows::Render(const std::vector<Camera*>& cams_, const std::vector<MeshRe
 
 			//Update Light View
 			Matrix4 lightView = Matrix4::Identity();
-			lightView *= dirs_[0]->GetGameObject()->GlobalRotationQuat().ToMatrix4().Inverse();
+			lightView *= dir->GetGameObject()->GlobalRotationQuat().ToMatrix4().Inverse();
 			lightView *= Matrix4::Translate(box->GetCenter()).Inverse();
 
 			Matrix4 lightSpaceMatrix = lightProjection * lightView;
