@@ -51,9 +51,9 @@ vec4 Lighting(PointLight light, ColorMaterial material, vec3 fragPos, vec3 viewD
 vec4 Lighting(DirectionalLight light, ColorMaterial material, vec3 vertPos, vec3 viewDir, vec3 normal);
 vec4 Lighting(SpotLight light, ColorMaterial material, vec3 fragPos, vec3 viewDir,vec3 normal);
 
-vec4 Lighting(PointLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir, vec3 normal);
-vec4 Lighting(DirectionalLight light, TextureMaterial material, vec3 viewDir, vec3 normal);
-vec4 Lighting(SpotLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir,vec3 normal);
+vec4 Lighting(PointLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir, vec3 normal, vec2 texCoords, float resizeTexture);
+//vec4 Lighting(DirectionalLight light, TextureMaterial material, vec3 vertPos, vec3 viewDir, vec3 normal, vec2 texCoords, float resizeTexture);
+//vec4 Lighting(SpotLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir,vec3 normal, vec2 texCoords, float resizeTexture);
 
 float Shadows(DirectionalLight light, vec3 vertPos, vec3 normal, vec3 lightDir);
 
@@ -120,7 +120,7 @@ vec4 Lighting(SpotLight light, ColorMaterial material, vec3 fragPos, vec3 viewDi
 	return (ambient + diffuse + specular) * light.lightColor;
 }
 
-vec4 Lighting(PointLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir, vec3 normal){
+vec4 Lighting(PointLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir, vec3 normal, vec2 texCoords, float resizeTexture){
     vec3 lightDir = normalize(light.position - fragPos);
 	// diffuse shading
     float diff = max(dot(normal, lightDir), 0.0);
@@ -140,7 +140,7 @@ vec4 Lighting(PointLight light, TextureMaterial material, vec3 fragPos, vec3 vie
     return (ambient + diffuse + specular) * light.lightColor ;
 }
 
-vec4 Lighting(DirectionalLight light, TextureMaterial material, vec3 viewDir, vec3 normal){
+vec4 Lighting(DirectionalLight light, TextureMaterial material, vec3 vertPos, vec3 viewDir, vec3 normal, vec2 texCoords, float resizeTexture){
 	vec4 color = vec4(texture(material.diffuseMap, texCoords*resizeTexture));
 	
 	vec3 lightDir = normalize(-light.direction);
@@ -164,7 +164,7 @@ vec4 Lighting(DirectionalLight light, TextureMaterial material, vec3 viewDir, ve
     return (ambient + (1.0 - shadow) * (diffuse + specular)) * color;
 }
 
-vec4 Lighting(SpotLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir,vec3 normal){
+vec4 Lighting(SpotLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir,vec3 normal, vec2 texCoords, float resizeTexture){
 	vec3 lightDir = normalize(light.position - fragPos);
 	// diffuse shading
     float diff = max(dot(normal, lightDir), 0.0);

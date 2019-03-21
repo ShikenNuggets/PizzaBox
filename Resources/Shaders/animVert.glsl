@@ -9,13 +9,11 @@ layout (location = 4) in vec4 boneWeights;
 out vec3 vertPos;
 out vec3 vertNormal;
 out vec2 texCoords;
-out vec4 shadowCoords;
 
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 modelMatrix;
 uniform mat3 normalMatrix;
-uniform mat4 lightSpaceMatrix;
 
 uniform mat4 bones[64];
 
@@ -30,8 +28,6 @@ void main(){
 	vertPos = vec3((modelMatrix * (boneTransform * vVertex)));
 	vertNormal = normalize(normalMatrix * vNormal.xyz); //Rotate the normal to the correct orientation
 	texCoords = vTexture;
-	
-	shadowCoords = lightSpaceMatrix * vec4(vertPos, 1.0);
 	
 	gl_Position =  projectionMatrix * viewMatrix * modelMatrix * (boneTransform * vVertex);
 }
