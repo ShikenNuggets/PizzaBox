@@ -65,7 +65,7 @@ Rigidbody::Rigidbody(float mass_, bool useGravity_, bool freezeRotation_) : Comp
 
 Rigidbody::~Rigidbody(){
 	#ifdef _DEBUG
-	if(externalBody != nullptr || !colliders.empty() || !colliderData.empty() || !colliderAddQueue.empty() || !colliderOffsetQueue.empty()){
+	if(!colliders.empty() || !colliderData.empty() || !colliderAddQueue.empty() || !colliderOffsetQueue.empty()){
 		Debug::LogWarning("Memory leak detected in Rigidbody!", __FILE__, __LINE__);
 		Destroy();
 	}

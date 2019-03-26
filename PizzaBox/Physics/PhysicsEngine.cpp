@@ -44,7 +44,7 @@ void PhysicsEngine::Destroy(){
 void PhysicsEngine::RegisterRigidbody(Rigidbody* rb_){
 	_ASSERT(rb_ != nullptr);
 	rbs.push_back(rb_);
-
+	
 	rb_->externalBody = world->createRigidBody(SetupTransform(rb_->GetGameObject()));
 	rb_->externalBody->enableGravity(rb_->useGravity);
 	//rb_->externalBody->setIsActive(rb_->GetEnable()); //Don't touch this or the entire physics library breaks - TODO, figure that out
@@ -65,13 +65,9 @@ void PhysicsEngine::RegisterCollider(Collider* col_){
 	cols.push_back(col_);
 
 	if(!col_->isTrigger){
-		col_->externalBody = world->createRigidBody(SetupTransform(col_->GetGameObject()));
-		col_->externalBody->enableGravity(false);
+		col_->externalBody = world->createCollisionBody(SetupTransform(col_->GetGameObject()));
 		//col_->externalBody->setIsActive(true); //Don't touch this or the entire physics library breaks - TODO
-		col_->externalBody->setMass(0.0f);
 		col_->externalBody->setType(rp3d::BodyType::STATIC);
-		col_->externalBody->getMaterial().setBounciness(0.0f);
-		col_->externalBody->getMaterial().setFrictionCoefficient(0.0f);
 	}
 	
 	//if(col_->isTrigger){
@@ -103,7 +99,7 @@ void PhysicsEngine::UnregisterCollider(Collider* col_){
 	cols.erase(std::remove(cols.begin(), cols.end(), col_), cols.end());
 
 	if(col_->externalBody != nullptr){
-		world->destroyRigidBody(col_->externalBody);
+		world->destroyCollisionBody(col_->externalBody);
 		col_->externalBody = nullptr;
 	}
 
@@ -130,6 +126,7 @@ void PhysicsEngine::Update(const float deltaTime_){
 	for(Collider* col : cols){
 		col->PreUpdate();
 	}
+
 
 	timeAccumulator += deltaTime_;
 	while(timeAccumulator >= 1.0f / updatesPerSecond){

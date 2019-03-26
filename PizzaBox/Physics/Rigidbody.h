@@ -84,15 +84,15 @@ namespace PizzaBox{
 	private:
 		friend class PhysicsEngine;
 
-		//Vector3 acceleration, angularAcceleration; //We can't access acceleration directly through ReactPhysics
+		Vector3 linearAcceleration, angularAcceleration; 
 		Vector3 linearVelocity, angularVelocity;
 		float mass;
 		bool useGravity;
 		bool freezeRotation;
 		PhysicsMaterial material;
-		rp3d::RigidBody* externalBody;
 		std::vector<rp3d::CollisionShape*> colliders;
 		std::vector<BaseCollider*> colliderData;
+		
 
 		std::queue<BaseCollider*> colliderAddQueue;
 		std::queue<Vector3> colliderOffsetQueue;

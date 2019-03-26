@@ -42,10 +42,10 @@ namespace PizzaBox{
 		static bool Initialize();
 		static void Destroy();
 
-		static void RegisterRigidbody(Rigidbody* rb_);
+		static void RegisterRigidbody(Rigidbody* rb_); // For DynamicsWorld
 		static void RegisterCollider(Collider* col_);
 
-		static void UnregisterRigidbody(Rigidbody* rb_);
+		static void UnregisterRigidbody(Rigidbody* rb_); // For DynamicsWorld
 		static void UnregisterCollider(Collider* col_);
 		
 		static void Update(float deltaTime_);
@@ -67,7 +67,7 @@ namespace PizzaBox{
 		static Vector3 gravity;
 		static std::vector<Rigidbody*> rbs;
 		static std::vector<Collider*> cols;
-		static rp3d::DynamicsWorld* world;
+		static rp3d::CollisionWorld* world;
 		static float updatesPerSecond;
 		static float timeAccumulator;
 

@@ -25,7 +25,7 @@ namespace PizzaBox{
 		Vector3 scale;
 		bool isTrigger;
 		Vector3 offset;
-		rp3d::RigidBody* externalBody;
+		rp3d::CollisionBody* externalBody;
 	};
 }
 
