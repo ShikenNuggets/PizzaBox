@@ -366,6 +366,7 @@
     <ClInclude Include="Math\Math.h" />
     <ClInclude Include="Math\Vector.h" />
     <ClInclude Include="Graphics\Sky\MergeSkyBox.h" />
+    <ClInclude Include="Networking\NetworkComponent.h" />
     <ClInclude Include="Networking\NetworkManager.h" />
     <ClInclude Include="Object\Component.h" />
     <ClInclude Include="Object\GameObject.h" />

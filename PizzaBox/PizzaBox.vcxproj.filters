@@ -222,5 +222,6 @@
     <ClInclude Include="Networking\Server.h" />
     <ClInclude Include="Networking\Client.h" />
     <ClInclude Include="Networking\NetworkManager.h" />
+    <ClInclude Include="Networking\NetworkComponent.h" />
   </ItemGroup>
 </Project>

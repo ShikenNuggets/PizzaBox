@@ -21,31 +21,31 @@ bool Server::Initialize() {
 		return false;
 	}
 
-	in = socket(AF_INET, SOCK_DGRAM, 0);
+	sock = socket(AF_INET, SOCK_DGRAM, 0);
 
 	sockaddr_in serverHint;
 	serverHint.sin_addr.S_un.S_addr = ADDR_ANY;			// Use any ip
 	serverHint.sin_family = AF_INET;					// IPv4
 	serverHint.sin_port = htons(54000);					// converts from littl to big endian
 
-	if (bind(in, (sockaddr*)&serverHint, sizeof(serverHint)) == SOCKET_ERROR) { 
+	if (bind(sock, (sockaddr*)&serverHint, sizeof(serverHint)) == SOCKET_ERROR) {
 		Debug::LogError("bind failed with error: " + WSAGetLastError());
 		return false;
 	}
 
-	clientLength = sizeof(client);
+	clientLength = sizeof(address);
 
 	return true;
 }
 
 void Server::Destroy() {
 	// Clean up
-	closesocket(in);
+	closesocket(sock);
 	WSACleanup();
 } 
 
 void Server::Update() {
-	ZeroMemory(&client, clientLength);
+	ZeroMemory(&address, clientLength);
 
 	// recieve
 
@@ -54,18 +54,19 @@ void Server::Update() {
 	// do stuff
 }
 
-void Server::Send(std::string message_) {
-	int sendOk = sendto(in, message_.c_str(), message_.size() + 1, 0, (sockaddr*)&client, sizeof(client));
+bool Server::Send(std::string message_) {
+	int sendOk = sendto(sock, message_.c_str(), message_.size() + 1, 0, (sockaddr*)&address, sizeof(address));
 
-	if (sendOk == SOCKET_ERROR) {
-		std::cout << "That didn't work! " << WSAGetLastError() << std::endl;
-		Debug::LogError("Socket error in send: " + WSAGetLastError());
+	if (sendOk == SOCKET_ERROR) { 
+		Debug::LogError("Send has failed: " + WSAGetLastError());
+		return false;
 	}
+	return true;
 }
 
 std::string Server::Recieve() {
 	char buff[1024];
-	int bytesIn = recvfrom(in, buff, 1024, 0, (sockaddr*)&client, &clientLength);
+	int bytesIn = recvfrom(sock, buff, 1024, 0, (sockaddr*)&address, &clientLength);
 	if (bytesIn == SOCKET_ERROR) { 
 		return "";
 	}

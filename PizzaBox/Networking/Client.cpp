@@ -22,22 +22,22 @@ bool Client::Initialize() {
 	}
 
 	// Creates UDP socket
-	out = socket(AF_INET, SOCK_DGRAM, 0);
+	sock = socket(AF_INET, SOCK_DGRAM, 0);
 
-	server.sin_family = AF_INET;					// IPv4
-	server.sin_port = htons(54000);					// converts from little to big endian
-	inet_pton(AF_INET, "127.0.0.1", &server.sin_addr);
+	address.sin_family = AF_INET;					// IPv4
+	address.sin_port = htons(54000);					// converts from little to big endian
+	inet_pton(AF_INET, "127.0.0.1", &address.sin_addr);
 
 	return true;
 }
 
 void Client::Destroy() {
-	closesocket(out);
+	closesocket(sock);
 	WSACleanup();
 }
 
 bool Client::Send(std::string message_) {
-	int sendOk = sendto(out, message_.c_str(), message_.size() + 1, 0, (sockaddr*)&server, sizeof(server));
+	int sendOk = sendto(sock, message_.c_str(), message_.size() + 1, 0, (sockaddr*)&address, sizeof(address));
 
 	if (sendOk == SOCKET_ERROR) { 
 		Debug::LogError("Message couldnt be sent:" + WSAGetLastError());
@@ -48,8 +48,8 @@ bool Client::Send(std::string message_) {
 
 std::string Client::Recieve() {
 	char buf[1024];
-	int serverLen = sizeof(server);
-	int bytesIn = recvfrom(out, buf, 1024, 0, (sockaddr*)&server, &serverLen);
+	int serverLen = sizeof(address);
+	int bytesIn = recvfrom(sock, buf, 1024, 0, (sockaddr*)&address, &serverLen);
 	
 	if (bytesIn == SOCKET_ERROR) { 
 		return "";

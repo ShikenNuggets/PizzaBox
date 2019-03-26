@@ -1,15 +1,12 @@
 #ifndef CLIENT_H
 #define CLIENT_H
 
-#include <iostream>
-#include <string>
+
  
-#include <WinSock2.h>
-#include <WS2tcpip.h> 
-#pragma comment(lib, "Ws2_32.lib")	// Need to link with Ws2_32.lib
+#include "NetworkComponent.h"
 
 namespace PizzaBox {
-	class Client {
+	class Client : public NetworkComponent {
 	public:
 		Client();
 		~Client();
@@ -17,11 +14,10 @@ namespace PizzaBox {
 		bool Initialize();
 		void Destroy();
 
-		bool Send(std::string message_);
-		std::string Recieve();
-	private: 
-		SOCKET out;
-		sockaddr_in server;
+		bool Send(std::string message_) override;
+		std::string Recieve() override;
+	private:  
+		unsigned int id;
 	}; 
 } 
 #endif //!CLIENT_H
