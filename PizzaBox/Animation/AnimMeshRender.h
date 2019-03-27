@@ -36,6 +36,7 @@ namespace PizzaBox{
 		void SetMaterial(MeshMaterial* material_, size_t index_ = 0);
 		void SetAnimator(Animator* animator_);
 		inline AnimModel* GetAnimModel() { return model; }
+		inline Animator* GetAnimator(){ return animator; }
 		inline void SetCastsShadows(bool casts_){ castsShadows = casts_; }
 
 		void BindSkeletonInstance(Shader* shader_) const;

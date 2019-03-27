@@ -120,12 +120,23 @@ void Shadows::Render(const std::vector<Camera*>& cams_, const std::vector<MeshRe
 					continue;
 				}
 
-				animDepthShader->BindMatrix4("lightSpaceMatrix", lightSpaceMatrix);
-				ar->BindSkeletonInstance(animDepthShader);
+				if(ar->GetAnimator() == nullptr){
+					depthShader->Use();
+					depthShader->BindMatrix4("lightSpaceMatrix", lightSpaceMatrix);
+					for(AnimMesh* mesh : ar->GetAnimModel()->meshList){
+						depthShader->BindMatrix4("model", ar->GetGameObject()->GetTransform()->GetTransformation());
+						mesh->Render();
+					}
 
-				for(AnimMesh* mesh : ar->GetAnimModel()->meshList){
-					animDepthShader->BindMatrix4("model", ar->GetGameObject()->GetTransform()->GetTransformation());
-					mesh->Render();
+					animDepthShader->Use();
+				}else{
+					animDepthShader->BindMatrix4("lightSpaceMatrix", lightSpaceMatrix);
+					ar->BindSkeletonInstance(animDepthShader);
+
+					for(AnimMesh* mesh : ar->GetAnimModel()->meshList){
+						animDepthShader->BindMatrix4("model", ar->GetGameObject()->GetTransform()->GetTransformation());
+						mesh->Render();
+					}
 				}
 			}
 
