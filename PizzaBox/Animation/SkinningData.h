@@ -1,63 +1,55 @@
 #ifndef SKINNING_DATA_H
 #define SKINNING_DATA_H
 
+#include <string>
+#include <map>
 #include <vector>
 
 namespace PizzaBox{
 	struct VertexWeight{
-		VertexWeight(unsigned int id_, float weight_) : id(id_), weight(weight_){
+		VertexWeight(size_t id_, float weight_) : id(id_), weight(weight_){
 		}
 
-		unsigned int id;
+		size_t id;
 		float weight;
 	};
 
-	struct PerMeshData{
-		std::vector<VertexWeight> vertexWeights;
+	struct MeshData{
+		std::map<std::string, std::vector<VertexWeight>> vertexWeights;
 	};
-
-	struct PerJointData{
-		std::vector<PerMeshData> meshVertexWeights;
-	};
-
+	
 	struct SkinningData{
-		std::vector<PerJointData> jointVertexWeights;
+		std::vector<MeshData> meshData;
 
-		inline unsigned int GetJoints() const{
-			return static_cast<unsigned int>(jointVertexWeights.size());
+		inline size_t GetMeshes() const{ return meshData.size(); }
+
+		inline size_t GetJoints(size_t mesh_) const{
+			_ASSERT(HasDataForMesh(mesh_));
+			return meshData[mesh_].vertexWeights.size();
 		}
 
-		inline unsigned int GetMeshes(unsigned int joint_) const{
-			_ASSERT(jointVertexWeights.size() > joint_);
-			return static_cast<unsigned int>(jointVertexWeights[joint_].meshVertexWeights.size());
+		inline size_t GetVertices(size_t mesh_, const std::string& joint_) const{
+			_ASSERT(HasDataForJoint(mesh_, joint_));
+			return meshData[mesh_].vertexWeights.at(joint_).size();
 		}
 
-		inline unsigned int GetVerts(unsigned int joint_, unsigned int mesh_) const{
-			_ASSERT(jointVertexWeights.size() > joint_);
-			_ASSERT(jointVertexWeights[joint_].meshVertexWeights.size() > mesh_);
-			return static_cast<unsigned int>(jointVertexWeights[joint_].meshVertexWeights[mesh_].vertexWeights.size());
+		inline const std::vector<VertexWeight>& GetDataForJoint(size_t mesh_, const std::string& joint_) const{
+			_ASSERT(HasDataForJoint(mesh_, joint_));
+			return meshData[mesh_].vertexWeights.at(joint_);
 		}
 
-		inline const PerJointData& GetDataForJoint(unsigned int joint_) const{
-			_ASSERT(jointVertexWeights.size() > joint_);
-			return jointVertexWeights[joint_];
+		inline std::vector<VertexWeight>& GetDataForJoint(size_t mesh_, const std::string& joint_){
+			_ASSERT(HasDataForJoint(mesh_, joint_));
+			return meshData[mesh_].vertexWeights.at(joint_);
 		}
 
-		inline PerJointData& GetDataForJoint(unsigned int joint_){
-			_ASSERT(jointVertexWeights.size() > joint_);
-			return jointVertexWeights[joint_];
+		inline bool HasDataForMesh(size_t mesh_) const{
+			return (meshData.size() > mesh_);
 		}
 
-		inline const std::vector<VertexWeight>& GetVertexWeights(unsigned int joint_, unsigned int mesh_) const{
-			_ASSERT(jointVertexWeights.size() > joint_);
-			_ASSERT(jointVertexWeights[joint_].meshVertexWeights.size() > mesh_);
-			return jointVertexWeights[joint_].meshVertexWeights[mesh_].vertexWeights;
-		}
-
-		inline std::vector<VertexWeight>& GetVertexWeights(unsigned int joint_, unsigned int mesh_){
-			_ASSERT(jointVertexWeights.size() > joint_);
-			_ASSERT(jointVertexWeights[joint_].meshVertexWeights.size() > mesh_);
-			return jointVertexWeights[joint_].meshVertexWeights[mesh_].vertexWeights;
+		inline bool HasDataForJoint(size_t mesh_, const std::string& joint_) const{
+			_ASSERT(HasDataForMesh(mesh_));
+			return (meshData[mesh_].vertexWeights.find(joint_) != meshData[mesh_].vertexWeights.end());
 		}
 	};
 }

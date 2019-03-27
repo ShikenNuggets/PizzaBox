@@ -21,6 +21,8 @@ namespace PizzaBox{
 	public:
 		AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_ = nullptr);
 		AnimMeshRender(const std::string& modelName_, const Color& color_, Animator* animator_ = nullptr);
+		AnimMeshRender(const std::string& modelName_, const std::vector<MeshMaterial*>& materials_, Animator* animator_ = nullptr);
+		AnimMeshRender(const std::string& modelName_, Animator* animator_ = nullptr);
 		virtual ~AnimMeshRender() override;
 
 		virtual bool Initialize(GameObject* go_) override;
@@ -31,7 +33,7 @@ namespace PizzaBox{
 
 		inline bool CastsShadows(){ return castsShadows; }
 
-		void SetMaterial(MeshMaterial* material_);
+		void SetMaterial(MeshMaterial* material_, size_t index_ = 0);
 		void SetAnimator(Animator* animator_);
 		inline AnimModel* GetAnimModel() { return model; }
 		inline void SetCastsShadows(bool casts_){ castsShadows = casts_; }
@@ -41,7 +43,7 @@ namespace PizzaBox{
 	private:
 		std::string modelName;
 		AnimModel* model;
-		MeshMaterial* material;
+		std::vector<MeshMaterial*> materials;
 		Animator* animator;
 		bool castsShadows;
 	};

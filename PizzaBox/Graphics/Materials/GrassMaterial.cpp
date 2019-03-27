@@ -4,7 +4,7 @@
 #include "Core/Time.h"
 #include "Resource/ResourceManager.h"
 #include "Tools/Random.h"
-#include "../Effects/Shadows.h"
+
 using namespace PizzaBox;
 
 GrassMaterial::GrassMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float xSway_, float ySway_, float zSway_, float frequency_) : MeshMaterial("GrassShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), xSway(xSway_), ySway(ySway_), zSway(zSway_), frequency(frequency_), time(0.0f){
@@ -86,6 +86,9 @@ void GrassMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 	shader->BindFloat("resizeTexture", textureScale);
 
+	shader->BindColor("fogColor", RenderEngine::GetFogColor());
+	shader->BindFloat("density", RenderEngine::GetFogDensity());
+	shader->BindFloat("gradient", RenderEngine::GetFogGradient());
 	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);
 
 	shader->BindInt("NumDirLight", static_cast<GLint>(dirLights_.size()));

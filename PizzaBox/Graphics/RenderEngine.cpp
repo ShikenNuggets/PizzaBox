@@ -21,6 +21,11 @@ Window* RenderEngine::window = nullptr;
 MultisampleFBO* RenderEngine::multisampleFBO = nullptr;
 MainFBO* RenderEngine::postProcessFBO = nullptr;
 Color RenderEngine::baseAmbient = Color(0.1f, 0.1f, 0.1f);
+Color RenderEngine::fogColor = Color(0.5444f, 0.62f, 0.69f);
+float RenderEngine::fogDensity = 0.0f;
+float RenderEngine::fogGradient = 5.0f;
+float RenderEngine::waterFogDensity = 0.0f;
+float RenderEngine::waterFogGradient = 5.0f;
 Shadows* RenderEngine::shadowHandler = nullptr;
 std::vector<Camera*> RenderEngine::cams;
 std::vector<MeshRender*> RenderEngine::mrs;
@@ -445,4 +450,44 @@ void RenderEngine::SetViewport(const ViewportRect& v_){
 				static_cast<GLint>(window->GetHeight() * v_.y),
 				static_cast<GLsizei>(window->GetWidth() * v_.width),
 				static_cast<GLsizei>(window->GetHeight() * v_.height));
+}
+
+void RenderEngine::SetFogColor(Color fogColor_){
+	fogColor = fogColor_;
+}
+
+Color RenderEngine::GetFogColor(){
+	return fogColor;
+}
+
+float RenderEngine::GetFogDensity(){
+	return fogDensity;
+}
+
+void RenderEngine::SetFogDensity(float density_){
+	fogDensity = density_;
+}
+
+float RenderEngine::GetFogGradient(){
+	return fogGradient;
+}
+
+void RenderEngine::SetFogGradient(float gradient_){
+	fogGradient = gradient_;
+}
+
+float RenderEngine::GetWaterFogDensity(){
+	return waterFogDensity;
+}
+
+void RenderEngine::SetWaterFogDensity(float waterDensity_){
+	waterFogDensity = waterDensity_;
+}
+
+float RenderEngine::GetWaterFogGradient(){
+	return waterFogGradient;
+}
+
+void RenderEngine::SetWaterFogGradient(float waterGradient_){
+	waterFogGradient = waterGradient_;
 }

@@ -11,6 +11,7 @@ namespace PizzaBox{
 		CollisionPair(GameObject* go1_, GameObject* go2_){
 			obj1 = go1_;
 			obj2 = go2_;
+			checkedThisFrame = false;
 		}
 
 		inline bool operator ==(const CollisionPair& rhs_) const{
@@ -23,6 +24,17 @@ namespace PizzaBox{
 
 		GameObject* obj1;
 		GameObject* obj2;
+		Vector3 contactNormal;
+		bool checkedThisFrame;
+	};
+
+	struct RaycastInfo{
+		RaycastInfo(const Vector3& point_ = Vector3(), const Vector3& normal_ = Vector3(), float hitFraction_ = 0.0f, GameObject* other_ = nullptr) : point(point_), normal(normal_), hitFraction(hitFraction_), other(other_){}
+
+		Vector3 point;
+		Vector3 normal;
+		float hitFraction;
+		GameObject* other;
 	};
 
 	class PhysicsEngine{
@@ -37,7 +49,8 @@ namespace PizzaBox{
 		static void UnregisterCollider(Collider* col_);
 		
 		static void Update(float deltaTime_);
-		
+		static std::vector<RaycastInfo> Raycast(const Vector3& start_, const Vector3& end_);
+
 		static Vector3 Gravity(){ return gravity; }
 		static void SetGravity(const Vector3& vec);
 		static rp3d::Transform SetupTransform(const GameObject* go_);
@@ -60,7 +73,8 @@ namespace PizzaBox{
 
 		static std::vector<CollisionPair> currentCollisions;
 
-		static void AddCollisionPair(GameObject* go1_, GameObject* go2_);
+		static void AddCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_);
+		static void UpdateCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_);
 		static void RemoveCollisionPair(GameObject* go1_, GameObject* go2_);
 	};
 }

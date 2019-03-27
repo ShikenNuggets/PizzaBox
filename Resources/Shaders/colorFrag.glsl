@@ -5,6 +5,7 @@
 in vec3 vertPos;
 in vec3 vertNormal;
 in vec2 texCoords;
+in float visiblility;
 
 uniform ColorMaterial material;
 uniform vec3 viewPos;
@@ -21,6 +22,8 @@ uniform int NumDirLight;
 uniform int NumSPLight;
 
 out vec4 fragColor;
+
+uniform vec4 fogColor;
 
 void main(){
 	vec3 norm = normalize(vertNormal); 
@@ -43,5 +46,5 @@ void main(){
 		totalLight += Lighting(spotLights[l], material, vertPos, viewDir, norm);
 	} 
 
-	fragColor = totalLight;
+	fragColor = mix(fogColor, totalLight, visiblility);
 }

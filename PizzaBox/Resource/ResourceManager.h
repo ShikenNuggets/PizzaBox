@@ -63,6 +63,9 @@ namespace PizzaBox{
 		
 		static void UnloadResource(const std::string& resourceName_);
 
+		static void LoadPermanentResources();
+		static void UnloadPermanentResources();
+
 		//Delete unwanted compiler generated constructors, assignment operators and destructors
 		ResourceManager() = delete;
 		ResourceManager(const ResourceManager&) = delete;

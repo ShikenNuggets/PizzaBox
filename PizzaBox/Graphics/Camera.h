@@ -3,9 +3,9 @@
 
 #include <glew.h>
 
-#include "../Math/Matrix.h"
-#include "../Object/GameObject.h"
 #include "ViewportRect.h"
+#include "Math/Matrix.h"
+#include "Object/GameObject.h"
 
 namespace PizzaBox{
 	class Camera : public Component{
@@ -37,6 +37,9 @@ namespace PizzaBox{
 		void SetRenderMode(const RenderMode switchMode);
 		void SetViewportRect(const ViewportRect& vr_);
 		void SetFOV(float fov_);
+		void SetNearPlane(float near_);
+		void SetFarPlane(float far_);
+
 	private:
 		Matrix4 perspective, orthographic;
 		Matrix4& projectionMatrix;

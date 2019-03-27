@@ -2,11 +2,15 @@
 
 #include <algorithm>
 
+#include <collision/ContactManifold.h>
+#include <constraint/ContactPoint.h>
+
 #include "Script/Script.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
-Vector3 PhysicsEngine::gravity(0.0f, -9.81f, 0.0f);
+Vector3 PhysicsEngine::gravity(0.0f, -100.0f, 0.0f);
 std::vector<Rigidbody*> PhysicsEngine::rbs;
 std::vector<Collider*> PhysicsEngine::cols;
 rp3d::DynamicsWorld* PhysicsEngine::world = nullptr;
@@ -45,7 +49,13 @@ void PhysicsEngine::RegisterRigidbody(Rigidbody* rb_){
 	rb_->externalBody->enableGravity(rb_->useGravity);
 	//rb_->externalBody->setIsActive(rb_->GetEnable()); //Don't touch this or the entire physics library breaks - TODO, figure that out
 	rb_->externalBody->setMass(rb_->GetMass());
-	rb_->externalBody->setType(rp3d::BodyType::DYNAMIC);
+
+	if(rb_->GetGameObject()->IsStatic()){
+		rb_->externalBody->setType(rp3d::BodyType::STATIC);
+	}else{
+		rb_->externalBody->setType(rp3d::BodyType::DYNAMIC);
+	}
+
 	rb_->externalBody->getMaterial().setBounciness(rb_->material.bounciness);
 	rb_->externalBody->getMaterial().setFrictionCoefficient(rb_->material.friction);
 }
@@ -60,6 +70,8 @@ void PhysicsEngine::RegisterCollider(Collider* col_){
 		//col_->externalBody->setIsActive(true); //Don't touch this or the entire physics library breaks - TODO
 		col_->externalBody->setMass(0.0f);
 		col_->externalBody->setType(rp3d::BodyType::STATIC);
+		col_->externalBody->getMaterial().setBounciness(0.0f);
+		col_->externalBody->getMaterial().setFrictionCoefficient(0.0f);
 	}
 	
 	//if(col_->isTrigger){
@@ -73,6 +85,17 @@ void PhysicsEngine::UnregisterRigidbody(Rigidbody* rb_){
 
 	world->destroyRigidBody(rb_->externalBody);
 	rb_->externalBody = nullptr;
+
+	for(auto& c : currentCollisions){
+		if(c.obj1 == rb_->GetGameObject() || c.obj2 == rb_->GetGameObject()){
+			c.obj1 = nullptr;
+			c.obj2 = nullptr;
+		}
+	}
+
+	currentCollisions.erase(std::remove_if(currentCollisions.begin(), currentCollisions.end(), [](CollisionPair& cp){
+		return (cp.obj1 == nullptr) || (cp.obj2 == nullptr);
+	}), currentCollisions.end());
 }
 
 void PhysicsEngine::UnregisterCollider(Collider* col_){
@@ -83,6 +106,17 @@ void PhysicsEngine::UnregisterCollider(Collider* col_){
 		world->destroyRigidBody(col_->externalBody);
 		col_->externalBody = nullptr;
 	}
+
+	for(auto& c : currentCollisions){
+		if(c.obj1 == col_->GetGameObject() || c.obj2 == col_->GetGameObject()){
+			c.obj1 = nullptr;
+			c.obj2 = nullptr;
+		}
+	}
+
+	currentCollisions.erase(std::remove_if(currentCollisions.begin(), currentCollisions.end(), [](CollisionPair& cp){
+		return (cp.obj1 == nullptr) || (cp.obj2 == nullptr);
+	}), currentCollisions.end());
 }
 
 void PhysicsEngine::Update(const float deltaTime_){
@@ -107,84 +141,103 @@ void PhysicsEngine::Update(const float deltaTime_){
 		rb->Update(deltaTime_);
 	}
 
-	//Handle collision for rigidbodies
-	for(unsigned int i = 0; i < rbs.size(); i++){
-		for(unsigned int j = i + 1; j < rbs.size(); j++){
-			if(i == j || !rbs[i]->GetEnable() || !rbs[j]->GetEnable() || (rbs[i]->GetGameObject()->IsStatic() && rbs[j]->GetGameObject()->IsStatic())){
-				continue;
-			}
-
-			if(world->testOverlap(rbs[i]->externalBody, rbs[j]->externalBody) || rbs[i]->gameObject == rbs[j]->gameObject){
-				AddCollisionPair(rbs[j]->gameObject, rbs[i]->gameObject);
-				rbs[i]->HandleCollision(rbs[j]->gameObject);
-				rbs[j]->HandleCollision(rbs[i]->gameObject);
-			}else{
-				RemoveCollisionPair(rbs[j]->gameObject, rbs[i]->gameObject);
-			}
-		}
+	//We haven't checked any collision pairs this frame so set everything to 
+	for(auto& c : currentCollisions){
+		c.checkedThisFrame = false;
 	}
 
-	//Handle collision for colliders
-	for(unsigned int i = 0; i < cols.size(); i++){
-		for(unsigned int j = i + 1; j < cols.size(); j++){
-			if(i == j || !cols[i]->GetEnable() || !cols[j]->GetEnable() || (cols[i]->isTrigger && cols[j]->isTrigger) || cols[i]->gameObject == cols[j]->gameObject || (cols[i]->GetGameObject()->IsStatic() && cols[j]->GetGameObject()->IsStatic())){
-				continue;
+	for(const auto& collisions : world->getContactsList()){
+		auto b1 = collisions->getBody1();
+		auto b2 = collisions->getBody2();
+
+		GameObject* go1 = nullptr;
+		GameObject* go2 = nullptr;
+
+		for(Rigidbody* rb : rbs){
+			if(rb->externalBody == b1){
+				go1 = rb->GetGameObject();
+			}else if(rb->externalBody == b2){
+				go2 = rb->GetGameObject();
 			}
 
-			Vector3 min1 = cols[i]->gameObject->GlobalPosition() + cols[i]->offset - cols[i]->scale;
-			Vector3 max1 = cols[i]->gameObject->GlobalPosition() + cols[i]->offset + cols[i]->scale;
-			Vector3 min2 = cols[j]->gameObject->GlobalPosition() + cols[j]->offset - cols[j]->scale;
-			Vector3 max2 = cols[j]->gameObject->GlobalPosition() + cols[j]->offset + cols[j]->scale;
-
-			rp3d::AABB box1(rp3d::Vector3(min1.x, min1.y, min1.z), rp3d::Vector3(max1.x, max1.y, max1.z));
-			rp3d::AABB box2(rp3d::Vector3(min2.x, min2.y, min2.z), rp3d::Vector3(max2.x, max2.y, max2.z));
-			bool result = false;
-
-			if(cols[i]->externalBody == nullptr){
-				result = cols[j]->externalBody->testAABBOverlap(box1);
-			}else if(cols[j]->externalBody == nullptr){
-				result = cols[i]->externalBody->testAABBOverlap(box2);
-			}else{
-				result = world->testOverlap(cols[i]->externalBody, cols[j]->externalBody);
-			}
-
-			if(result){
-				AddCollisionPair(cols[j]->gameObject, cols[i]->gameObject);
-				cols[i]->HandleCollision(cols[j]->gameObject);
-				cols[j]->HandleCollision(cols[i]->gameObject);
-			}else{
-				RemoveCollisionPair(cols[j]->gameObject, cols[i]->gameObject);
+			if(go1 && go2){
+				break;
 			}
 		}
-	}
 
-	//Handle collision between colliders and rigidbodies
-	for(Rigidbody* rb : rbs){
 		for(Collider* col : cols){
-			if(!rb->GetEnable() || !col->GetEnable() || rb->gameObject == col->gameObject || (rb->GetGameObject()->IsStatic() && col->GetGameObject()->IsStatic())){
-				continue;
+			if(col->externalBody == b1){
+				go1 = col->GetGameObject();
+			}else if(col->externalBody == b2){
+				go2 = col->GetGameObject();
 			}
 
-			Vector3 min = col->gameObject->GlobalPosition() + col->offset - col->scale;
-			Vector3 max = col->gameObject->GlobalPosition() + col->offset + col->scale;
-
-			rp3d::AABB box1(rp3d::Vector3(min.x, min.y, min.z), rp3d::Vector3(max.x, max.y, max.z));
-			bool result = false;
-
-			if(col->externalBody == nullptr){
-				result = rb->externalBody->testAABBOverlap(box1);
-			}else{
-				result = world->testOverlap(rb->externalBody, col->externalBody);
-			}
-
-			if(result){
-				AddCollisionPair(rb->gameObject, col->gameObject);
-				rb->HandleCollision(col->gameObject);
-			}else{
-				RemoveCollisionPair(rb->gameObject, col->gameObject);
+			if(go1 && go2){
+				break;
 			}
 		}
+
+		if(go1 == nullptr || go2 == nullptr){
+			Debug::LogError("Unregistered components are somehow colliding!", __FILE__, __LINE__);
+			continue;
+		}
+
+		bool foundCollision = false;
+		for(auto& v : currentCollisions){
+			if(v == CollisionPair(go1, go2)){
+				//This collision is still happening
+				foundCollision = true;
+				UpdateCollisionPair(go1, go2, collisions);
+			}
+		}
+
+		if(!foundCollision){
+			AddCollisionPair(go1, go2, collisions);
+		}
 	}
+
+	for(const auto& c : currentCollisions){
+		if(!c.checkedThisFrame){
+			RemoveCollisionPair(c.obj1, c.obj2);
+		}
+	}
+}
+
+std::vector<RaycastInfo> PhysicsEngine::Raycast(const Vector3& start_, const Vector3& end_){
+	std::vector<RaycastInfo> infos;
+
+	rp3d::Ray ray = rp3d::Ray(rp3d::Vector3(start_.x, start_.y, start_.z), rp3d::Vector3(end_.x, end_.y, end_.z));
+	rp3d::RaycastInfo in;
+
+	for(Rigidbody* rb : rbs){
+		if(!rb->GetEnable()){
+			continue;
+		}
+
+		if(rb->externalBody->raycast(ray, in)){
+			infos.push_back(PizzaBox::RaycastInfo(
+				Vector3(in.worldPoint.x, in.worldPoint.y, in.worldPoint.z),
+				Vector3(in.worldNormal.x, in.worldNormal.y, in.worldNormal.z),
+				in.hitFraction, rb->GetGameObject()
+			));
+		}
+	}
+
+	for(Collider* col : cols){
+		if(!col->GetEnable()){
+			continue;
+		}
+
+		if(col->externalBody->raycast(ray, in)){
+			infos.push_back(PizzaBox::RaycastInfo(
+				Vector3(in.worldPoint.x, in.worldPoint.y, in.worldPoint.z),
+				Vector3(in.worldNormal.x, in.worldNormal.y, in.worldNormal.z),
+				in.hitFraction, col->GetGameObject()
+			));
+		}
+	}
+
+	return infos;
 }
 
 void PhysicsEngine::SetGravity(const Vector3& vec){
@@ -195,14 +248,14 @@ void PhysicsEngine::SetGravity(const Vector3& vec){
 
 rp3d::Transform PhysicsEngine::SetupTransform(const GameObject* go_){
 	const Vector3& objectPos = go_->GetTransform()->GlobalPosition();
-	const Quaternion& objectRot = go_->GetTransform()->GlobalRotation().ToQuaternion();
+	const Quaternion& objectRot = go_->GetTransform()->GlobalRotationQuat();
 
 	rp3d::Vector3 pos(objectPos.x, objectPos.y, objectPos.z);
 	rp3d::Quaternion rot(objectRot.x, objectRot.y, objectRot.z, objectRot.w);
 	return rp3d::Transform(pos, rot);
 }
 
-void PhysicsEngine::AddCollisionPair(GameObject* go1_, GameObject* go2_){
+void PhysicsEngine::AddCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_){
 	CollisionPair pair = CollisionPair(go1_, go2_);
 
 	for(const auto& cp : currentCollisions){
@@ -211,7 +264,54 @@ void PhysicsEngine::AddCollisionPair(GameObject* go1_, GameObject* go2_){
 		}
 	}
 
+	pair.checkedThisFrame = true;
 	currentCollisions.push_back(pair);
+
+	Vector3 normal = Vector3::Zero();
+
+	auto contactPoint = contactInfo_->getContactPoints();
+	if(contactPoint != nullptr){
+		auto rp3dNormal = contactPoint->getNormal();
+		normal = Vector3(rp3dNormal.x, rp3dNormal.y, rp3dNormal.z);
+	}
+
+	auto scripts = go1_->GetComponents<Script>();
+	for(Script* s : scripts){
+		s->RegisterCollisionEnter(CollisionInfo(go2_, normal));
+	}
+
+	scripts = go2_->GetComponents<Script>();
+	for(Script* s : scripts){
+		s->RegisterCollisionEnter(CollisionInfo(go1_, normal));
+	}
+}
+
+void PhysicsEngine::UpdateCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_){
+	CollisionPair pair = CollisionPair(go1_, go2_);
+
+	for(auto& cp : currentCollisions){
+		if(cp == pair){
+			cp.checkedThisFrame = true;
+
+			Vector3 normal = Vector3::Zero();
+
+			auto contactPoint = contactInfo_->getContactPoints();
+			if(contactPoint != nullptr){
+				auto rp3dNormal = contactPoint->getNormal();
+				normal = Vector3(rp3dNormal.x, rp3dNormal.y, rp3dNormal.z);
+			}
+
+			auto scripts = go1_->GetComponents<Script>();
+			for(Script* s : scripts){
+				s->RegisterCollisionStay(CollisionInfo(go2_, normal));
+			}
+
+			scripts = go2_->GetComponents<Script>();
+			for(Script* s : scripts){
+				s->RegisterCollisionStay(CollisionInfo(go1_, normal));
+			}
+		}
+	}
 }
 
 void PhysicsEngine::RemoveCollisionPair(GameObject* go1_, GameObject* go2_){
@@ -225,7 +325,7 @@ void PhysicsEngine::RemoveCollisionPair(GameObject* go1_, GameObject* go2_){
 		}
 	}
 
-	std::remove(currentCollisions.begin(), currentCollisions.end(), pair);
+	currentCollisions.erase(std::remove(currentCollisions.begin(), currentCollisions.end(), pair), currentCollisions.end());
 
 	if(handleCollisionExit){
 		auto scripts = go1_->GetComponents<Script>();

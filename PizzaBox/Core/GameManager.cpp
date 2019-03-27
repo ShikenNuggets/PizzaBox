@@ -1,5 +1,7 @@
 #include "GameManager.h"
 
+#include <rttr/registration.h>
+
 #include "Config.h"
 #include "SceneManager.h"
 #include "Time.h"
@@ -12,9 +14,22 @@
 #include "Script/ScriptManager.h"
 #include "Tools/Debug.h"
 #include "Tools/EngineStats.h"
+#include "Tools/LuaManager.h"
 #include "Tools/Random.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<GameManager>("GameManager")
+		.method("Run", &GameManager::Run)
+		.method("Stop", &GameManager::Stop)
+		.method("Name", &GameManager::Name)
+		.property_readonly("version", &GameManager::version);
+}
+#pragma warning( pop )
 
 //Static instance
 GameManager* GameManager::instance = nullptr;
@@ -145,6 +160,12 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 		return false;
 	}
 
+	//Initialize Lua
+	if(LuaManager::Initialize() == false){
+		Debug::DisplayFatalErrorMessage("Initialization Error", "LuaManager could not be initialized!");
+		return false;
+	}
+
 	//Initialize the ScriptManager
 	if(ScriptManager::Initialize() == false){
 		Debug::DisplayFatalErrorMessage("Initialization Error", "Script Manager could not be initialized!");
@@ -166,6 +187,9 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	
 	//Seed our random number generation
 	Random::SetSeed();
+
+	//Load our permanent resources
+	ResourceManager::LoadPermanentResources();
 
 	//Initialize the GameInterface
 	if(gameInterface->Initialize() == false){
@@ -204,9 +228,13 @@ void GameManager::Destroy(){
 		gameInterface = nullptr;
 	}
 
+	//Unload our permanent resources
+	ResourceManager::UnloadPermanentResources();
+
 	//SceneManager needs to be unloaded before any other engine subsystems
 	SceneManager::Destroy();
 	ScriptManager::Destroy();
+	LuaManager::Destroy();
 	AudioManager::Destroy();
 	PhysicsEngine::Destroy();
 	InputManager::Destroy();

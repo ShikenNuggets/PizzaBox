@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include <rttr/registration.h>
+
 #include "Core/GameManager.h"
 #include "Tools/Debug.h"
 #include "Input/InputManager.h"
@@ -11,6 +13,28 @@ using namespace PizzaBox;
 
 std::vector<UISet*> UIManager::sets = std::vector<UISet*>();
 std::vector<UISet*> UIManager::activeSets = std::vector<UISet*>();
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<UIManager>("UIManager")
+		.method("Initialize", &UIManager::Initialize)
+		.method("Destroy", &UIManager::Destroy)
+		.method("Update", &UIManager::Update)
+		.method("Render", &UIManager::Render)
+		.method("AddToSet", &UIManager::AddSet)
+		.method("EnableSet", &UIManager::EnableSet)
+		.method("DisableSet", &UIManager::DisableSet)
+		.method("DisableAllSets", &UIManager::DisableAllSets)
+		.method("ToggleSet", &UIManager::ToggleSet)
+		.method("IsSetActive", &UIManager::IsSetActive)
+		.method("MoveSetUp", &UIManager::MoveSetUp)
+		.method("MoveSetDown", &UIManager::MoveSetDown)
+		.method("MoveSetToTop", &UIManager::MoveSetToTop)
+		.method("MoveSetToBottom", &UIManager::MoveSetToBottom);
+}
+#pragma warning( pop )
 
 bool UIManager::Initialize(){
 	//No sets should be added before the UI Manager is ready to go
@@ -59,38 +83,44 @@ void UIManager::Update(){
 	float mX = static_cast<float>(mousePos.x) / static_cast<float>(RenderEngine::ScreenSize().x);
 	float mY = static_cast<float>(mousePos.y) / static_cast<float>(RenderEngine::ScreenSize().y);
 
+	bool mouseDown = false;
+	bool mouseUp = false;
+
 	if(PizzaBox::InputManager::GetMouseDown(SDL_BUTTON_LEFT)){
-		for(UISet* set : activeSets){
-			for(UIElement* e : set->elements){
-				//Skip this button if it's not active
-				if(e->GetEnable() == false){
-					continue;
-				}  
-				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
-					if(mY < (1.0f - e->rect.y) && mY >((1.0f - e->rect.y) - e->rect.h)){
-						e->OnClick();
-					} //end of y check
-				}// end of x check
-			}// end of for(set->elements)
-		}// end of for(activeSets)
+		mouseDown = true;
 	}
 
 	if(PizzaBox::InputManager::GetMouseUp(SDL_BUTTON_LEFT)){
-		for(UISet* set : activeSets){
-			for(UIElement* e : set->elements){
-				//Skip this button if it's not active
-				if(e->GetEnable() == false){
-					continue;
-				}
+		mouseUp = true;
+	}
 
-				if(mX > e->rect.x && mX < e->rect.x + e->rect.w){
-					if (mY < (1.0f - e->rect.y) && mY >((1.0f - e->rect.y) - e->rect.h)){
-						//Debug::Log("Release");
-						e->OnRelease();
-					}//end of y check
-				}// end of x check
-			}// end of for(set->elements)
-		}// end of for(activeSets)
+	if(!mouseDown && !mouseUp){
+		return;
+	}
+
+	std::vector<UISet*> currentActiveSets = std::vector<UISet*>(activeSets);
+
+	for(UISet* set : currentActiveSets){
+		if(!IsSetActive(set->name)){
+			continue; //This set is no longer active, skip it
+		}
+
+		for(UIElement* e : set->elements){
+			//Skip this element if it's not active
+			if(e->GetEnable() == false){
+				continue;
+			}
+
+			if(e->rect.Intersects(mX, mY)){
+				if(mouseDown){
+					e->OnClick();
+				}
+				
+				if(mouseUp){
+					e->OnRelease();
+				}
+			}
+		}
 	}
 }
 

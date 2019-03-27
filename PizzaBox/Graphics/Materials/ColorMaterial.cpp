@@ -45,6 +45,9 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 	//shader->BindMatrix4("lightSpaceMatrix", info_.lightSpaceMatrix);
 
+	shader->BindColor("fogColor", RenderEngine::GetFogColor());
+	shader->BindFloat("density", RenderEngine::GetFogDensity());
+	shader->BindFloat("gradient", RenderEngine::GetFogGradient());
 	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);
 
 	//Directional Lights

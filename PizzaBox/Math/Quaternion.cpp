@@ -3,11 +3,54 @@
 #include <cmath>
 #include <iostream>
 
+#include <rttr/registration.h>
+
 #include "Euler.h"
 #include "Math.h"
 #include "Object/Transform.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Quaternion>("Quaternion")
+		.constructor()
+		.constructor<float, float, float, float>()
+		.constructor<float, const Vector3&>()
+		.constructor<const Vector4&>()
+		.constructor<const aiQuaternion&>()
+		.property("w", &Quaternion::w)
+		.property("x", &Quaternion::x)
+		.property("y", &Quaternion::y)
+		.property("z", &Quaternion::z)
+		.method("Identity", &Quaternion::Identity)
+		.method("__add", &Quaternion::operator+)
+		.method("__mul", static_cast<Quaternion(Quaternion::*)(const Quaternion&) const>(&Quaternion::operator*))
+		.method("__mul", static_cast<Quaternion(Quaternion::*)(const float) const>(&Quaternion::operator*))
+		.method("__div", &Quaternion::operator/)
+		.method("Dot", &Quaternion::Dot)
+		.method("Magnitude", &Quaternion::Magnitude)
+		.method("Normalize", static_cast<Quaternion(*)(const Quaternion&)>(&Quaternion::Normalize))
+		.method("Normalize", static_cast<void(Quaternion::*)()>(&Quaternion::Normalize))
+		.method("Normalized", static_cast<Quaternion(Quaternion::*)() const>(&Quaternion::Normalized))
+		.method("Inverse", &Quaternion::Inverse)
+		.method("Rotate", &Quaternion::Rotate)
+		.method("GetRotationAngle", &Quaternion::GetRotationAngle)
+		.method("GetRotationAxis", &Quaternion::GetRotationAxis)
+		.method("LookAt", &Quaternion::LookAt)
+		.method("Lerp", &Quaternion::Lerp)
+		.method("Slerp", &Quaternion::Slerp)
+		.method("ToMatrix3", static_cast<Matrix3(Quaternion::*)() const>(&Quaternion::ToMatrix3))
+		.method("ToMatrix3", static_cast<Matrix3(*)(const Quaternion&)>(&Quaternion::ToMatrix3))
+		.method("ToMatrix4", static_cast<Matrix4(Quaternion::*)() const>(&Quaternion::ToMatrix4))
+		.method("ToMatrix4", static_cast<Matrix4(*)(const Quaternion&)>(&Quaternion::ToMatrix4))
+		.method("ToEuler", static_cast<Euler(Quaternion::*)() const>(&Quaternion::ToEuler))
+		.method("ToEuler", static_cast<Euler(*)(const Quaternion&)>(&Quaternion::ToEuler))
+		.method("ToString", &Quaternion::ToString);
+}
+#pragma warning( pop )
 
 Quaternion::Quaternion(float w_, float x_, float y_, float z_) : w(w_), x(x_), y(y_), z(z_){
 }
@@ -77,7 +120,7 @@ void Quaternion::Normalize(){
 	*this = Quaternion::Normalize(*this);
 }
 
-Quaternion Quaternion::Normalized(){
+Quaternion Quaternion::Normalized() const{
 	return Quaternion::Normalize(*this);
 }
 

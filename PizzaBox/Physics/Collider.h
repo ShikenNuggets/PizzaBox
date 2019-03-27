@@ -17,8 +17,6 @@ namespace PizzaBox{
 		
 		void PreUpdate();
 
-		void HandleCollision(GameObject* collider_);
-
 		static bool CheckCollision(const Collider* const c1_, const Collider* const c2_);
 
 	private:

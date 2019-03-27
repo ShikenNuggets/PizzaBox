@@ -2,31 +2,43 @@
 #define BUTTON_UI_H
 
 #include "UIElement.h"
-#include "../Texture.h"
-#include "../Shader.h"
-#include "../LowLevel/VAO.h"
-#include "../LowLevel/Buffer.h"
+#include "TextUI.h"
+#include "ImageUI.h"
 
 namespace PizzaBox{
 	class ButtonUI : public UIElement{
 	public:
-		ButtonUI(std::string name_, Rect rect_ = Rect(), std::string image_ = "DefaultButtonTexture", float transparency_ = 1.0f, Script* obj = nullptr);
+		ButtonUI(const std::string& name_, const Rect& rect_ = Rect(), bool clamp_ = true, const std::string& image_ = "DefaultButtonTexture", Script* script_ = nullptr);
+		ButtonUI(const std::string& name_, const UIEventFunc& function_, const Rect& rect_ = Rect(), bool clamp = true, const std::string& image_ = "DefaultButtonTexture");
 		~ButtonUI();
 
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
 
 		virtual void Render() override;
-		virtual void OnClick() override;
-		virtual void OnRelease() override;
+
+		inline void SetTransparency(float transparency_){
+			transparency = transparency_;
+
+			if(imageUI != nullptr){
+				imageUI->SetTransparency(transparency_);
+			}
+
+			if(textUI != nullptr){
+				Color c = textUI->GetColor();
+				textUI->SetColor(Color(c.r, c.g, c.b, transparency));
+			}
+		}
+
+		void AddText(const std::string& words_);
+
 	private:
 		float transparency;
+		std::string imageName;
+		std::string fontName;
 		std::string text;
-		std::string image;
-		Texture* texture;
-		Shader* textureShader;
-		VAO vao;
-		Buffer vbo;
+		TextUI* textUI;
+		ImageUI* imageUI;
 	};
 }
 

@@ -1,25 +1,20 @@
 #include "WaterMaterial.h"
 
-#include "../RenderEngine.h"
-#include "../../Core/Time.h"
-#include "../../Math/Math.h"
-#include "../../Resource/ResourceManager.h"
-#include "../../Tools/Random.h"
-#include "../Effects/Shadows.h"
+#include "Graphics/RenderEngine.h"
+#include "Core/Time.h"
+#include "Math/Math.h"
+#include "Resource/ResourceManager.h"
+#include "Tools/Random.h"
+
 using namespace PizzaBox;
 
-WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float textureScale_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(textureScale_), waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f), transparency(0.9f){
+WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float textureScale_, float waterHeight_, int waveAmount_, float amplitude_, float waveLength_, float speed_) : MeshMaterial("WaterShader"), 
+	diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(textureScale_), 
+	waterHeight(waterHeight_), waveAmount(waveAmount_), time(0.0f), transparency(0.9f), flowDirection(Vector2()){
+
 	_ASSERT(!diffuseMapName.empty());
 
-#ifdef _DEBUG
-	if(waveAmount > 4){
-		Debug::LogWarning("Do not instatiate wave amount higher then 4, defaulting to 4");
-		waveAmount = 4;
-	}else if (waveAmount < 1){
-		Debug::LogWarning("Do not instatiate wave amount lower then 1, defaulting to 1");
-		waveAmount = 1;
-	}
-#endif //_DEBUG
+	waveAmount = Math::Clamp(1, 4, waveAmount);
 
 	if(specMap_.empty()){
 		specularMapName = diffuseMapName;
@@ -43,7 +38,8 @@ WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& spe
 	viewMatrixID = nullptr;
 	modelMatrixID = nullptr;
 	normalMatrixID = nullptr;
-	timeID = nullptr;
+	timeID = nullptr; 
+	flowDirectionID = nullptr;
 	waterHeightID = nullptr;
 	waveAmountID = nullptr;
 	baseAmbientID = nullptr;
@@ -54,6 +50,9 @@ WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& spe
 	viewPosID = nullptr;
 	resizeTextureID = nullptr;
 	transparencyID = nullptr;
+	fogColorID = nullptr;
+	fogDensityID = nullptr;
+	fogGradientID = nullptr;
 }
 
 WaterMaterial::~WaterMaterial(){
@@ -101,7 +100,6 @@ bool WaterMaterial::Initialize(){
 	directionList.reserve(4);
 
 	for(unsigned int i = 0; i < 4; i++){
-
 		waveLength *= Math::PI() / (i + 1);
 		//speed of the waves
 		speed += 2 * i;
@@ -114,7 +112,6 @@ bool WaterMaterial::Initialize(){
 		amplitude /= (i + 1);
 		waveLength *= Math::PI() / (i + 1);
 		speed += 2 * i;
-
 
 		amplitudeList.push_back(amplitude);
 		waveLengthList.push_back(waveLength);
@@ -153,7 +150,7 @@ void WaterMaterial::Destroy(){
 }
 
 void WaterMaterial::Update(){
-	time += Time::RealDeltaTime();
+	time += Time::DeltaTime();
 }
 
 void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const{
@@ -163,8 +160,8 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindMatrix4(viewMatrixID->id, camera_->GetViewMatrix());
 	shader->BindMatrix4(modelMatrixID->id, model_);
 	shader->BindMatrix3(normalMatrixID->id, Matrix3(model_));
-	shader->BindFloat(timeID->id, time);
-
+	shader->BindFloat(timeID->id, time); 
+	shader->BindVector2(flowDirectionID->id, flowDirection * (time / 1000.0f));
 	for(unsigned int i = 0; i < amplitudeList.size(); i++){
 		shader->BindFloat(amplitudeIDs[i]->id, amplitudeList[i]);
 		shader->BindFloat(waveLengthIDs[i]->id, waveLengthList[i]);
@@ -199,14 +196,18 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 
 	//Material
 	shader->BindFloat(materialShininessID->id, shininess);
+
 	//Transparency
 	shader->BindFloat(transparencyID->id, transparency);
+
 	//Texture
 	shader->BindTexture(GL_TEXTURE0, diffuseMap->TextureID());
 	shader->BindTexture(GL_TEXTURE1, specularMap->TextureID());
 	shader->BindTexture(GL_TEXTURE2, normalMap->TextureID());
 	shader->BindVector3(viewPosID->id, camera_->GetGameObject()->GlobalPosition());
-	
+	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
+	shader->BindFloat(fogDensityID->id, RenderEngine::GetWaterFogDensity());
+	shader->BindFloat(fogGradientID->id, RenderEngine::GetWaterFogGradient());
 }
 
 void WaterMaterial::SetWaveParamaters(const Vector4& waveLengthList_, const Vector4& amplitudeList_, const Vector4& speedList_, const Vector3& waveDirection1_, const Vector3& waveDirection2_, const Vector3& waveDirection3_, const Vector3& waveDirection4_){
@@ -242,7 +243,8 @@ void WaterMaterial::SetupUniforms(){
 	viewMatrixID = new Uniform(shader, "viewMatrix");
 	modelMatrixID = new Uniform(shader, "modelMatrix");
 	normalMatrixID = new Uniform(shader, "normalMatrix");
-	timeID = new Uniform(shader, "time");
+	timeID = new Uniform(shader, "time"); 
+	flowDirectionID = new Uniform(shader, "flowDirection");
 	waterHeightID = new Uniform(shader, "waterHeight");
 	waveAmountID = new Uniform(shader, "waveAmount");
 	baseAmbientID = new Uniform(shader, "BaseAmbient");
@@ -253,6 +255,9 @@ void WaterMaterial::SetupUniforms(){
 	viewPosID = new Uniform(shader, "viewPos");
 	resizeTextureID = new Uniform(shader, "resizeTexture");
 	transparencyID = new Uniform(shader, "transparency");
+	fogColorID = new Uniform(shader, "fogColor");
+	fogDensityID = new Uniform(shader, "density");
+	fogGradientID = new Uniform(shader, "gradient");
 	amplitudeIDs.reserve(amplitudeList.size());
 	waveLengthIDs.reserve(amplitudeList.size());
 	speedIDs.reserve(amplitudeList.size());
@@ -285,6 +290,11 @@ void WaterMaterial::CleanupUniforms(){
 	if(normalMatrixID != nullptr){
 		delete normalMatrixID;
 		normalMatrixID = nullptr;
+	}
+
+	if(flowDirectionID != nullptr){
+		delete flowDirectionID;
+		flowDirectionID = nullptr;
 	}
 
 	if(timeID != nullptr){
@@ -373,4 +383,19 @@ void WaterMaterial::CleanupUniforms(){
 
 	directionIDs.clear();
 	directionIDs.shrink_to_fit();
+
+	if(fogColorID != nullptr){
+		delete fogColorID;
+		fogColorID = nullptr;
+	}
+
+	if(fogDensityID != nullptr){
+		delete fogDensityID;
+		fogDensityID = nullptr;
+	}
+
+	if(fogGradientID != nullptr){
+		delete fogGradientID;
+		fogGradientID = nullptr;
+	}
 }

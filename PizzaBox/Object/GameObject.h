@@ -5,13 +5,13 @@
 #include <set>
 #include <vector>
 
-#include "Transform.h"
 #include "Component.h"
+#include "Transform.h"
 
 namespace PizzaBox{
 	class GameObject{
 	public:
-		GameObject();
+		GameObject(const Vector3& position_ = PizzaBox::Vector3(), const Euler& rotation_ = PizzaBox::Euler(), const Vector3& scale_ = PizzaBox::Vector3(1.0f, 1.0f, 1.0f));
 		virtual ~GameObject();
 
 		bool Initialize();
@@ -21,6 +21,10 @@ namespace PizzaBox{
 
 		void AddChild(GameObject* child_);
 		void AddComponent(Component* component_);
+		void RemoveChild(GameObject* child_);
+		void RemoveAllChildren();
+		void AttachChild(GameObject* child_);
+		void DetachChild(GameObject* child_);
 
 		Transform* GetTransform();
 		const Transform* GetTransform() const;
@@ -36,6 +40,10 @@ namespace PizzaBox{
 		Vector3 GlobalScale() const;
 		bool IsStatic() const;
 
+		inline Vector3 GetForward() const{ return transform.GetForward(); }
+		inline Vector3 GetUp() const{ return transform.GetUp(); }
+		inline Vector3 GetRight() const{ return transform.GetRight(); }
+
 		void SetPosition(const Vector3& position_);
 		void SetPosition(float x_, float y_, float z_);
 		void SetRotation(const Euler& rotation_);
@@ -47,7 +55,18 @@ namespace PizzaBox{
 		void SetScale(float s_);
 		void SetStatic(bool static_);
 
+		void SetGlobalPosition(const Vector3& position_);
+		void SetGlobalPosition(const float x, const float y, const float z);
+		void SetGlobalRotation(const Euler& rotation_);
+		void SetGlobalRotation(const float x, const float y, const float z);
+		void SetGlobalRotation(const Matrix3& rotation_);
+		void SetGlobalRotation(const Quaternion& rotation_);
+		void SetGlobalScale(const Vector3& scale_);
+		void SetGlobalScale(const float x, const float y, const float z);
+		void SetGlobalScale(const float s);
+
 		void Translate(const Vector3& translate_);
+		void Translate(float x_, float y_, float z_);
 		void Rotate(const Euler& rotation_);
 		void Rotate(float x_, float y_, float z_);
 		void Rotate(const Matrix3& rotation_);
@@ -183,6 +202,9 @@ namespace PizzaBox{
 		std::queue<Component*> addComponentQueue;
 		std::queue<Component**> removeComponentQueue;
 		std::queue<GameObject*> createChildQueue;
+		std::queue<GameObject*> removeChildQueue;
+		std::queue<GameObject*> attachChildQueue;
+		std::queue<GameObject*> detachChildQueue;
 	};
 }
 

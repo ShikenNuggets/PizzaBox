@@ -9,7 +9,7 @@
 namespace PizzaBox{
 	class UISet{
 	public:
-		UISet(std::string name_);
+		UISet(const std::string& name_);
 		~UISet();
 
 		std::string name;
@@ -17,6 +17,8 @@ namespace PizzaBox{
 
 		bool Initialize();
 		void Destroy();
+
+		void AddElement(UIElement* element_);
 		
 		void Render();
 	};

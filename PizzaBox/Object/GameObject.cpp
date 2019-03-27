@@ -1,17 +1,84 @@
 #include "GameObject.h"
 
+#include <rttr/registration.h>
+
 #include "Core/GameManager.h"
+#include "Core/SceneManager.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
-GameObject::GameObject() :	transform(Transform(Vector3(0.0f, 0.0f, 0.0f), Euler(0.0f, 0.0f, 0.0f), Vector3(1.0f, 1.0f, 1.0f))),
-							components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false), isStatic(false){
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<GameObject>("GameObject")
+		.constructor()
+		.constructor<const Vector3&>()
+		.constructor<const Vector3&, const Euler&>()
+		.constructor<const Vector3&, const Euler&, const Vector3&>()
+		.method("Initialize", &GameObject::Initialize)
+		.method("Destroy", &GameObject::Destroy)
+		.method("Update", &GameObject::Update)
+		.method("AddChild", &GameObject::AddChild)
+		.method("AddComponent", &GameObject::AddComponent)
+		.method("RemoveChild", &GameObject::RemoveChild)
+		.method("RemoveAllChildren", &GameObject::RemoveAllChildren)
+		.method("AttachChild", &GameObject::AttachChild)
+		.method("DetachChild", &GameObject::DetachChild)
+		.method("GetTransform", static_cast<Transform*(GameObject::*)()>(&GameObject::GetTransform))
+		.method("GetTransform", static_cast<const Transform*(GameObject::*)() const>(&GameObject::GetTransform))
+		.method("GetChild", &GameObject::GetChild)
+		.method("GetPosition", &GameObject::GetPosition)
+		.method("GlobalPosition", &GameObject::GlobalPosition)
+		.method("GetRotation", &GameObject::GetRotation)
+		.method("GetRotationQuat", &GameObject::GetRotationQuat)
+		.method("GlobalRotation", &GameObject::GlobalRotation)
+		.method("GlobalRotationQuat", &GameObject::GlobalRotationQuat)
+		.method("GetScale", &GameObject::GetScale)
+		.method("GlobalScale", &GameObject::GlobalScale)
+		.method("IsStatic", &GameObject::IsStatic)
+		.method("GetForward", &GameObject::GetForward)
+		.method("GetUp", &GameObject::GetUp)
+		.method("GetRight", &GameObject::GetRight)
+		.method("SetPosition", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::SetPosition))
+		.method("SetPosition", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetPosition))
+		.method("SetRotation", static_cast<void(GameObject::*)(const Euler&)>(&GameObject::SetRotation))
+		.method("SetRotation", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetRotation))
+		.method("SetRotation", static_cast<void(GameObject::*)(const Matrix3&)>(&GameObject::SetRotation))
+		.method("SetRotation", static_cast<void(GameObject::*)(const Quaternion&)>(&GameObject::SetRotation))
+		.method("SetScale", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::SetScale))
+		.method("SetScale", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetScale))
+		.method("SetScale", static_cast<void(GameObject::*)(float)>(&GameObject::SetScale))
+		.method("SetGlobalPosition", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::SetGlobalPosition))
+		.method("SetGlobalPosition", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetGlobalPosition))
+		.method("SetGlobalRotation", static_cast<void(GameObject::*)(const Euler&)>(&GameObject::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(GameObject::*)(const Matrix3&)>(&GameObject::SetGlobalRotation))
+		.method("SetGlobalRotation", static_cast<void(GameObject::*)(const Quaternion&)>(&GameObject::SetGlobalRotation))
+		.method("SetGlobalScale", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::SetGlobalScale))
+		.method("SetGlobalScale", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::SetGlobalScale))
+		.method("SetGlobalScale", static_cast<void(GameObject::*)(float)>(&GameObject::SetGlobalScale))
+		.method("SetStatic", &GameObject::SetStatic)
+		.method("Translate", static_cast<void(GameObject::*)(const Vector3&)>(&GameObject::Translate))
+		.method("Translate", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::Translate))
+		.method("Rotate", static_cast<void(GameObject::*)(const Euler&)>(&GameObject::Rotate))
+		.method("Rotate", static_cast<void(GameObject::*)(float, float, float)>(&GameObject::Rotate))
+		.method("Rotate", static_cast<void(GameObject::*)(const Matrix3&)>(&GameObject::Rotate))
+		.method("Rotate", static_cast<void(GameObject::*)(const Quaternion&)>(&GameObject::Rotate))
+		.method("SetTag", &GameObject::SetTag)
+		.method("RemoveTag", &GameObject::RemoveTag)
+		.method("HasTag", &GameObject::HasTag);
+		//TODO - Figure out how to handle template functions
+}
+#pragma warning( pop )
+
+GameObject::GameObject(const Vector3& position_, const Euler& rotation_, const Vector3& scale_) : transform(Transform(position_, rotation_, scale_)), components(std::vector<Component*>()), children(std::vector<GameObject*>()), tags(std::set<std::string>()), hasInitialized(false), isStatic(false){
 }
 
 GameObject::~GameObject(){
 	#ifdef _DEBUG
-	if(!children.empty() || !components.empty() || !tags.empty() || !addComponentQueue.empty() || !removeComponentQueue.empty() || !createChildQueue.empty()){
+	if(!children.empty() || !components.empty() || !tags.empty() || !addComponentQueue.empty() || !removeComponentQueue.empty() || !createChildQueue.empty() || !removeChildQueue.empty()){
 		Debug::LogWarning("Memory leak detected in GameObject!", __FILE__, __LINE__);
 		Destroy();
 	}
@@ -84,6 +151,11 @@ void GameObject::Destroy(){
 		delete createChildQueue.front();
 		createChildQueue.pop();
 	}
+
+	while(!removeChildQueue.empty()){
+		//Everything in this queue has already been deleted by this point
+		removeChildQueue.pop();
+	}
 }
 
 bool GameObject::Update(){
@@ -118,12 +190,41 @@ bool GameObject::Update(){
 		createChildQueue.pop();
 
 		children.push_back(go);
-		go->GetTransform()->SetParent(&transform);
+		go->GetTransform()->SetInitialParent(&transform);
 
 		if(hasInitialized && go->Initialize() == false){
 			Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
 			return false;
 		}
+	}
+
+	while(!removeChildQueue.empty()){
+		GameObject* go = removeChildQueue.front();
+		removeChildQueue.pop();
+
+		if(go != nullptr){
+			go->Destroy();
+			delete go;
+		}
+
+		children.erase(std::remove(children.begin(), children.end(), go), children.end());
+		go = nullptr;
+	}
+
+	while(!attachChildQueue.empty()){
+		GameObject* go = attachChildQueue.front();
+		attachChildQueue.pop();
+		SceneManager::CurrentScene()->DetachObject(go);
+		children.push_back(go);
+		go->GetTransform()->SetParent(&transform);
+	}
+
+	while(!detachChildQueue.empty()){
+		GameObject* go = detachChildQueue.front();
+		detachChildQueue.pop();
+		SceneManager::CurrentScene()->AttachObject(go);
+		go->GetTransform()->SetParent(nullptr);
+		children.erase(std::remove(children.begin(), children.end(), go), children.end());
 	}
 
 	for(GameObject* child : children){
@@ -145,6 +246,25 @@ void GameObject::AddComponent(Component* component_){
 	_ASSERT(component_ != nullptr);
 
 	addComponentQueue.push(component_);
+}
+
+void GameObject::RemoveChild(GameObject* child_) {
+	_ASSERT(child_ != nullptr);
+	removeChildQueue.push(child_);
+}
+
+void GameObject::RemoveAllChildren(){
+	for(GameObject* go : children){
+		removeChildQueue.push(go);
+	}
+}
+
+void GameObject::AttachChild(GameObject* child_){
+	attachChildQueue.push(child_);
+}
+
+void GameObject::DetachChild(GameObject* child_){
+	detachChildQueue.push(child_);
 }
 
 Transform* GameObject::GetTransform(){
@@ -233,8 +353,48 @@ void GameObject::SetScale(float s_){
 	SetScale(Vector3(s_, s_, s_));
 }
 
+void GameObject::SetGlobalPosition(const Vector3& position_){
+	transform.SetGlobalPosition(position_);
+}
+
+void GameObject::SetGlobalPosition(float x_, float y_, float z_){
+	SetGlobalPosition(Vector3(x_, y_, z_));
+}
+
+void GameObject::SetGlobalRotation(const Euler& rotation_){
+	transform.SetGlobalRotation(rotation_);
+}
+
+void GameObject::SetGlobalRotation(float x_, float y_, float z_){
+	transform.SetGlobalRotation(Euler(x_, y_, z_));
+}
+
+void GameObject::SetGlobalRotation(const Matrix3& rotation_){
+	transform.SetGlobalRotation(rotation_);
+}
+
+void GameObject::SetGlobalRotation(const Quaternion& rotation_){
+	transform.SetGlobalRotation(rotation_);
+}
+
+void GameObject::SetGlobalScale(const Vector3& scale_){
+	transform.SetGlobalScale(scale_);
+}
+
+void GameObject::SetGlobalScale(float x_, float y_, float z_){
+	SetGlobalScale(Vector3(x_, y_, z_));
+}
+
+void GameObject::SetGlobalScale(float s_){
+	SetGlobalScale(Vector3(s_, s_, s_));
+}
+
 void GameObject::Translate(const Vector3& translate_){
 	transform.Translate(translate_);
+}
+
+void GameObject::Translate(float x_, float y_, float z_){
+	transform.Translate(x_, y_, z_);
 }
 
 void GameObject::Rotate(const Euler& rotation_){

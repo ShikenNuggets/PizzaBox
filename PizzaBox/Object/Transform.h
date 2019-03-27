@@ -1,10 +1,10 @@
 #ifndef TRANSFORM_H
 #define TRANSFORM_H
 
-#include "../Math/Vector.h"
-#include "../Math/Euler.h"
-#include "../Math/Matrix.h"
-#include "../Math/Quaternion.h"
+#include "Math/Euler.h"
+#include "Math/Matrix.h"
+#include "Math/Quaternion.h"
+#include "Math/Vector.h"
 
 namespace PizzaBox{
 	class Transform{
@@ -20,6 +20,7 @@ namespace PizzaBox{
 		Matrix4 GetTransformation() const;
 
 		void Translate(const Vector3& translation_);
+		void Translate(float x_, float y_, float z_);
 		void Rotate(const Euler& rotation_);
 		void Rotate(float x_, float y_, float z_);
 		void Rotate(const Matrix3& rotation_);
@@ -40,6 +41,7 @@ namespace PizzaBox{
 		Vector3 GetUp() const;
 		Vector3 GetRight() const;
 		
+		void SetInitialParent(Transform* parent_);
 		void SetParent(Transform* parent_);
 		void SetPosition(const Vector3& position_);
 		void SetPosition(const float x, const float y, const float z);
@@ -51,14 +53,15 @@ namespace PizzaBox{
 		void SetScale(const float x, const float y, const float z);
 		void SetScale(const float s);
 
-		//We can't adjust the rotation based on the direction vectors (yet?)
-		//So I'm just commenting all this out for now
-		/*void SetForward(const Vector3& position_);
-		void SetForward(const float x, const float y, const float z);
-		void SetUp(const Vector3& position_);
-		void SetUp(const float x, const float y, const float z);
-		void SetRight(const Vector3& position_);
-		void SetRight(const float x, const float y, const float z);*/
+		void SetGlobalPosition(const Vector3& position_);
+		void SetGlobalPosition(const float x, const float y, const float z);
+		void SetGlobalRotation(const Euler& rotation_);
+		void SetGlobalRotation(const float x, const float y, const float z);
+		void SetGlobalRotation(const Matrix3& rotation_);
+		void SetGlobalRotation(const Quaternion& rotation_);
+		void SetGlobalScale(const Vector3& scale_);
+		void SetGlobalScale(const float x, const float y, const float z);
+		void SetGlobalScale(const float s);
 
 	private:
 		Transform* parent;

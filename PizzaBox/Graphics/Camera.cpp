@@ -1,8 +1,35 @@
 #include "Camera.h"
 
+#include <rttr/registration.h>
+
 #include "RenderEngine.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Camera>("Camera")
+		.enumeration<Camera::RenderMode>("RenderMode")(
+			rttr::value("Orthographic", Camera::RenderMode::Orthographic),
+			rttr::value("Perspective", Camera::RenderMode::Perspective)
+		)
+		.constructor<const ViewportRect&, Camera::RenderMode>()
+		.method("Initialize", &Camera::Initialize)
+		.method("Destroy", &Camera::Destroy)
+		.method("Reset", &Camera::Reset)
+		.method("GetProjectionMatrix", &Camera::GetProjectionMatrix)
+		.method("GetViewMatrix", &Camera::GetViewMatrix)
+		.method("GetPerspective", &Camera::GetPerspective)
+		.method("GetOrthographic", &Camera::GetOrthographic)
+		.method("GetViewportRect", &Camera::GetViewportRect)
+		.method("GetRenderMode", &Camera::GetRenderMode)
+		.method("SetRenderMode", &Camera::SetRenderMode)
+		.method("SetViewportRect", &Camera::SetViewportRect)
+		.method("SetFOV", &Camera::SetFOV);
+}
+#pragma warning( pop )
 
 Camera::Camera(const ViewportRect& vr_, RenderMode mode_) : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
 	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(perspective), renderMode(mode_), viewportRect(vr_){
@@ -37,20 +64,10 @@ Matrix4& Camera::GetProjectionMatrix() const{
 }
 
 Matrix4 Camera::GetViewMatrix() const{
-	Euler rot = -gameObject->GetTransform()->GlobalRotation();
-
 	Matrix4 viewMatrix = Matrix4::Identity();
-	viewMatrix *= Matrix4::Rotate(rot.x, Vector3(1.0f, 0.0f, 0.0f));
-	viewMatrix *= Matrix4::Rotate(rot.z, Vector3(0.0f, 0.0f, 1.0f));
-	viewMatrix *= Matrix4::Rotate(rot.y, Vector3(0.0f, 1.0f, 0.0f));
-	viewMatrix *= Matrix4::Translate(-gameObject->GetTransform()->GlobalPosition());
+	viewMatrix *= gameObject->GlobalRotationQuat().ToMatrix4().Inverse();
+	viewMatrix *= Matrix4::Translate(gameObject->GetTransform()->GlobalPosition()).Inverse();
 	return viewMatrix;
-
-	//The old way
-	//This REALLY doesn't work for some reason
-	/*return MatrixMath::LookAt(gameObject->GetTransform()->GlobalPosition(),
-							  gameObject->GetTransform()->GlobalPosition() + gameObject->GetTransform()->GetForward(), 
-							  gameObject->GetTransform()->GetUp());*/
 }
 
 Matrix4 Camera::GetPerspective() const{
@@ -65,7 +82,7 @@ ViewportRect Camera::GetViewportRect() const{
 	return viewportRect;
 }
 
-Camera::RenderMode Camera::GetRenderMode() const {
+Camera::RenderMode Camera::GetRenderMode() const{
 	return renderMode;
 }
 
@@ -83,7 +100,17 @@ void Camera::SetViewportRect(const ViewportRect& vr_){
 	Reset();
 }
 
-void Camera::SetFOV(float fov_) {
+void Camera::SetFOV(float fov_){
 	fieldOfView = fov_;
+	Reset();
+}
+
+void Camera::SetNearPlane(float near_){
+	nearPlane = near_;
+	Reset();
+}
+
+void Camera::SetFarPlane(float far_){
+	farPlane = far_;
 	Reset();
 }

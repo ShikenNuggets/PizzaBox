@@ -2,37 +2,67 @@
 #define UI_ELEMENT_H
 
 #include <string>
-#include "../../Math/Rect.h"
-#include "../../Script/Script.h" 
+#include <functional>
 
-namespace PizzaBox{ 
+#include "Math/Rect.h"
+#include "Script/Script.h"
+
+typedef std::function<void(PizzaBox::UIEvent)> UIEventFunc;
+
+namespace PizzaBox{
 	class UIElement{
 	public:
+		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj_ = nullptr) : name(name_), rect(rect_), isEnabled(true), script(obj_), function([](PizzaBox::UIEvent){}), clampToScreen(true){}
+		UIElement(const std::string& name_, const Rect& rect_, const UIEventFunc& function_) : name(name_), rect(rect_), isEnabled(true), script(nullptr), function(function_), clampToScreen(true){}
+		virtual ~UIElement(){}
+
 		std::string name;
 		Rect rect;
-
-		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj= nullptr) : name(name_), rect(rect_), isEnabled(true){ script = obj; } 
-		virtual ~UIElement(){} 
-
-		inline void SetEnable(bool isEnabled_) { isEnabled = isEnabled_; };
-		inline bool GetEnable() const{ return isEnabled; }; 
-
-		inline Script* GetScript(){ return script; };
-		inline void SetScript(Script* script_){ script = script_; };
 
 		virtual bool Initialize() = 0;
 		virtual void Destroy() = 0;
 
 		virtual void Render() = 0;
 
-		virtual void OnClick() {}
-		virtual void OnRelease(){} 
+		virtual void OnClick(){
+			if(script != nullptr){
+				script->OnUI(UIEvent::OnClick);
+			}else if(function != nullptr){
+				function(UIEvent::OnClick);
+			}
+		}
+
+		virtual void OnRelease(){
+			if(script != nullptr){
+				script->OnUI(UIEvent::OnRelease);
+			}else if(function != nullptr){
+				function(UIEvent::OnRelease);
+			}
+		}
+
+		inline void SetEnable(bool isEnabled_){ isEnabled = isEnabled_; };
+		inline bool GetEnable() const{ return isEnabled; };
+
+		inline std::string GetName(){ return name; }
+		inline Rect GetRect(){ return rect; }
+		inline Script* GetScript(){ return script; };
+		inline UIEventFunc GetFunction(){ return function; }
+
+		inline void SetName(const std::string& name_){ name = name_; }
+		inline void SetRect(const Rect& rect_){ rect = rect_; }
+		inline void SetScript(Script* script_){ script = script_; };
+		inline void SetFunction(const UIEventFunc& function_){ function = function_; }
+
 	protected:
 		Script* script;
+		std::function<void(PizzaBox::UIEvent)> function;
+		bool clampToScreen;
+
+		void Clamp();
+
 	private: 
 		bool isEnabled;
 	};
-
 }
 
 #endif //!UI_ELEMENT_H

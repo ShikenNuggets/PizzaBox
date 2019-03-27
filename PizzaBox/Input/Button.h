@@ -11,13 +11,14 @@ namespace PizzaBox{
 		Button();
 		~Button();
 
-		void SetKeyInput(const SDL_Keycode key_);
-		void SetMouseInput(const Uint8 mouse_);
-		void SetGamepadInput(const unsigned int gamepadIndex_, const Uint8 gamepad_);
+		void SetKeyInput(SDL_Keycode key_);
+		void SetMouseInput(Uint8 mouse_);
+		void SetGamepadInput(unsigned int gamepadIndex_, Uint8 gamepad_);
 
 		bool GetDown();
 		bool GetUp();
 		bool GetHeld();
+
 	private:
 		SDL_Keycode* key;
 		Uint8* mouse;
