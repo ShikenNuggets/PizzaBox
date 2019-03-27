@@ -98,6 +98,10 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	shader->BindMatrix3("normalMatrix", model_.ToMatrix3());
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 	shader->BindFloat("resizeTexture", textureScale);
+
+	shader->BindColor("fogColor", RenderEngine::GetFogColor());
+	shader->BindFloat("density", RenderEngine::GetFogDensity());
+	shader->BindFloat("gradient", RenderEngine::GetFogGradient());
 	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);
 	//shader->BindMatrix4("lightSpaceMatrix", info_.lightSpaceMatrix);
 

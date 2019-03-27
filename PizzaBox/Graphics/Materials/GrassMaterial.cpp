@@ -7,7 +7,7 @@
 
 using namespace PizzaBox;
 
-GrassMaterial::GrassMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float xSway_, float ySway_, float zSway_, float frequency_) : MeshMaterial("GrassShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), xSway(xSway_), ySway(ySway_), zSway(zSway_), frequency(frequency_), time(0.0f){
+GrassMaterial::GrassMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float xSway_, float ySway_, float zSway_, float frequency_) : MeshMaterial("GrassShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), xSway(xSway_), ySway(ySway_), zSway(zSway_), frequency(frequency_), time(0.0f), textureScale(1.0f){
 	_ASSERT(!diffuseMapName.empty());
 
 	if(specMap_.empty()){

@@ -32,12 +32,12 @@ AnimMeshRender::AnimMeshRender(const std::string& modelName_, const Color& color
 	}
 }
 
-AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::vector<MeshMaterial*>& materials_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), materials(materials_), animator(animator_), jointUniforms(){
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::vector<MeshMaterial*>& materials_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), materials(materials_), animator(animator_), castsShadows(true){
 	_ASSERT(!modelName_.empty());
 	_ASSERT(!materials_.empty());
 }
 
-AnimMeshRender::AnimMeshRender(const std::string& modelName_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), materials(), animator(animator_), jointUniforms(){
+AnimMeshRender::AnimMeshRender(const std::string& modelName_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), materials(), animator(animator_), castsShadows(true){
 	_ASSERT(!modelName_.empty());
 }
 
@@ -150,7 +150,7 @@ void AnimMeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*
 		materials[mi]->Update();
 		materials[mi]->Render(camera_, modelMatrix, dirLights_, pointLights_, spotLights_);
 
-		BindSkeletonInstance(material->GetShader());
+		BindSkeletonInstance(materials[mi]->GetShader());
 
 		model->meshList[i]->Render();
 

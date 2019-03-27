@@ -19,7 +19,7 @@ MeshRender::MeshRender(const std::string& modelName_) : Component(), modelName(m
 	_ASSERT(!modelName_.empty());
 }
 
-MeshRender::MeshRender(const std::string& modelName_, MeshMaterial* material_) : Component(), modelName(modelName_), model(nullptr), material(material_), castsShadows(true){
+MeshRender::MeshRender(const std::string& modelName_, MeshMaterial* material_) : Component(), modelName(modelName_), model(nullptr), materials(), castsShadows(true){
 	_ASSERT(!modelName_.empty());
 	_ASSERT(material_ != nullptr);
 	materials.push_back(material_);
@@ -37,7 +37,7 @@ MeshRender::MeshRender(const std::string& modelName_, const std::vector<MeshMate
 
 MeshRender::MeshRender(const std::string& modelName_, const Color& color_) : Component(), modelName(modelName_), model(nullptr), materials(), castsShadows(true){
 	_ASSERT(!modelName_.empty());
-	material.push_back(new ColorMaterial(color_));
+	materials.push_back(new ColorMaterial(color_));
 }
 
 MeshRender::~MeshRender(){
@@ -123,9 +123,9 @@ void MeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*>& d
 		materialToUse->Update();
 		materialToUse->Render(camera_, modelMatrix, dirLights_, pointLights_, spotLights_);
 		model->meshList[i]->Render();
-	}
 
-	material->GetShader()->Unbind();
+		materialToUse->GetShader()->Unbind();
+	}
 }
 
 void MeshRender::SetMaterial(MeshMaterial* material_, size_t index_){
