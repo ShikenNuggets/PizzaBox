@@ -2,14 +2,46 @@
 #define COLLIDER_H
 
 #include <reactphysics3d.h>
-
+#include <collision/CollisionCallback.h>
+#include <collision/ContactManifold.h>
+#include "Math/Math.h"
+#include "Physics/ColliderTypes.h"
 #include "Object/Component.h"
 #include "Object/GameObject.h"
 
 namespace PizzaBox{
+	struct PhysicsMaterial{
+		PhysicsMaterial(float f_, float b_) : friction(f_), bounciness(b_){
+			SetFriction(f_);
+			SetBounciness(b_);
+		}
+
+		float friction;
+		float bounciness;
+
+		void SetFriction(float f_){
+			friction = Math::Clamp(0.0f, 1.0f, f_);
+		}
+
+		void SetBounciness(float b_){
+			//ReactPhysics forces us to restrict bounciness
+			bounciness = Math::Clamp(0.0f, 1.0f, b_);
+		}
+	};
+
+	struct CollisionCallback : public rp3d::CollisionCallback{
+		CollisionCallback(){}
+
+		std::vector<rp3d::CollisionCallback::CollisionCallbackInfo> collisions;
+
+		virtual void notifyContact(const rp3d::CollisionCallback::CollisionCallbackInfo& collisionInfo_) override{
+			collisions.push_back(collisionInfo_);
+		}
+	};
+
 	class Collider : public Component{
 	public:
-		Collider(const Vector3& scale_, const Vector3& offset_ = Vector3::Zero(), bool isTrigger_ = false);
+		Collider(BaseCollider* shape_, const Vector3& offset_ = Vector3::Zero(), bool isTrigger_ = false);
 		~Collider();
 
 		bool Initialize(GameObject* go_) override;
@@ -22,10 +54,12 @@ namespace PizzaBox{
 	private:
 		friend class PhysicsEngine;
 
-		Vector3 scale;
-		bool isTrigger;
 		Vector3 offset;
+		bool isTrigger;
 		rp3d::CollisionBody* externalBody;
+		BaseCollider* shape;
+
+		void ColliderType(BaseCollider* shape_);
 	};
 }
 

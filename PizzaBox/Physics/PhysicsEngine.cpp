@@ -13,17 +13,12 @@ using namespace PizzaBox;
 Vector3 PhysicsEngine::gravity(0.0f, -100.0f, 0.0f);
 std::vector<Rigidbody*> PhysicsEngine::rbs;
 std::vector<Collider*> PhysicsEngine::cols;
-rp3d::DynamicsWorld* PhysicsEngine::world = nullptr;
+rp3d::CollisionWorld* PhysicsEngine::world = nullptr;
 float PhysicsEngine::updatesPerSecond = 120.0f;
-float PhysicsEngine::timeAccumulator = 0.0f;
 std::vector<CollisionPair> PhysicsEngine::currentCollisions;
 
 bool PhysicsEngine::Initialize(){
-	world = new rp3d::DynamicsWorld(rp3d::Vector3(gravity.x, gravity.y, gravity.z));
-	world->setIsGratityEnabled(true);
-	world->enableSleeping(true);
-
-	timeAccumulator = 0.0f;
+	world = new rp3d::CollisionWorld();
 
 	return true;
 }
@@ -44,20 +39,6 @@ void PhysicsEngine::Destroy(){
 void PhysicsEngine::RegisterRigidbody(Rigidbody* rb_){
 	_ASSERT(rb_ != nullptr);
 	rbs.push_back(rb_);
-	
-	rb_->externalBody = world->createRigidBody(SetupTransform(rb_->GetGameObject()));
-	rb_->externalBody->enableGravity(rb_->useGravity);
-	//rb_->externalBody->setIsActive(rb_->GetEnable()); //Don't touch this or the entire physics library breaks - TODO, figure that out
-	rb_->externalBody->setMass(rb_->GetMass());
-
-	if(rb_->GetGameObject()->IsStatic()){
-		rb_->externalBody->setType(rp3d::BodyType::STATIC);
-	}else{
-		rb_->externalBody->setType(rp3d::BodyType::DYNAMIC);
-	}
-
-	rb_->externalBody->getMaterial().setBounciness(rb_->material.bounciness);
-	rb_->externalBody->getMaterial().setFrictionCoefficient(rb_->material.friction);
 }
 
 void PhysicsEngine::RegisterCollider(Collider* col_){
@@ -66,8 +47,11 @@ void PhysicsEngine::RegisterCollider(Collider* col_){
 
 	if(!col_->isTrigger){
 		col_->externalBody = world->createCollisionBody(SetupTransform(col_->GetGameObject()));
-		//col_->externalBody->setIsActive(true); //Don't touch this or the entire physics library breaks - TODO
-		col_->externalBody->setType(rp3d::BodyType::STATIC);
+		if(col_->GetGameObject()->IsStatic()){
+			col_->externalBody->setType(rp3d::BodyType::STATIC);
+		} else{
+			col_->externalBody->setType(rp3d::BodyType::DYNAMIC);
+		}
 	}
 	
 	//if(col_->isTrigger){
@@ -78,20 +62,6 @@ void PhysicsEngine::RegisterCollider(Collider* col_){
 void PhysicsEngine::UnregisterRigidbody(Rigidbody* rb_){
 	_ASSERT(rb_ != nullptr);
 	rbs.erase(std::remove(rbs.begin(), rbs.end(), rb_), rbs.end());
-
-	world->destroyRigidBody(rb_->externalBody);
-	rb_->externalBody = nullptr;
-
-	for(auto& c : currentCollisions){
-		if(c.obj1 == rb_->GetGameObject() || c.obj2 == rb_->GetGameObject()){
-			c.obj1 = nullptr;
-			c.obj2 = nullptr;
-		}
-	}
-
-	currentCollisions.erase(std::remove_if(currentCollisions.begin(), currentCollisions.end(), [](CollisionPair& cp){
-		return (cp.obj1 == nullptr) || (cp.obj2 == nullptr);
-	}), currentCollisions.end());
 }
 
 void PhysicsEngine::UnregisterCollider(Collider* col_){
@@ -119,19 +89,8 @@ void PhysicsEngine::Update(const float deltaTime_){
 	//Make sure that deltaTime is positive
 	_ASSERT(deltaTime_ >= 0.0f);
 
-	for(Rigidbody* rb : rbs){
-		rb->PreUpdate();
-	}
-
 	for(Collider* col : cols){
 		col->PreUpdate();
-	}
-
-
-	timeAccumulator += deltaTime_;
-	while(timeAccumulator >= 1.0f / updatesPerSecond){
-		world->update(1.0f / updatesPerSecond);
-		timeAccumulator -= 1.0f / updatesPerSecond;
 	}
 
 	for(Rigidbody* rb : rbs){
@@ -142,25 +101,16 @@ void PhysicsEngine::Update(const float deltaTime_){
 	for(auto& c : currentCollisions){
 		c.checkedThisFrame = false;
 	}
+	
+	CollisionCallback info;
+	world->testCollision(&info);
 
-	for(const auto& collisions : world->getContactsList()){
-		auto b1 = collisions->getBody1();
-		auto b2 = collisions->getBody2();
+	for(auto& collision : info.collisions){
+		auto b1 = collision.body1;
+		auto b2 = collision.body2;
 
 		GameObject* go1 = nullptr;
 		GameObject* go2 = nullptr;
-
-		for(Rigidbody* rb : rbs){
-			if(rb->externalBody == b1){
-				go1 = rb->GetGameObject();
-			}else if(rb->externalBody == b2){
-				go2 = rb->GetGameObject();
-			}
-
-			if(go1 && go2){
-				break;
-			}
-		}
 
 		for(Collider* col : cols){
 			if(col->externalBody == b1){
@@ -169,7 +119,7 @@ void PhysicsEngine::Update(const float deltaTime_){
 				go2 = col->GetGameObject();
 			}
 
-			if(go1 && go2){
+			if(go1 != nullptr && go2 != nullptr){
 				break;
 			}
 		}
@@ -184,12 +134,12 @@ void PhysicsEngine::Update(const float deltaTime_){
 			if(v == CollisionPair(go1, go2)){
 				//This collision is still happening
 				foundCollision = true;
-				UpdateCollisionPair(go1, go2, collisions);
+				UpdateCollisionPair(go1, go2, collision.contactManifoldElements->getContactManifold());
 			}
 		}
 
 		if(!foundCollision){
-			AddCollisionPair(go1, go2, collisions);
+			AddCollisionPair(go1, go2, collision.contactManifoldElements->getContactManifold());
 		}
 	}
 
@@ -205,20 +155,6 @@ std::vector<RaycastInfo> PhysicsEngine::Raycast(const Vector3& start_, const Vec
 
 	rp3d::Ray ray = rp3d::Ray(rp3d::Vector3(start_.x, start_.y, start_.z), rp3d::Vector3(end_.x, end_.y, end_.z));
 	rp3d::RaycastInfo in;
-
-	for(Rigidbody* rb : rbs){
-		if(!rb->GetEnable()){
-			continue;
-		}
-
-		if(rb->externalBody->raycast(ray, in)){
-			infos.push_back(PizzaBox::RaycastInfo(
-				Vector3(in.worldPoint.x, in.worldPoint.y, in.worldPoint.z),
-				Vector3(in.worldNormal.x, in.worldNormal.y, in.worldNormal.z),
-				in.hitFraction, rb->GetGameObject()
-			));
-		}
-	}
 
 	for(Collider* col : cols){
 		if(!col->GetEnable()){
@@ -239,8 +175,6 @@ std::vector<RaycastInfo> PhysicsEngine::Raycast(const Vector3& start_, const Vec
 
 void PhysicsEngine::SetGravity(const Vector3& vec){
 	gravity = vec;
-	auto rpGravity = rp3d::Vector3(gravity.x, gravity.y, gravity.z);
-	world->setGravity(rpGravity);
 }
 
 rp3d::Transform PhysicsEngine::SetupTransform(const GameObject* go_){

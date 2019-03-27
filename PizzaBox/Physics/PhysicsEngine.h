@@ -42,11 +42,11 @@ namespace PizzaBox{
 		static bool Initialize();
 		static void Destroy();
 
-		static void RegisterRigidbody(Rigidbody* rb_); // For DynamicsWorld
-		static void RegisterCollider(Collider* col_);
+		static void RegisterRigidbody(Rigidbody* rb_); 
+		static void RegisterCollider(Collider* col_);	// For CollisionWorld
 
-		static void UnregisterRigidbody(Rigidbody* rb_); // For DynamicsWorld
-		static void UnregisterCollider(Collider* col_);
+		static void UnregisterRigidbody(Rigidbody* rb_); 
+		static void UnregisterCollider(Collider* col_);	// For CollisionWorld
 		
 		static void Update(float deltaTime_);
 		static std::vector<RaycastInfo> Raycast(const Vector3& start_, const Vector3& end_);
@@ -67,11 +67,9 @@ namespace PizzaBox{
 		static Vector3 gravity;
 		static std::vector<Rigidbody*> rbs;
 		static std::vector<Collider*> cols;
+		static std::vector<CollisionPair> currentCollisions;
 		static rp3d::CollisionWorld* world;
 		static float updatesPerSecond;
-		static float timeAccumulator;
-
-		static std::vector<CollisionPair> currentCollisions;
 
 		static void AddCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_);
 		static void UpdateCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_);
