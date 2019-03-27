@@ -71,8 +71,8 @@ namespace PizzaBox{
 		static rp3d::CollisionWorld* world;
 		static float updatesPerSecond;
 
-		static void AddCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_);
-		static void UpdateCollisionPair(GameObject* go1_, GameObject* go2_, const rp3d::ContactManifold* contactInfo_);
+		static void AddCollisionPair(GameObject* go1_, GameObject* go2_, const ContactInformation& contactInfo_);
+		static void UpdateCollisionPair(GameObject* go1_, GameObject* go2_, const ContactInformation& contactInfo_);
 		static void RemoveCollisionPair(GameObject* go1_, GameObject* go2_);
 	};
 }

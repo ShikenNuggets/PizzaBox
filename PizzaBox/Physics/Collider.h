@@ -4,6 +4,8 @@
 #include <reactphysics3d.h>
 #include <collision/CollisionCallback.h>
 #include <collision/ContactManifold.h>
+#include <constraint/ContactPoint.h>
+
 #include "Math/Math.h"
 #include "Physics/ColliderTypes.h"
 #include "Object/Component.h"
@@ -29,13 +31,24 @@ namespace PizzaBox{
 		}
 	};
 
+	struct ContactInformation{
+		ContactInformation(){}
+
+		rp3d::Vector3 normal;
+		rp3d::Body *body1, *body2;
+	};
+
 	struct CollisionCallback : public rp3d::CollisionCallback{
 		CollisionCallback(){}
 
-		std::vector<rp3d::CollisionCallback::CollisionCallbackInfo> collisions;
+		std::vector<ContactInformation> collisions;
 
 		virtual void notifyContact(const rp3d::CollisionCallback::CollisionCallbackInfo& collisionInfo_) override{
-			collisions.push_back(collisionInfo_);
+			ContactInformation info;
+			info.normal = -collisionInfo_.contactManifoldElements->getContactManifold()->getContactPoints()->getNormal();
+			info.body1 = collisionInfo_.body1;
+			info.body2 = collisionInfo_.body2;
+			collisions.push_back(info);
 		}
 	};
 
