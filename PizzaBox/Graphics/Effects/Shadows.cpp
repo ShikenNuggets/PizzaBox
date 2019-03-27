@@ -60,7 +60,7 @@ void Shadows::Render(const std::vector<Camera*>& cams_, const std::vector<MeshRe
 	ReserveFBOs(cams_.size() * (dirs_.size() + spots_.size())); //Make sure we have enough FBOs for every light
 
 	glEnable(GL_DEPTH_TEST);
-	glCullFace(GL_FRONT); //Cull front faces while doing shadow calculations, prevents Peter Panning
+	//glCullFace(GL_FRONT); //Cull front faces while doing shadow calculations, prevents Peter Panning
 
 	auto fboIter = depthFBOs.begin();
 	ShadowFBO* depthFBO = *fboIter;
@@ -203,7 +203,7 @@ void Shadows::Render(const std::vector<Camera*>& cams_, const std::vector<MeshRe
 	}
 
 	//Reset culling to cull back faces
-	glCullFace(GL_BACK);
+	//glCullFace(GL_BACK);
 }
 
 void Shadows::ReserveFBOs(size_t numFBOs_){

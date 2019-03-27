@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-ShadowBox::ShadowBox() : offset(10.0f), shadowDistance(100.0f), up(Vector4(0.0f, 1.0f, 0.0f, 0.0f)), forward(Vector4(0.0f, 0.0f, -1.0f, 0.0f)), lightViewMatrix(Matrix4::Identity()){
+ShadowBox::ShadowBox() : offset(10.0f), shadowDistance(50.0f), up(Vector4(0.0f, 1.0f, 0.0f, 0.0f)), forward(Vector4(0.0f, 0.0f, -1.0f, 0.0f)), lightViewMatrix(Matrix4::Identity()){
 	float fov = 45.0f;
 	float nearPlane = 0.1f;
 	float aspect = static_cast<float>(RenderEngine::ScreenSize().x) / static_cast<float>(RenderEngine::ScreenSize().y);
