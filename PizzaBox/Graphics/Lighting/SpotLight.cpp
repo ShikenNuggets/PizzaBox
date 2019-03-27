@@ -7,7 +7,7 @@
 using namespace PizzaBox;
 
 SpotLight::SpotLight(float intensity_, const Color& lightColor_, float range_) : LightSource(intensity_, lightColor_), cutOff(12.5f), outerCutOff(0.91f), linear(0.09f), quadratic(0.032f){
-	ambient = Color(0.0f, 0.0f, 0.0f);
+	ambient = Color(0.1f, 0.1f, 0.1f);
 	diffuse = Color(1.0f, 1.0f, 1.0f);
 	specular = Color(1.0f, 1.0f, 1.0f);
 

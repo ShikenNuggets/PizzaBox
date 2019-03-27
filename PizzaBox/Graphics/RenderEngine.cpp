@@ -20,7 +20,7 @@ using namespace PizzaBox;
 Window* RenderEngine::window = nullptr;
 MultisampleFBO* RenderEngine::multisampleFBO = nullptr;
 MainFBO* RenderEngine::postProcessFBO = nullptr;
-Color RenderEngine::baseAmbient = Color(0.1f,0.1f,0.1f);
+Color RenderEngine::baseAmbient = Color(0.1f, 0.1f, 0.1f);
 Shadows* RenderEngine::shadowHandler = nullptr;
 std::vector<Camera*> RenderEngine::cams;
 std::vector<MeshRender*> RenderEngine::mrs;
@@ -192,7 +192,7 @@ void RenderEngine::Render(){
 	//glDisable(GL_CULL_FACE);
 
 	//ShadowInfo info;
-	shadowHandler->Render(cameras, mrList, amrList, dirList);
+	shadowHandler->Render(cameras, mrList, amrList, dirList, spotList);
 
 	//glEnable(GL_CULL_FACE);
 

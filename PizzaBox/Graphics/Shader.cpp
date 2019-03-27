@@ -444,4 +444,6 @@ void Shader::BindSpotLight(unsigned int id_, const SpotLight* light_){
 	BindFloat("spotLights[" + std::to_string(id_) + "].outerCutOff", light_->GetOuterCutOff());
 	BindFloat("spotLights[" + std::to_string(id_) + "].lightIntensity", light_->GetIntensity() * 1000.0f);
 	BindColor("spotLights[" + std::to_string(id_) + "].lightColor", light_->GetColor());
+	BindMatrix4("spotLights[" + std::to_string(id_) + "].lightSpaceMatrix", light_->GetLightSpaceMatrix());
+	BindTexture("spotLights[" + std::to_string(id_) + "].shadowMap", light_->GetDepthMap());
 }

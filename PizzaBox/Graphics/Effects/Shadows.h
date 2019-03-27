@@ -15,6 +15,7 @@ namespace PizzaBox{
 	class MeshRender;
 	class AnimMeshRender;
 	class DirectionalLight;
+	class SpotLight;
 	class Shader;
 
 	class Shadows{
@@ -25,7 +26,7 @@ namespace PizzaBox{
 		bool Initialize();
 		void Destroy();
 
-		void Render(const std::vector<Camera*>& cams_, const std::vector<MeshRender*>& mrs_, const std::vector<AnimMeshRender*>& amrs_, const std::vector<DirectionalLight*>& dirs_);
+		void Render(const std::vector<Camera*>& cams_, const std::vector<MeshRender*>& mrs_, const std::vector<AnimMeshRender*>& amrs_, const std::vector<DirectionalLight*>& dirs_, const std::vector<SpotLight*>& spots_);
 
 	private:
 		unsigned int shadowResolution;

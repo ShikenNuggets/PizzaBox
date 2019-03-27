@@ -1,4 +1,7 @@
 #version 330 core
+
+#include "_shared.glsl"
+
 in vec2 position;
 in vec2 vTexture;
 

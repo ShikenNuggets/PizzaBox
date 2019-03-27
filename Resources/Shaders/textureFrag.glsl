@@ -28,7 +28,7 @@ void main(){
 	vec3 norm = normalize(vertNormal);
 	vec3 viewDir = normalize(viewPos - vertPos);
    
-	vec4 totalLight = BaseAmbient;
+	vec4 totalLight = BaseAmbient * vec4(texture(material.diffuseMap, texCoords * resizeTexture));
 	
 	for(int i = 0; i < NumPntLight; i++){
 		totalLight += Lighting(pointLights[i], material, vertPos, viewDir, norm, texCoords, resizeTexture); 
