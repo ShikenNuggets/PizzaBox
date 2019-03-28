@@ -46,6 +46,6 @@ void SolarSystem::ApplyGravity(const float deltaTime_) {
 				
 			}// end of if Distance
 		}// end of for j
-		planets[i]->GetComponent<PizzaBox::Rigidbody>()->SetAcceleration(oldAccel);
+		planets[i]->GetComponent<PizzaBox::Rigidbody>()->SetLinearAcceleration(oldAccel);
 	}//end of for i
 }

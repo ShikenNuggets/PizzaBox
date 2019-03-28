@@ -135,6 +135,14 @@ void PhysicsEngine::Update(const float deltaTime_){
 				//This collision is still happening
 				foundCollision = true;
 				UpdateCollisionPair(go1, go2, collision);
+				
+				Vector3 normal = Vector3(collision.normal.x, collision.normal.y, collision.normal.z);
+				if(!go1->IsStatic()){
+					go1->GetComponent<Rigidbody>()->HandleCollision(deltaTime_, normal, go2);
+				}
+				if(!go2->IsStatic()){
+					go2->GetComponent<Rigidbody>()->HandleCollision(deltaTime_, normal, go1);
+				}
 			}
 		}
 

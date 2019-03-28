@@ -61,12 +61,14 @@ namespace PizzaBox{
 		void Destroy() override;
 		
 		void PreUpdate();
-
 		static bool CheckCollision(const Collider* const c1_, const Collider* const c2_);
 
+		inline void SetPhysicsMaterial(PhysicsMaterial material_){ material = material_; }
+		inline PhysicsMaterial GetPhysicsMaterial(){ return material; }
 	private:
 		friend class PhysicsEngine;
 
+		PhysicsMaterial material;
 		Vector3 offset;
 		bool isTrigger;
 		rp3d::CollisionBody* externalBody;

@@ -62,6 +62,7 @@ namespace PizzaBox{
 		bool useGravity, freezeRotation;
 
 		void ClampLinearVelocity();
+		void HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2);
 	};
 }
 

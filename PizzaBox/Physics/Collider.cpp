@@ -8,7 +8,7 @@
 
 using namespace PizzaBox;
 
-Collider::Collider(BaseCollider* shape_, const Vector3& offset_, bool isTrigger_) : Component(), shape(shape_), isTrigger(isTrigger_), offset(offset_), externalBody(nullptr){
+Collider::Collider(BaseCollider* shape_, const Vector3& offset_, bool isTrigger_) : Component(), shape(shape_), isTrigger(isTrigger_), offset(offset_), externalBody(nullptr), material(PhysicsMaterial(0.5f, 0.5f)){
 }
 
 Collider::~Collider(){

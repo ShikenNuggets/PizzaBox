@@ -105,3 +105,26 @@ void Rigidbody::ClampLinearVelocity(){
 	linearVelocity.y = Math::Clamp(minLinearVelocity.y, maxLinearVelocity.y, linearVelocity.y);
 	linearVelocity.z = Math::Clamp(minLinearVelocity.z, maxLinearVelocity.z, linearVelocity.z); 
 }
+
+void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2){
+	Rigidbody* rb = body2->GetComponent<Rigidbody>();
+	Vector3 b2Velocity = Vector3::Zero();
+	float b2Mass = 1.0f;
+	if(rb != nullptr){
+		b2Mass = rb->GetMass();
+		b2Velocity = rb->GetLinearVelocity();
+	}
+	//Calculate friction between two objects
+	float friction = Math::Sqrt(Math::Pow(gameObject->GetComponent<Collider>()->GetPhysicsMaterial().friction,2) + Math::Pow(body2->GetComponent<Collider>()->GetPhysicsMaterial().friction, 2));		// Temp
+	float j = -(1 + friction) * (Vector3::Dot((b2Velocity - linearVelocity), normal_) * deltaTime_) / ((1 / mass) + (1 / b2Mass));
+	
+	Vector3 rv = b2Velocity - linearVelocity;
+	Vector3 tangent = rv - Vector3::Dot(rv, normal_) * normal_;
+	tangent.Normalize();
+
+	float jt = -Vector3::Dot(rv, )
+
+	Vector3 linearImpluse;
+	linearImpluse = 
+	LinearImpulse(linearImpluse);
+}
