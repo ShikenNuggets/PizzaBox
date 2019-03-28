@@ -71,6 +71,7 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	//Material
 	shader->BindFloat("material.shininess", shininess);
 	shader->BindColor("material.color", color);
+	shader->BindInt("material.receivesShadows", receivesShadows);
 
 	//shader->BindTexture("shadowMap", GL_TEXTURE0, info_.depthMap);
 }

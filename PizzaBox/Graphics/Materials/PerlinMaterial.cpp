@@ -136,6 +136,8 @@ void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const 
 
 	//Material
 	shader->BindFloat("material.shininess", shininess);
+	shader->BindInt("material.receivesShadows", receivesShadows);
+
 	//Texture
 	shader->BindTexture("material.diffuseMap", diffuseMap->TextureID());
 	shader->BindTexture("material.specularMap", specularMap->TextureID());

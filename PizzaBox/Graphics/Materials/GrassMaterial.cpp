@@ -117,6 +117,7 @@ void GrassMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 
 	//Material
 	shader->BindFloat("material.shininess", shininess);
+	shader->BindInt("material.receivesShadows", receivesShadows);
 
 	//Texture
 	shader->BindTexture("material.diffuseMap", diffuseMap->TextureID());

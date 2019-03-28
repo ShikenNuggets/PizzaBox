@@ -10,7 +10,7 @@
 namespace PizzaBox{
 	class MeshMaterial : public BaseMaterial{
 	public:
-		MeshMaterial(const std::string& shader_) : BaseMaterial(shader_){}
+		MeshMaterial(const std::string& shader_) : BaseMaterial(shader_), receivesShadows(true){}
 		virtual ~MeshMaterial() override{}
 
 		virtual bool Initialize() override = 0;
@@ -18,6 +18,11 @@ namespace PizzaBox{
 
 		virtual void Update(){}
 		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const = 0;
+
+		inline void ReceivesShadows(bool receivesShadows_){ receivesShadows = receivesShadows_; }
+
+	protected:
+		bool receivesShadows;
 	};
 }
 

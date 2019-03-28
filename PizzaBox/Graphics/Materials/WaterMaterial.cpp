@@ -33,6 +33,8 @@ WaterMaterial::WaterMaterial(const std::string& diffMap_, const std::string& spe
 	speedList.push_back(speed_);
 	waveLengthList.push_back(waveLength_);
 	directionList.push_back(Vector3(0.0f, 0.0f, 0.0f));
+
+	ReceivesShadows(false);
 }
 
 WaterMaterial::~WaterMaterial(){
@@ -173,6 +175,7 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 
 	//Material
 	shader->BindFloat("material.shininess", shininess);
+	shader->BindInt("material.receivesShadows", receivesShadows);
 
 	//Transparency
 	shader->BindFloat("transparency", transparency);

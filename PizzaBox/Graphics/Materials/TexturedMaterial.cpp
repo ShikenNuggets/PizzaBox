@@ -122,6 +122,7 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	 
 	//Material
 	shader->BindFloat("material.shininess", shininess);
+	shader->BindInt("material.receivesShadows", receivesShadows);
 
 	//Textures
 	shader->BindTexture("material.diffuseMap", diffuseMap->TextureID());
