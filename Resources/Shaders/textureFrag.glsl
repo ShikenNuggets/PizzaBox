@@ -27,7 +27,7 @@ out vec4 fragColor;
 void main(){
 	vec3 norm = normalize(vertNormal);
 	vec3 viewDir = normalize(viewPos - vertPos);
-   
+	
 	vec4 totalLight = baseAmbient * vec4(texture(material.diffuseMap, texCoords * material.textureScale));
 	
 	for(int i = 0; i < numPointLights; i++){

@@ -49,7 +49,6 @@ struct SpotLight{
 	float lightIntensity;
 	vec4 lightColor;
 	mat4 lightSpaceMatrix;
-	sampler2D shadowMap;
 };
 
 vec4 Lighting(PointLight light, ColorMaterial material, vec3 fragPos, vec3 viewDir, vec3 normal);

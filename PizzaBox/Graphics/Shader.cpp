@@ -18,6 +18,8 @@
 
 using namespace PizzaBox;
 
+int Shader::maxTextureUnits = 0;
+
 //Vertex and Fragment Shader filenames, then the number of attributes (in pairs)
 //The pair consists of an index and a name
 Shader::Shader(const std::string& vertPath_, const std::string& fragPath_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0), uniforms(), currentBoundTextures(0){
@@ -147,6 +149,10 @@ bool Shader::Load(){
 	//We allocated our character buffer with new[] so we have to delete it with delete[]
 	delete[] name;
 
+	if(maxTextureUnits == 0){
+		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextureUnits);
+	}
+
 	return true;
 }
 
@@ -207,8 +213,9 @@ void Shader::BindInt(const Uniform& uniform_, int value_){
 }
 
 void Shader::BindInt(const std::string& uniformName_, int value_){
-	if(uniforms.find(uniformName_) != uniforms.end()){
-		BindInt(uniforms.at(uniformName_)->id, value_);
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindInt(search->second->id, value_);
 		return;
 	}
 
@@ -225,8 +232,9 @@ void Shader::BindFloat(const Uniform& uniform_, float value_){
 }
 
 void Shader::BindFloat(const std::string& uniformName_, float value_){
-	if(uniforms.find(uniformName_) != uniforms.end()){
-		BindFloat(uniforms.at(uniformName_)->id, value_);
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindFloat(search->second->id, value_);
 		return;
 	}
 
@@ -243,8 +251,9 @@ void Shader::BindVector2(const Uniform& uniform_, const Vector2& value_){
 }
 
 void Shader::BindVector2(const std::string& uniformName_, const Vector2& value_){
-	if(uniforms.find(uniformName_) != uniforms.end()){
-		BindVector2(uniforms.at(uniformName_)->id, value_);
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindVector2(search->second->id, value_);
 		return;
 	}
 
@@ -261,8 +270,9 @@ void Shader::BindVector3(const Uniform& uniform_, const Vector3& value_){
 }
 
 void Shader::BindVector3(const std::string& uniformName_, const Vector3& value_){
-	if(uniforms.find(uniformName_) != uniforms.end()){
-		BindVector3(uniforms.at(uniformName_)->id, value_);
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindVector3(search->second->id, value_);
 		return;
 	}
 
@@ -279,8 +289,9 @@ void Shader::BindColor(const Uniform& uniform_, const Color& value_){
 }
 
 void Shader::BindColor(const std::string& uniformName_, const Color& value_){
-	if(uniforms.find(uniformName_) != uniforms.end()){
-		BindColor(uniforms.at(uniformName_)->id, value_);
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindColor(search->second->id, value_);
 		return;
 	}
 
@@ -297,8 +308,9 @@ void Shader::BindMatrix3(const Uniform& uniform_, const Matrix3& value_){
 }
 
 void Shader::BindMatrix3(const std::string& uniformName_, const Matrix3& value_){
-	if(uniforms.find(uniformName_) != uniforms.end()){
-		BindMatrix3(uniforms.at(uniformName_)->id, value_);
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindMatrix3(search->second->id, value_);
 		return;
 	}
 
@@ -315,8 +327,9 @@ void Shader::BindMatrix4(const Uniform& uniform_, const Matrix4& value_){
 }
 
 void Shader::BindMatrix4(const std::string& uniformName_, const Matrix4& value_){
-	if(uniforms.find(uniformName_) != uniforms.end()){
-		BindMatrix4(uniforms.at(uniformName_)->id, value_);
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindMatrix4(search->second->id, value_);
 		return;
 	}
 
@@ -333,9 +346,6 @@ void Shader::BindTexture(int textureNumber_, GLuint textureID_){
 }
 
 void Shader::BindTexture(const Uniform& uniform_, GLuint textureID_){
-	int maxTextureUnits = 0;
-	glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextureUnits);
-
 	if(currentBoundTextures >= maxTextureUnits){
 		Debug::LogError("Attempted to bind invalid texture number!", __FILE__, __LINE__);
 		return;
@@ -346,8 +356,9 @@ void Shader::BindTexture(const Uniform& uniform_, GLuint textureID_){
 }
 
 void Shader::BindTexture(const std::string& uniformName_, GLuint textureID_){
-	if(uniforms.find(uniformName_) != uniforms.end()){
-		BindTexture(*uniforms.at(uniformName_), textureID_);
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindTexture(*search->second, textureID_);
 		return;
 	}
 
@@ -364,9 +375,6 @@ void Shader::BindTexture3D(int textureNumber_, GLuint textureID_){
 }
 
 void Shader::BindTexture3D(const Uniform& uniform_, GLuint textureID_){
-	int maxTextureUnits = 0;
-	glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextureUnits);
-
 	if(currentBoundTextures >= maxTextureUnits){
 		Debug::LogError("Attempted to bind invalid texture number!", __FILE__, __LINE__);
 		return;
@@ -377,8 +385,9 @@ void Shader::BindTexture3D(const Uniform& uniform_, GLuint textureID_){
 }
 
 void Shader::BindTexture3D(const std::string& uniformName_, GLuint textureID_){
-	if(uniforms.find(uniformName_) != uniforms.end()){
-		BindTexture3D(*uniforms.at(uniformName_), textureID_);
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindTexture3D(*search->second, textureID_);
 		return;
 	}
 

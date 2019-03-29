@@ -9,7 +9,7 @@ layout (location = 4) in vec4 boneWeights;
 uniform mat4 model;
 uniform mat4 lightSpaceMatrix;
 
-uniform mat4 bones[64];
+uniform mat4 bones[128];
 
 void main(){
 	mat4 boneTransform = bones[boneIDs[0]] * boneWeights[0];

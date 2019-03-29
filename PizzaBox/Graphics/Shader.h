@@ -2,6 +2,7 @@
 #define SHADER_H
 
 #include <map>
+#include <unordered_map>
 #include <string>
 #include <vector>
 
@@ -90,6 +91,8 @@ namespace PizzaBox{
 
 		std::map<std::string, Uniform*> uniforms;
 		int currentBoundTextures;
+
+		static int maxTextureUnits;
 
 		Shader(const Shader&) = delete;
 		Shader(Shader&&) = delete;
