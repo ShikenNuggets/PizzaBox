@@ -2,20 +2,19 @@
 #define PERLIN_MATERIAL_H
 
 #include "MeshMaterial.h"
-#include "../Texture.h"
+#include "Graphics/Texture.h"
 
 namespace PizzaBox{
 	class PerlinMaterial : public MeshMaterial{
 	public:
-		PerlinMaterial(const std::string diffMap_, const std::string specMap_ = "", const std::string normalMap_ = "", float shiny_ = 32.0f, float speedMult_ = 5.0f, float offsetMult_ = 25.0f, bool textureisMoving_=true);
+		PerlinMaterial(const std::string& diffMap_, const std::string& specMap_ = "", const std::string& normalMap_ = "", float shiny_ = 32.0f, float speedMult_ = 5.0f, float offsetMult_ = 25.0f, bool textureisMoving_ = true);
 		virtual ~PerlinMaterial() override;
 
 		virtual bool Initialize() override;
 		virtual void Destroy() override;
-		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const;
 
 		void Update() override;
-
+		virtual void Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const;
 
 		GLuint CreateNoise3D();
 		GLuint Init3DNoiseTexture(int texSize, GLubyte* texPtr);
@@ -28,6 +27,8 @@ namespace PizzaBox{
 		void InitNoise();
 		void Make3DNoiseTexture();
 		void SetNoiseFrequency(int frequency);
+
+		inline void SetTextureScale(float scale_){ textureScale = scale_; }
 
 	private:
 		bool textureIsMoving;
@@ -42,24 +43,8 @@ namespace PizzaBox{
 		Texture* specularMap;
 		Texture* normalMap;
 		Vector3 noisePosition;
-
-		Uniform* textureIsMovingID;
-		Uniform* projectionMatrixID;
-		Uniform* viewMatrixID;
-		Uniform* modelMatrixID;
-		Uniform* normalMatrixID;
-		Uniform* timeID;
-		Uniform* speedMultID;
-		Uniform* offsetMultID;
-		Uniform* baseAmbientID;
-		Uniform* pointLightCountID;
-		Uniform* dirLightCountID;
-		Uniform* spotLightCountID;
-		Uniform* materialShininessID;
-		Uniform* viewPosID;
-
-		virtual void SetupUniforms() override;
-		virtual void CleanupUniforms() override;
+		float textureScale;
+		GLuint noiseTexture;
 
 		static bool start;
 		static int B;

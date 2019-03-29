@@ -4,31 +4,35 @@
 
 #include <glew.h>
 
-#include "../Core/FileSystem.h"
-#include "../Tools/Debug.h"
-#include "../Math/Vector.h"
-#include "../Graphics/Color.h"
-#include "../Math/Matrix.h"
+#include "Graphics/RenderEngine.h"
 #include "Lighting/DirectionalLight.h"
 #include "Lighting/PointLight.h"
 #include "Lighting/SpotLight.h"
 #include "LowLevel/Uniform.h"
 
+#include "Core/FileSystem.h"
+#include "Graphics/Color.h"
+#include "Math/Matrix.h"
+#include "Math/Vector.h"
+#include "Tools/Debug.h"
+
 using namespace PizzaBox;
+
+int Shader::maxTextureUnits = 0;
 
 //Vertex and Fragment Shader filenames, then the number of attributes (in pairs)
 //The pair consists of an index and a name
-Shader::Shader(std::string vertPath_, std::string fragPath_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0){
+Shader::Shader(const std::string& vertPath_, const std::string& fragPath_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0), uniforms(), currentBoundTextures(0){
 	_ASSERT(FileSystem::FileExists(fileName));
 	_ASSERT(FileSystem::FileExists(fragmentFileName));
 }
 
-Shader::Shader(std::string vertPath_, std::string fragPath_, int numAttributes_, ...) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0){
+Shader::Shader(const std::string& vertPath_, const std::string& fragPath_, int numAttributes_, ...) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0), uniforms(), currentBoundTextures(0){
 	_ASSERT(FileSystem::FileExists(fileName));
 	_ASSERT(FileSystem::FileExists(fragmentFileName));
 }
 
-Shader::Shader(std::string vertPath_, std::string fragPath_, const std::vector<std::string>& args_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0){
+Shader::Shader(const std::string& vertPath_, const std::string& fragPath_, const std::vector<std::string>& args_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0), uniforms(), currentBoundTextures(0){
 	_ASSERT(FileSystem::FileExists(fileName));
 	_ASSERT(FileSystem::FileExists(fragmentFileName));
 }
@@ -39,6 +43,18 @@ Shader::~Shader(){
 bool Shader::Load(){
 	std::string vString = FileSystem::ReadFileToString(fileName);
 	std::string fString = FileSystem::ReadFileToString(fragmentFileName);
+
+	//Add in code shared by all shaders if include directive is found
+	std::string toReplace = "#include \"_shared.glsl\"";
+	size_t pos = vString.find(toReplace);
+	if(pos != std::string::npos){
+		vString = vString.replace(pos, toReplace.size(), RenderEngine::GetSharedShaderCode());
+	}
+
+	pos = fString.find(toReplace);
+	if(pos != std::string::npos){
+		fString = fString.replace(pos, toReplace.size(), RenderEngine::GetSharedShaderCode());
+	}
 
 	if(vString.empty() || fString.empty()){
 		Debug::LogError("Could not load shader files!", __FILE__, __LINE__);
@@ -104,10 +120,50 @@ bool Shader::Load(){
 	glGetProgramiv(shader, GL_ACTIVE_UNIFORMS, &count);
 	Debug::Log("There are " + std::to_string(count) + " active uniforms on shader " + fileName, __FILE__, __LINE__);
 
+	//--------------------------------------------------------------------------------------------------------
+
+	GLint maxUniformLength = 0;
+	glGetProgramiv(shader, GL_ACTIVE_UNIFORM_MAX_LENGTH, &maxUniformLength);
+
+	GLchar* name = new GLchar[maxUniformLength];
+	GLint size;
+	GLenum type;
+	GLsizei length;
+
+	for(GLuint i = 0; i < static_cast<GLuint>(count); i++){
+		glGetActiveUniform(shader, i, 1024, &length, &size, &type, name);
+
+		if(size <= 1){
+			uniforms[name] = new Uniform(this, name);
+			continue;
+		}
+
+		//Handle arrays of uniforms
+		std::string uniformName = std::string(name).substr(0, length - 3);
+		for(int j = 0; j < size; j++){
+			std::string newName = uniformName + "[" + std::to_string(j) + "]";
+			uniforms[newName] = new Uniform(this, newName);
+		}
+	}
+
+	//We allocated our character buffer with new[] so we have to delete it with delete[]
+	delete[] name;
+
+	if(maxTextureUnits == 0){
+		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextureUnits);
+	}
+
 	return true;
 }
 
 void Shader::Unload(){
+	for(auto& u : uniforms){
+		delete u.second;
+		u.second = nullptr;
+	}
+
+	uniforms.clear();
+
 	if(shader != 0){
 		glDeleteProgram(shader);
 		shader = 0;
@@ -134,91 +190,150 @@ void Shader::Use(){
 }
 
 void Shader::Unbind(){
+	int boundTextures = GL_TEXTURE0 + currentBoundTextures;
+	for(int i = GL_TEXTURE0; i < boundTextures; i++){
+		UnbindTexture(i);
+	}
+
 	glUseProgram(0);
 }
 
-GLuint Shader::GetUniformID(std::string uniformName_) const{
+GLuint Shader::GetUniformID(const std::string& uniformName_) const{
+	_ASSERT(!uniformName_.empty());
 	_ASSERT(glGetUniformLocation(Program(), uniformName_.c_str()) != -1);
 	return glGetUniformLocation(Program(), uniformName_.c_str());
-}
-
-void Shader::BindInt(const Uniform& uniform_, int value_){
-	BindInt(uniform_.id, value_);
 }
 
 void Shader::BindInt(GLuint uniformID_, int value_){
 	glUniform1iv(uniformID_, 1, &value_);
 }
 
-void Shader::BindInt(const std::string uniformName_, int value_){
-	BindInt(GetUniformID(uniformName_), value_);
+void Shader::BindInt(const Uniform& uniform_, int value_){
+	BindInt(uniform_.id, value_);
 }
 
-void Shader::BindFloat(const Uniform& uniform_, float value_){
-	BindFloat(uniform_.id, value_);
+void Shader::BindInt(const std::string& uniformName_, int value_){
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindInt(search->second->id, value_);
+		return;
+	}
+
+	Debug::LogWarning("Uniform [" + uniformName_ + "] not found in uniform list!", __FILE__, __LINE__);
+	BindInt(GetUniformID(uniformName_), value_);
 }
 
 void Shader::BindFloat(GLuint uniformID_, float value_){
 	glUniform1fv(uniformID_, 1, &value_);
 }
 
-void Shader::BindFloat(std::string uniformName_, float value_){
+void Shader::BindFloat(const Uniform& uniform_, float value_){
+	BindFloat(uniform_.id, value_);
+}
+
+void Shader::BindFloat(const std::string& uniformName_, float value_){
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindFloat(search->second->id, value_);
+		return;
+	}
+
+	Debug::LogWarning("Uniform [" + uniformName_ + "] not found in uniform list!", __FILE__, __LINE__);
 	BindFloat(GetUniformID(uniformName_), value_);
 }
 
-void Shader::BindVector2(GLuint uniformID_, const Vector2& value_) {
+void Shader::BindVector2(GLuint uniformID_, const Vector2& value_){
 	glUniform2fv(uniformID_, 1, value_);
 }
 
-void Shader::BindVector2(std::string uniformName_, const Vector2& value_) {
-	BindVector2(GetUniformID(uniformName_), value_);
+void Shader::BindVector2(const Uniform& uniform_, const Vector2& value_){
+	BindVector2(uniform_.id, value_);
 }
 
-void Shader::BindVector3(const Uniform& uniform_, const Vector3& value_){
-	BindVector3(uniform_.id, value_);
+void Shader::BindVector2(const std::string& uniformName_, const Vector2& value_){
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindVector2(search->second->id, value_);
+		return;
+	}
+
+	Debug::LogWarning("Uniform [" + uniformName_ + "] not found in uniform list!", __FILE__, __LINE__);
+	BindVector2(GetUniformID(uniformName_), value_);
 }
 
 void Shader::BindVector3(GLuint uniformID_, const Vector3& value_){
 	glUniform3fv(uniformID_, 1, value_);
 }
 
-void Shader::BindVector3(std::string uniformName_, const Vector3& value_){
-	BindVector3(GetUniformID(uniformName_), value_);
+void Shader::BindVector3(const Uniform& uniform_, const Vector3& value_){
+	BindVector3(uniform_.id, value_);
 }
 
-void Shader::BindColor(const Uniform& uniform_, const Color& value_){
-	BindColor(uniform_.id, value_);
+void Shader::BindVector3(const std::string& uniformName_, const Vector3& value_){
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindVector3(search->second->id, value_);
+		return;
+	}
+
+	Debug::LogWarning("Uniform [" + uniformName_ + "] not found in uniform list!", __FILE__, __LINE__);
+	BindVector3(GetUniformID(uniformName_), value_);
 }
 
 void Shader::BindColor(GLuint uniformID_, const Color& value_){
 	glUniform4fv(uniformID_, 1, value_);
 }
 
-void Shader::BindColor(std::string uniformName_, const Color& value_){
-	BindColor(GetUniformID(uniformName_), value_);
+void Shader::BindColor(const Uniform& uniform_, const Color& value_){
+	BindColor(uniform_.id, value_);
 }
 
-void Shader::BindMatrix3(const Uniform& uniform_, const Matrix3& value_){
-	BindMatrix3(uniform_.id, value_);
+void Shader::BindColor(const std::string& uniformName_, const Color& value_){
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindColor(search->second->id, value_);
+		return;
+	}
+
+	Debug::LogWarning("Uniform [" + uniformName_ + "] not found in uniform list!", __FILE__, __LINE__);
+	BindColor(GetUniformID(uniformName_), value_);
 }
 
 void Shader::BindMatrix3(GLuint uniformID_, const Matrix3& value_){
 	glUniformMatrix3fv(uniformID_, 1, GL_FALSE, value_);
 }
 
-void Shader::BindMatrix3(std::string uniformName_, const Matrix3& value_){
-	BindMatrix3(GetUniformID(uniformName_), value_);
+void Shader::BindMatrix3(const Uniform& uniform_, const Matrix3& value_){
+	BindMatrix3(uniform_.id, value_);
 }
 
-void Shader::BindMatrix4(const Uniform& uniform_, const Matrix4& value_){
-	BindMatrix4(uniform_.id, value_);
+void Shader::BindMatrix3(const std::string& uniformName_, const Matrix3& value_){
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindMatrix3(search->second->id, value_);
+		return;
+	}
+
+	Debug::LogWarning("Uniform [" + uniformName_ + "] not found in uniform list!", __FILE__, __LINE__);
+	BindMatrix3(GetUniformID(uniformName_), value_);
 }
 
 void Shader::BindMatrix4(GLuint uniformID_, const Matrix4& value_){
 	glUniformMatrix4fv(uniformID_, 1, GL_FALSE, value_);
 }
 
-void Shader::BindMatrix4(std::string uniformName_, const Matrix4& value_){
+void Shader::BindMatrix4(const Uniform& uniform_, const Matrix4& value_){
+	BindMatrix4(uniform_.id, value_);
+}
+
+void Shader::BindMatrix4(const std::string& uniformName_, const Matrix4& value_){
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindMatrix4(search->second->id, value_);
+		return;
+	}
+
+	Debug::LogWarning("Uniform [" + uniformName_ + "] not found in uniform list!", __FILE__, __LINE__);
 	BindMatrix4(GetUniformID(uniformName_), value_);
 }
 
@@ -227,6 +342,57 @@ void Shader::BindTexture(int textureNumber_, GLuint textureID_){
 	glEnable(GL_TEXTURE_2D);
 	glBindTexture(GL_TEXTURE_2D, textureID_);
 	glDisable(GL_TEXTURE_2D);
+	currentBoundTextures++;
+}
+
+void Shader::BindTexture(const Uniform& uniform_, GLuint textureID_){
+	if(currentBoundTextures >= maxTextureUnits){
+		Debug::LogError("Attempted to bind invalid texture number!", __FILE__, __LINE__);
+		return;
+	}
+
+	glUniform1i(uniform_.id, currentBoundTextures);
+	BindTexture(GL_TEXTURE0 + currentBoundTextures, textureID_);
+}
+
+void Shader::BindTexture(const std::string& uniformName_, GLuint textureID_){
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindTexture(*search->second, textureID_);
+		return;
+	}
+
+	Debug::LogWarning("Uniform [" + uniformName_ + "] not found in uniform list!", __FILE__, __LINE__);
+	BindTexture(GetUniformID(uniformName_), textureID_);
+}
+
+void Shader::BindTexture3D(int textureNumber_, GLuint textureID_){
+	glActiveTexture(textureNumber_);
+	glEnable(GL_TEXTURE_3D);
+	glBindTexture(GL_TEXTURE_3D, textureID_);
+	glDisable(GL_TEXTURE_3D);
+	currentBoundTextures++;
+}
+
+void Shader::BindTexture3D(const Uniform& uniform_, GLuint textureID_){
+	if(currentBoundTextures >= maxTextureUnits){
+		Debug::LogError("Attempted to bind invalid texture number!", __FILE__, __LINE__);
+		return;
+	}
+
+	glUniform1i(uniform_.id, currentBoundTextures);
+	BindTexture3D(GL_TEXTURE0 + currentBoundTextures, textureID_);
+}
+
+void Shader::BindTexture3D(const std::string& uniformName_, GLuint textureID_){
+	auto search = uniforms.find(uniformName_);
+	if(search != uniforms.end()){
+		BindTexture3D(*search->second, textureID_);
+		return;
+	}
+
+	Debug::LogWarning("Uniform [" + uniformName_ + "] not found in uniform list!", __FILE__, __LINE__);
+	BindTexture3D(GetUniformID(uniformName_), textureID_);
 }
 
 void Shader::BindCubeMap(int textureNumber_, GLuint textureID_){
@@ -241,6 +407,7 @@ void Shader::UnbindTexture(int textureNumber_){
 	glEnable(GL_TEXTURE_2D);
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glDisable(GL_TEXTURE_2D);
+	currentBoundTextures--;
 }
 
 void Shader::UnbindCubeMap(int textureNumber_){
@@ -251,140 +418,41 @@ void Shader::UnbindCubeMap(int textureNumber_){
 }
 
 void Shader::BindDirectionalLight(unsigned int id_, const DirectionalLight* light_){
-	if(id_ >= dirUniforms.size()){
-		GetDirUniforms(id_);
-	}
-
-	BindFloat(dirUniforms[id_].intensity.id, light_->GetIntensity());
-	BindColor(dirUniforms[id_].lightColor.id, light_->GetColor());
-
-	BindVector3(dirUniforms[id_].direction.id, light_->GetGameObject()->GetTransform()->GetForward());
-	BindColor(dirUniforms[id_].ambient.id, light_->GetAmbient());
-	BindColor(dirUniforms[id_].diffuse.id, light_->GetDiffuse());
-	BindColor(dirUniforms[id_].specular.id, light_->GetSpecular());
-
-	//BindFloat("directionalLights[" + std::to_string(id_) + "].lightIntensity", light_->GetIntensity());
-	//BindColor(("directionalLights[" + std::to_string(id_) + "].lightColor").c_str(), light_->GetColor());
-
-	//BindVector3(("directionalLights[" + std::to_string(id_) + "].direction").c_str(), light_->GetGameObject()->GetTransform()->GetForward());
-	//BindColor(("directionalLights[" + std::to_string(id_) + "].ambient").c_str(), light_->GetAmbient());
-	//BindColor(("directionalLights[" + std::to_string(id_) + "].diffuse").c_str(), light_->GetDiffuse());
-	//BindColor(("directionalLights[" + std::to_string(id_) + "].specular").c_str(), light_->GetSpecular());
+	BindVector3("directionalLights[" + std::to_string(id_) + "].direction", light_->GetGameObject()->GetTransform()->GetForward());
+	BindColor("directionalLights[" + std::to_string(id_) + "].ambient", light_->GetAmbient());
+	BindColor("directionalLights[" + std::to_string(id_) + "].diffuse", light_->GetDiffuse());
+	BindColor("directionalLights[" + std::to_string(id_) + "].specular", light_->GetSpecular());
+	BindFloat("directionalLights[" + std::to_string(id_) + "].lightIntensity", light_->GetIntensity());
+	BindColor("directionalLights[" + std::to_string(id_) + "].lightColor", light_->GetColor());
+	BindMatrix4("directionalLights[" + std::to_string(id_) + "].lightSpaceMatrix", light_->GetLightSpaceMatrix());
+	BindTexture("directionalLights[" + std::to_string(id_) + "].shadowMap", light_->GetDepthMap());
 }
 
 void Shader::BindPointLight(unsigned int id_, const PointLight* light_){
-	if(id_ >= pointUniforms.size()){
-		GetPointUniforms(id_);
-	}
-
-	BindFloat(pointUniforms[id_].intensity.id, light_->GetIntensity());
-	BindColor(pointUniforms[id_].lightColor.id, light_->GetColor());
-
-	BindVector3(pointUniforms[id_].position.id, light_->GetGameObject()->GlobalPosition());
-
-	BindColor(pointUniforms[id_].ambient.id, light_->GetAmbient());
-	BindColor(pointUniforms[id_].diffuse.id, light_->GetDiffuse());
-	BindColor(pointUniforms[id_].specular.id, light_->GetSpecular());
-
-	BindFloat(pointUniforms[id_].constant.id, light_->GetConstant());
-	BindFloat(pointUniforms[id_].linear.id, light_->GetLinear());
-	BindFloat(pointUniforms[id_].quadratic.id, light_->GetQuadratic());
-
-	//BindFloat("pointLights[" + std::to_string(id_) + "].lightIntensity", light_->GetIntensity());
-	//BindColor(("pointLights[" + std::to_string(id_) + "].lightColor").c_str(), light_->GetColor());
-
-	//BindVector3(("pointLights[" + std::to_string(id_) + "].position").c_str(), light_->GetGameObject()->GlobalPosition());
-
-	//BindColor(("pointLights[" + std::to_string(id_) + "].ambient").c_str(), light_->GetAmbient());
-	//BindColor(("pointLights[" + std::to_string(id_) + "].diffuse").c_str(), light_->GetDiffuse());
-	//BindColor(("pointLights[" + std::to_string(id_) + "].specular").c_str(), light_->GetSpecular());
-
-	//BindFloat(("pointLights[" + std::to_string(id_) + "].constant").c_str(), light_->GetConstant());
-	//BindFloat(("pointLights[" + std::to_string(id_) + "].linear").c_str(), light_->GetLinear());
-	//BindFloat(("pointLights[" + std::to_string(id_) + "].quadratic").c_str(), light_->GetQuadratic());
+	BindVector3("pointLights[" + std::to_string(id_) + "].position", light_->GetGameObject()->GlobalPosition());
+	BindColor("pointLights[" + std::to_string(id_) + "].ambient", light_->GetAmbient());
+	BindColor("pointLights[" + std::to_string(id_) + "].diffuse", light_->GetDiffuse());
+	BindColor("pointLights[" + std::to_string(id_) + "].specular", light_->GetSpecular());
+	BindFloat("pointLights[" + std::to_string(id_) + "].constant", light_->GetConstant());
+	BindFloat("pointLights[" + std::to_string(id_) + "].linear", light_->GetLinear());
+	BindFloat("pointLights[" + std::to_string(id_) + "].quadratic", light_->GetQuadratic());
+	BindFloat("pointLights[" + std::to_string(id_) + "].lightIntensity", light_->GetIntensity());
+	BindColor("pointLights[" + std::to_string(id_) + "].lightColor", light_->GetColor());
 }
 
 void Shader::BindSpotLight(unsigned int id_, const SpotLight* light_){
-	if(id_ >= spotUniforms.size()){
-		GetSpotUniforms(id_);
-	}
-
-	BindFloat(spotUniforms[id_].intensity.id, light_->GetIntensity() * 1000.0f);
-	BindColor(spotUniforms[id_].lightColor.id, light_->GetColor());
-
-	BindVector3(spotUniforms[id_].position.id, light_->GetGameObject()->GlobalPosition());
-	BindVector3(spotUniforms[id_].direction.id, light_->GetGameObject()->GetTransform()->GetForward());
-
-	BindFloat(spotUniforms[id_].cutOff.id, light_->GetCutOff());
-	BindFloat(spotUniforms[id_].outerCutOff.id, light_->GetOuterCutOff());
-
-	BindColor(spotUniforms[id_].ambient.id, light_->GetAmbient());
-	BindColor(spotUniforms[id_].diffuse.id, light_->GetDiffuse());
-	BindColor(spotUniforms[id_].specular.id, light_->GetSpecular());
-
-	BindFloat(spotUniforms[id_].constant.id, light_->GetConstant());
-	BindFloat(spotUniforms[id_].linear.id, light_->GetLinear());
-	BindFloat(spotUniforms[id_].quadratic.id, light_->GetQuadratic());
-
-	//BindColor(("spotLights[" + std::to_string(id_) + "].ambient").c_str(), light_->GetAmbient());
-	//BindColor(("spotLights[" + std::to_string(id_) + "].diffuse").c_str(), light_->GetDiffuse());
-	//BindColor(("spotLights[" + std::to_string(id_) + "].specular").c_str(), light_->GetSpecular());
-
-	//BindFloat(("spotLights[" + std::to_string(id_) + "].constant").c_str(), light_->GetConstant());
-	//BindFloat(("spotLights[" + std::to_string(id_) + "].linear").c_str(), light_->GetLinear());
-	//BindFloat(("spotLights[" + std::to_string(id_) + "].quadratic").c_str(), light_->GetQuadratic());
-}
-
-void Shader::GetDirUniforms(unsigned int amount_){
-	for(unsigned int i = static_cast<unsigned int>(dirUniforms.size()); i <= amount_; i++){
-		dirUniforms.push_back(DirUniform(this, i));
-	}
-}
-
-void Shader::GetPointUniforms(unsigned int amount_){
-	for(unsigned int i = static_cast<unsigned int>(pointUniforms.size()); i <= amount_; i++){
-		pointUniforms.push_back(PointUniform(this, i));
-	}
-}
-
-void Shader::GetSpotUniforms(unsigned int amount_){
-	for(unsigned int i = static_cast<unsigned int>(spotUniforms.size()); i <= amount_; i++){
-		spotUniforms.push_back(SpotUniform(this, i));
-	}
-}
-
-DirUniform::DirUniform(Shader* shader_, unsigned int i_) :
-	intensity(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].lightIntensity")),
-	lightColor(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].lightColor")),
-	direction(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].direction")),
-	ambient(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].ambient")),
-	diffuse(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].diffuse")),
-	specular(Uniform(shader_, "directionalLights[" + std::to_string(i_) + "].specular")){
-}
-
-PointUniform::PointUniform(Shader* shader_, unsigned int i_) :
-	intensity(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].lightIntensity")),
-	lightColor(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].lightColor")),
-	position(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].position")),
-	ambient(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].ambient")),
-	diffuse(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].diffuse")),
-	specular(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].specular")),
-	constant(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].constant")),
-	linear(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].linear")),
-	quadratic(Uniform(shader_, "pointLights[" + std::to_string(i_) + "].quadratic")){
-}
-
-SpotUniform::SpotUniform(Shader* shader_, unsigned int i_) :
-	intensity(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].lightIntensity")),
-	lightColor(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].lightColor")),
-	position(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].position")),
-	direction(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].direction")),
-	cutOff(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].cutOff")),
-	outerCutOff(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].outerCutOff")),
-	ambient(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].ambient")),
-	diffuse(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].diffuse")),
-	specular(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].specular")),
-	constant(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].constant")),
-	linear(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].linear")),
-	quadratic(Uniform(shader_, "spotLights[" + std::to_string(i_) + "].quadratic")){
+	BindVector3("spotLights[" + std::to_string(id_) + "].position", light_->GetGameObject()->GlobalPosition());
+	BindVector3("spotLights[" + std::to_string(id_) + "].direction", light_->GetGameObject()->GetTransform()->GetForward());
+	BindColor("spotLights[" + std::to_string(id_) + "].ambient", light_->GetAmbient());
+	BindColor("spotLights[" + std::to_string(id_) + "].diffuse", light_->GetDiffuse());
+	BindColor("spotLights[" + std::to_string(id_) + "].specular", light_->GetSpecular());
+	BindFloat("spotLights[" + std::to_string(id_) + "].constant", light_->GetConstant());
+	BindFloat("spotLights[" + std::to_string(id_) + "].linear", light_->GetLinear());
+	BindFloat("spotLights[" + std::to_string(id_) + "].quadratic", light_->GetQuadratic());
+	BindFloat("spotLights[" + std::to_string(id_) + "].cutOff", light_->GetCutOff());
+	BindFloat("spotLights[" + std::to_string(id_) + "].outerCutOff", light_->GetOuterCutOff());
+	BindFloat("spotLights[" + std::to_string(id_) + "].lightIntensity", light_->GetIntensity() * 1000.0f);
+	BindColor("spotLights[" + std::to_string(id_) + "].lightColor", light_->GetColor());
+	BindMatrix4("spotLights[" + std::to_string(id_) + "].lightSpaceMatrix", light_->GetLightSpaceMatrix());
+	BindTexture("spotLights[" + std::to_string(id_) + "].shadowMap", light_->GetDepthMap());
 }

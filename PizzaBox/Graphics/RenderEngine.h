@@ -15,6 +15,7 @@
 #include "Text/TextRender.h"
 #include "Animation/AnimMeshRender.h"
 #include "Core/Window.h"
+#include "Effects/Shadows.h"
 
 namespace PizzaBox{ 
 	class RenderEngine{
@@ -35,6 +36,7 @@ namespace PizzaBox{
 		static Window::VSYNC GetVSYNC();
 		static void SetVSYNC(Window::VSYNC vsync_);
 		static void ShowCursor(bool show_);
+		inline static std::string GetSharedShaderCode(){ return sharedShaderCode; }
 
 		static void RegisterCamera(Camera* cam_);
 		static void RegisterMeshRender(MeshRender* mr_);
@@ -89,11 +91,15 @@ namespace PizzaBox{
 		static Window* window;
 		static MultisampleFBO* multisampleFBO;
 		static MainFBO* postProcessFBO;
-		
+		static Shadows* shadowHandler;
+		static std::string sharedShaderName;
+		static std::string sharedShaderCode;
+
 		//Fog
 		static Color fogColor;
 		static float fogDensity, waterFogDensity;
-		static float fogGradient, waterFogGradient;
+		static float fogGradient, waterFogGradient;		
+
 		static void ClearScreen();
 		static void SetClearColor(const Color& color_);
 		static void SetViewport(const ViewportRect& v_);

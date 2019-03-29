@@ -23,19 +23,6 @@ namespace PizzaBox{
 	protected:
 		float refractionIndex;
 		bool isReflective;
-
-		Uniform* projectionMatrixID;
-		Uniform* viewMatrixID;
-		Uniform* modelMatrixID;
-		Uniform* viewPosID;
-		Uniform* isReflectiveID;
-		Uniform* refractionIndexID;
-		Uniform* fogColorID;
-		Uniform* fogDensityID;
-		Uniform* fogGradientID;
-
-		virtual void SetupUniforms() override;
-		virtual void CleanupUniforms() override;
 	};
 }
 

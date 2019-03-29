@@ -263,7 +263,10 @@
     <ClCompile Include="Physics\Rigidbody.cpp" />
     <ClCompile Include="Graphics\Effects\PostProcessing.cpp" />
     <ClCompile Include="Graphics\Lighting\PointLight.cpp" />
-    <ClCompile Include="Tools\LuaManager.cpp" />
+    <ClCompile Include="Graphics\FBO\ShadowFBO.cpp" />
+    <ClCompile Include="Graphics\Effects\Shadows.cpp" />
+    <ClCompile Include="Graphics\Effects\ShadowBox.cpp" />
+	<ClCompile Include="Tools\LuaManager.cpp" />
     <ClCompile Include="Tools\LuaScript.cpp" />
     <ClCompile Include="Tools\RayManager.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
@@ -376,7 +379,10 @@
     <ClInclude Include="Physics\Rigidbody.h" />
     <ClInclude Include="Graphics\Effects\PostProcessing.h" />
     <ClInclude Include="Graphics\Lighting\PointLight.h" />
-    <ClInclude Include="Tools\LuaManager.h" />
+    <ClInclude Include="Graphics\FBO\ShadowFBO.h" />
+    <ClInclude Include="Graphics\Effects\Shadows.h" />
+    <ClInclude Include="Graphics\Effects\ShadowBox.h" />
+	<ClInclude Include="Tools\LuaManager.h" />
     <ClInclude Include="Tools\LuaScript.h" />
     <ClInclude Include="Tools\RayManager.h" />
     <ClInclude Include="Resource\Resource.h" />

@@ -12,6 +12,7 @@
 #include "Core/GameManager.h"
 #include "Core/SceneManager.h"
 #include "Resource/ResourceManager.h"
+#include "Core/FileSystem.h"
 
 using namespace PizzaBox;
 
@@ -19,12 +20,13 @@ using namespace PizzaBox;
 Window* RenderEngine::window = nullptr;
 MultisampleFBO* RenderEngine::multisampleFBO = nullptr;
 MainFBO* RenderEngine::postProcessFBO = nullptr;
-Color RenderEngine::baseAmbient = Color(0.1f,0.1f,0.1f);
+Color RenderEngine::baseAmbient = Color(0.1f, 0.1f, 0.1f);
 Color RenderEngine::fogColor = Color(0.5444f, 0.62f, 0.69f);
 float RenderEngine::fogDensity = 0.0f;
 float RenderEngine::fogGradient = 5.0f;
 float RenderEngine::waterFogDensity = 0.0f;
 float RenderEngine::waterFogGradient = 5.0f;
+Shadows* RenderEngine::shadowHandler = nullptr;
 std::vector<Camera*> RenderEngine::cams;
 std::vector<MeshRender*> RenderEngine::mrs;
 std::vector<TextRender*> RenderEngine::trs;
@@ -33,8 +35,22 @@ std::vector<PointLight*> RenderEngine::points;
 std::vector<SpotLight*> RenderEngine::spots;
 std::vector<ParticleSystem*> RenderEngine::pSystems;
 std::vector<AnimMeshRender*> RenderEngine::animMeshRenders;
+std::string RenderEngine::sharedShaderName = "Resources/Shaders/_shared.glsl";
+std::string RenderEngine::sharedShaderCode = "";
 
 bool RenderEngine::Initialize(){
+	//Load shared source code for all shaders
+	if(!FileSystem::FileExists(sharedShaderName)){
+		Debug::LogError("Shared shader file does not exist!", __FILE__, __LINE__);
+		return false;
+	}
+
+	sharedShaderCode = FileSystem::ReadFileToString(sharedShaderName);
+	if(sharedShaderCode.empty()){
+		Debug::LogError("Could not load shared shader source!", __FILE__, __LINE__);
+		return false;
+	}
+
 	//Create and initialize a Window
 	ScreenCoordinate screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
 	window = new Window(GameManager::Name(), screenSize, Config::GetBool("Fullscreen"), Config::GetBool("Borderless"));
@@ -82,8 +98,16 @@ bool RenderEngine::Initialize(){
 		return false;
 	}
 
-	ResourceManager::AddResource("ScreenShader", new Shader("Resources/Shaders/ScreenShaderVert.glsl", "Resources/Shaders/ScreenShaderFrag.glsl", 2, 0, "position", 1, "vTexture"));
-	PostProcessing::Initialize("ScreenShader");
+	if(PostProcessing::Initialize("ScreenShader") == false){
+		Debug::LogError("PostProcessing could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
+
+	shadowHandler = new Shadows("DepthShader", 4096);
+	if (shadowHandler->Initialize() == false) {
+		Debug::LogError("Shadows could not be initialized!", __FILE__, __LINE__);
+		return false;
+	}
 
 	SetClearColor(Color::Black);
 
@@ -128,7 +152,12 @@ void RenderEngine::Destroy(){
 		delete postProcessFBO;
 		postProcessFBO = nullptr;
 	}
-
+	
+	if(shadowHandler != nullptr){
+		shadowHandler->Destroy();
+		delete shadowHandler;
+		shadowHandler = nullptr;
+	}
 	PostProcessing::Destroy();
 
 #ifdef _DEBUG
@@ -143,11 +172,7 @@ void RenderEngine::Destroy(){
 	}
 }
 
-void RenderEngine::Render(){
-	ClearScreen();
-	multisampleFBO->Bind();
-	ClearScreen();
-
+void RenderEngine::Render(){  
 	//Get Sky component
 	Sky* sky = SceneManager::CurrentScene()->GetSky();
 
@@ -169,6 +194,15 @@ void RenderEngine::Render(){
 	auto amrList = animMeshRenders;
 	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
 
+	//glDisable(GL_CULL_FACE);
+
+	//ShadowInfo info;
+	shadowHandler->Render(cameras, mrList, amrList, dirList, spotList);
+
+	//glEnable(GL_CULL_FACE);
+
+	multisampleFBO->Bind();
+	ClearScreen();
 	for(Camera* cam : cameras){
 		SetViewport(cam->GetViewportRect());
 		//Render the sky background if there is one
@@ -191,11 +225,16 @@ void RenderEngine::Render(){
 			ps->Update();
 			ps->Render(cam);
 		}
+		
+		//Render raycast if we're in the Debug configuration
+		#ifdef _DEBUG
+		Debug::DrawRayCast(cam);
+		#endif //_DEBUG
 	}
 	multisampleFBO->ResolveToFBO(postProcessFBO);
 
 	glClear(GL_COLOR_BUFFER_BIT);
-
+	
 	postProcessFBO->Bind();
 	for(Camera* cam : cameras){
 		SetViewport(cam->GetViewportRect());
@@ -206,11 +245,7 @@ void RenderEngine::Render(){
 		//Loop through all TextRender components in the scene and render them if they're enabled
 		for(TextRender* tr : trList){
 			tr->Render(cam);
-		}
-		//Render raycast if we're in the Debug configuration
-	#ifdef _DEBUG
-		Debug::DrawRayCast(cam);
-	#endif //_DEBUG
+		} 
 	}
 
 	//Reset the viewport to fullscreen before rendering UI
@@ -219,12 +254,14 @@ void RenderEngine::Render(){
 	UIManager::Render();
 
 	postProcessFBO->Unbind();
+	
+	//PostProcessing::DoPostProcessing(info.depthMap); 
 	PostProcessing::DoPostProcessing(postProcessFBO->GetColorTexture());
-
+	  
 	//print out the id of the frame buffer being used
-	/*GLint result;
-	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &result);
-	std::cout << "FrameBuffer being used: " << result << std::endl;*/
+		/*GLint result;
+		glGetIntegerv(GL_FRAMEBUFFER_BINDING, &result);
+		std::cout << "FrameBuffer being used: " << result << std::endl;*/
 
 	//Update the window to show the new rendered frame
 	window->UpdateWindow();

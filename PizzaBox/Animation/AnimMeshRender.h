@@ -28,17 +28,22 @@ namespace PizzaBox{
 		void Update(float deltaTime_);
 		void Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const;
 
+		inline AnimModel* GetAnimModel() const{ return model; }
+		inline Animator* GetAnimator() const{ return animator; }
+		inline bool CastsShadows() const{ return castsShadows; }
+
 		void SetMaterial(MeshMaterial* material_, size_t index_ = 0);
 		void SetAnimator(Animator* animator_);
+		inline void SetCastsShadows(bool casts_){ castsShadows = casts_; }
+
+		void BindSkeletonInstance(Shader* shader_) const;
 
 	private:
 		std::string modelName;
 		AnimModel* model;
 		std::vector<MeshMaterial*> materials;
 		Animator* animator;
-		std::vector<std::vector<Uniform>> jointUniforms; //Uniforms Per Material[] Per Joint[]
-
-		void SetupJointUniforms();
+		bool castsShadows;
 	};
 }
 

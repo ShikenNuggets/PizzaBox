@@ -18,24 +18,6 @@ namespace PizzaBox{
 	private:
 		Color color;
 		float shininess;
-
-		Uniform* projectionMatrixID;
-		Uniform* viewMatrixID;
-		Uniform* modelMatrixID;
-		Uniform* normalMatrixID;
-		Uniform* viewPosID;
-		Uniform* baseAmbientID;
-		Uniform* dirLightCountID;
-		Uniform* pointLightCountID;
-		Uniform* spotLightCountID;
-		Uniform* materialShininessID;
-		Uniform* materialColorID;
-		Uniform* fogColorID;
-		Uniform* fogDensityID;
-		Uniform* fogGradientID;
-
-		virtual void SetupUniforms() override;
-		virtual void CleanupUniforms() override;
 	};
 }
 

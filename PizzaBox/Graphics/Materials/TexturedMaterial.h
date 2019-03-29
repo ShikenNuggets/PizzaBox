@@ -33,24 +33,6 @@ namespace PizzaBox{
 		Texture* normalMap;
 		float shininess;
 		float textureScale;
-
-		Uniform* projectionMatrixID;
-		Uniform* viewMatrixID;
-		Uniform* modelMatrixID;
-		Uniform* normalMatrixID;
-		Uniform* viewPosID;
-		Uniform* baseAmbientID;
-		Uniform* dirLightCountID;
-		Uniform* pointLightCountID;
-		Uniform* spotLightCountID;
-		Uniform* materialShininessID;
-		Uniform* resizeTextureID;
-		Uniform* fogColorID;
-		Uniform* fogDensityID;
-		Uniform* fogGradientID;
-
-		virtual void SetupUniforms() override;
-		virtual void CleanupUniforms() override;
 	};
 }
 

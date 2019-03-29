@@ -1,9 +1,9 @@
 #include "Blur.h"
 
-#include "../../Tools/Debug.h"
-#include "../../Resource/ResourceManager.h"
-#include "../RenderEngine.h"
-#include "../../Core/GameManager.h"
+#include "Core/GameManager.h"
+#include "Graphics/RenderEngine.h"
+#include "Resource/ResourceManager.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
@@ -51,7 +51,7 @@ void Blur::Update(Mode mode_, GLuint texture_, int blurStrength_){
 		shader->BindFloat("targetHeight", static_cast<float>(RenderEngine::ScreenSize().y) / static_cast<float>(blurStrength_));
 	}
 
-	shader->BindTexture(GL_TEXTURE0, texture_);
+	shader->BindTexture("originalTexture", texture_);
 
 	fbo->Bind();
 	glClear(GL_COLOR_BUFFER_BIT);

@@ -96,7 +96,10 @@
     <ClCompile Include="Tools\RayManager.cpp" />
     <ClCompile Include="Graphics\Materials\GrassMaterial.cpp" />
     <ClCompile Include="Graphics\Effects\GrassSimulation.cpp" />
-    <ClCompile Include="Tools\LuaManager.cpp" />
+    <ClCompile Include="Graphics\FBO\ShadowFBO.cpp" />
+    <ClCompile Include="Graphics\Effects\Shadows.cpp" />
+    <ClCompile Include="Graphics\Effects\ShadowBox.cpp" />
+	<ClCompile Include="Tools\LuaManager.cpp" />
     <ClCompile Include="Tools\LuaScript.cpp" />
     <ClCompile Include="Math\Math.cpp" />
     <ClCompile Include="Object\Component.cpp" />
@@ -214,7 +217,10 @@
     <ClInclude Include="Tools\RayManager.h" />
     <ClInclude Include="Graphics\Materials\GrassMaterial.h" />
     <ClInclude Include="Graphics\Effects\GrassSimulation.h" />
-    <ClInclude Include="Tools\LuaManager.h" />
+    <ClInclude Include="Graphics\FBO\ShadowFBO.h" />
+    <ClInclude Include="Graphics\Effects\Shadows.h" />
+    <ClInclude Include="Graphics\Effects\ShadowBox.h" />
+	<ClInclude Include="Tools\LuaManager.h" />
     <ClInclude Include="Tools\LuaScript.h" />
   </ItemGroup>
 </Project>

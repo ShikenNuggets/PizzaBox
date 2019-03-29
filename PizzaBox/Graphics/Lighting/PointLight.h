@@ -12,8 +12,6 @@ namespace PizzaBox{
 		bool Initialize(GameObject* go_) override;
 		void Destroy() override;
 
-		[[deprecated("HandleLight is deprecated. Use Shader::BindPointLight instead")]] void HandleLight(class Shader* shader, int id) override;
-
 		inline float GetConstant() const{ return constant; }
 		inline float GetLinear() const{ return linear; }
 		inline float GetQuadratic() const{ return quadratic; }

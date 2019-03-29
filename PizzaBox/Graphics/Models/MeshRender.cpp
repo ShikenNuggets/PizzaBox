@@ -2,6 +2,7 @@
 
 #include "Core/GameManager.h"
 #include "Graphics/Color.h"
+#include "Graphics/Materials/ColorMaterial.h"
 #include "Graphics/Materials/TexturedMaterial.h"
 #include "Graphics/Models/ModelLoader.h"
 #include "Graphics/RenderEngine.h"
@@ -11,24 +12,29 @@
 
 using namespace PizzaBox;
 
-MeshRender::MeshRender(const std::string& modelName_) : Component(), modelName(modelName_), model(nullptr), materials(){
+MeshRender::MeshRender(const std::string& modelName_) : Component(), modelName(modelName_), model(nullptr), materials(), castsShadows(true){
 	_ASSERT(!modelName_.empty());
 }
 
-MeshRender::MeshRender(const std::string& modelName_, MeshMaterial* material_) : Component(), modelName(modelName_), model(nullptr), materials(){
+MeshRender::MeshRender(const std::string& modelName_, MeshMaterial* material_) : Component(), modelName(modelName_), model(nullptr), materials(), castsShadows(true){
 	_ASSERT(!modelName_.empty());
 	_ASSERT(material_ != nullptr);
 	materials.push_back(material_);
 }
 
-MeshRender::MeshRender(const std::string& modelName_, const std::string& textureName_) : Component(), modelName(modelName_), model(nullptr){
+MeshRender::MeshRender(const std::string& modelName_, const std::string& textureName_) : Component(), modelName(modelName_), model(nullptr), castsShadows(true){
 	_ASSERT(!textureName_.empty());
 	materials.push_back(new TexturedMaterial(textureName_));
 }
 
-MeshRender::MeshRender(const std::string& modelName_, const std::vector<MeshMaterial*>& materials_) : Component(), modelName(modelName_), model(nullptr), materials(materials_){
+MeshRender::MeshRender(const std::string& modelName_, const std::vector<MeshMaterial*>& materials_) : Component(), modelName(modelName_), model(nullptr), materials(materials_), castsShadows(true){
 	_ASSERT(!modelName_.empty());
 	_ASSERT(!materials_.empty());
+}
+
+MeshRender::MeshRender(const std::string& modelName_, const Color& color_) : Component(), modelName(modelName_), model(nullptr), materials(), castsShadows(true){
+	_ASSERT(!modelName_.empty());
+	materials.push_back(new ColorMaterial(color_));
 }
 
 MeshRender::~MeshRender(){
@@ -114,6 +120,8 @@ void MeshRender::Render(Camera* camera_, const std::vector<DirectionalLight*>& d
 		materialToUse->Update();
 		materialToUse->Render(camera_, modelMatrix, dirLights_, pointLights_, spotLights_);
 		model->meshList[i]->Render();
+
+		materialToUse->GetShader()->Unbind();
 	}
 }
 

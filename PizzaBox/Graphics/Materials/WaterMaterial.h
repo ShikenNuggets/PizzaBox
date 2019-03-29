@@ -45,33 +45,6 @@ namespace PizzaBox{
 		std::vector<float> waveLengthList;
 		std::vector<Vector3> directionList;
 		Vector2 flowDirection;
-		Uniform* projectionMatrixID;
-		Uniform* viewMatrixID;
-		Uniform* modelMatrixID;
-		Uniform* normalMatrixID;
-		Uniform* timeID; 
-		Uniform* flowDirectionID;
-		Uniform* waterHeightID;
-		Uniform* waveAmountID;
-		Uniform* baseAmbientID;
-		Uniform* pointLightCountID;
-		Uniform* dirLightCountID;
-		Uniform* spotLightCountID;
-		Uniform* materialShininessID;
-		Uniform* viewPosID;
-		Uniform* resizeTextureID;
-		Uniform* transparencyID;
-		Uniform* fogColorID;
-		Uniform* fogDensityID;
-		Uniform* fogGradientID;
-
-		std::vector<Uniform*> amplitudeIDs;
-		std::vector<Uniform*> waveLengthIDs;
-		std::vector<Uniform*> speedIDs;
-		std::vector<Uniform*> directionIDs;
-
-		virtual void SetupUniforms() override;
-		virtual void CleanupUniforms() override;
 	};
 }
 
