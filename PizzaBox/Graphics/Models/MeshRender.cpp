@@ -2,15 +2,12 @@
 
 #include "Core/GameManager.h"
 #include "Graphics/Color.h"
+#include "Graphics/Materials/ColorMaterial.h"
 #include "Graphics/Materials/TexturedMaterial.h"
 #include "Graphics/Models/ModelLoader.h"
 #include "Graphics/RenderEngine.h"
 #include "Math/Matrix.h"
 #include "Resource/ResourceManager.h"
-#include "Graphics/Color.h"
-#include "Graphics/Materials/ColorMaterial.h"
-#include "Graphics/Materials/TexturedMaterial.h"
-#include "Core/GameManager.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;

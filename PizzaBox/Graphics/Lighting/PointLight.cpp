@@ -37,18 +37,3 @@ void PointLight::SetRange(float range_){
 	linear = (constant / Math::Sqrt(range_)) / range_;
 	quadratic = ((constant - linear) / Math::Sqrt(range_)) / range_;
 }
-
-void PointLight::HandleLight(Shader* shader, int id){
-	shader->BindFloat("pointLights[" + std::to_string(id) + "].lightIntensity", intensity);
-	shader->BindColor(("pointLights[" + std::to_string(id) + "].lightColor").c_str(), lightColor);
-
-	shader->BindVector3(("pointLights[" + std::to_string(id) + "].position").c_str(), gameObject->GlobalPosition());
-
-	shader->BindColor(("pointLights[" + std::to_string(id) + "].ambient").c_str(), ambient);
-	shader->BindColor(("pointLights[" + std::to_string(id) + "].diffuse").c_str(), diffuse);
-	shader->BindColor(("pointLights[" + std::to_string(id) + "].specular").c_str(), specular);
-
-	shader->BindFloat(("pointLights[" + std::to_string(id) + "].constant").c_str(), constant);
-	shader->BindFloat(("pointLights[" + std::to_string(id) + "].linear").c_str(), linear);
-	shader->BindFloat(("pointLights[" + std::to_string(id) + "].quadratic").c_str(), quadratic);
-}

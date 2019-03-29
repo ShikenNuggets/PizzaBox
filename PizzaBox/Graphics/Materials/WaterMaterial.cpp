@@ -139,6 +139,7 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindMatrix4("viewMatrix", camera_->GetViewMatrix());
 	shader->BindMatrix4("modelMatrix", model_);
 	shader->BindMatrix3("normalMatrix", Matrix3(model_));
+	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 	shader->BindFloat("time", time); 
 	shader->BindVector2("flowDirection", flowDirection * (time / 1000.0f));
 	for(unsigned int i = 0; i < amplitudeList.size(); i++){
@@ -148,46 +149,36 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 		shader->BindVector3("direction[" + std::to_string(i) + "]", directionList[i]);
 	}
 
-	shader->BindFloat("resizeTexture", textureScale);
 	shader->BindFloat("waterHeight", waterHeight);
 	shader->BindInt("waveAmount", waveAmount);
+	shader->BindFloat("transparency", transparency);
 
-	//Light
-	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient); //Base Lighting on all Object so they appear 
+	shader->BindColor("baseAmbient", RenderEngine::baseAmbient); //Base Lighting on all Object so they appear 
 
-	//Directional Lights
+	shader->BindInt("numDirLights", static_cast<int>(dirLights.size()));
 	for(unsigned int i = 0; i < dirLights.size(); i++){
 		shader->BindDirectionalLight(i, dirLights[i]);
 	}
-	shader->BindInt("NumDirLight", static_cast<int>(dirLights.size()));
 
-	//Point Lights
+	shader->BindInt("numPointLights", static_cast<int>(pointLights.size()));
 	for(unsigned int i = 0; i < pointLights.size(); i++){
 		shader->BindPointLight(i, pointLights[i]);
 	}
-	shader->BindInt("NumPntLight", static_cast<int>(pointLights.size()));
 
-	//Spotlights
+	shader->BindInt("numSpotLights", static_cast<int>(spotLights.size()));
 	for(unsigned int i = 0; i < spotLights.size(); i++){
 		shader->BindSpotLight(i, spotLights[i]);
 	}
-	shader->BindInt("NumSPLight", static_cast<int>(spotLights.size()));
 
-	//Material
-	shader->BindFloat("material.shininess", shininess);
-	shader->BindInt("material.receivesShadows", receivesShadows);
-
-	//Transparency
-	shader->BindFloat("transparency", transparency);
-
-	//Texture
 	shader->BindTexture("material.diffuseMap", diffuseMap->TextureID());
 	shader->BindTexture("material.specularMap", specularMap->TextureID());
-	//shader->BindTexture(GL_TEXTURE2, normalMap->TextureID());
-	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
+	shader->BindFloat("material.shininess", shininess);
+	shader->BindInt("material.receivesShadows", receivesShadows);
+	shader->BindFloat("material.textureScale", textureScale);
+
 	shader->BindColor("fogColor", RenderEngine::GetFogColor());
-	shader->BindFloat("density", RenderEngine::GetWaterFogDensity());
-	shader->BindFloat("gradient", RenderEngine::GetWaterFogGradient());
+	shader->BindFloat("fogDensity", RenderEngine::GetWaterFogDensity());
+	shader->BindFloat("fogGradient", RenderEngine::GetWaterFogGradient());
 }
 
 void WaterMaterial::SetWaveParamaters(const Vector4& waveLengthList_, const Vector4& amplitudeList_, const Vector4& speedList_, const Vector3& waveDirection1_, const Vector3& waveDirection2_, const Vector3& waveDirection3_, const Vector3& waveDirection4_){

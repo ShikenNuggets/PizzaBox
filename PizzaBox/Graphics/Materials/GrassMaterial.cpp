@@ -7,7 +7,7 @@
 
 using namespace PizzaBox;
 
-GrassMaterial::GrassMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float xSway_, float ySway_, float zSway_, float frequency_) : MeshMaterial("GrassShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), xSway(xSway_), ySway(ySway_), zSway(zSway_), frequency(frequency_), time(0.0f), textureScale(1.0f){
+GrassMaterial::GrassMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, const Vector3& sway_, float frequency_) : MeshMaterial("GrassShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), sway(sway_), frequency(frequency_), time(0.0f), textureScale(1.0f){
 	_ASSERT(!diffuseMapName.empty());
 
 	if(specMap_.empty()){
@@ -76,6 +76,10 @@ void GrassMaterial::Destroy(){
 	}
 }
 
+void GrassMaterial::Update(){
+	time += Time::DeltaTime();
+}
+
 void GrassMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const{
 	shader->Use();
 
@@ -84,46 +88,35 @@ void GrassMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindMatrix4("modelMatrix", model_);
 	shader->BindMatrix3("normalMatrix", model_.ToMatrix3());
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
-	shader->BindFloat("resizeTexture", textureScale);
 
-	shader->BindColor("fogColor", RenderEngine::GetFogColor());
-	shader->BindFloat("density", RenderEngine::GetFogDensity());
-	shader->BindFloat("gradient", RenderEngine::GetFogGradient());
-	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);
+	shader->BindColor("baseAmbient", RenderEngine::baseAmbient);
 
-	shader->BindInt("NumDirLight", static_cast<GLint>(dirLights_.size()));
+	shader->BindInt("numDirLights", static_cast<GLint>(dirLights_.size()));
 	for(unsigned int i = 0; i < dirLights_.size(); i++){
 		shader->BindDirectionalLight(i, dirLights_[i]);
 	}
 
-	shader->BindInt("NumPntLight", static_cast<GLint>(pointLights_.size()));
+	shader->BindInt("numPointLights", static_cast<GLint>(pointLights_.size()));
 	for(unsigned int i = 0; i < pointLights_.size(); i++){
 		shader->BindPointLight(i, pointLights_[i]);
 	}
 
-	shader->BindInt("NumSPLight", static_cast<GLint>(spotLights_.size()));
+	shader->BindInt("numSpotLights", static_cast<GLint>(spotLights_.size()));
 	for(unsigned int i = 0; i < spotLights_.size(); i++){
 		shader->BindSpotLight(i, spotLights_[i]);
 	}
 
-	//Time
 	shader->BindFloat("time", time);
-
-	//Sway and frequency of grass
-	shader->BindFloat("x_sway", xSway);
-	shader->BindFloat("y_sway", ySway);
-	shader->BindFloat("z_sway", zSway);
+	shader->BindVector3("sway", sway);
 	shader->BindFloat("frequency", frequency);
 
-	//Material
-	shader->BindFloat("material.shininess", shininess);
-	shader->BindInt("material.receivesShadows", receivesShadows);
-
-	//Texture
 	shader->BindTexture("material.diffuseMap", diffuseMap->TextureID());
 	shader->BindTexture("material.specularMap", specularMap->TextureID());
-}
+	shader->BindFloat("material.shininess", shininess);
+	shader->BindInt("material.receivesShadows", receivesShadows);
+	shader->BindFloat("material.textureScale", textureScale);
 
-void GrassMaterial::Update(){
-	time += Time::DeltaTime();
+	shader->BindColor("fogColor", RenderEngine::GetFogColor());
+	shader->BindFloat("fogDensity", RenderEngine::GetFogDensity());
+	shader->BindFloat("fogGradient", RenderEngine::GetFogGradient());
 }

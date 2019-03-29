@@ -1,9 +1,9 @@
 #include "Blur.h"
 
-#include "../../Tools/Debug.h"
-#include "../../Resource/ResourceManager.h"
-#include "../RenderEngine.h"
-#include "../../Core/GameManager.h"
+#include "Core/GameManager.h"
+#include "Graphics/RenderEngine.h"
+#include "Resource/ResourceManager.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 

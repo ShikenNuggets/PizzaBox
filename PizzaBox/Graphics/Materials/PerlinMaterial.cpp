@@ -1,10 +1,10 @@
 #include "PerlinMaterial.h"
 
-#include "../../Resource/ResourceManager.h"
-#include "../RenderEngine.h"
-#include "../../Core/Time.h"
-#include "../../Tools/Random.h"
-#include "../Effects/Shadows.h"
+#include "Core/Time.h"
+#include "Graphics/RenderEngine.h"
+#include "Resource/ResourceManager.h"
+#include "Tools/Random.h"
+
 using namespace PizzaBox;
 
 bool PerlinMaterial::start;
@@ -18,7 +18,7 @@ Vector3 PerlinMaterial::g3[514];
 
 GLubyte* PerlinMaterial::Noise3DTexPtr;
 
-PerlinMaterial::PerlinMaterial(const std::string diffMap_, const std::string specMap_, const std::string normalMap_, float shiny_, float speedMult_, float offsetMult_,bool textureIsMoving_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), speedMult(speedMult_), offsetMult(offsetMult_), textureIsMoving(textureIsMoving_), time(0.0f), textureScale(1.0f), noiseTexture(0){
+PerlinMaterial::PerlinMaterial(const std::string& diffMap_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float speedMult_, float offsetMult_, bool textureIsMoving_) : MeshMaterial("PerlinShader"), diffuseMapName(diffMap_), specularMapName(specMap_), specularMap(nullptr), diffuseMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), speedMult(speedMult_), offsetMult(offsetMult_), textureIsMoving(textureIsMoving_), time(0.0f), textureScale(1.0f), noiseTexture(0){
 	_ASSERT(!diffuseMapName.empty());
 
 #ifdef _DEBUG
@@ -100,6 +100,10 @@ void PerlinMaterial::Destroy(){
 	}
 }
 
+void PerlinMaterial::Update(){
+	time += Time::DeltaTime();
+}
+
 void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const std::vector<DirectionalLight*>& dirLights, const std::vector<PointLight*>& pointLights, const std::vector<SpotLight*>& spotLights) const{
 	shader->Use();
 
@@ -107,47 +111,41 @@ void PerlinMaterial::Render(const Camera* camera_, const Matrix4& model_, const 
 	shader->BindMatrix4("viewMatrix", camera_->GetViewMatrix());
 	shader->BindMatrix4("modelMatrix", model_);
 	shader->BindMatrix3("normalMatrix", Matrix3(model_));
-	shader->BindFloat("time", time);
-	shader->BindFloat("speedMult", speedMult);
-	shader->BindFloat("offsetMult", offsetMult);
-	shader->BindInt("textureIsMoving", textureIsMoving);
-	shader->BindFloat("resizeTexture", textureScale);
+	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
 
 	//Light
-	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient); //Base Lighting on all Object so they appear 
+	shader->BindColor("baseAmbient", RenderEngine::baseAmbient); //Base Lighting on all Object so they appear 
 	
 	//Directional Lights
 	for(unsigned int i = 0; i < dirLights.size(); i++){
 		shader->BindDirectionalLight(i, dirLights[i]);
 	}
-	shader->BindInt("NumDirLight", static_cast<int>(dirLights.size()));
+	shader->BindInt("numDirLights", static_cast<int>(dirLights.size()));
 
 	//Point Lights
 	for(unsigned int i = 0; i < pointLights.size(); i++){
 		shader->BindPointLight(i, pointLights[i]);
 	}
-	shader->BindInt("NumPntLight", static_cast<int>(pointLights.size()));
+	shader->BindInt("numPointLights", static_cast<int>(pointLights.size()));
 
 	//Spot Lights
 	for(unsigned int i = 0; i < spotLights.size(); i++){
 		shader->BindSpotLight(i, spotLights[i]);
 	}
-	shader->BindInt("NumSPLight", static_cast<int>(spotLights.size()));
+	shader->BindInt("numSpotLights", static_cast<int>(spotLights.size()));
 
-	//Material
-	shader->BindFloat("material.shininess", shininess);
-	shader->BindInt("material.receivesShadows", receivesShadows);
+	shader->BindTexture3D("noiseTexture", noiseTexture);
+	shader->BindFloat("time", time);
+	shader->BindFloat("speedMult", speedMult);
+	shader->BindFloat("offsetMult", offsetMult);
+	shader->BindInt("textureIsMoving", textureIsMoving);
 
-	//Texture
 	shader->BindTexture("material.diffuseMap", diffuseMap->TextureID());
 	shader->BindTexture("material.specularMap", specularMap->TextureID());
 	//shader->BindTexture("material.normalMap", normalMap->TextureID());
-	shader->BindTexture3D("noiseTexture", noiseTexture);
-	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
-}
-
-void PerlinMaterial::Update(){
-	time += Time::RealDeltaTime();
+	shader->BindFloat("material.shininess", shininess);
+	shader->BindInt("material.receivesShadows", receivesShadows);
+	shader->BindFloat("material.textureScale", textureScale);
 }
 
 //EVERYTHING BELOW HERE WILL HANDLE PERLIN NOISE

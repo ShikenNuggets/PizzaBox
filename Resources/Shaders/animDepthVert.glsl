@@ -13,9 +13,9 @@ uniform mat4 bones[64];
 
 void main(){
 	mat4 boneTransform = bones[boneIDs[0]] * boneWeights[0];
-    boneTransform += bones[boneIDs[1]] * boneWeights[1];
-    boneTransform += bones[boneIDs[2]] * boneWeights[2];
-    boneTransform += bones[boneIDs[3]] * boneWeights[3];
+	boneTransform += bones[boneIDs[1]] * boneWeights[1];
+	boneTransform += bones[boneIDs[2]] * boneWeights[2];
+	boneTransform += bones[boneIDs[3]] * boneWeights[3];
 	
 	gl_Position = lightSpaceMatrix * model * (boneTransform * vVertex);
 }

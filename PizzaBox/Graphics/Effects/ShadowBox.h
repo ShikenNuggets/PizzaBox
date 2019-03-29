@@ -12,7 +12,7 @@ namespace PizzaBox{
 
 	class ShadowBox{
 	public:
-		ShadowBox();
+		ShadowBox(float shadowDistance_ = 100.0f);
 		~ShadowBox();
 		
 		void UpdateBox(Camera* camera_);
@@ -27,8 +27,8 @@ namespace PizzaBox{
 	private:
 		const float offset;
 		const float shadowDistance;
-		const Vector4 up;
-		const Vector4 forward;
+		const Vector3 up;
+		const Vector3 forward;
 		float farHeight, farWidth, nearHeight, nearWidth;
 		Vector3 min;
 		Vector3 max;

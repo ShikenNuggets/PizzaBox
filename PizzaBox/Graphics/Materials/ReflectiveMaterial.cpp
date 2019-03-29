@@ -1,9 +1,10 @@
 #include "ReflectiveMaterial.h"
 
-#include "../../Resource/ResourceManager.h"
-#include "../RenderEngine.h"
-#include "../../Core/SceneManager.h"
-#include "../Effects/Shadows.h"
+#include "Core/SceneManager.h"
+#include "Graphics/RenderEngine.h"
+#include "Graphics/Effects/Shadows.h"
+#include "Resource/ResourceManager.h"
+
 using namespace PizzaBox;
 
 ReflectiveMaterial::ReflectiveMaterial(bool isReflective_, float refractionIndex_) : MeshMaterial("ReflectiveShader"), isReflective(isReflective_), refractionIndex(refractionIndex_){
@@ -44,6 +45,7 @@ void ReflectiveMaterial::Render(const Camera* camera_, const Matrix4& model_, co
 	shader->BindInt("isReflective", isReflective);
 	shader->BindFloat("refractionIndex", refractionIndex);
 	shader->BindCubeMap(GL_TEXTURE0, SceneManager::CurrentScene()->GetSky()->GetSkyboxTexture());
+	
 	shader->BindColor("fogColor", RenderEngine::GetFogColor());
 	shader->BindFloat("density", RenderEngine::GetFogDensity());
 	shader->BindFloat("gradient", RenderEngine::GetFogGradient());

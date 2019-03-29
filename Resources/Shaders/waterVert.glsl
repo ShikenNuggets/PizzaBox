@@ -7,7 +7,7 @@ in vec2 vTexture;
 out vec3 vertPos;
 out vec3 vertNormal;
 out vec2 texCoords;
-out float visiblility;
+out float visibility;
 
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
@@ -24,11 +24,11 @@ uniform vec3 direction[8];
 
 const float pi = 3.141592653589793238;
 
-uniform float density;
-uniform float gradient;
+uniform float fogDensity;
+uniform float fogGradient;
 
 float wave(int i, float x, float y){
-	float waveFrequency = 2 * pi/ waveLength[i];
+	float waveFrequency = 2 * pi / waveLength[i];
 	float wavePhase = speed[i] * waveFrequency;
 	float theta = dot(direction[i], vec3(x, y, 0));
 
@@ -45,21 +45,21 @@ float waveHeight(float x, float y){
 }
 
 float dWavedx(int i, float x, float y){
-	float frequency = 2*pi/waveLength[i];
+	float frequency = 2 * pi / waveLength[i];
 	float phase = speed[i] * frequency;
 	float theta = dot(direction[i], vec3(x, y, 0));
-	float A = amplitude[i] * direction[i].x * frequency;
+	float a = amplitude[i] * direction[i].x * frequency;
 
-	return A * cos(theta * frequency + time * phase);
+	return a * cos(theta * frequency + time * phase);
 }
 
 float dWavedy(int i, float x, float y){
 	float frequency = 2 * pi / waveLength[i];
 	float phase = speed[i] * frequency;
 	float theta = dot(direction[i], vec3(x, y, 0));
-	float A = amplitude[i] * direction[i].y * frequency;
+	float a = amplitude[i] * direction[i].y * frequency;
 	
-	return A * cos(theta * frequency + time * phase);
+	return a * cos(theta * frequency + time * phase);
 }
 
 vec3 waveNormal(float x, float y){
@@ -93,6 +93,6 @@ void main(){
 	//Fog calculations
 	vec4 positionRelativeToCam = viewMatrix * modelMatrix * vVertex;
 	float distance = length(positionRelativeToCam.xyz);
-	visiblility = exp(-pow((distance * density), gradient));
-	visiblility = clamp(visiblility, 0.0, 1.0);
+	visibility = exp(-pow((distance * fogDensity), fogGradient));
+	visibility = clamp(visibility, 0.0, 1.0);
 }

@@ -6,7 +6,7 @@
 
 using namespace PizzaBox;
 
-ShadowBox::ShadowBox() : offset(10.0f), shadowDistance(50.0f), up(Vector4(0.0f, 1.0f, 0.0f, 0.0f)), forward(Vector4(0.0f, 0.0f, -1.0f, 0.0f)), lightViewMatrix(Matrix4::Identity()){
+ShadowBox::ShadowBox(float shadowDistance_) : offset(10.0f), shadowDistance(shadowDistance_), up(0.0f, 1.0f, 0.0f), forward(0.0f, 0.0f, -1.0f), lightViewMatrix(Matrix4::Identity()){
 	float fov = 45.0f;
 	float nearPlane = 0.1f;
 	float aspect = static_cast<float>(RenderEngine::ScreenSize().x) / static_cast<float>(RenderEngine::ScreenSize().y);
@@ -21,8 +21,7 @@ ShadowBox::~ShadowBox(){
 
 void ShadowBox::UpdateBox(Camera* camera_){
 	Matrix4 rotation = camera_->GetGameObject()->GlobalRotationQuat().ToMatrix4();
-	Vector4 tempForward = rotation * forward;
-	Vector3 forwardVector = Vector3(tempForward.x, tempForward.y, tempForward.z);
+	Vector3 forwardVector = camera_->GetGameObject()->GlobalRotationQuat().ToMatrix4() * forward;
 
 	Vector3 toFar = forwardVector;
 	toFar = toFar * shadowDistance;
@@ -64,7 +63,8 @@ void ShadowBox::UpdateBox(Camera* camera_){
 			min.z = point.z;
 		}
 	}
-	//maxZ += offset;
+	
+	max.z += offset;
 }
  
 Vector3 ShadowBox::GetCenter(){
@@ -79,9 +79,7 @@ Vector3 ShadowBox::GetCenter(){
 }
 
 std::vector<Vector4> ShadowBox::CalculateFrustumVertices(const Matrix4& rot_, const Vector3& forward_, const Vector3& near_, const Vector3& far_){
-	Vector4 temp;
-	temp = rot_ * up;
-	Vector3 upVector = Vector3(temp.x, temp.y, temp.z);
+	Vector3 upVector = rot_ * up;
 	Vector3 rightVector = Vector3::Cross(forward_, upVector);
 	Vector3 downVector = -upVector;
 	Vector3 leftVector = -rightVector;
@@ -114,7 +112,5 @@ std::vector<Vector4> ShadowBox::CalculateFrustumVertices(const Matrix4& rot_, co
 */
 Vector4 ShadowBox::CalculateLightSpaceFrustumCorner(const Vector3& startPoint_, const Vector3& direction_, float width_){
 	Vector3 point = startPoint_ + (direction_ * width_);
-	Vector4 point4 = Vector4(point.x, point.y, point.z, 1.0f); 
-	point4 = lightViewMatrix * point4;
-	return point4;
+	return lightViewMatrix * Vector4(point.x, point.y, point.z, 1.0f);
 }

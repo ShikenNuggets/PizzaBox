@@ -1,28 +1,17 @@
 #include "Shadows.h"
 
-#include "Animation/AnimMeshRender.h"
-#include "Graphics/Camera.h"
-#include "Graphics/Shader.h"
-#include "Graphics/Lighting/DirectionalLight.h"
-#include "Graphics/Models/MeshRender.h"
 #include "Math/Math.h"
 #include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
-Shadows::Shadows(const std::string& depthShaderName_, unsigned int resolution_) : shadowResolution(resolution_), box(nullptr), /*depthFBO(nullptr),*/ animDepthShader(nullptr), depthShader(nullptr), animDepthShaderName("AnimDepthShader"), depthShaderName(depthShaderName_){
+Shadows::Shadows(const std::string& depthShaderName_, unsigned int resolution_) : shadowResolution(resolution_), box(nullptr), animDepthShader(nullptr), depthShader(nullptr), animDepthShaderName("AnimDepthShader"), depthShaderName(depthShaderName_){
 } 
 
 Shadows::~Shadows(){
 }
 
 bool Shadows::Initialize(){
-	/*depthFBO = new ShadowFBO(ScreenCoordinate(shadowResolution, shadowResolution));
-	if(depthFBO->Initialize() == false){
-		Debug::LogError("Shadow Fbo could not be initialized!", __FILE__, __LINE__);
-		return false;
-	}*/
-
 	depthShader = ResourceManager::LoadResource<Shader>(depthShaderName);
 	if(depthShader == nullptr){
 		Debug::LogError("Could not load " + depthShaderName + "!", __FILE__, __LINE__);
@@ -35,7 +24,7 @@ bool Shadows::Initialize(){
 		return false;
 	}
 
-	box = new ShadowBox();
+	box = new ShadowBox(50.0f);
 	
 	return true;
 }
@@ -60,7 +49,6 @@ void Shadows::Render(const std::vector<Camera*>& cams_, const std::vector<MeshRe
 	ReserveFBOs(cams_.size() * (dirs_.size() + spots_.size())); //Make sure we have enough FBOs for every light
 
 	glEnable(GL_DEPTH_TEST);
-	//glCullFace(GL_FRONT); //Cull front faces while doing shadow calculations, prevents Peter Panning
 
 	auto fboIter = depthFBOs.begin();
 	ShadowFBO* depthFBO = *fboIter;
@@ -212,9 +200,6 @@ void Shadows::Render(const std::vector<Camera*>& cams_, const std::vector<MeshRe
 			fboIter++;
 		}
 	}
-
-	//Reset culling to cull back faces
-	//glCullFace(GL_BACK);
 }
 
 void Shadows::ReserveFBOs(size_t numFBOs_){

@@ -14,9 +14,6 @@
 #include "Object/Component.h"
 
 namespace PizzaBox{
-	//Forward declarations
-	struct ShadowInfo;
-
 	class AnimMeshRender : public Component{
 	public:
 		AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_ = nullptr);
@@ -31,12 +28,12 @@ namespace PizzaBox{
 		void Update(float deltaTime_);
 		void Render(Camera* camera_, const std::vector<DirectionalLight*>& dirLights_, const std::vector<PointLight*>& pointLights_, const std::vector<SpotLight*>& spotLights_) const;
 
-		inline bool CastsShadows(){ return castsShadows; }
+		inline AnimModel* GetAnimModel() const{ return model; }
+		inline Animator* GetAnimator() const{ return animator; }
+		inline bool CastsShadows() const{ return castsShadows; }
 
 		void SetMaterial(MeshMaterial* material_, size_t index_ = 0);
 		void SetAnimator(Animator* animator_);
-		inline AnimModel* GetAnimModel() { return model; }
-		inline Animator* GetAnimator(){ return animator; }
 		inline void SetCastsShadows(bool casts_){ castsShadows = casts_; }
 
 		void BindSkeletonInstance(Shader* shader_) const;

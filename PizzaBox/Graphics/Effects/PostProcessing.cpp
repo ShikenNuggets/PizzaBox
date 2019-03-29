@@ -2,8 +2,8 @@
 
 #include <glew.h>
 
-#include "../../Resource/ResourceManager.h"
-#include "../RenderEngine.h"
+#include "Graphics/RenderEngine.h"
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
@@ -12,16 +12,14 @@ Buffer* PostProcessing::vbo = nullptr;
 Shader* PostProcessing::screenShader = nullptr; 
 std::string PostProcessing::shaderName = "";
 
-bool PostProcessing::Initialize(std::string shaderName_){
-	ResourceManager::AddResource("VerticalShader", new Shader("Resources/Shaders/VerticalBlurVert.glsl", "Resources/Shaders/blurFrag.glsl", 1, 0, "position"));
-	ResourceManager::AddResource("HorizontalShader", new Shader("Resources/Shaders/horizontalBlurVert.glsl", "Resources/Shaders/blurFrag.glsl", 1, 0, "position"));
-	 
+bool PostProcessing::Initialize(std::string shaderName_){	 
 	shaderName = shaderName_;
 	screenShader = ResourceManager::LoadResource<Shader>(shaderName);
 	if(screenShader == nullptr){
 		Debug::LogError("Screen shader could not be loaded!", __FILE__, __LINE__);
 		return false;
 	}
+
 	screenShader->Use();
 	screenShader->BindInt("screenTexture", 0);
 

@@ -43,35 +43,29 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindMatrix4("modelMatrix", model_);
 	shader->BindMatrix3("normalMatrix", model_.ToMatrix3());
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
-	//shader->BindMatrix4("lightSpaceMatrix", info_.lightSpaceMatrix);
 
-	shader->BindColor("fogColor", RenderEngine::GetFogColor());
-	shader->BindFloat("density", RenderEngine::GetFogDensity());
-	shader->BindFloat("gradient", RenderEngine::GetFogGradient());
-	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);
+	shader->BindColor("baseAmbient", RenderEngine::baseAmbient);
 
-	//Directional Lights
-	shader->BindInt("NumDirLight", static_cast<GLint>(dirLights_.size()));
+	shader->BindInt("numDirLights", static_cast<GLint>(dirLights_.size()));
 	for(unsigned int i = 0; i < dirLights_.size(); i++){
 		shader->BindDirectionalLight(i, dirLights_[i]);
 	}
 
-	//Point Lights
-	shader->BindInt("NumPntLight", static_cast<GLint>(pointLights_.size()));
+	shader->BindInt("numPointLights", static_cast<GLint>(pointLights_.size()));
 	for(unsigned int i = 0; i < pointLights_.size(); i++){
 		shader->BindPointLight(i, pointLights_[i]);
 	}
 
-	//Spotlights
-	shader->BindInt("NumSPLight", static_cast<GLint>(spotLights_.size()));
+	shader->BindInt("numSpotLights", static_cast<GLint>(spotLights_.size()));
 	for(unsigned int i = 0; i < spotLights_.size(); i++){
 		shader->BindSpotLight(i, spotLights_[i]);
 	}
 
-	//Material
 	shader->BindFloat("material.shininess", shininess);
 	shader->BindColor("material.color", color);
 	shader->BindInt("material.receivesShadows", receivesShadows);
 
-	//shader->BindTexture("shadowMap", GL_TEXTURE0, info_.depthMap);
+	shader->BindColor("fogColor", RenderEngine::GetFogColor());
+	shader->BindFloat("fogDensity", RenderEngine::GetFogDensity());
+	shader->BindFloat("fogGradient", RenderEngine::GetFogGradient());
 }

@@ -1,7 +1,6 @@
 #include "TexturedMaterial.h"
 
 #include "Graphics/RenderEngine.h"
-#include "Graphics/Effects/Shadows.h"
 #include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
@@ -97,35 +96,32 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	shader->BindMatrix4("modelMatrix", model_);
 	shader->BindMatrix3("normalMatrix", model_.ToMatrix3());
 	shader->BindVector3("viewPos", camera_->GetGameObject()->GlobalPosition());
-	shader->BindFloat("resizeTexture", textureScale);
 
-	shader->BindColor("fogColor", RenderEngine::GetFogColor());
-	shader->BindFloat("density", RenderEngine::GetFogDensity());
-	shader->BindFloat("gradient", RenderEngine::GetFogGradient());
-	shader->BindColor("BaseAmbient", RenderEngine::baseAmbient);
-	//shader->BindMatrix4("lightSpaceMatrix", info_.lightSpaceMatrix);
+	shader->BindColor("baseAmbient", RenderEngine::baseAmbient);
 
-	shader->BindInt("NumDirLight", static_cast<GLint>(dirLights_.size()));
+	shader->BindInt("numDirLights", static_cast<GLint>(dirLights_.size()));
 	for(unsigned int i = 0; i < dirLights_.size(); i++){
 		shader->BindDirectionalLight(i, dirLights_[i]);
 	}
 
-	shader->BindInt("NumPntLight", static_cast<GLint>(pointLights_.size()));
+	shader->BindInt("numPointLights", static_cast<GLint>(pointLights_.size()));
 	for(unsigned int i = 0; i < pointLights_.size(); i++){
 		shader->BindPointLight(i, pointLights_[i]);
 	}
 
-	shader->BindInt("NumSPLight", static_cast<GLint>(spotLights_.size()));
+	shader->BindInt("numSpotLights", static_cast<GLint>(spotLights_.size()));
 	for(unsigned int i = 0; i < spotLights_.size(); i++){
 		shader->BindSpotLight(i, spotLights_[i]);
 	}
-	 
-	//Material
-	shader->BindFloat("material.shininess", shininess);
-	shader->BindInt("material.receivesShadows", receivesShadows);
 
 	//Textures
 	shader->BindTexture("material.diffuseMap", diffuseMap->TextureID());
 	shader->BindTexture("material.specularMap", specularMap->TextureID());
-	//shader->BindTexture("shadowMap", GL_TEXTURE2, info_.depthMap);
+	shader->BindFloat("material.shininess", shininess);
+	shader->BindInt("material.receivesShadows", receivesShadows);
+	shader->BindFloat("material.textureScale", textureScale);
+
+	shader->BindColor("fogColor", RenderEngine::GetFogColor());
+	shader->BindFloat("fogDensity", RenderEngine::GetFogDensity());
+	shader->BindFloat("fogGradient", RenderEngine::GetFogGradient());
 }

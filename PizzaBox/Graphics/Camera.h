@@ -34,7 +34,7 @@ namespace PizzaBox{
 		inline float GetFarPlane() const{ return farPlane; }
 
 		//Setters
-		void SetRenderMode(const RenderMode switchMode);
+		void SetRenderMode(const RenderMode switchMode_);
 		void SetViewportRect(const ViewportRect& vr_);
 		void SetFOV(float fov_);
 		void SetNearPlane(float near_);
@@ -43,7 +43,7 @@ namespace PizzaBox{
 	private:
 		Matrix4 perspective, orthographic;
 		Matrix4& projectionMatrix;
-		//Frustum
+
 		GLfloat fieldOfView, nearPlane, farPlane;
 
 		RenderMode renderMode;

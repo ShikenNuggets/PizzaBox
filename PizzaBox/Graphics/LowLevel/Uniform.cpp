@@ -1,6 +1,6 @@
 #include "Uniform.h"
 
-#include "../Shader.h"
+#include "Graphics/Shader.h"
 
 using namespace PizzaBox;
 

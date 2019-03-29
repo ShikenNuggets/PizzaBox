@@ -4,20 +4,15 @@
 #include <list>
 
 #include "ShadowBox.h"
+#include "Animation/AnimMeshRender.h"
+#include "Graphics/Camera.h"
+#include "Graphics/Shader.h"
 #include "Graphics/FBO/ShadowFBO.h"
-#include "Graphics/FBO/MainFBO.h"
-#include "Graphics/LowLevel/Uniform.h"
-#include "Math/Matrix.h"
+#include "Graphics/Lighting/DirectionalLight.h"
+#include "Graphics/Lighting/SpotLight.h"
+#include "Graphics/Models/MeshRender.h"
 
 namespace PizzaBox{
-	//Forward declarations
-	class Camera;
-	class MeshRender;
-	class AnimMeshRender;
-	class DirectionalLight;
-	class SpotLight;
-	class Shader;
-
 	class Shadows{
 	public:
 		Shadows(const std::string& shaderName_, unsigned int resolution_ = 1024);
@@ -31,8 +26,6 @@ namespace PizzaBox{
 	private:
 		unsigned int shadowResolution;
 		ShadowBox* box;
-
-		//ShadowFBO* depthFBO;
 
 		std::list<ShadowFBO*> depthFBOs;
 

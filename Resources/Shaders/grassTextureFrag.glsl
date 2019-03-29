@@ -4,54 +4,50 @@
 
 in vec3 vertPos;
 in vec3 vertNormal;
-in vec2 texCoords; 
-in float visiblility;
+in vec2 texCoords;
+in float visibility;
 
-uniform TextureMaterial material;  
+uniform TextureMaterial material;
 uniform vec3 viewPos;
 
-//Base Light in the event no lighting is there
-uniform vec4 BaseAmbient;
-//Array of each Light type 
+uniform vec4 baseAmbient;
+
 uniform PointLight pointLights[8];
 uniform DirectionalLight directionalLights[8];
 uniform SpotLight spotLights[8];
-//Number of each light in the game
-uniform int NumPntLight;
-uniform int NumDirLight;
-uniform int NumSPLight;
 
-uniform float resizeTexture;
- 
+uniform int numPointLights;
+uniform int numDirLights;
+uniform int numSpotLights;
+
 uniform vec4 fogColor;
- 
+
 out vec4 fragColor;
 
-void main(){ 
+void main(){
 	vec3 norm = normalize(vertNormal);
 	vec3 viewDir = normalize(viewPos - vertPos);
 	
-	vec4 totalLight = BaseAmbient;
+	vec4 totalLight = baseAmbient;
 	
-	for(int i = 0; i < NumPntLight; i++){
-		totalLight += Lighting(pointLights[i], material, vertPos, viewDir, norm, texCoords, resizeTexture); 
+	for(int i = 0; i < numPointLights; i++){
+		totalLight += Lighting(pointLights[i], material, vertPos, viewDir, norm, texCoords);
 	}
 	
-	for(int j = 0; j < NumDirLight; j++){
-		totalLight += Lighting(directionalLights[j], material, vertPos, viewDir, norm, texCoords, resizeTexture);
+	for(int j = 0; j < numDirLights; j++){
+		totalLight += Lighting(directionalLights[j], material, vertPos, viewDir, norm, texCoords);
 	}
 	
-	for(int l = 0; l < NumSPLight; l++){
-		totalLight += Lighting(spotLights[l], material, vertPos, viewDir, norm, texCoords, resizeTexture);
+	for(int l = 0; l < numSpotLights; l++){
+		totalLight += Lighting(spotLights[l], material, vertPos, viewDir, norm, texCoords);
 	}
 	
 	vec4 textured;
-	textured = vec4(texture(material.diffuseMap, texCoords));
-	//End Result
-	if(textured.a < 0.1)
-        discard;
+	textured = vec4(texture(material.diffuseMap, texCoords * material.textureScale));
 	
-	fragColor = totalLight * textured;
+	if(textured.a < 0.1){
+		discard;
+	}
 	
-	fragColor = mix(fogColor, fragColor, visiblility); 
+	fragColor = mix(fogColor, totalLight * textured, visibility);
 }
