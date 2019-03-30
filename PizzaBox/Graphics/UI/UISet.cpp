@@ -145,6 +145,10 @@ UIElement* UISet::GetNextUp() const{
 			continue;
 		}
 
+		if(currentSelected == nullptr){
+			return e;
+		}
+
 		if(next == nullptr){
 			if(e->rect.y > currentSelected->rect.y){
 				next = e;
@@ -167,6 +171,38 @@ UIElement* UISet::GetNextUp() const{
 		}
 	}
 
+	if(next == nullptr){
+		Rect curRect = currentSelected->rect;
+		curRect.y = 0.0f;
+
+		for(UIElement* e : elements){
+			if(!e->IsSelectable()){
+				continue;
+			}
+
+			if(next == nullptr){
+				if(e->rect.y > curRect.y){
+					next = e;
+				}
+				continue;
+			}
+
+			if(e->rect.y > curRect.y && e->rect.y < next->rect.y){
+				next = e;
+				continue;
+			}
+
+			if(e->rect.y == next->rect.y){
+				auto currentDiff = Math::Abs(next->rect.x - curRect.x);
+				auto newDiff = Math::Abs(e->rect.x - curRect.x);
+
+				if(newDiff < currentDiff){
+					next = e;
+				}
+			}
+		}
+	}
+
 	return next;
 }
 
@@ -175,6 +211,10 @@ UIElement* UISet::GetNextDown() const{
 	for(UIElement* e : elements){
 		if(!e->IsSelectable()){
 			continue;
+		}
+
+		if(currentSelected == nullptr){
+			return e;
 		}
 
 		if(next == nullptr){
@@ -199,6 +239,38 @@ UIElement* UISet::GetNextDown() const{
 		}
 	}
 
+	if(next == nullptr){
+		Rect curRect = currentSelected->rect;
+		curRect.y = 1.0f;
+
+		for(UIElement* e : elements){
+			if(!e->IsSelectable()){
+				continue;
+			}
+
+			if(next == nullptr){
+				if(e->rect.y < curRect.y){
+					next = e;
+				}
+				continue;
+			}
+
+			if(e->rect.y < curRect.y && e->rect.y > next->rect.y){
+				next = e;
+				continue;
+			}
+
+			if(e->rect.y == next->rect.y){
+				auto currentDiff = Math::Abs(next->rect.x - curRect.x);
+				auto newDiff = Math::Abs(e->rect.x - curRect.x);
+
+				if(newDiff < currentDiff){
+					next = e;
+				}
+			}
+		}
+	}
+
 	return next;
 }
 
@@ -209,6 +281,10 @@ UIElement* UISet::GetNextLeft() const{
 	for(UIElement* e : elements){
 		if(!e->IsSelectable()){
 			continue;
+		}
+
+		if(currentSelected == nullptr){
+			return e;
 		}
 
 		if(next == nullptr){
@@ -233,6 +309,38 @@ UIElement* UISet::GetNextLeft() const{
 		}
 	}
 
+	if(next == nullptr){
+		Rect curRect = currentSelected->rect;
+		curRect.x = 1.0f;
+
+		for(UIElement* e : elements){
+			if(!e->IsSelectable()){
+				continue;
+			}
+
+			if(next == nullptr){
+				if(e->rect.x < curRect.x){
+					next = e;
+				}
+				continue;
+			}
+
+			if(e->rect.x < curRect.x && e->rect.x > next->rect.x){
+				next = e;
+				continue;
+			}
+
+			if(e->rect.x == next->rect.x){
+				auto currentDiff = Math::Abs(next->rect.y - curRect.y);
+				auto newDiff = Math::Abs(e->rect.y - curRect.y);
+
+				if(newDiff < currentDiff){
+					next = e;
+				}
+			}
+		}
+	}
+
 	return next;
 }
 
@@ -241,6 +349,10 @@ UIElement* UISet::GetNextRight() const{
 	for(UIElement* e : elements){
 		if(!e->IsSelectable()){
 			continue;
+		}
+
+		if(currentSelected == nullptr){
+			return e;
 		}
 
 		if(next == nullptr){
@@ -261,6 +373,38 @@ UIElement* UISet::GetNextRight() const{
 
 			if(newDiff < currentDiff){
 				next = e;
+			}
+		}
+	}
+
+	if(next == nullptr){
+		Rect curRect = currentSelected->rect;
+		curRect.x = 0.0f;
+
+		for(UIElement* e : elements){
+			if(!e->IsSelectable()){
+				continue;
+			}
+
+			if(next == nullptr){
+				if(e->rect.x > curRect.x){
+					next = e;
+				}
+				continue;
+			}
+
+			if(e->rect.x > curRect.x && e->rect.x < next->rect.x){
+				next = e;
+				continue;
+			}
+
+			if(e->rect.x == next->rect.x){
+				auto currentDiff = Math::Abs(next->rect.y - curRect.y);
+				auto newDiff = Math::Abs(e->rect.y - curRect.y);
+
+				if(newDiff < currentDiff){
+					next = e;
+				}
 			}
 		}
 	}
