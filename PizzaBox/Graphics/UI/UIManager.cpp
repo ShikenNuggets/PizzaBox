@@ -13,6 +13,8 @@ using namespace PizzaBox;
 
 std::vector<UISet*> UIManager::sets = std::vector<UISet*>();
 std::vector<UISet*> UIManager::activeSets = std::vector<UISet*>();
+SelectorInput UIManager::lastInput = SelectorInput::None;
+SelectorDirection UIManager::lastDirection = SelectorDirection::None;
 
 //Suppress meaningless and unavoidable warning
 #pragma warning( push )
@@ -87,6 +89,18 @@ void UIManager::Update(){
 	bool mouseUp = false;
 	SelectorInput input = GetInput();
 	SelectorDirection direction = GetInputDirection();
+
+	if(input == lastInput){
+		input = SelectorInput::None;
+	}else{
+		lastInput = input;
+	}
+
+	if(direction == lastDirection){
+		direction = SelectorDirection::None;
+	}else{
+		lastDirection = direction;
+	}
 
 	if(PizzaBox::InputManager::GetMouseDown(SDL_BUTTON_LEFT)){
 		mouseDown = true;

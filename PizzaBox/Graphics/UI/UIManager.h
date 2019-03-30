@@ -60,6 +60,9 @@ namespace PizzaBox{
 		static std::vector<UISet*> sets;
 		static std::vector<UISet*> activeSets;
 
+		static SelectorInput lastInput;
+		static SelectorDirection lastDirection;
+
 		static SelectorInput GetInput();
 		static SelectorDirection GetInputDirection();
 	};
