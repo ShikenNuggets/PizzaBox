@@ -40,7 +40,32 @@ RTTR_REGISTRATION{
 
 bool UIManager::Initialize(){
 	//No sets should be added before the UI Manager is ready to go
-	_ASSERT(sets.size() == 0); 
+	_ASSERT(sets.size() == 0);
+
+	Axis* verticalUIAxis = new Axis();
+	verticalUIAxis->SetKeyInput(SDLK_UP, SDLK_DOWN);
+	verticalUIAxis->SetGamepadPad(0, PizzaBox::Axis::AxisType::Y);
+	InputManager::AddAxis("__UI_VERTICAL_1__", verticalUIAxis);
+
+	Axis* verticalUIAxis2 = new Axis();
+	verticalUIAxis2->SetGamepadAxis(0, 1, 0.5f);
+	InputManager::AddAxis("__UI_VERTICAL_2__", verticalUIAxis2);
+
+	Axis* horizontalUIAxis = new Axis();
+	horizontalUIAxis->SetKeyInput(SDLK_RIGHT, SDLK_LEFT);
+	horizontalUIAxis->SetGamepadAxis(0, 0);
+	horizontalUIAxis->SetGamepadPad(0, PizzaBox::Axis::AxisType::X);
+	InputManager::AddAxis("__UI_HORIZONTAL__", horizontalUIAxis);
+
+	Button* button1 = new Button();
+	button1->SetKeyInput(SDLK_SPACE);
+	button1->SetGamepadInput(0, 0);
+	InputManager::AddButton("__UI_BUTTON_1__", button1);
+
+	Button* button2 = new Button();
+	button2->SetKeyInput(SDLK_RETURN);
+	InputManager::AddButton("__UI_BUTTON_2__", button2);
+	
 	return true;
 }
 
@@ -303,33 +328,57 @@ void UIManager::MoveSetToBottom(const std::string& setName_){
 }
 
 SelectorInput UIManager::GetInput(){
-	if(PizzaBox::InputManager::GetKeyDown(SDLK_SPACE) || PizzaBox::InputManager::GetKeyDown(SDLK_RETURN)){
+	if(PizzaBox::InputManager::GetButtonDown("__UI_BUTTON_1__") || PizzaBox::InputManager::GetButtonDown("__UI_BUTTON_2__")){
+		return SelectorInput::Click;
+	}else if(PizzaBox::InputManager::GetButtonUp("__UI_BUTTON_1__") || PizzaBox::InputManager::GetButtonUp("__UI_BUTTON_2__")){
+		return SelectorInput::Release;
+	}
+
+	/*if(PizzaBox::InputManager::GetKeyDown(SDLK_SPACE) || PizzaBox::InputManager::GetKeyDown(SDLK_RETURN)){
 		return SelectorInput::Click;
 	}
 
 	if(PizzaBox::InputManager::GetKeyUp(SDLK_SPACE) || PizzaBox::InputManager::GetKeyUp(SDLK_RETURN)){
 		return SelectorInput::Release;
-	}
+	}*/
 
 	return SelectorInput::None;
 }
 
 SelectorDirection UIManager::GetInputDirection(){
-	if(PizzaBox::InputManager::GetKeyDown(SDLK_UP) || PizzaBox::InputManager::GetGamepadDPad(1, 0) == SDL_HAT_UP){
+	float vertical1 = PizzaBox::InputManager::GetAxis("__UI_VERTICAL_1__");
+	float vertical2 = PizzaBox::InputManager::GetAxis("__UI_VERTICAL_2__");
+	float horizontal = PizzaBox::InputManager::GetAxis("__UI_HORIZONTAL__");
+
+	if(vertical1 > 0 || vertical2 < 0){
+		return SelectorDirection::Up;
+	}else if(vertical1 < 0 || vertical2 > 0){
+		return SelectorDirection::Down;
+	}
+
+	if(horizontal > 0){
+		return SelectorDirection::Right;
+	}else if(horizontal < 0){
+		return SelectorDirection::Left;
+	}
+
+	/*if(PizzaBox::InputManager::GetKeyDown(SDLK_UP) ||
+		PizzaBox::InputManager::GetGamepadDPad(0, 0) == SDL_HAT_UP ||
+		PizzaBox::InputManager::GetGamepadAxis(0, 0) < 0){
 		return SelectorDirection::Up;
 	}
 	
-	if(PizzaBox::InputManager::GetKeyDown(SDLK_DOWN) || PizzaBox::InputManager::GetGamepadDPad(1, 0) == SDL_HAT_DOWN){
+	if(PizzaBox::InputManager::GetKeyDown(SDLK_DOWN) || PizzaBox::InputManager::GetGamepadDPad(0, 0) == SDL_HAT_DOWN){
 		return SelectorDirection::Down;
 	}
 	
-	if(PizzaBox::InputManager::GetKeyDown(SDLK_LEFT) || PizzaBox::InputManager::GetGamepadDPad(1, 0) == SDL_HAT_LEFT){
+	if(PizzaBox::InputManager::GetKeyDown(SDLK_LEFT) || PizzaBox::InputManager::GetGamepadDPad(0, 0) == SDL_HAT_LEFT){
 		return SelectorDirection::Left;
 	}
 	
-	if(PizzaBox::InputManager::GetKeyDown(SDLK_RIGHT) || PizzaBox::InputManager::GetGamepadDPad(1, 0) == SDL_HAT_RIGHT){
-		return SelectorDirection::Right;
-	}
+	if(PizzaBox::InputManager::GetKeyDown(SDLK_RIGHT) || PizzaBox::InputManager::GetGamepadDPad(0, 0) == SDL_HAT_RIGHT){
+		return SelectorDirection::;
+	}*/
 
 	return SelectorDirection::None;
 }
