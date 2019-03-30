@@ -52,8 +52,8 @@ bool InputManager::Initialize(){
 	_ASSERT(keyboard == nullptr);
 	_ASSERT(mouse == nullptr);
 	_ASSERT(gamepads.empty());
-	_ASSERT(buttons.empty());
-	_ASSERT(axes.empty());
+	//_ASSERT(buttons.empty());
+	//_ASSERT(axes.empty());
 
 	if(InputParser::ParseInputBinds("Resources/DefaultInputs.ini", "InputConfig.ini") == false){
 		Debug::LogError("Could not parse bound inputs!", __FILE__, __LINE__);
