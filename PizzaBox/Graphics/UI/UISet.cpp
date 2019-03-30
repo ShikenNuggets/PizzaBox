@@ -140,6 +140,30 @@ void UISet::ReleaseSelectedElement(){
 	}
 }
 
+void UISet::ClickBackElement(){
+	for(UIElement* e : elements){
+		if(!e->GetEnable()){
+			continue;
+		}
+
+		if(e->ReceivesBackInput()){
+			e->OnClick();
+		}
+	}
+}
+
+void UISet::ReleaseBackElement(){
+	for(UIElement* e : elements){
+		if(!e->GetEnable()){
+			continue;
+		}
+
+		if(e->ReceivesBackInput()){
+			e->OnRelease();
+		}
+	}
+}
+
 UIElement* UISet::GetNextUp() const{
 	UIElement* next = nullptr;
 	for(UIElement* e : elements){

@@ -9,7 +9,9 @@ namespace PizzaBox{
 	enum class SelectorInput{
 		None,
 		Click,
-		Release
+		Release,
+		BackClick,
+		BackRelease
 	};
 
 	enum class SelectorDirection{

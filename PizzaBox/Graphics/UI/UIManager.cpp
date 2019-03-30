@@ -65,6 +65,11 @@ bool UIManager::Initialize(){
 	Button* button2 = new Button();
 	button2->SetKeyInput(SDLK_RETURN);
 	InputManager::AddButton("__UI_BUTTON_2__", button2);
+
+	Button* backButton = new Button();
+	backButton->SetKeyInput(SDLK_ESCAPE);
+	backButton->SetGamepadInput(0, 1);
+	InputManager::AddButton("__UI_BACK_BUTTON__", backButton);
 	
 	return true;
 }
@@ -161,10 +166,19 @@ void UIManager::Update(){
 		}
 
 		if(set->HasSelectableElements()){
-			if(input == SelectorInput::Click){
-				set->ClickSelectedElement();
-			}else if(input == SelectorInput::Release){
-				set->ReleaseSelectedElement();
+			switch(input){
+				case SelectorInput::Click:
+					set->ClickSelectedElement();
+					break;
+				case SelectorInput::Release:
+					set->ReleaseSelectedElement();
+					break;
+				case SelectorInput::BackClick:
+					set->ClickBackElement();
+					break;
+				case SelectorInput::BackRelease:
+					set->ReleaseBackElement();
+					break;
 			}
 		}
 
@@ -350,6 +364,12 @@ SelectorInput UIManager::GetInput(){
 		return SelectorInput::Click;
 	}else if(PizzaBox::InputManager::GetButtonUp("__UI_BUTTON_1__") || PizzaBox::InputManager::GetButtonUp("__UI_BUTTON_2__")){
 		return SelectorInput::Release;
+	}
+
+	if(PizzaBox::InputManager::GetButtonDown("__UI_BACK_BUTTON__")){
+		return SelectorInput::BackClick;
+	}else if(PizzaBox::InputManager::GetButtonUp("__UI_BACK_BUTTON__")){
+		return SelectorInput::BackRelease;
 	}
 
 	/*if(PizzaBox::InputManager::GetKeyDown(SDLK_SPACE) || PizzaBox::InputManager::GetKeyDown(SDLK_RETURN)){
