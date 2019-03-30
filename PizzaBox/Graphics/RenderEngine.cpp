@@ -27,6 +27,7 @@ float RenderEngine::fogGradient = 5.0f;
 float RenderEngine::waterFogDensity = 0.0f;
 float RenderEngine::waterFogGradient = 5.0f;
 Shadows* RenderEngine::shadowHandler = nullptr;
+bool RenderEngine::isShowingCursor = false;
 std::vector<Camera*> RenderEngine::cams;
 std::vector<MeshRender*> RenderEngine::mrs;
 std::vector<TextRender*> RenderEngine::trs;
@@ -354,7 +355,10 @@ void RenderEngine::ShowCursor(bool show_){
 
 	if(result != 0){
 		Debug::LogError("Could not change cursor display mode! SDL Error: " + std::string(SDL_GetError()));
+		return;
 	}
+
+	isShowingCursor = show_;
 }
 
 void RenderEngine::RegisterCamera(Camera* cam_){

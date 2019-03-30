@@ -35,7 +35,10 @@ namespace PizzaBox{
 		static void SetWindowBorderless(bool borderless_);
 		static Window::VSYNC GetVSYNC();
 		static void SetVSYNC(Window::VSYNC vsync_);
+
+		static bool IsShowingCursor(){ return isShowingCursor; }
 		static void ShowCursor(bool show_);
+		
 		inline static std::string GetSharedShaderCode(){ return sharedShaderCode; }
 
 		static void RegisterCamera(Camera* cam_);
@@ -92,6 +95,7 @@ namespace PizzaBox{
 		static MultisampleFBO* multisampleFBO;
 		static MainFBO* postProcessFBO;
 		static Shadows* shadowHandler;
+		static bool isShowingCursor;
 		static std::string sharedShaderName;
 		static std::string sharedShaderCode;
 
