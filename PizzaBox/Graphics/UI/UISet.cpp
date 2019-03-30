@@ -2,6 +2,7 @@
 
 #include <rttr/registration.h>
 
+#include "Graphics/UI/UIManager.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
@@ -20,7 +21,7 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-UISet::UISet(const std::string& name_) : name(name_), elements(){
+UISet::UISet(const std::string& name_) : name(name_), elements(), currentSelected(nullptr), hasSelectableElements(false){
 }
 
 UISet::~UISet(){
@@ -52,7 +53,12 @@ void UISet::Destroy(){
 }
 
 void UISet::AddElement(UIElement* element_){
+	_ASSERT(element_ != nullptr);
+
 	elements.push_back(element_);
+	if(element_->IsSelectable()){
+		hasSelectableElements = true;
+	}
 }
 
 void UISet::Render(){
@@ -61,4 +67,152 @@ void UISet::Render(){
 			e->Render();
 		}
 	}
+}
+
+void UISet::SelectElement(SelectorDirection direction_){
+	if(!hasSelectableElements){
+		return;
+	}
+
+	if(direction_ == SelectorDirection::None){
+		SetSelectedElement(nullptr);
+		return;
+	}
+
+	if(currentSelected == nullptr){
+		for(UIElement* e : elements){
+			if(!e->IsSelectable()){
+				continue;
+			}
+
+			SetSelectedElement(e);
+			break;
+		}
+
+		return;
+	}
+
+	switch(direction_){
+		case SelectorDirection::None:
+			SetSelectedElement(nullptr);
+			break;
+		case SelectorDirection::Up:
+			SetSelectedElement(GetNextUp());
+			break;
+		case SelectorDirection::Down:
+			SetSelectedElement(GetNextDown());
+			break;
+		case SelectorDirection::Left:
+			SetSelectedElement(GetNextLeft());
+			break;
+		case SelectorDirection::Right:
+			SetSelectedElement(GetNextRight());
+			break;
+		default:
+			break;
+	}
+}
+
+void UISet::SetSelectedElement(UIElement* element_){
+	if(currentSelected != nullptr){
+		currentSelected->OnDeselect();
+		currentSelected = nullptr;
+	}
+
+	if(element_ != nullptr){
+		element_->OnSelect();
+	}
+	currentSelected = element_;
+}
+
+UIElement* UISet::GetNextUp() const{
+	UIElement* next = nullptr;
+	for(UIElement* e : elements){
+		if(!e->IsSelectable()){
+			continue;
+		}
+
+		if(next == nullptr){
+			if(e->rect.y > currentSelected->rect.y){
+				next = e;
+			}
+			continue;
+		}
+
+		if(e->rect.y > currentSelected->rect.y && e->rect.y < next->rect.y){
+			next = e;
+			continue;
+		}
+	}
+
+	return next;
+}
+
+UIElement* UISet::GetNextDown() const{
+	UIElement* next = nullptr;
+	for(UIElement* e : elements){
+		if(!e->IsSelectable()){
+			continue;
+		}
+
+		if(next == nullptr){
+			if(e->rect.y < currentSelected->rect.y){
+				next = e;
+			}
+			continue;
+		}
+
+		if(e->rect.y < currentSelected->rect.y && e->rect.y > next->rect.y){
+			next = e;
+			continue;
+		}
+	}
+
+	return next;
+}
+
+UIElement* UISet::GetNextLeft() const{
+	UIElement* next = nullptr;
+	for(UIElement* e : elements){
+		if(!e->IsSelectable()){
+			continue;
+		}
+
+		if(next == nullptr){
+			if(e->rect.x < currentSelected->rect.x){
+				next = e;
+			}
+			continue;
+		}
+
+		if(e->rect.x < currentSelected->rect.x && e->rect.x > next->rect.x){
+			next = e;
+			continue;
+		}
+	}
+
+	return next;
+}
+
+UIElement* UISet::GetNextRight() const{
+	UIElement* next = nullptr;
+	for(UIElement* e : elements){
+		if(!e->IsSelectable()){
+			continue;
+		}
+
+		if(next == nullptr){
+			if(e->rect.x > currentSelected->rect.x){
+				next = e;
+			}
+			continue;
+		}
+
+		if(e->rect.x > currentSelected->rect.x && e->rect.x < next->rect.x){
+			next = e;
+			continue;
+		}
+	}
+
+	return next;
 }

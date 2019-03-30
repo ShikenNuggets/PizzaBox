@@ -28,6 +28,7 @@ RTTR_REGISTRATION{
 
 ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, bool clamp_, const std::string& imageName_, Script* script_) : UIElement(name_, rect_, script_), transparency(1.0f), imageName(imageName_), fontName("ArialFont"), text(""), textUI(nullptr), imageUI(nullptr){
 	SetTransparency(transparency);
+	SetIsSelectable(true);
 	
 	clampToScreen = clamp_;
 	Clamp();
@@ -35,6 +36,7 @@ ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, bool clamp_, con
 
 ButtonUI::ButtonUI(const std::string& name_, const UIEventFunc& function_, const Rect& rect_, bool clamp_, const std::string& imageName_) : UIElement(name_, rect_, function_), transparency(1.0f), imageName(imageName_), fontName("ArialFont"), text(""), textUI(nullptr), imageUI(nullptr){
 	SetTransparency(transparency);
+	SetIsSelectable(true);
 
 	clampToScreen = clamp_;
 	Clamp();
@@ -89,6 +91,18 @@ void ButtonUI::Render(){
 
 	if(textUI != nullptr){
 		textUI->Render();
+	}
+}
+
+void ButtonUI::OnSelect(){
+	if(imageUI != nullptr){
+		imageUI->SetTransparency(0.5f);
+	}
+}
+
+void ButtonUI::OnDeselect(){
+	if(imageUI != nullptr){
+		imageUI->SetTransparency(1.0f);
 	}
 }
 

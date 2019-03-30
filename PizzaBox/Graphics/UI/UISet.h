@@ -7,6 +7,8 @@
 #include "UIElement.h"
 
 namespace PizzaBox{
+	enum class SelectorDirection;
+
 	class UISet{
 	public:
 		UISet(const std::string& name_);
@@ -21,6 +23,20 @@ namespace PizzaBox{
 		void AddElement(UIElement* element_);
 		
 		void Render();
+
+		inline bool HasSelectableElements(){ return hasSelectableElements; }
+		void SelectElement(SelectorDirection direction_);
+
+	private:
+		UIElement* currentSelected;
+		bool hasSelectableElements;
+
+		void SetSelectedElement(UIElement* element_);
+
+		UIElement* GetNextUp() const;
+		UIElement* GetNextDown() const;
+		UIElement* GetNextLeft() const;
+		UIElement* GetNextRight() const;
 	};
 }
 

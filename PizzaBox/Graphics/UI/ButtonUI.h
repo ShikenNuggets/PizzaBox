@@ -17,6 +17,9 @@ namespace PizzaBox{
 
 		virtual void Render() override;
 
+		virtual void OnSelect() override;
+		virtual void OnDeselect() override;
+
 		inline void SetTransparency(float transparency_){
 			transparency = transparency_;
 

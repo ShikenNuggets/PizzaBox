@@ -6,6 +6,14 @@
 #include "UISet.h"
 
 namespace PizzaBox{
+	enum class SelectorDirection{
+		None,
+		Up,
+		Down,
+		Left,
+		Right
+	};
+
 	class UIManager{
 	public:
 		static bool Initialize();
@@ -45,6 +53,8 @@ namespace PizzaBox{
 	private:
 		static std::vector<UISet*> sets;
 		static std::vector<UISet*> activeSets;
+
+		static SelectorDirection GetInputDirection();
 	};
 }
 
