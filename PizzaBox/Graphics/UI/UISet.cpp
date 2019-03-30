@@ -3,6 +3,7 @@
 #include <rttr/registration.h>
 
 #include "Graphics/UI/UIManager.h"
+#include "Math/Math.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
@@ -155,6 +156,15 @@ UIElement* UISet::GetNextUp() const{
 			next = e;
 			continue;
 		}
+
+		if(e->rect.y == next->rect.y){
+			auto currentDiff = Math::Abs(next->rect.x - currentSelected->rect.x);
+			auto newDiff = Math::Abs(e->rect.x - currentSelected->rect.x);
+
+			if(newDiff < currentDiff){
+				next = e;
+			}
+		}
 	}
 
 	return next;
@@ -178,12 +188,23 @@ UIElement* UISet::GetNextDown() const{
 			next = e;
 			continue;
 		}
+
+		if(e->rect.y == next->rect.y){
+			auto currentDiff = Math::Abs(next->rect.x - currentSelected->rect.x);
+			auto newDiff = Math::Abs(e->rect.x - currentSelected->rect.x);
+
+			if(newDiff < currentDiff){
+				next = e;
+			}
+		}
 	}
 
 	return next;
 }
 
 UIElement* UISet::GetNextLeft() const{
+	std::vector<UIElement*> leftElements;
+
 	UIElement* next = nullptr;
 	for(UIElement* e : elements){
 		if(!e->IsSelectable()){
@@ -200,6 +221,15 @@ UIElement* UISet::GetNextLeft() const{
 		if(e->rect.x < currentSelected->rect.x && e->rect.x > next->rect.x){
 			next = e;
 			continue;
+		}
+
+		if(e->rect.x == next->rect.x){
+			auto currentDiff = Math::Abs(next->rect.y - currentSelected->rect.y);
+			auto newDiff = Math::Abs(e->rect.y - currentSelected->rect.y);
+
+			if(newDiff < currentDiff){
+				next = e;
+			}
 		}
 	}
 
@@ -223,6 +253,15 @@ UIElement* UISet::GetNextRight() const{
 		if(e->rect.x > currentSelected->rect.x && e->rect.x < next->rect.x){
 			next = e;
 			continue;
+		}
+
+		if(e->rect.x == next->rect.x){
+			auto currentDiff = Math::Abs(next->rect.y - currentSelected->rect.y);
+			auto newDiff = Math::Abs(e->rect.y - currentSelected->rect.y);
+
+			if(newDiff < currentDiff){
+				next = e;
+			}
 		}
 	}
 
