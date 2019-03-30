@@ -105,6 +105,7 @@ void UIManager::AddSet(UISet* set_){
 
 void UIManager::Update(){
 	ScreenCoordinate mousePos = PizzaBox::InputManager::GetMousePosition();
+	MouseDelta mouseDelta = PizzaBox::InputManager::GetMouseDelta();
 
 	//Convert mouse position from pixel space into UI space
 	float mX = static_cast<float>(mousePos.x) / static_cast<float>(RenderEngine::ScreenSize().x);
@@ -135,8 +136,17 @@ void UIManager::Update(){
 		mouseUp = true;
 	}
 
-	if(!mouseDown && !mouseUp && input == SelectorInput::None && direction == SelectorDirection::None){
-		return;
+	if(mouseDelta.x != 0 || mouseDelta.y != 0){
+		RenderEngine::ShowCursor(true);
+		input = SelectorInput::None;
+		direction = SelectorDirection::None;
+
+		for(UISet* set : activeSets){
+			set->SetSelectedElement(nullptr);
+		}
+
+	}else if(input != SelectorInput::None || direction != SelectorDirection::None){
+		RenderEngine::ShowCursor(false);
 	}
 
 	std::vector<UISet*> currentActiveSets = std::vector<UISet*>(activeSets);
@@ -164,7 +174,15 @@ void UIManager::Update(){
 				continue;
 			}
 
+			if(!RenderEngine::IsShowingCursor()){
+				break;
+			}
+
 			if(e->rect.Intersects(mX, mY)){
+				if(direction == SelectorDirection::None){
+					set->SetSelectedElement(e);
+				}
+
 				if(mouseDown){
 					e->OnClick();
 				}

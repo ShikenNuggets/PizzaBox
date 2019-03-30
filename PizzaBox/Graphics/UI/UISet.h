@@ -26,14 +26,13 @@ namespace PizzaBox{
 
 		inline bool HasSelectableElements(){ return hasSelectableElements; }
 		void SelectElement(SelectorDirection direction_);
+		void SetSelectedElement(UIElement* element_);
 		void ClickSelectedElement();
 		void ReleaseSelectedElement();
 
 	private:
 		UIElement* currentSelected;
 		bool hasSelectableElements;
-
-		void SetSelectedElement(UIElement* element_);
 
 		UIElement* GetNextUp() const;
 		UIElement* GetNextDown() const;

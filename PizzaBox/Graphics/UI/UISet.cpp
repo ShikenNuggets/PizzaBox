@@ -114,6 +114,20 @@ void UISet::SelectElement(SelectorDirection direction_){
 	}
 }
 
+void UISet::SetSelectedElement(UIElement* element_){
+	if(currentSelected != nullptr){
+		currentSelected->OnDeselect();
+		currentSelected = nullptr;
+	}
+
+	if(element_ != nullptr){
+		_ASSERT(std::find(elements.begin(), elements.end(), element_) != elements.end());
+		element_->OnSelect();
+	}
+
+	currentSelected = element_;
+}
+
 void UISet::ClickSelectedElement(){
 	if(currentSelected != nullptr){
 		currentSelected->OnClick();
@@ -124,18 +138,6 @@ void UISet::ReleaseSelectedElement(){
 	if(currentSelected != nullptr){
 		currentSelected->OnRelease();
 	}
-}
-
-void UISet::SetSelectedElement(UIElement* element_){
-	if(currentSelected != nullptr){
-		currentSelected->OnDeselect();
-		currentSelected = nullptr;
-	}
-
-	if(element_ != nullptr){
-		element_->OnSelect();
-	}
-	currentSelected = element_;
 }
 
 UIElement* UISet::GetNextUp() const{
