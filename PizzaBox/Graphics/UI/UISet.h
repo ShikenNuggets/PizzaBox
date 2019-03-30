@@ -26,6 +26,8 @@ namespace PizzaBox{
 
 		inline bool HasSelectableElements(){ return hasSelectableElements; }
 		void SelectElement(SelectorDirection direction_);
+		void ClickSelectedElement();
+		void ReleaseSelectedElement();
 
 	private:
 		UIElement* currentSelected;

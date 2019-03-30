@@ -85,6 +85,7 @@ void UIManager::Update(){
 
 	bool mouseDown = false;
 	bool mouseUp = false;
+	SelectorInput input = GetInput();
 	SelectorDirection direction = GetInputDirection();
 
 	if(PizzaBox::InputManager::GetMouseDown(SDL_BUTTON_LEFT)){
@@ -95,7 +96,7 @@ void UIManager::Update(){
 		mouseUp = true;
 	}
 
-	if(!mouseDown && !mouseUp && direction == SelectorDirection::None){
+	if(!mouseDown && !mouseUp && input == SelectorInput::None && direction == SelectorDirection::None){
 		return;
 	}
 
@@ -108,6 +109,14 @@ void UIManager::Update(){
 
 		if(direction != SelectorDirection::None && set->HasSelectableElements()){
 			set->SelectElement(direction);
+		}
+
+		if(set->HasSelectableElements()){
+			if(input == SelectorInput::Click){
+				set->ClickSelectedElement();
+			}else if(input == SelectorInput::Release){
+				set->ReleaseSelectedElement();
+			}
 		}
 
 		for(UIElement* e : set->elements){
@@ -279,6 +288,18 @@ void UIManager::MoveSetToBottom(const std::string& setName_){
 	activeSets.insert(activeSets.begin(), setToMove); //Front of the list is the "bottom" of the UI rendering stack
 }
 
+SelectorInput UIManager::GetInput(){
+	if(PizzaBox::InputManager::GetKeyDown(SDLK_SPACE) || PizzaBox::InputManager::GetKeyDown(SDLK_RETURN)){
+		return SelectorInput::Click;
+	}
+
+	if(PizzaBox::InputManager::GetKeyUp(SDLK_SPACE) || PizzaBox::InputManager::GetKeyUp(SDLK_RETURN)){
+		return SelectorInput::Release;
+	}
+
+	return SelectorInput::None;
+}
+
 SelectorDirection UIManager::GetInputDirection(){
 	if(PizzaBox::InputManager::GetKeyDown(SDLK_UP) || PizzaBox::InputManager::GetGamepadDPad(1, 0) == SDL_HAT_UP){
 		return SelectorDirection::Up;
@@ -295,4 +316,6 @@ SelectorDirection UIManager::GetInputDirection(){
 	if(PizzaBox::InputManager::GetKeyDown(SDLK_RIGHT) || PizzaBox::InputManager::GetGamepadDPad(1, 0) == SDL_HAT_RIGHT){
 		return SelectorDirection::Right;
 	}
+
+	return SelectorDirection::None;
 }

@@ -113,6 +113,18 @@ void UISet::SelectElement(SelectorDirection direction_){
 	}
 }
 
+void UISet::ClickSelectedElement(){
+	if(currentSelected != nullptr){
+		currentSelected->OnClick();
+	}
+}
+
+void UISet::ReleaseSelectedElement(){
+	if(currentSelected != nullptr){
+		currentSelected->OnRelease();
+	}
+}
+
 void UISet::SetSelectedElement(UIElement* element_){
 	if(currentSelected != nullptr){
 		currentSelected->OnDeselect();
