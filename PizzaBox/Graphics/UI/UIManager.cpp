@@ -141,7 +141,15 @@ void UIManager::Update(){
 		mouseUp = true;
 	}
 
-	if(mouseDelta.x != 0 || mouseDelta.y != 0){
+	bool hasSelectableElements = false;
+	for(UISet* set : activeSets){
+		if(set->HasSelectableElements()){
+			hasSelectableElements = true;
+			break;
+		}
+	}
+
+	if(hasSelectableElements && mouseDelta.x != 0 || mouseDelta.y != 0){
 		RenderEngine::ShowCursor(true);
 		input = SelectorInput::None;
 		direction = SelectorDirection::None;
@@ -150,7 +158,9 @@ void UIManager::Update(){
 			set->SetSelectedElement(nullptr);
 		}
 
-	}else if(input != SelectorInput::None || direction != SelectorDirection::None){
+	}else if(hasSelectableElements && input != SelectorInput::None || direction != SelectorDirection::None){
+		RenderEngine::ShowCursor(false);
+	}else if(hasSelectableElements == false){
 		RenderEngine::ShowCursor(false);
 	}
 
