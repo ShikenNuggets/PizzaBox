@@ -22,7 +22,7 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-UISet::UISet(const std::string& name_) : name(name_), elements(), currentSelected(nullptr), hasSelectableElements(false){
+UISet::UISet(const std::string& name_) : name(name_), elements(), currentSelected(nullptr){
 }
 
 UISet::~UISet(){
@@ -55,11 +55,7 @@ void UISet::Destroy(){
 
 void UISet::AddElement(UIElement* element_){
 	_ASSERT(element_ != nullptr);
-
 	elements.push_back(element_);
-	if(element_->IsSelectable()){
-		hasSelectableElements = true;
-	}
 }
 
 void UISet::Render(){
@@ -70,8 +66,18 @@ void UISet::Render(){
 	}
 }
 
+bool UISet::HasSelectableElements(){
+	for(UIElement* e : elements){
+		if(e->IsSelectable()){
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void UISet::SelectElement(SelectorDirection direction_){
-	if(!hasSelectableElements){
+	if(!HasSelectableElements()){
 		return;
 	}
 

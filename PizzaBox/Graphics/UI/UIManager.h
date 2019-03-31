@@ -64,6 +64,7 @@ namespace PizzaBox{
 
 		static SelectorInput lastInput;
 		static SelectorDirection lastDirection;
+		static bool changedUISetsThisFrame;
 
 		static SelectorInput GetInput();
 		static SelectorDirection GetInputDirection();

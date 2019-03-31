@@ -13,6 +13,7 @@ using namespace PizzaBox;
 
 std::vector<UISet*> UIManager::sets = std::vector<UISet*>();
 std::vector<UISet*> UIManager::activeSets = std::vector<UISet*>();
+bool UIManager::changedUISetsThisFrame = false;
 SelectorInput UIManager::lastInput = SelectorInput::None;
 SelectorDirection UIManager::lastDirection = SelectorDirection::None;
 
@@ -109,6 +110,11 @@ void UIManager::AddSet(UISet* set_){
 }
 
 void UIManager::Update(){
+	if(changedUISetsThisFrame){
+		changedUISetsThisFrame = false;
+		return; //Don't allow any UI input if we *just* changed sets, prevents this from erroneously responding to user inputs
+	}
+
 	ScreenCoordinate mousePos = PizzaBox::InputManager::GetMousePosition();
 	MouseDelta mouseDelta = PizzaBox::InputManager::GetMouseDelta();
 
@@ -141,6 +147,7 @@ void UIManager::Update(){
 		mouseUp = true;
 	}
 
+	std::vector<UISet*> currentActiveSets = std::vector<UISet*>(activeSets);
 	bool hasSelectableElements = false;
 	for(UISet* set : activeSets){
 		if(set->HasSelectableElements()){
@@ -149,22 +156,22 @@ void UIManager::Update(){
 		}
 	}
 
-	if(hasSelectableElements && mouseDelta.x != 0 || mouseDelta.y != 0){
+	if(!hasSelectableElements){
+		RenderEngine::ShowCursor(false);
+	}else if(mouseDelta.x != 0 || mouseDelta.y != 0){
 		RenderEngine::ShowCursor(true);
 		input = SelectorInput::None;
 		direction = SelectorDirection::None;
 
 		for(UISet* set : activeSets){
-			set->SetSelectedElement(nullptr);
+			if(IsSetActive(set->name)){
+				set->SetSelectedElement(nullptr);
+			}
 		}
 
-	}else if(hasSelectableElements && input != SelectorInput::None || direction != SelectorDirection::None){
-		RenderEngine::ShowCursor(false);
-	}else if(hasSelectableElements == false){
+	}else if(input != SelectorInput::None || direction != SelectorDirection::None){
 		RenderEngine::ShowCursor(false);
 	}
-
-	std::vector<UISet*> currentActiveSets = std::vector<UISet*>(activeSets);
 
 	for(UISet* set : currentActiveSets){
 		if(!IsSetActive(set->name)){
@@ -234,6 +241,8 @@ void UIManager::EnableSet(const std::string& name_){
 				GameManager::Stop();
 			}
 			activeSets.push_back(s);
+
+			changedUISetsThisFrame = true;
 			return;
 		}
 	}
@@ -245,6 +254,8 @@ void UIManager::DisableSet(const std::string& name_){
 	for(UISet* s : activeSets){
 		if(s->name == name_){
 			s->Destroy();
+
+			changedUISetsThisFrame = true;
 			break;
 		}
 	}

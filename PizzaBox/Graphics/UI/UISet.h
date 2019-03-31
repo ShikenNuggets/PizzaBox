@@ -24,7 +24,7 @@ namespace PizzaBox{
 		
 		void Render();
 
-		inline bool HasSelectableElements(){ return hasSelectableElements; }
+		inline bool HasSelectableElements();
 		void SelectElement(SelectorDirection direction_);
 		void SetSelectedElement(UIElement* element_);
 		void ClickSelectedElement();
@@ -35,7 +35,6 @@ namespace PizzaBox{
 
 	private:
 		UIElement* currentSelected;
-		bool hasSelectableElements;
 
 		UIElement* GetNextUp() const;
 		UIElement* GetNextDown() const;
