@@ -13,12 +13,20 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<UISet>("UISet")
+		.constructor<const std::string&>()
 		.property("name", &UISet::name)
 		.property("elements", &UISet::elements)
 		.method("Initialize", &UISet::Initialize)
 		.method("Destroy", &UISet::Destroy)
 		.method("AddElement", &UISet::AddElement)
-		.method("Render", &UISet::Render);
+		.method("Render", &UISet::Render)
+		.method("HasSelectableElements", &UISet::HasSelectableElements)
+		.method("SelectElement", &UISet::SelectElement)
+		.method("SetSelectedElement", &UISet::SetSelectedElement)
+		.method("ClickSelectedElement", &UISet::ClickSelectedElement)
+		.method("ReleaseSelectedElement", &UISet::ReleaseSelectedElement)
+		.method("ClickBackElement", &UISet::ClickBackElement)
+		.method("ReleaseBackElement", &UISet::ReleaseBackElement);
 }
 #pragma warning( pop )
 
@@ -51,6 +59,8 @@ void UISet::Destroy(){
 	for(UIElement* e : elements){
 		e->Destroy();
 	}
+
+	currentSelected = nullptr;
 }
 
 void UISet::AddElement(UIElement* element_){

@@ -14,13 +14,19 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<ButtonUI>("ButtonUI")
-		.constructor<std::string>()
-		.constructor<std::string, const Rect&, bool>()
-		.constructor<std::string, const Rect&, bool, std::string>()
-		.constructor<std::string, const Rect&, bool, std::string, Script*>()
+		.constructor<const std::string&>()
+		.constructor<const std::string&, const Rect&, bool>()
+		.constructor<const std::string&, const Rect&, bool, const std::string&>()
+		.constructor<const std::string&, const Rect&, bool, const std::string&, Script*>()
+		.constructor<const std::string&, const UIEventFunc&>()
+		.constructor<const std::string&, const UIEventFunc&, const Rect&>()
+		.constructor<const std::string&, const UIEventFunc&, const Rect&, bool>()
+		.constructor<const std::string&, const UIEventFunc&, const Rect&, bool, const std::string&>()
 		.method("Initialize", &ButtonUI::Initialize)
 		.method("Destroy", &ButtonUI::Destroy)
 		.method("Render", &ButtonUI::Render)
+		.method("OnSelect", &ButtonUI::OnSelect)
+		.method("OnDeselect", &ButtonUI::OnDeselect)
 		.method("SetTransparency", &ButtonUI::SetTransparency)
 		.method("AddText", &ButtonUI::AddText);
 }

@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include <rttr/registration.h>
+
 #include "Camera.h"
 #include "Effects/PostProcessing.h"
 #include "Models/MeshRender.h"
@@ -38,6 +40,56 @@ std::vector<ParticleSystem*> RenderEngine::pSystems;
 std::vector<AnimMeshRender*> RenderEngine::animMeshRenders;
 std::string RenderEngine::sharedShaderName = "Resources/Shaders/_shared.glsl";
 std::string RenderEngine::sharedShaderCode = "";
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<RenderEngine>("RenderEngine")
+		.method("Initialize", &RenderEngine::Initialize)
+		.method("Destroy", &RenderEngine::Destroy)
+		.method("Render", &RenderEngine::Render)
+		.method("ScreenSize", &RenderEngine::ScreenSize)
+		.method("GetWindowFullscreen", &RenderEngine::GetWindowFullscreen)
+		.method("GetWindowBorderless", &RenderEngine::GetWindowBorderless)
+		.method("GetVSYNC", &RenderEngine::GetVSYNC)
+		.method("IsShowingCursor", &RenderEngine::IsShowingCursor)
+		.method("GetSharedShaderCode", &RenderEngine::GetSharedShaderCode)
+		.method("OnResize", &RenderEngine::OnResize)
+		.method("SetWindowFullscreen", &RenderEngine::SetWindowFullscreen)
+		.method("SetWindowResolution", static_cast<void(*)(const ScreenCoordinate&)>(&RenderEngine::SetWindowResolution))
+		.method("SetWindowResolution", static_cast<void(*)(unsigned int, unsigned int)>(&RenderEngine::SetWindowResolution))
+		.method("SetWindowBorderless", &RenderEngine::SetWindowBorderless)
+		.method("SetVSYNC", &RenderEngine::SetVSYNC)
+		.method("ShowCursor", &RenderEngine::ShowCursor)
+		.method("RegisterCamera", &RenderEngine::RegisterCamera)
+		.method("RegisterMeshRender", &RenderEngine::RegisterMeshRender)
+		.method("RegisterTextRender", &RenderEngine::RegisterTextRender)
+		.method("RegisterDirectionalLight", &RenderEngine::RegisterDirectionalLight)
+		.method("RegisterPointLight", &RenderEngine::RegisterPointLight)
+		.method("RegisterSpotLight", &RenderEngine::RegisterSpotLight)
+		.method("RegisterParticleSystem", &RenderEngine::RegisterParticleSystem)
+		.method("RegisterAnimMeshRender", &RenderEngine::RegisterAnimMeshRender)
+		.method("UnregisterCamera", &RenderEngine::UnregisterCamera)
+		.method("UnregisterMeshRender", &RenderEngine::UnregisterMeshRender)
+		.method("UnregisterTextRender", &RenderEngine::UnregisterTextRender)
+		.method("UnregisterDirectionalLight", &RenderEngine::UnregisterDirectionalLight)
+		.method("UnregisterPointLight", &RenderEngine::UnregisterPointLight)
+		.method("UnregisterSpotLight", &RenderEngine::UnregisterSpotLight)
+		.method("UnregisterParticleSystem", &RenderEngine::UnregisterParticleSystem)
+		.method("UnregisterAnimMeshRender", &RenderEngine::UnregisterAnimMeshRender)
+		.method("GetFogColor", &RenderEngine::GetFogColor)
+		.method("GetFogDensity", &RenderEngine::GetFogDensity)
+		.method("GetFogGradient", &RenderEngine::GetFogGradient)
+		.method("GetWaterFogDensity", &RenderEngine::GetWaterFogDensity)
+		.method("GetWaterFogGradient", &RenderEngine::GetWaterFogGradient)
+		.method("SetFogColor", &RenderEngine::SetFogColor)
+		.method("SetFogDensity", &RenderEngine::SetFogDensity)
+		.method("SetFogGradient", &RenderEngine::SetFogGradient)
+		.method("SetWaterFogDensity", &RenderEngine::SetWaterFogDensity)
+		.method("SetWaterFogGradient", &RenderEngine::SetWaterFogGradient);
+}
+#pragma warning( pop )
 
 bool RenderEngine::Initialize(){
 	//Load shared source code for all shaders
@@ -142,29 +194,29 @@ void RenderEngine::Destroy(){
 	glDisable(GL_CULL_FACE);
 	glDisable(GL_MULTISAMPLE);
 
-	if(multisampleFBO != nullptr){
-		multisampleFBO->Destroy();
-		delete multisampleFBO;
-		multisampleFBO = nullptr;
+	#ifdef _DEBUG
+	Debug::DestroyRays();
+	#endif //_DEBUG
+
+	if(shadowHandler != nullptr){
+		shadowHandler->Destroy();
+		delete shadowHandler;
+		shadowHandler = nullptr;
 	}
+
+	PostProcessing::Destroy();
 
 	if(postProcessFBO != nullptr){
 		postProcessFBO->Destroy();
 		delete postProcessFBO;
 		postProcessFBO = nullptr;
 	}
-	
-	if(shadowHandler != nullptr){
-		shadowHandler->Destroy();
-		delete shadowHandler;
-		shadowHandler = nullptr;
-	}
-	PostProcessing::Destroy();
 
-#ifdef _DEBUG
-	Debug::DestroyRays();
-#endif //_DEBUG
-	
+	if(multisampleFBO != nullptr){
+		multisampleFBO->Destroy();
+		delete multisampleFBO;
+		multisampleFBO = nullptr;
+	}
 
 	if(window != nullptr){
 		window->Destroy();
@@ -195,12 +247,7 @@ void RenderEngine::Render(){
 	auto amrList = animMeshRenders;
 	amrList.erase(std::remove_if(amrList.begin(), amrList.end(), [](const AnimMeshRender* amr){ return !amr->GetEnable(); }), amrList.end());
 
-	//glDisable(GL_CULL_FACE);
-
-	//ShadowInfo info;
 	shadowHandler->Render(cameras, mrList, amrList, dirList, spotList);
-
-	//glEnable(GL_CULL_FACE);
 
 	multisampleFBO->Bind();
 	ClearScreen();
@@ -272,6 +319,18 @@ ScreenCoordinate RenderEngine::ScreenSize(){
 	return window->GetSize();
 }
 
+bool RenderEngine::GetWindowFullscreen(){
+	return window->IsFullscreen();
+}
+
+bool RenderEngine::GetWindowBorderless(){
+	return window->IsBorderless();
+}
+
+Window::VSYNC RenderEngine::GetVSYNC(){
+	return window->GetVSYNC();
+}
+
 void RenderEngine::OnResize(int w_, int h_){
 	window->SetSize(w_, h_);
 
@@ -310,10 +369,6 @@ void RenderEngine::OnResize(int w_, int h_){
 	window->UpdateWindow();
 }
 
-bool RenderEngine::GetWindowFullscreen(){
-	return window->IsFullscreen();
-}
-
 void RenderEngine::SetWindowFullscreen(bool fullscreen_){
 	window->SetFullscreen(fullscreen_);
 	Config::SetBool("Fullscreen", fullscreen_);
@@ -328,17 +383,9 @@ void RenderEngine::SetWindowResolution(unsigned int w_, unsigned int h_){
 	SetWindowResolution(ScreenCoordinate(w_, h_));
 }
 
-bool RenderEngine::GetWindowBorderless(){
-	return window->IsBorderless();
-}
-
 void RenderEngine::SetWindowBorderless(bool borderless_){
 	window->SetBorderless(borderless_);
 	Config::SetBool("Borderless", borderless_);
-}
-
-Window::VSYNC RenderEngine::GetVSYNC(){
-	return window->GetVSYNC();
 }
 
 void RenderEngine::SetVSYNC(Window::VSYNC vsync_){
@@ -456,10 +503,6 @@ void RenderEngine::SetViewport(const ViewportRect& v_){
 				static_cast<GLsizei>(window->GetHeight() * v_.height));
 }
 
-void RenderEngine::SetFogColor(Color fogColor_){
-	fogColor = fogColor_;
-}
-
 Color RenderEngine::GetFogColor(){
 	return fogColor;
 }
@@ -468,28 +511,32 @@ float RenderEngine::GetFogDensity(){
 	return fogDensity;
 }
 
-void RenderEngine::SetFogDensity(float density_){
-	fogDensity = density_;
-}
-
 float RenderEngine::GetFogGradient(){
 	return fogGradient;
-}
-
-void RenderEngine::SetFogGradient(float gradient_){
-	fogGradient = gradient_;
 }
 
 float RenderEngine::GetWaterFogDensity(){
 	return waterFogDensity;
 }
 
-void RenderEngine::SetWaterFogDensity(float waterDensity_){
-	waterFogDensity = waterDensity_;
-}
-
 float RenderEngine::GetWaterFogGradient(){
 	return waterFogGradient;
+}
+
+void RenderEngine::SetFogColor(const Color& fogColor_){
+	fogColor = fogColor_;
+}
+
+void RenderEngine::SetFogDensity(float density_){
+	fogDensity = density_;
+}
+
+void RenderEngine::SetFogGradient(float gradient_){
+	fogGradient = gradient_;
+}
+
+void RenderEngine::SetWaterFogDensity(float waterDensity_){
+	waterFogDensity = waterDensity_;
 }
 
 void RenderEngine::SetWaterFogGradient(float waterGradient_){

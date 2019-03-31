@@ -4,18 +4,18 @@
 #include <vector>
 
 #include "Camera.h"
-#include "Color.h" 
-#include "Models/MeshRender.h"
+#include "Color.h"
+#include "Effects/Shadows.h"
 #include "FBO/MainFBO.h"
 #include "FBO/MultisampleFBO.h"
 #include "Lighting/DirectionalLight.h"
 #include "Lighting/PointLight.h"
 #include "Lighting/SpotLight.h"
+#include "Models/MeshRender.h"
 #include "Particles/ParticleSystem.h"
 #include "Text/TextRender.h"
 #include "Animation/AnimMeshRender.h"
 #include "Core/Window.h"
-#include "Effects/Shadows.h"
 
 namespace PizzaBox{ 
 	class RenderEngine{
@@ -26,20 +26,19 @@ namespace PizzaBox{
 		static void Render();
 
 		static ScreenCoordinate ScreenSize();
-		static void OnResize(int w_, int h_);
 		static bool GetWindowFullscreen();
+		static bool GetWindowBorderless();
+		static Window::VSYNC GetVSYNC();
+		static bool IsShowingCursor(){ return isShowingCursor; }
+		inline static std::string GetSharedShaderCode(){ return sharedShaderCode; }
+
+		static void OnResize(int w_, int h_);
 		static void SetWindowFullscreen(bool fullscreen_);
 		static void SetWindowResolution(const ScreenCoordinate& sc_);
 		static void SetWindowResolution(unsigned int w_, unsigned int h_);
-		static bool GetWindowBorderless();
 		static void SetWindowBorderless(bool borderless_);
-		static Window::VSYNC GetVSYNC();
 		static void SetVSYNC(Window::VSYNC vsync_);
-
-		static bool IsShowingCursor(){ return isShowingCursor; }
 		static void ShowCursor(bool show_);
-		
-		inline static std::string GetSharedShaderCode(){ return sharedShaderCode; }
 
 		static void RegisterCamera(Camera* cam_);
 		static void RegisterMeshRender(MeshRender* mr_);
@@ -62,15 +61,16 @@ namespace PizzaBox{
 		static Color baseAmbient;
 		
 		//Fog
-		static void SetFogColor(Color fogColor_);
 		static Color GetFogColor();
 		static float GetFogDensity();
-		static void SetFogDensity(float density_);
 		static float GetFogGradient();
-		static void SetFogGradient(float gradient_);
 		static float GetWaterFogDensity();
-		static void SetWaterFogDensity(float waterDensity_);
 		static float GetWaterFogGradient();
+
+		static void SetFogColor(const Color& fogColor_);
+		static void SetFogDensity(float density_);
+		static void SetFogGradient(float gradient_);
+		static void SetWaterFogDensity(float waterDensity_);
 		static void SetWaterFogGradient(float waterGradient_);
 
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
@@ -99,7 +99,6 @@ namespace PizzaBox{
 		static std::string sharedShaderName;
 		static std::string sharedShaderCode;
 
-		//Fog
 		static Color fogColor;
 		static float fogDensity, waterFogDensity;
 		static float fogGradient, waterFogGradient;		

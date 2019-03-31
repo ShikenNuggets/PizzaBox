@@ -21,6 +21,22 @@ SelectorDirection UIManager::lastDirection = SelectorDirection::None;
 #pragma warning( push )
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
+	rttr::registration::enumeration<SelectorInput>("SelectorInput")(
+		rttr::value("None", SelectorInput::None),
+		rttr::value("Click", SelectorInput::Click),
+		rttr::value("Release", SelectorInput::Release),
+		rttr::value("BackClick", SelectorInput::BackClick),
+		rttr::value("BackClick", SelectorInput::BackRelease)
+	);
+
+	rttr::registration::enumeration<SelectorDirection>("SelectorDirection")(
+		rttr::value("None", SelectorDirection::None),
+		rttr::value("Up", SelectorDirection::Up),
+		rttr::value("Down", SelectorDirection::Down),
+		rttr::value("Left", SelectorDirection::Left),
+		rttr::value("Right", SelectorDirection::Right)
+	);
+
 	rttr::registration::class_<UIManager>("UIManager")
 		.method("Initialize", &UIManager::Initialize)
 		.method("Destroy", &UIManager::Destroy)
@@ -77,11 +93,10 @@ bool UIManager::Initialize(){
 
 void UIManager::Destroy(){
 	for(UISet* s : sets){
-		if(s != nullptr){
-			s->Destroy();
-			delete s;
-			s = nullptr;
-		}
+		_ASSERT(s != nullptr);
+		s->Destroy();
+		delete s;
+		s = nullptr;
 	}
 
 	sets.clear();
@@ -89,24 +104,6 @@ void UIManager::Destroy(){
 
 	activeSets.clear();
 	activeSets.shrink_to_fit();
-}
-
-void UIManager::Render(){
-	for(UISet* s : activeSets){
-		s->Render();
-	}
-}
-
-void UIManager::AddSet(UISet* set_){
-	//Must be a valid pointer to a UISet
-	_ASSERT(set_ != nullptr);
-
-	for(UISet* s : sets){
-		//This will fire if a set with this name already exists
-		_ASSERT(set_->name != s->name);
-	}
-		
-	sets.push_back(set_);
 }
 
 void UIManager::Update(){
@@ -127,15 +124,17 @@ void UIManager::Update(){
 	SelectorInput input = GetInput();
 	SelectorDirection direction = GetInputDirection();
 
+	//Stops us from registering a single input as a double-tap
 	if(input == lastInput){
 		input = SelectorInput::None;
-	}else{
+	} else{
 		lastInput = input;
 	}
 
+	//Stops us from registering a single input as a double-tap
 	if(direction == lastDirection){
 		direction = SelectorDirection::None;
-	}else{
+	} else{
 		lastDirection = direction;
 	}
 
@@ -158,7 +157,7 @@ void UIManager::Update(){
 
 	if(!hasSelectableElements){
 		RenderEngine::ShowCursor(false);
-	}else if(mouseDelta.x != 0 || mouseDelta.y != 0){
+	} else if(mouseDelta.x != 0 || mouseDelta.y != 0){
 		RenderEngine::ShowCursor(true);
 		input = SelectorInput::None;
 		direction = SelectorDirection::None;
@@ -169,7 +168,7 @@ void UIManager::Update(){
 			}
 		}
 
-	}else if(input != SelectorInput::None || direction != SelectorDirection::None){
+	} else if(input != SelectorInput::None || direction != SelectorDirection::None){
 		RenderEngine::ShowCursor(false);
 	}
 
@@ -217,13 +216,32 @@ void UIManager::Update(){
 				if(mouseDown){
 					e->OnClick();
 				}
-				
+
 				if(mouseUp){
 					e->OnRelease();
 				}
 			}
 		}
 	}
+}
+
+void UIManager::Render(){
+	for(UISet* s : activeSets){
+		_ASSERT(s != nullptr);
+		s->Render();
+	}
+}
+
+void UIManager::AddSet(UISet* set_){
+	//Must be a valid pointer to a UISet
+	_ASSERT(set_ != nullptr);
+
+	for(UISet* s : sets){
+		//This will fire if a set with this name already exists
+		_ASSERT(set_->name != s->name);
+	}
+		
+	sets.push_back(set_);
 }
 
 void UIManager::EnableSet(const std::string& name_){
@@ -247,7 +265,7 @@ void UIManager::EnableSet(const std::string& name_){
 		}
 	}
 
-	Debug::LogWarning("Invalid name passed into function, no UISet named " + name_ + " found!", __FILE__, __LINE__);
+	Debug::LogWarning("No UISet named " + name_ + " found!", __FILE__, __LINE__);
 }
 
 void UIManager::DisableSet(const std::string& name_){
@@ -287,7 +305,7 @@ void UIManager::ToggleSet(const std::string& name_){
 		}
 	}
 
-	Debug::LogWarning("Attempted to toggle nonexistant UI Set " + name_ + "!");
+	Debug::LogWarning("Attempted to toggle nonexistant UI Set " + name_ + "!", __FILE__, __LINE__);
 }
 
 bool UIManager::IsSetActive(const std::string& setName_){
@@ -310,7 +328,7 @@ void UIManager::MoveSetUp(const std::string& setName_){
 	}
 
 	if(setToMove == nullptr){
-		Debug::LogWarning("Invalid name passed into function, no UISet named " + setName_ + " found!", __FILE__, __LINE__);
+		Debug::LogWarning("No UISet named " + setName_ + " found!", __FILE__, __LINE__);
 		return;
 	}
 
@@ -332,7 +350,7 @@ void UIManager::MoveSetDown(const std::string& setName_){
 	}
 
 	if(setToMove == nullptr){
-		Debug::LogWarning("Invalid name passed into function, no UISet named " + setName_ + " found!", __FILE__, __LINE__);
+		Debug::LogWarning("No UISet named " + setName_ + " found!", __FILE__, __LINE__);
 		return;
 	}
 
@@ -354,7 +372,7 @@ void UIManager::MoveSetToTop(const std::string& setName_){
 	}
 
 	if(setToMove == nullptr){
-		Debug::LogWarning("Invalid name passed into function, no UISet named " + setName_ + " found!", __FILE__, __LINE__);
+		Debug::LogWarning("No UISet named " + setName_ + " found!", __FILE__, __LINE__);
 		return;
 	}
 
@@ -372,7 +390,7 @@ void UIManager::MoveSetToBottom(const std::string& setName_){
 	}
 
 	if(setToMove == nullptr){
-		Debug::LogWarning("Invalid name passed into function, no UISet named " + setName_ + " found!", __FILE__, __LINE__);
+		Debug::LogWarning("No UISet named " + setName_ + " found!", __FILE__, __LINE__);
 		return;
 	}
 
@@ -393,14 +411,6 @@ SelectorInput UIManager::GetInput(){
 		return SelectorInput::BackRelease;
 	}
 
-	/*if(PizzaBox::InputManager::GetKeyDown(SDLK_SPACE) || PizzaBox::InputManager::GetKeyDown(SDLK_RETURN)){
-		return SelectorInput::Click;
-	}
-
-	if(PizzaBox::InputManager::GetKeyUp(SDLK_SPACE) || PizzaBox::InputManager::GetKeyUp(SDLK_RETURN)){
-		return SelectorInput::Release;
-	}*/
-
 	return SelectorInput::None;
 }
 
@@ -420,24 +430,6 @@ SelectorDirection UIManager::GetInputDirection(){
 	}else if(horizontal < 0){
 		return SelectorDirection::Left;
 	}
-
-	/*if(PizzaBox::InputManager::GetKeyDown(SDLK_UP) ||
-		PizzaBox::InputManager::GetGamepadDPad(0, 0) == SDL_HAT_UP ||
-		PizzaBox::InputManager::GetGamepadAxis(0, 0) < 0){
-		return SelectorDirection::Up;
-	}
-	
-	if(PizzaBox::InputManager::GetKeyDown(SDLK_DOWN) || PizzaBox::InputManager::GetGamepadDPad(0, 0) == SDL_HAT_DOWN){
-		return SelectorDirection::Down;
-	}
-	
-	if(PizzaBox::InputManager::GetKeyDown(SDLK_LEFT) || PizzaBox::InputManager::GetGamepadDPad(0, 0) == SDL_HAT_LEFT){
-		return SelectorDirection::Left;
-	}
-	
-	if(PizzaBox::InputManager::GetKeyDown(SDLK_RIGHT) || PizzaBox::InputManager::GetGamepadDPad(0, 0) == SDL_HAT_RIGHT){
-		return SelectorDirection::;
-	}*/
 
 	return SelectorDirection::None;
 }

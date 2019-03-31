@@ -7,6 +7,7 @@
 #include "UIElement.h"
 
 namespace PizzaBox{
+	//Forward declaration
 	enum class SelectorDirection;
 
 	class UISet{
@@ -29,7 +30,6 @@ namespace PizzaBox{
 		void SetSelectedElement(UIElement* element_);
 		void ClickSelectedElement();
 		void ReleaseSelectedElement();
-
 		void ClickBackElement();
 		void ReleaseBackElement();
 
