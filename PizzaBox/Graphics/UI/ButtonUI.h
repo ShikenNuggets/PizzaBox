@@ -1,9 +1,9 @@
 #ifndef BUTTON_UI_H
 #define BUTTON_UI_H
 
-#include "UIElement.h"
-#include "TextUI.h"
 #include "ImageUI.h"
+#include "TextUI.h"
+#include "UIElement.h"
 
 namespace PizzaBox{
 	class ButtonUI : public UIElement{
@@ -16,6 +16,9 @@ namespace PizzaBox{
 		virtual void Destroy() override;
 
 		virtual void Render() override;
+
+		virtual void OnSelect() override;
+		virtual void OnDeselect() override;
 
 		inline void SetTransparency(float transparency_){
 			transparency = transparency_;

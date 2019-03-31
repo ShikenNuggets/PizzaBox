@@ -14,13 +14,19 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<ButtonUI>("ButtonUI")
-		.constructor<std::string>()
-		.constructor<std::string, const Rect&, bool>()
-		.constructor<std::string, const Rect&, bool, std::string>()
-		.constructor<std::string, const Rect&, bool, std::string, Script*>()
+		.constructor<const std::string&>()
+		.constructor<const std::string&, const Rect&, bool>()
+		.constructor<const std::string&, const Rect&, bool, const std::string&>()
+		.constructor<const std::string&, const Rect&, bool, const std::string&, Script*>()
+		.constructor<const std::string&, const UIEventFunc&>()
+		.constructor<const std::string&, const UIEventFunc&, const Rect&>()
+		.constructor<const std::string&, const UIEventFunc&, const Rect&, bool>()
+		.constructor<const std::string&, const UIEventFunc&, const Rect&, bool, const std::string&>()
 		.method("Initialize", &ButtonUI::Initialize)
 		.method("Destroy", &ButtonUI::Destroy)
 		.method("Render", &ButtonUI::Render)
+		.method("OnSelect", &ButtonUI::OnSelect)
+		.method("OnDeselect", &ButtonUI::OnDeselect)
 		.method("SetTransparency", &ButtonUI::SetTransparency)
 		.method("AddText", &ButtonUI::AddText);
 }
@@ -28,6 +34,7 @@ RTTR_REGISTRATION{
 
 ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, bool clamp_, const std::string& imageName_, Script* script_) : UIElement(name_, rect_, script_), transparency(1.0f), imageName(imageName_), fontName("ArialFont"), text(""), textUI(nullptr), imageUI(nullptr){
 	SetTransparency(transparency);
+	SetIsSelectable(true);
 	
 	clampToScreen = clamp_;
 	Clamp();
@@ -35,6 +42,7 @@ ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, bool clamp_, con
 
 ButtonUI::ButtonUI(const std::string& name_, const UIEventFunc& function_, const Rect& rect_, bool clamp_, const std::string& imageName_) : UIElement(name_, rect_, function_), transparency(1.0f), imageName(imageName_), fontName("ArialFont"), text(""), textUI(nullptr), imageUI(nullptr){
 	SetTransparency(transparency);
+	SetIsSelectable(true);
 
 	clampToScreen = clamp_;
 	Clamp();
@@ -89,6 +97,18 @@ void ButtonUI::Render(){
 
 	if(textUI != nullptr){
 		textUI->Render();
+	}
+}
+
+void ButtonUI::OnSelect(){
+	if(imageUI != nullptr){
+		imageUI->SetTransparency(0.5f);
+	}
+}
+
+void ButtonUI::OnDeselect(){
+	if(imageUI != nullptr){
+		imageUI->SetTransparency(1.0f);
 	}
 }
 
