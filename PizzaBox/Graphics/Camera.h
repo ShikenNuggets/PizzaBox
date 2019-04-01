@@ -23,6 +23,8 @@ namespace PizzaBox{
 
 		void Reset();
 
+		void CalculateViewMatrix();
+
 		//Getters
 		Matrix4& GetProjectionMatrix() const;
 		Matrix4 GetViewMatrix() const;
@@ -42,6 +44,7 @@ namespace PizzaBox{
 
 	private:
 		Matrix4 perspective, orthographic;
+		Matrix4 viewMatrix;
 		Matrix4& projectionMatrix;
 
 		GLfloat fieldOfView, nearPlane, farPlane;

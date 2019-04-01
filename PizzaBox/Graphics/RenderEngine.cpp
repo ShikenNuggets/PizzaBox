@@ -252,6 +252,8 @@ void RenderEngine::Render(){
 	multisampleFBO->Bind();
 	ClearScreen();
 	for(Camera* cam : cameras){
+		cam->CalculateViewMatrix();
+
 		SetViewport(cam->GetViewportRect());
 		//Render the sky background if there is one
 		if(sky != nullptr){
