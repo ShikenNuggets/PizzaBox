@@ -156,7 +156,7 @@ bool RenderEngine::Initialize(){
 		return false;
 	}
 
-	shadowHandler = new Shadows("DepthShader", 4096);
+	shadowHandler = new Shadows("DepthShader", 8192);
 	if (shadowHandler->Initialize() == false) {
 		Debug::LogError("Shadows could not be initialized!", __FILE__, __LINE__);
 		return false;
