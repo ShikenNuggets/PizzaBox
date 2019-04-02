@@ -31,8 +31,8 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-Camera::Camera(const ViewportRect& vr_, RenderMode mode_) : Component(), perspective(Matrix4()), orthographic(Matrix4()), fieldOfView(45.0f),
-	nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(perspective), renderMode(mode_), viewportRect(vr_){
+Camera::Camera(const ViewportRect& vr_, RenderMode mode_) : Component(), perspective(Matrix4()), orthographic(Matrix4()), viewMatrix(Matrix4()),
+	fieldOfView(45.0f), nearPlane(0.1f), farPlane(1000.0f), projectionMatrix(perspective), renderMode(mode_), viewportRect(vr_){
 }
 
 Camera::~Camera(){}
@@ -59,14 +59,17 @@ void Camera::Reset(){
 	SetRenderMode(renderMode);
 }
 
+void Camera::CalculateViewMatrix(){
+	viewMatrix = Matrix4::Identity();
+	viewMatrix *= gameObject->GlobalRotationQuat().ToMatrix4().Inverse();
+	viewMatrix *= Matrix4::Translate(gameObject->GetTransform()->GlobalPosition()).Inverse();
+}
+
 Matrix4& Camera::GetProjectionMatrix() const{
 	return projectionMatrix;
 }
 
 Matrix4 Camera::GetViewMatrix() const{
-	Matrix4 viewMatrix = Matrix4::Identity();
-	viewMatrix *= gameObject->GlobalRotationQuat().ToMatrix4().Inverse();
-	viewMatrix *= Matrix4::Translate(gameObject->GetTransform()->GlobalPosition()).Inverse();
 	return viewMatrix;
 }
 

@@ -24,7 +24,7 @@ bool Shadows::Initialize(){
 		return false;
 	}
 
-	box = new ShadowBox(50.0f);
+	box = new ShadowBox(100.0f);
 	
 	return true;
 }

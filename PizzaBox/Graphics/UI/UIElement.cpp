@@ -42,7 +42,8 @@ void UIElement::Clamp(){
 		return;
 	}
 
-	if(rect.x - rect.w / 2.0f < 0.0f){
+	//TODO - Fix this
+	/*if(rect.x - rect.w / 2.0f < 0.0f){
 		rect.x += Math::Abs(rect.x - rect.w / 2.0f);
 	}
 
@@ -56,5 +57,5 @@ void UIElement::Clamp(){
 
 	if(rect.y + rect.h / 2.0f > 1.0f){
 		rect.x -= Math::Abs(rect.y + rect.h / 2.0f);
-	}
+	}*/
 }

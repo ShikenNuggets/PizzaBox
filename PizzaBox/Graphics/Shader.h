@@ -89,7 +89,7 @@ namespace PizzaBox{
 		std::string fragmentFileName;
 		GLuint shader;
 
-		std::map<std::string, Uniform*> uniforms;
+		std::unordered_map<std::string, Uniform*> uniforms;
 		int currentBoundTextures;
 
 		static int maxTextureUnits;
