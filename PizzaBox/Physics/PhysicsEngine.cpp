@@ -138,10 +138,16 @@ void PhysicsEngine::Update(const float deltaTime_){
 				
 				Vector3 normal = Vector3(collision.normal.x, collision.normal.y, collision.normal.z);
 				if(!go1->IsStatic()){
-					go1->GetComponent<Rigidbody>()->HandleCollision(deltaTime_, normal, go2);
+					auto rb = go1->GetComponent<Rigidbody>();
+					if(rb != nullptr){
+						rb->HandleCollision(deltaTime_, normal, go2);
+					}
 				}
 				if(!go2->IsStatic()){
-					go2->GetComponent<Rigidbody>()->HandleCollision(deltaTime_, normal, go1);
+					auto rb = go2->GetComponent<Rigidbody>();
+					if(rb != nullptr){
+						rb->HandleCollision(deltaTime_, normal, go1);
+					}
 				}
 			}
 		}
