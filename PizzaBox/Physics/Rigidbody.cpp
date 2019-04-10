@@ -41,7 +41,7 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-Rigidbody::Rigidbody(float mass_, bool useGravity_, bool freezeRotation_) : Component(), mass(mass_), useGravity(useGravity_), freezeRotation(freezeRotation_), dampingValue(0.0f){
+Rigidbody::Rigidbody(float mass_, bool useGravity_, bool freezeRotation_) : Component(), mass(mass_), useGravity(useGravity_), freezeRotation(freezeRotation_), dampingValue(0.0f), hasGeneratedInertiaTensor(false){
 	//Make sure that mass is positive
 	_ASSERT(mass >= 0.0f);
 
@@ -119,6 +119,11 @@ void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameOb
 		return;
 	}
 
+	if(!hasGeneratedInertiaTensor){
+		GenerateInertiaTensor();
+		hasGeneratedInertiaTensor = true;
+	}
+
 	float b2Mass = 1.0f;
 	Vector3 b2Velocity = Vector3::Zero();
 	Vector3 b2AngularVelocity = Vector3::Zero();
@@ -129,6 +134,12 @@ void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameOb
 		b2Mass = rb->GetMass();
 		b2Velocity = rb->GetLinearVelocity();
 		b2AngularVelocity = rb->GetAngularVelocity();
+
+		if(!rb->hasGeneratedInertiaTensor){
+			rb->GenerateInertiaTensor();
+			rb->hasGeneratedInertiaTensor = true;
+		}
+
 		b2InertiaTensor = rb->inertiaTensor;
 	}
 
