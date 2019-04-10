@@ -60,7 +60,9 @@ namespace PizzaBox{
 		Vector3 minLinearVelocity, maxLinearVelocity;
 		float mass, dampingValue;
 		bool useGravity, freezeRotation;
+		Matrix4 inertiaTensor;
 
+		void GenerateInertiaTensor();
 		void ClampLinearVelocity();
 		void HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2);
 	};

@@ -36,6 +36,7 @@ namespace PizzaBox{
 
 		rp3d::Vector3 normal;
 		rp3d::Body *body1, *body2;
+		rp3d::ContactPoint* contactPoint;
 	};
 
 	struct CollisionCallback : public rp3d::CollisionCallback{
@@ -48,6 +49,7 @@ namespace PizzaBox{
 			info.normal = -collisionInfo_.contactManifoldElements->getContactManifold()->getContactPoints()->getNormal();
 			info.body1 = collisionInfo_.body1;
 			info.body2 = collisionInfo_.body2;
+			info.contactPoint = collisionInfo_.contactManifoldElements->getContactManifold()->getContactPoints();
 			collisions.push_back(info);
 		}
 	};
@@ -65,6 +67,9 @@ namespace PizzaBox{
 
 		inline void SetPhysicsMaterial(PhysicsMaterial material_){ material = material_; }
 		inline PhysicsMaterial GetPhysicsMaterial(){ return material; }
+		void RecalculateBounds();
+		Vector3 GetMinBounds() { return minBounds; }
+		Vector3 GetMaxBounds() { return maxBounds; }
 	private:
 		friend class PhysicsEngine;
 
@@ -73,6 +78,7 @@ namespace PizzaBox{
 		bool isTrigger;
 		rp3d::CollisionBody* externalBody;
 		BaseCollider* shape;
+		Vector3 minBounds, maxBounds;
 
 		void ColliderType(BaseCollider* shape_);
 	};

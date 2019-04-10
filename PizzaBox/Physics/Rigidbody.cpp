@@ -109,22 +109,52 @@ void Rigidbody::ClampLinearVelocity(){
 void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2){
 	Rigidbody* rb = body2->GetComponent<Rigidbody>();
 	Vector3 b2Velocity = Vector3::Zero();
+	Collider* col = gameObject->GetComponent<Collider>();
+	if (col == nullptr) {
+		Debug::Log("No Collider Found on GameObject with Rigidbody. ");
+		return;
+	}
+
+	Collider* col2 = gameObject->GetComponent<Collider>();
+	if (col2 == nullptr) {
+		Debug::Log("No Collider Found on GameObject with Rigidbody. ");
+		return;
+	}
+
 	float b2Mass = 1.0f;
 	if(rb != nullptr){
 		b2Mass = rb->GetMass();
 		b2Velocity = rb->GetLinearVelocity();
 	}
+
 	//Calculate friction between two objects
-	float friction = Math::Sqrt(Math::Pow(gameObject->GetComponent<Collider>()->GetPhysicsMaterial().friction,2) + Math::Pow(body2->GetComponent<Collider>()->GetPhysicsMaterial().friction, 2));		// Temp
-	float j = -(1 + friction) * (Vector3::Dot((b2Velocity - linearVelocity), normal_) * deltaTime_) / ((1 / mass) + (1 / b2Mass));
-	
-	Vector3 rv = b2Velocity - linearVelocity;
-	Vector3 tangent = rv - Vector3::Dot(rv, normal_) * normal_;
-	tangent.Normalize();
+	float friction = Math::Sqrt(Math::Pow(col->GetPhysicsMaterial().friction, 2) + Math::Pow(col2->GetPhysicsMaterial().friction, 2));		// Temp
+	//float j = -(1 + col->GetPhysicsMaterial().bounciness) * (Vector3::Dot((b2Velocity - linearVelocity), normal_) * deltaTime_) / ((1 / mass) + (1 / b2Mass));
+	float vr = Vector3::Dot(normal_, (linearVelocity - rb->linearVelocity));
+	//doing segment one stuff
+	Vector3 r1 = gameObject->GetPosition()
+	float jSeg1 = Vector3::Dot(normal_, (inertiaTensor.Inverse() * Vector3::Cross(gameObject->GetPosition(), normal_) * gameObject->GetPosition()));
+	float j = -vr * (1 + col->GetPhysicsMaterial().bounciness) / ((1 / mass) + (1 / b2Mass) + jSeg1 + );
+}
 
-	float jt = -Vector3::Dot(rv, )
+void Rigidbody::GenerateInertiaTensor() {
+	inertiaTensor = Matrix4();
+	float factor = (1.0f / 3.0f) * mass;
+	Collider* c = gameObject->GetComponent<Collider>();
+	if (c == nullptr)
+		return;
+	c->RecalculateBounds();
+	Vector3 boundExtent = 0.5f * (c->GetMaxBounds() - c->GetMinBounds());
+	if (boundExtent.x <= 0 || boundExtent.y <= 0 || boundExtent.z <= 0) {
+		return;
+	}
+	float xSq, ySq, zSq;
+	xSq = boundExtent.x * boundExtent.x;
+	ySq = boundExtent.y * boundExtent.y;
+	zSq = boundExtent.z * boundExtent.z;
 
-	Vector3 linearImpluse;
-	linearImpluse = 
-	LinearImpulse(linearImpluse);
+	inertiaTensor = Matrix4(factor * (ySq + zSq), 0.0f, 0.0f, 0.0f, 
+		0.0f, factor * (xSq + zSq), 0.0f, 0.0f,
+		0.0f, 0.0f, factor * (xSq + ySq), 0.0f,
+		0.0f, 0.0f, 0.0f, 1.0f);
 }

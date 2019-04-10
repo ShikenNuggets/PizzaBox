@@ -5,6 +5,7 @@
 #include "PhysicsEngine.h"
 #include "Script/Script.h"
 #include "Tools/Debug.h"
+#include "Graphics/Models/MeshRender.h"
 
 using namespace PizzaBox;
 
@@ -91,6 +92,7 @@ void Collider::ColliderType(BaseCollider* shape_){
 		default:
 			break;
 	}
+	
 }
 
 bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c2_){
@@ -109,4 +111,37 @@ bool Collider::CheckCollision(const Collider* const c1_, const Collider* const c
 	}
 
 	return false;
+}
+
+void Collider::RecalculateBounds() {
+	Model* modelRef = gameObject->GetComponent<MeshRender>()->GetModel();
+	if (modelRef == nullptr)
+		return;
+	minBounds = Vector3::Zero();
+	maxBounds = Vector3::Zero();
+
+	std::vector<Mesh*> meshes = modelRef->meshList;
+
+	for (Mesh* m : meshes) {
+		for (Vertex v : m->vertices) {
+			if (v.position.x < minBounds.x) {
+				minBounds.x = v.position.x;
+			}
+			else if (v.position.x > maxBounds.x) {
+				maxBounds.x = v.position.x;
+			}
+			if (v.position.y < minBounds.y) {
+				minBounds.y = v.position.y;
+			}
+			else if (v.position.y > maxBounds.y) {
+				maxBounds.y = v.position.y;
+			}
+			if (v.position.z < minBounds.z) {
+				minBounds.z = v.position.z;
+			}
+			else if (v.position.z > maxBounds.z) {
+				maxBounds.z = v.position.z;
+			}
+		}
+	}
 }
