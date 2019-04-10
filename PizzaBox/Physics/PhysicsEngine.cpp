@@ -137,16 +137,20 @@ void PhysicsEngine::Update(const float deltaTime_){
 				UpdateCollisionPair(go1, go2, collision);
 				
 				Vector3 normal = Vector3(collision.normal.x, collision.normal.y, collision.normal.z);
+				Vector3 contactPoint1 = Vector3(collision.contactPoint->getLocalPointOnShape1().x, collision.contactPoint->getLocalPointOnShape1().y, collision.contactPoint->getLocalPointOnShape1().z);
+				Vector3 contactPoint2 = Vector3(collision.contactPoint->getLocalPointOnShape2().x, collision.contactPoint->getLocalPointOnShape2().y, collision.contactPoint->getLocalPointOnShape2().z);
+				
 				if(!go1->IsStatic()){
 					auto rb = go1->GetComponent<Rigidbody>();
 					if(rb != nullptr){
-						rb->HandleCollision(deltaTime_, normal, go2);
+						rb->HandleCollision(deltaTime_, normal, go2, contactPoint1, contactPoint2);
 					}
 				}
+
 				if(!go2->IsStatic()){
 					auto rb = go2->GetComponent<Rigidbody>();
 					if(rb != nullptr){
-						rb->HandleCollision(deltaTime_, normal, go1);
+						rb->HandleCollision(deltaTime_, normal, go1, contactPoint2, contactPoint1);
 					}
 				}
 			}

@@ -6,6 +6,9 @@
 #include "Object/GameObject.h"
 
 namespace PizzaBox{
+	//Forward declaration
+	struct ContactInformation;
+
 	class Rigidbody : public Component{
 	public:
 		explicit Rigidbody(float mass_ = 1.0f, bool useGravity_ = true, bool freezeRotation_ = false);
@@ -64,7 +67,7 @@ namespace PizzaBox{
 
 		void GenerateInertiaTensor();
 		void ClampLinearVelocity();
-		void HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2);
+		void HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2, const Vector3& contactPoint1_, const Vector3& contactPoint2_);
 	};
 }
 
