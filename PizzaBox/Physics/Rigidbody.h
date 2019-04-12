@@ -63,6 +63,7 @@ namespace PizzaBox{
 		Vector3 minLinearVelocity, maxLinearVelocity;
 		float mass, dampingValue;
 		bool useGravity, freezeRotation;
+		bool hasGeneratedInertiaTensor;
 		Matrix4 inertiaTensor;
 
 		void GenerateInertiaTensor();
