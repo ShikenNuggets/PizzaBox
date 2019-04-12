@@ -25,7 +25,7 @@ bool Game::Initialize(){
 	//Add scenes to the SceneManager
 	PizzaBox::SceneManager::AddScene(new LogoScene());
 	PizzaBox::SceneManager::AddScene(new DefaultScene());
-	PizzaBox::SceneManager::AddScene(new SolarScene());
+	//PizzaBox::SceneManager::AddScene(new SolarScene());
 
 	return true;
 }

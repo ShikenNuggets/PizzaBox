@@ -137,9 +137,20 @@ void PhysicsEngine::Update(const float deltaTime_){
 				UpdateCollisionPair(go1, go2, collision);
 				
 				Vector3 normal = Vector3(collision.normal.x, collision.normal.y, collision.normal.z);
-				Vector3 contactPoint1 = Vector3(collision.contactPoint->getLocalPointOnShape1().x, collision.contactPoint->getLocalPointOnShape1().y, collision.contactPoint->getLocalPointOnShape1().z);
-				Vector3 contactPoint2 = Vector3(collision.contactPoint->getLocalPointOnShape2().x, collision.contactPoint->getLocalPointOnShape2().y, collision.contactPoint->getLocalPointOnShape2().z);
-				
+				Vector3 contactPoint1;
+				Vector3 contactPoint2;
+
+				rp3d::ContactPoint* cp1 = collision.contactPoint;
+				int count = 0;
+				while (cp1 != nullptr) {
+					contactPoint1 += Vector3(cp1->getLocalPointOnShape1().x, cp1->getLocalPointOnShape1().y, cp1->getLocalPointOnShape1().z);
+					contactPoint2 = Vector3(cp1->getLocalPointOnShape2().x, cp1 ->getLocalPointOnShape2().y, cp1->getLocalPointOnShape2().z);
+					cp1 = cp1->getNext();
+					count++;
+				}
+				contactPoint1 /= count;
+				contactPoint2 /= count;
+				double penDepth = (double)collision.contactPoint->getPenetrationDepth();
 				if(!go1->IsStatic()){
 					auto rb = go1->GetComponent<Rigidbody>();
 					if(rb != nullptr){

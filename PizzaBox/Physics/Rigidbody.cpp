@@ -153,8 +153,8 @@ void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameOb
 	//float jSeg1 = Vector3::Dot(normal_, (inertiaTensor.Inverse() * Vector3::Cross(gameObject->GlobalPosition(), normal_) * gameObject->GlobalPosition()));
 	//float jSeg2;
 	float j = -vr * (1.0f + col->GetPhysicsMaterial().bounciness) / ((1.0f / mass) + (1.0f / b2Mass) + jSeg1 + jSeg2);
-
-	auto vf1 = linearVelocity + j * normal_ / mass;
+	auto test = (j * normal_) / mass;
+	auto vf1 = linearVelocity + (j * normal_) / mass;
 	auto vf2 = b2Velocity + (-j * normal_) / b2Mass;
 
 	auto wf1 = angularVelocity + inertiaTensor * Vector3::Cross(r1, j * normal_);
