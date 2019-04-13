@@ -68,7 +68,7 @@ namespace PizzaBox{
 
 		void GenerateInertiaTensor();
 		void ClampLinearVelocity();
-		void HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2, const Vector3& contactPoint1_, const Vector3& contactPoint2_);
+		void HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2, const Vector3& contactPoint1_, const Vector3& contactPoint2_, double penDepth_);
 	};
 }
 

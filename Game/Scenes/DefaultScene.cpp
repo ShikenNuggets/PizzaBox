@@ -42,10 +42,12 @@ bool DefaultScene::Initialize(){
 	PizzaBox::GameObject* cubeRight = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(10.0f, 0.0f, -20.0f), PizzaBox::Euler(), PizzaBox::Vector3(1.0f, 5.0f, 5.0f));
 	cubeRight->AddComponent(new PizzaBox::MeshRender("CubeModel", "MarsTexture"));
 	cubeRight->AddComponent(new PizzaBox::Collider(new PizzaBox::BoxCollider(cubeRight->GetTransform()->GlobalScale())));
+	cubeRight->SetStatic(true);
 
 	PizzaBox::GameObject* cubeLeft = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(-10.0f, 0.0f, -20.0f), PizzaBox::Euler(), PizzaBox::Vector3(1.0f, 5.0f, 5.0f));
 	cubeLeft->AddComponent(new PizzaBox::MeshRender("CubeModel", "MarsTexture"));
 	cubeLeft->AddComponent(new PizzaBox::Collider(new PizzaBox::BoxCollider(cubeLeft->GetTransform()->GlobalScale())));
+	cubeLeft->SetStatic(true);
 
 	PizzaBox::GameObject* floor = CreateObject<PizzaBox::GameObject>(PizzaBox::Vector3(0.0f, -10.0f, 0.0f), PizzaBox::Euler(), PizzaBox::Vector3(32.0f, 0.01f, 32.0f));
 	floor->AddComponent(new PizzaBox::MeshRender("CubeModel", "EarthTexture"));

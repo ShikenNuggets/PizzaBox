@@ -150,18 +150,19 @@ void PhysicsEngine::Update(const float deltaTime_){
 				}
 				contactPoint1 /= count;
 				contactPoint2 /= count;
+
 				double penDepth = (double)collision.contactPoint->getPenetrationDepth();
 				if(!go1->IsStatic()){
 					auto rb = go1->GetComponent<Rigidbody>();
 					if(rb != nullptr){
-						rb->HandleCollision(deltaTime_, normal, go2, contactPoint1, contactPoint2);
+						rb->HandleCollision(deltaTime_, normal, go2, contactPoint1, contactPoint2, penDepth);
 					}
 				}
 
 				if(!go2->IsStatic()){
 					auto rb = go2->GetComponent<Rigidbody>();
 					if(rb != nullptr){
-						rb->HandleCollision(deltaTime_, normal, go1, contactPoint2, contactPoint1);
+						rb->HandleCollision(deltaTime_, normal, go1, contactPoint2, contactPoint1, penDepth);
 					}
 				}
 			}
