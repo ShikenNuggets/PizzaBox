@@ -106,89 +106,91 @@ void Rigidbody::ClampLinearVelocity(){
 	linearVelocity.z = Math::Clamp(minLinearVelocity.z, maxLinearVelocity.z, linearVelocity.z); 
 }
 
-void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2, const Vector3& contactPoint1_, const Vector3& contactPoint2_, float penDepth_){
+void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2, const Vector3& contactPoint1_, float penDepth_){
 	//Get collider of current body
 	Collider* col = gameObject->GetComponent<Collider>();
-	if (col == nullptr) {
+	if(col == nullptr) {
 		Debug::Log("No Collider Found on GameObject with Rigidbody. ");
 		return;
 	}
 
-	//Get collider of second body
-	Collider* col2 = gameObject->GetComponent<Collider>();
-	if (col2 == nullptr) {
-		Debug::Log("No Collider Found on GameObject with Rigidbody. ");
-		return;
-	}
-	//If Inertia had not been generated
-	if(!hasGeneratedInertiaTensor){
-		GenerateInertiaTensor();
-		hasGeneratedInertiaTensor = true;
-	}
-
-	//Default value for second body
-	float b2Mass = 1.0f;
-	Vector3 b2Velocity = Vector3::Zero();
-	Vector3 b2AngularVelocity = Vector3::Zero();
-	Matrix4 b2InertiaTensor = Matrix4::Identity();
-
-	//If second body has a rigid body fill out values
-	Rigidbody* rb = body2->GetComponent<Rigidbody>();
-	if(rb != nullptr){
-		b2Mass = rb->GetMass();
-		b2Velocity = rb->GetLinearVelocity();
-		b2AngularVelocity = rb->GetAngularVelocity();
+	//Calculate Big J if both object are not static
+	if(gameObject->IsStatic() == false && body2->IsStatic() == false){
+		//Get collider of second body
+		Collider* col2 = gameObject->GetComponent<Collider>();
+		if(col2 == nullptr) {
+			Debug::Log("No Collider Found on GameObject with Rigidbody. ");
+			return;
+		}
 		//If Inertia had not been generated
-		if(!rb->hasGeneratedInertiaTensor){
-			rb->GenerateInertiaTensor();
-			rb->hasGeneratedInertiaTensor = true;
+		if(!hasGeneratedInertiaTensor){
+			GenerateInertiaTensor();
+			hasGeneratedInertiaTensor = true;
 		}
 
-		b2InertiaTensor = rb->inertiaTensor;
+		//Default value for second body
+		float b2Mass = 1.0f;
+		Vector3 b2Velocity = Vector3::Zero();
+		Vector3 b2AngularVelocity = Vector3::Zero();
+		Matrix4 b2InertiaTensor = Matrix4::Identity();
+
+		//If second body has a rigid body fill out values
+		Rigidbody* rb = body2->GetComponent<Rigidbody>();
+		if(rb != nullptr){
+			b2Mass = rb->GetMass();
+			b2Velocity = rb->GetLinearVelocity();
+			b2AngularVelocity = rb->GetAngularVelocity();
+			//If Inertia had not been generated
+			if(!rb->hasGeneratedInertiaTensor){
+				rb->GenerateInertiaTensor();
+				rb->hasGeneratedInertiaTensor = true;
+			}
+			//Set second body inertia tensor to its rigidbody inertia tensor
+			b2InertiaTensor = rb->inertiaTensor;
+		}
+		//Calculate Coulomb friction model between two objects			//Currently not used
+		float friction = Math::Sqrt(Math::Pow(col->GetPhysicsMaterial().friction, 2) + Math::Pow(col2->GetPhysicsMaterial().friction, 2));
+
+		float vr = Vector3::Dot(normal_, (linearVelocity - b2Velocity));
+
+		//TODO - Currently we just use the object's position as its center of mass, we'll probably want to be able to change this
+		//Contact point in world coordinates 
+		Vector3 contactPoint = gameObject->GetTransform()->GetTransformation() * contactPoint1_;
+		Vector3 r1 = contactPoint - gameObject->GlobalPosition();
+		Vector3 r2 = contactPoint - body2->GlobalPosition();
+
+		//Current body segment
+		Vector3 js1 = Vector3::Cross(r1, normal_);
+		Vector3 newjs1 = inertiaTensor.Inverse() * js1;
+		js1 = Vector3::Cross(newjs1, r1);
+		float jSeg1 = Vector3::Dot(normal_, js1);
+
+		//Second body segment
+		auto js2 = Vector3::Cross(r2, normal_);
+		Vector3 newjs2 = b2InertiaTensor.Inverse() * js2;
+		js2 = Vector3::Cross(newjs2, r2);
+		float jSeg2 = Vector3::Dot(normal_, js2);
+
+		//Calculate Response Impuse Magnitude
+		float j = -(1.0f + col->GetPhysicsMaterial().bounciness) * vr;
+		float denom = ((1.0f / mass) + (1.0f / b2Mass) + jSeg1 + jSeg2);
+		j /= denom;
+
+		auto test = (j * normal_) / mass;
+		// Calculate New Velocities
+		auto vf1 = linearVelocity + (j * normal_) / mass;
+		auto wf1 = angularVelocity + inertiaTensor * Vector3::Cross(r1, j * normal_);
+
+		//Set Current bodys linear and angular velocity
+		SetLinearVelocity(-vf1);
+		SetAngularVelocity(-wf1);
 	}
-
-	// Move Objects outside of each other
-	//if (body2->IsStatic()) {
-	//	gameObject->Translate(normal_ * penDepth_);
-	//}
-	//else {
-	//	// Only 0.25f since it happens twice
-	//	gameObject->Translate(normal_ * (0.25f * penDepth_));
-	//	body2->Translate(-normal_ * (0.25f * penDepth_));
-	//}
-
-	//Calculate Coulomb friction model between two objects
-	float friction = Math::Sqrt(Math::Pow(col->GetPhysicsMaterial().friction, 2) + Math::Pow(col2->GetPhysicsMaterial().friction, 2));		// Temp
-
-	float vr = Vector3::Dot(normal_, (linearVelocity - b2Velocity));
-
-	//TODO - Currently we just use the object's position as its center of mass, we'll probably want to be able to change this
-	Vector3 r1 = (gameObject->GetTransform()->GetTransformation() * contactPoint1_) - gameObject->GlobalPosition(); 
-	Vector3 r2 = (gameObject->GetTransform()->GetTransformation() * contactPoint2_) - body2->GlobalPosition();
-
-	//Current body segment
-	Vector3 js1 = Vector3::Cross(r1, normal_);
-	js1 = inertiaTensor.Inverse() * js1;
-	js1 = Vector3::Cross(js1, r1);
-	float jSeg1 = Vector3::Dot(normal_, js1);
-
-	//Second body segment
-	auto js2 = Vector3::Cross(r2, normal_);
-	js2 = b2InertiaTensor.Inverse() * js2;
-	js2 = Vector3::Cross(js2, r2);
-	float jSeg2 = Vector3::Dot(normal_, js2);
-
-	//Calculate Response Impuse Magnitude
-	float j = -(1.0f + col->GetPhysicsMaterial().bounciness) * vr;
-	j /= ((1.0f / mass) + (1.0f / b2Mass) + jSeg1 + jSeg2);
-
-	auto test = (j * normal_) / mass;
-	auto vf1 = linearVelocity + (j * normal_) / mass;
-	auto wf1 = angularVelocity + inertiaTensor * Vector3::Cross(r1, j * normal_);
-
-	//Set Current bodys linear and angular velocity
-	SetLinearVelocity(-vf1);
-	SetAngularVelocity(-wf1);
+	//If one object is static
+	else if(gameObject->IsStatic() == false){
+		Vector3 p = Vector3::Dot(-linearVelocity, normal_) * normal_;
+		Vector3 vf = linearVelocity + ((1.0f + col->GetPhysicsMaterial().bounciness) * p);
+		SetLinearVelocity(vf);
+	}
 }
 
 void Rigidbody::GenerateInertiaTensor() {
