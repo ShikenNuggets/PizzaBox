@@ -27,6 +27,7 @@ namespace PizzaBox{
 		inline Vector3 GetLinearAcceleration() const { return linearAcceleration; }
 		inline Vector3 GetAngularAcceleration() const { return angularAcceleration; }
 		inline float GetMass() const { return mass; }
+		inline bool GetUseGravity() const { return useGravity; }
 
 		//Setters
 		inline void SetLinearVelocity(const Vector3& vel_){ linearVelocity = vel_; ClampLinearVelocity(); }
@@ -34,6 +35,7 @@ namespace PizzaBox{
 		inline void SetLinearAcceleration(const Vector3& accel_){ linearAcceleration = accel_; }
 		inline void SetAngularAcceleration(const Vector3& accel_){ angularAcceleration = accel_; }
 		inline void SetMass(float mass_){ mass = mass_; }
+		inline void GetUseGravity(bool useGravity_){ useGravity = useGravity_; }
 
 		inline void SetMinLinearVelocity(const Vector3& v_){ minLinearVelocity = v_; }
 		inline void SetMinLinearVelocity(float f_){ minLinearVelocity = Vector3::Fill(f_); }
@@ -68,7 +70,7 @@ namespace PizzaBox{
 
 		void GenerateInertiaTensor();
 		void ClampLinearVelocity();
-		void HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2, const Vector3& contactPoint1_, const Vector3& contactPoint2_, float penDepth_);
+		void HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2, const Vector3& contactPoint1_, float penDepth_);
 	};
 }
 
