@@ -10,7 +10,7 @@
 
 using namespace PizzaBox;
 
-Vector3 PhysicsEngine::gravity(0.0f, -100.0f, 0.0f);
+Vector3 PhysicsEngine::gravity(0.0f, -9.81f, 0.0f);
 std::vector<Rigidbody*> PhysicsEngine::rbs;
 std::vector<Collider*> PhysicsEngine::cols;
 rp3d::CollisionWorld* PhysicsEngine::world = nullptr;
@@ -148,10 +148,13 @@ void PhysicsEngine::Update(const float deltaTime_){
 					cp1 = cp1->getNext();
 					count++;
 				}
-				contactPoint1 /= count;
-				contactPoint2 /= count;
+				contactPoint1 /= static_cast<float>(count);
+				contactPoint2 /= static_cast<float>(count);
 
-				double penDepth = (double)collision.contactPoint->getPenetrationDepth();
+				float penDepth = static_cast<float>(collision.contactPoint->getPenetrationDepth());
+
+				PenetrationEjection(go1, go2);
+
 				if(!go1->IsStatic()){
 					auto rb = go1->GetComponent<Rigidbody>();
 					if(rb != nullptr){
@@ -291,6 +294,80 @@ void PhysicsEngine::RemoveCollisionPair(GameObject* go1_, GameObject* go2_){
 		scripts = go2_->GetComponents<Script>();
 		for(Script* s : scripts){
 			s->RegisterCollisionExit(go1_);
+		}
+	}
+}
+
+void PhysicsEngine::PenetrationEjection(GameObject* go1_, GameObject* go2_){
+	bool penetrationEjected = true;
+	int counter = 200;
+
+	while(penetrationEjected){ //Continue going until the objects are no longer colliding
+		penetrationEjected = false;
+		counter--;
+		if(counter <= 0){
+			Debug::Log("Penetration ejection timed out!", __FILE__, __LINE__);
+			break;
+		}
+
+		CollisionCallback info;
+		world->testCollision(&info);
+
+		for(auto collision : info.collisions){
+			auto b1 = collision.body1;
+			auto b2 = collision.body2;
+
+			GameObject* go1 = nullptr;
+			GameObject* go2 = nullptr;
+
+			for(Collider* col : cols){
+				if(col->externalBody == b1){
+					go1 = col->GetGameObject();
+				} else if(col->externalBody == b2){
+					go2 = col->GetGameObject();
+				}
+
+				if(go1 != nullptr && go2 != nullptr){
+					break;
+				}
+			}
+
+			if(go1 == nullptr || go2 == nullptr){
+				Debug::LogError("Unregistered components are somehow colliding!", __FILE__, __LINE__);
+				continue;
+			}
+
+			if((go1 == go1_ && go2 == go2_) || (go1 == go2_ && go2 == go1_)){
+				Vector3 normal = Vector3(collision.normal.x, collision.normal.y, collision.normal.z);
+				float penDepth = static_cast<float>(collision.contactPoint->getPenetrationDepth());
+
+				auto rb = go1->GetComponent<Rigidbody>();
+				if(rb != nullptr && !go1->IsStatic()){
+					//Move Objects outside of each other
+					if(go2->IsStatic()){
+						go1->Translate(normal * penDepth);
+					}else{
+						//Only 0.5f since it happens to both objects
+						go1->Translate(normal * (0.5f * penDepth));
+					}
+				}
+
+				rb = go2->GetComponent<Rigidbody>();
+				if(rb != nullptr && !go2->IsStatic()){
+					//Move Objects outside of each other
+					if(go1->IsStatic()){
+						go2->Translate(normal * penDepth);
+					} else{
+						//Only 0.5f since it happens to both objects
+						go2->Translate(normal * (0.5f * penDepth));
+					}
+				}
+
+				go1->GetComponent<Collider>()->PreUpdate();
+				go2->GetComponent<Collider>()->PreUpdate();
+				penetrationEjected = true;
+				break;
+			}
 		}
 	}
 }

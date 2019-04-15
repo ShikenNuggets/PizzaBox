@@ -106,7 +106,7 @@ void Rigidbody::ClampLinearVelocity(){
 	linearVelocity.z = Math::Clamp(minLinearVelocity.z, maxLinearVelocity.z, linearVelocity.z); 
 }
 
-void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2, const Vector3& contactPoint1_, const Vector3& contactPoint2_, double penDepth_){
+void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameObject* body2, const Vector3& contactPoint1_, const Vector3& contactPoint2_, float penDepth_){
 	Collider* col = gameObject->GetComponent<Collider>();
 	if (col == nullptr) {
 		Debug::Log("No Collider Found on GameObject with Rigidbody. ");
@@ -144,14 +144,14 @@ void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameOb
 	}
 
 	// Move Objects outside of each other
-	if (body2->IsStatic()) {
-		gameObject->Translate(normal_ * penDepth_);
-	}
-	else {
-		// Only 0.25f since it happens twice
-		gameObject->Translate(normal_ * (0.25f * penDepth_));
-		body2->Translate(-normal_ * (0.25f * penDepth_));
-	}
+	//if (body2->IsStatic()) {
+	//	gameObject->Translate(normal_ * penDepth_);
+	//}
+	//else {
+	//	// Only 0.25f since it happens twice
+	//	gameObject->Translate(normal_ * (0.25f * penDepth_));
+	//	body2->Translate(-normal_ * (0.25f * penDepth_));
+	//}
 
 	//Calculate friction between two objects
 	float friction = Math::Sqrt(Math::Pow(col->GetPhysicsMaterial().friction, 2) + Math::Pow(col2->GetPhysicsMaterial().friction, 2));		// Temp
@@ -181,8 +181,8 @@ void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameOb
 	auto wf1 = angularVelocity + inertiaTensor * Vector3::Cross(r1, j * normal_);
 	auto wf2 = b2AngularVelocity + b2InertiaTensor * Vector3::Cross(r2, -j * normal_);
 
-	SetLinearVelocity(vf1);
-	SetAngularVelocity(wf1);
+	SetLinearVelocity(-vf1);
+	SetAngularVelocity(-wf1);
 }
 
 void Rigidbody::GenerateInertiaTensor() {

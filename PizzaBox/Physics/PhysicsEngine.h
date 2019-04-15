@@ -74,6 +74,8 @@ namespace PizzaBox{
 		static void AddCollisionPair(GameObject* go1_, GameObject* go2_, const ContactInformation& contactInfo_);
 		static void UpdateCollisionPair(GameObject* go1_, GameObject* go2_, const ContactInformation& contactInfo_);
 		static void RemoveCollisionPair(GameObject* go1_, GameObject* go2_);
+
+		static void PenetrationEjection(GameObject* go1_, GameObject* go2_);
 	};
 }
 
