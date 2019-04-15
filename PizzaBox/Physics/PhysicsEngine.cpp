@@ -5,6 +5,7 @@
 #include <collision/ContactManifold.h>
 #include <constraint/ContactPoint.h>
 
+#include "AABB.h"
 #include "Script/Script.h"
 #include "Tools/Debug.h"
 
@@ -296,7 +297,7 @@ void PhysicsEngine::RemoveCollisionPair(GameObject* go1_, GameObject* go2_){
 }
 
 void PhysicsEngine::PenetrationEjection(GameObject* go1_, GameObject* go2_){
-	bool penetrationEjected = true;
+	/*bool penetrationEjected = true;
 	int counter = 200;
 
 	while(penetrationEjected){ //Continue going until the objects are no longer colliding
@@ -364,6 +365,67 @@ void PhysicsEngine::PenetrationEjection(GameObject* go1_, GameObject* go2_){
 				go2->GetComponent<Collider>()->PreUpdate();
 				penetrationEjected = true;
 				break;
+			}
+		}
+	}
+	*/
+
+	//This controls who moves or doesnt
+	float staticModifier = 0.5f;
+
+	//If both objects are static leave
+	if (go1_->IsStatic() && go2_->IsStatic())
+		return;
+
+	//If neither is static, this defaults to 0.5f and each takes half the movement, otherwise only one object is ejected
+	if (go2_->IsStatic)
+		staticModifier = 1.0f;
+	else if (go1_->IsStatic())
+		staticModifier = -1.0f;
+
+
+	Collider* c1 = go1_->GetComponent<Collider>();
+	Collider* c2 = go2_->GetComponent<Collider>();
+	Vector3 c1Pos = go1_->GlobalPosition() + c1->offset;
+	Vector3 c2Pos = go2_->GlobalPosition() + c2->offset;
+
+	AABB c1Box = AABB(c1Pos, go1_->GetScale());
+	AABB c2Box = AABB(c2Pos, go2_->GetScale());
+
+	if (c1Box.upper.x > c2Box.lower.x && c1Box.lower.x < c2Box.upper.x) {
+		//Find the smallest difference in opposing bounds
+		float diff = c1Box.upper.x - c2Box.lower.x;
+		if (fabs(diff) > fabs(c1Box.lower.x - c2Box.upper.x)) {
+			diff = c2Box.lower.x - c2Box.upper.x;
+		}
+		//Translate away from eachother based on bounds, if one object is static it should only push one if neither are then both move the half difference
+		if (staticModifier > 0)
+			go1_->Translate(diff * staticModifier, 0.0f, 0.0f);
+		if (staticModifier < 0.9f)
+			go2_->Translate(diff * fabs(staticModifier), 0.0f, 0.0f);
+
+		if (c1Box.upper.y > c2Box.lower.y && c1Box.lower.y < c2Box.upper.y) {
+			//Repeat for Y axis
+			diff = c1Box.upper.y - c2Box.lower.y;
+			if (fabs(diff) > fabs(c1Box.lower.y - c2Box.upper.y)) {
+				diff = c2Box.lower.y - c2Box.upper.y;
+			}
+			if (staticModifier > 0)
+				go1_->Translate(0.0f, diff * staticModifier, 0.0f);
+			if (staticModifier < 0.9f)
+				go2_->Translate(0.0f, diff * fabs(staticModifier), 0.0f);
+
+			if (c1Box.upper.z > c2Box.lower.z && c1Box.lower.z < c2Box.upper.z) {
+				//Repeat for Z axis
+				diff = c1Box.upper.z - c2Box.lower.z;
+				if (fabs(diff) > fabs(c1Box.lower.z - c2Box.upper.z)) {
+					diff = c2Box.lower.z - c2Box.upper.z;
+				}
+				if (staticModifier > 0)
+					go1_->Translate(0.0f, 0.0f, diff * staticModifier);
+				if (staticModifier < 0.9f)
+					go2_->Translate(0.0f, 0.0f, diff * fabs(staticModifier));
+
 			}
 		}
 	}
