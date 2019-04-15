@@ -35,6 +35,8 @@ namespace PizzaBox{
 		static void SetFloat(std::string config_, float value_);
 		static void SetString(std::string config_, std::string value_);
 
+		static bool SettingExists(std::string config_);
+
 	private:
 		static std::vector<ConfigFile> files;
 

@@ -58,6 +58,8 @@ void Config::SetDefaults(){
 	AddConfig("UserConfig.ini", "AudioSettings", "MasterVolume", 1.0f);
 	AddConfig("UserConfig.ini", "AudioSettings", "SFXVolume", 1.0f);
 	AddConfig("UserConfig.ini", "AudioSettings", "MusicVolume", 1.0f);
+
+	CreateConfigSection("UserConfig.ini", "GameSettings");
 }
 
 void Config::ReadINI(std::string file_){
@@ -82,22 +84,37 @@ void Config::ReadINI(std::string file_){
 					//If we find the key in ints then convert the value we found to an int and set it
 					if(section.second.ints.find(innerValue.first) != section.second.ints.end()){
 						section.second.ints.find(innerValue.first)->second = stoi(innerValue.second);
+						continue;
 					}
 
 					//If we find the key in bools then convert the value we found to an int and set it
 					if(section.second.bools.find(innerValue.first) != section.second.bools.end()){
 						section.second.bools.find(innerValue.first)->second = stoi(innerValue.second);
+						continue;
 					}
 
 					//If we find the key in floats then convert the value we found to an int and set it
 					if(section.second.floats.find(innerValue.first) != section.second.floats.end()){
 						section.second.floats.find(innerValue.first)->second = stof(innerValue.second);
+						continue;
 					}
 
 					//If we find the key in strings then set it
 					if(section.second.strings.find(innerValue.first) != section.second.strings.end()){
 						section.second.strings.find(innerValue.first)->second = innerValue.second;
+						continue;
 					}
+
+					//If we didn't find the value, treat it as an int
+					try{
+						int val = stoi(innerValue.second);
+						section.second.ints[innerValue.first] = val;
+						continue;
+					}catch(...){
+					}
+
+					//If it couldn't be converted to an int, just treat it as a string
+					section.second.strings[innerValue.first] = innerValue.second;
 				}
 			}
 		}
@@ -241,8 +258,8 @@ void Config::SetInt(std::string config_, int value_){
 		}
 	}
 
-	//This will happen if you search for a key that doesn't exist
-	Debug::LogError("Attempted to set a config setting that doesn't exist!", __FILE__, __LINE__);
+	//This will happen if the key doesn't exist
+	AddConfig("UserConfig.ini", "GameSettings", config_, value_);
 }
 
 void Config::SetBool(std::string config_, bool value_){
@@ -259,8 +276,8 @@ void Config::SetBool(std::string config_, bool value_){
 		}
 	}
 
-	//This will happen if you search for a key that doesn't exist
-	Debug::LogError("Attempted to set a config setting that doesn't exist!", __FILE__, __LINE__);
+	//This will happen if the key doesn't exist
+	AddConfig("UserConfig.ini", "GameSettings", config_, value_);
 }
 
 void Config::SetFloat(std::string config_, float value_){
@@ -277,8 +294,8 @@ void Config::SetFloat(std::string config_, float value_){
 		}
 	}
 
-	//This will happen if you search for a key that doesn't exist
-	Debug::LogError("Attempted to set a config setting that doesn't exist!", __FILE__, __LINE__);
+	//This will happen if the key doesn't exist
+	AddConfig("UserConfig.ini", "GameSettings", config_, value_);
 }
 
 void Config::SetString(std::string config_, std::string value_){
@@ -295,8 +312,39 @@ void Config::SetString(std::string config_, std::string value_){
 		}
 	}
 
-	//This will happen if you search for a key that doesn't exist
-	Debug::LogError("Attempted to set a config setting that doesn't exist!", __FILE__, __LINE__);
+	//This will happen if the key doesn't exist
+	AddConfig("UserConfig.ini", "GameSettings", config_, value_);
+}
+
+bool Config::SettingExists(std::string config_){
+	//Converts the key to lowercase so that searching is not case sensitive
+	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+
+	for(ConfigFile& file : files){
+		for(auto& section : file.sections){
+			auto search = section.second.ints.find(config_);
+			if(search != section.second.ints.end()){
+				return true;
+			}
+
+			auto search2 = section.second.bools.find(config_);
+			if(search2 != section.second.bools.end()){
+				return true;
+			}
+
+			auto search3 = section.second.floats.find(config_);
+			if(search3 != section.second.floats.end()){
+				return true;
+			}
+
+			auto search4 = section.second.strings.find(config_);
+			if(search4 != section.second.strings.end()){
+				return true;
+			}
+		}
+	}
+
+	return false;
 }
 
 void Config::CreateConfigFile(std::string file_){
