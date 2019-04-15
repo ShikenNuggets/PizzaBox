@@ -138,18 +138,15 @@ void PhysicsEngine::Update(const float deltaTime_){
 				
 				Vector3 normal = Vector3(collision.normal.x, collision.normal.y, collision.normal.z);
 				Vector3 contactPoint1;
-				Vector3 contactPoint2;
 
 				rp3d::ContactPoint* cp1 = collision.contactPoint;
 				int count = 0;
 				while (cp1 != nullptr) {
 					contactPoint1 += Vector3(cp1->getLocalPointOnShape1().x, cp1->getLocalPointOnShape1().y, cp1->getLocalPointOnShape1().z);
-					contactPoint2 = Vector3(cp1->getLocalPointOnShape2().x, cp1 ->getLocalPointOnShape2().y, cp1->getLocalPointOnShape2().z);
 					cp1 = cp1->getNext();
 					count++;
 				}
 				contactPoint1 /= static_cast<float>(count);
-				contactPoint2 /= static_cast<float>(count);
 
 				float penDepth = static_cast<float>(collision.contactPoint->getPenetrationDepth());
 
@@ -158,14 +155,14 @@ void PhysicsEngine::Update(const float deltaTime_){
 				if(!go1->IsStatic()){
 					auto rb = go1->GetComponent<Rigidbody>();
 					if(rb != nullptr){
-						rb->HandleCollision(deltaTime_, normal, go2, contactPoint1, contactPoint2, penDepth);
+						rb->HandleCollision(deltaTime_, normal, go2, contactPoint1, penDepth);
 					}
 				}
 
 				if(!go2->IsStatic()){
 					auto rb = go2->GetComponent<Rigidbody>();
 					if(rb != nullptr){
-						rb->HandleCollision(deltaTime_, normal, go1, contactPoint2, contactPoint1, penDepth);
+						rb->HandleCollision(deltaTime_, normal, go1, contactPoint1, penDepth);
 					}
 				}
 			}
