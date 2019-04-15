@@ -113,6 +113,11 @@ void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameOb
 		Debug::Log("No Collider Found on GameObject with Rigidbody. ");
 		return;
 	}
+	//If Inertia had not been generated
+	if(!hasGeneratedInertiaTensor){
+		GenerateInertiaTensor();
+		hasGeneratedInertiaTensor = true;
+	}
 
 	//Calculate Big J if both object are not static
 	if(gameObject->IsStatic() == false && body2->IsStatic() == false){
@@ -121,11 +126,6 @@ void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameOb
 		if(col2 == nullptr) {
 			Debug::Log("No Collider Found on GameObject with Rigidbody. ");
 			return;
-		}
-		//If Inertia had not been generated
-		if(!hasGeneratedInertiaTensor){
-			GenerateInertiaTensor();
-			hasGeneratedInertiaTensor = true;
 		}
 
 		//Default value for second body
@@ -150,7 +150,7 @@ void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameOb
 		}
 		//Calculate Coulomb friction model between two objects			//Currently not used
 		float friction = Math::Sqrt(Math::Pow(col->GetPhysicsMaterial().friction, 2) + Math::Pow(col2->GetPhysicsMaterial().friction, 2));
-
+		//Calculate Relative Velocity
 		float vr = Vector3::Dot(normal_, (linearVelocity - b2Velocity));
 
 		//TODO - Currently we just use the object's position as its center of mass, we'll probably want to be able to change this
@@ -187,9 +187,24 @@ void Rigidbody::HandleCollision(float deltaTime_, const Vector3& normal_, GameOb
 	}
 	//If one object is static
 	else if(gameObject->IsStatic() == false){
-		Vector3 p = Vector3::Dot(-linearVelocity, normal_) * normal_;
-		Vector3 vf = linearVelocity + ((1.0f + col->GetPhysicsMaterial().bounciness) * p);
+		//Convert contactPoint to world space
+		Vector3 contactPoint = gameObject->GetTransform()->GetTransformation() * contactPoint1_;
+		Vector3 r1 = contactPoint - gameObject->GlobalPosition();
+
+		//Calculate the angular segment of j equation
+		Vector3 aS = Vector3::Cross(r1, normal_);
+		aS = inertiaTensor.Inverse() * aS;
+		aS = Vector3::Cross(aS, r1);
+		float angularSegment = Vector3::Dot(normal_, aS);
+
+		float j = -(1.0f + col->GetPhysicsMaterial().bounciness) * Vector3::Dot(normal_, linearVelocity);
+		j /= ((1.0f / mass) + angularSegment);
+
+		auto vf = linearVelocity + (j * normal_) / mass;
+		auto wf = angularVelocity + inertiaTensor * Vector3::Cross(r1, j * normal_);
+		//Set the linear and angular velocities
 		SetLinearVelocity(vf);
+		SetAngularVelocity(wf);
 	}
 }
 
