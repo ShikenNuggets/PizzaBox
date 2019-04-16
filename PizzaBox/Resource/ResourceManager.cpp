@@ -81,7 +81,7 @@ void ResourceManager::UnloadResource(const std::string& resourceName_){
 
 void ResourceManager::LoadPermanentResources(){
 	for(const auto& r : resources){
-		if(r.second->isPermanent){
+		if(!r.second->isPermanent){
 			continue;
 		}
 
