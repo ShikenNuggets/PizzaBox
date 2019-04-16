@@ -131,15 +131,21 @@ void UISet::SelectElement(SelectorDirection direction_){
 }
 
 void UISet::SetSelectedElement(UIElement* element_){
+	if(!HasSelectableElements()){
+		return;
+	}
+
 	if(currentSelected != nullptr){
 		currentSelected->OnDeselect();
 		currentSelected = nullptr;
 	}
 
-	if(element_ != nullptr){
-		_ASSERT(std::find(elements.begin(), elements.end(), element_) != elements.end());
-		element_->OnSelect();
+	if(element_ == nullptr || !element_->IsSelectable()){
+		return;
 	}
+
+	_ASSERT(std::find(elements.begin(), elements.end(), element_) != elements.end());
+	element_->OnSelect();
 
 	currentSelected = element_;
 }
