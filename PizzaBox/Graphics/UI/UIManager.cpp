@@ -4,6 +4,7 @@
 
 #include <rttr/registration.h>
 
+#include "ImageUI.h"
 #include "Core/GameManager.h"
 #include "Tools/Debug.h"
 #include "Input/InputManager.h"
@@ -87,6 +88,12 @@ bool UIManager::Initialize(){
 	backButton->SetKeyInput(SDLK_ESCAPE);
 	backButton->SetGamepadInput(0, 1);
 	InputManager::AddButton("__UI_BACK_BUTTON__", backButton);
+
+	UISet* set = new UISet("__SELECTED_BACKGROUND__");
+	ImageUI* image = new ImageUI("Background", "ButtonWrapperImage", Rect());
+	image->SetIsSelectable(false);
+	set->AddElement(image);
+	sets.push_back(set);
 	
 	return true;
 }
@@ -221,6 +228,26 @@ void UIManager::Update(){
 					e->OnRelease();
 				}
 			}
+		}
+
+		bool useBackground = false;
+		std::vector<UISet*> currentActiveSets = std::vector<UISet*>(activeSets);
+		for(UISet* set : currentActiveSets){
+			if(set->SelectedElement() != nullptr){
+				Rect r = set->SelectedElement()->GetRect();
+				r.w *= 1.05f;
+				r.h *= 1.05f;
+
+				EnableSet("__SELECTED_BACKGROUND__");
+				MoveSetToBottom("__SELECTED_BACKGROUND__");
+				GetElementFromSet<ImageUI>("__SELECTED_BACKGROUND__", "Background")->SetRect(r);
+				useBackground = true;
+				break;
+			}
+		}
+
+		if(!useBackground){
+			DisableSet("__SELECTED_BACKGROUND__");
 		}
 	}
 }
