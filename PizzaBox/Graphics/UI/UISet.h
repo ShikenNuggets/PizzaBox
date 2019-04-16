@@ -33,6 +33,8 @@ namespace PizzaBox{
 		void ClickBackElement();
 		void ReleaseBackElement();
 
+		inline UIElement* SelectedElement(){ return currentSelected; }
+
 	private:
 		UIElement* currentSelected;
 
