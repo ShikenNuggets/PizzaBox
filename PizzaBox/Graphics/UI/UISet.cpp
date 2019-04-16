@@ -78,7 +78,7 @@ void UISet::Render(){
 
 bool UISet::HasSelectableElements(){
 	for(UIElement* e : elements){
-		if(e->IsSelectable()){
+		if(e->GetEnable() && e->IsSelectable()){
 			return true;
 		}
 	}
@@ -98,7 +98,7 @@ void UISet::SelectElement(SelectorDirection direction_){
 
 	if(currentSelected == nullptr){
 		for(UIElement* e : elements){
-			if(!e->IsSelectable()){
+			if(!e->GetEnable() || !e->IsSelectable()){
 				continue;
 			}
 
@@ -140,7 +140,7 @@ void UISet::SetSelectedElement(UIElement* element_){
 		currentSelected = nullptr;
 	}
 
-	if(element_ == nullptr || !element_->IsSelectable()){
+	if(element_ == nullptr || !element_->GetEnable() || !element_->IsSelectable()){
 		return;
 	}
 
@@ -151,13 +151,13 @@ void UISet::SetSelectedElement(UIElement* element_){
 }
 
 void UISet::ClickSelectedElement(){
-	if(currentSelected != nullptr){
+	if(currentSelected != nullptr && currentSelected->GetEnable()){
 		currentSelected->OnClick();
 	}
 }
 
 void UISet::ReleaseSelectedElement(){
-	if(currentSelected != nullptr){
+	if(currentSelected != nullptr && currentSelected->GetEnable()){
 		currentSelected->OnRelease();
 	}
 }
@@ -189,7 +189,7 @@ void UISet::ReleaseBackElement(){
 UIElement* UISet::GetNextUp() const{
 	UIElement* next = nullptr;
 	for(UIElement* e : elements){
-		if(!e->IsSelectable()){
+		if(!e->GetEnable() || !e->IsSelectable()){
 			continue;
 		}
 
@@ -224,7 +224,7 @@ UIElement* UISet::GetNextUp() const{
 		curRect.y = 0.0f;
 
 		for(UIElement* e : elements){
-			if(!e->IsSelectable()){
+			if(!e->GetEnable() || !e->IsSelectable()){
 				continue;
 			}
 
@@ -257,7 +257,7 @@ UIElement* UISet::GetNextUp() const{
 UIElement* UISet::GetNextDown() const{
 	UIElement* next = nullptr;
 	for(UIElement* e : elements){
-		if(!e->IsSelectable()){
+		if(!e->GetEnable() || !e->IsSelectable()){
 			continue;
 		}
 
@@ -292,7 +292,7 @@ UIElement* UISet::GetNextDown() const{
 		curRect.y = 1.0f;
 
 		for(UIElement* e : elements){
-			if(!e->IsSelectable()){
+			if(!e->GetEnable() || !e->IsSelectable()){
 				continue;
 			}
 
@@ -327,7 +327,7 @@ UIElement* UISet::GetNextLeft() const{
 
 	UIElement* next = nullptr;
 	for(UIElement* e : elements){
-		if(!e->IsSelectable()){
+		if(!e->GetEnable() || !e->IsSelectable()){
 			continue;
 		}
 
@@ -362,7 +362,7 @@ UIElement* UISet::GetNextLeft() const{
 		curRect.x = 1.0f;
 
 		for(UIElement* e : elements){
-			if(!e->IsSelectable()){
+			if(!e->GetEnable() || !e->IsSelectable()){
 				continue;
 			}
 
@@ -395,7 +395,7 @@ UIElement* UISet::GetNextLeft() const{
 UIElement* UISet::GetNextRight() const{
 	UIElement* next = nullptr;
 	for(UIElement* e : elements){
-		if(!e->IsSelectable()){
+		if(!e->GetEnable() || !e->IsSelectable()){
 			continue;
 		}
 
@@ -430,7 +430,7 @@ UIElement* UISet::GetNextRight() const{
 		curRect.x = 0.0f;
 
 		for(UIElement* e : elements){
-			if(!e->IsSelectable()){
+			if(!e->GetEnable() || !e->IsSelectable()){
 				continue;
 			}
 
