@@ -52,10 +52,7 @@ GameManager::GameManager(GameInterface* gameInterface_) : gameInterface(gameInte
 	}
 
 	AnimEngine::Initialize();
-
-	if(FontEngine::Initialize() == false){
-		throw std::exception("FontEngine could not be initialized!");
-	}
+	FontEngine::Initialize();
 
 	if(InputManager::Initialize() == false){
 		throw std::exception("InputManager could not be initialized!");

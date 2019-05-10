@@ -3,21 +3,32 @@
 
 #include <map>
 
-#include <ft2build.h>
-#include FT_FREETYPE_H
-
 #include "FontCharacter.h"
+
+//Forward declaration
+typedef struct FT_LibraryRec_* FT_Library;
 
 namespace PizzaBox{
 	class FontEngine{
 	public:
-		static bool Initialize();
+		static void Initialize();
 		static void Destroy();
 
-		static std::map<char, FontCharacter> LoadFont(const std::string fontPath_);
+		static std::map<char, FontCharacter> LoadFont(const std::string& fontPath_);
+
+		//Delete unwanted compiler generated constructors and assignment operators
+		FontEngine(const FontEngine&) = delete;
+		FontEngine(FontEngine&&) = delete;
+		FontEngine& operator=(const FontEngine&) = delete;
+		FontEngine& operator=(FontEngine&&) = delete;
 
 	private:
-		static FT_Library ftLib;
+		FontEngine();
+		~FontEngine();
+
+		static FontEngine* instance;
+
+		FT_Library ftLib;
 	};
 }
 

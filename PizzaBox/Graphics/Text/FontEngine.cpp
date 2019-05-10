@@ -1,26 +1,22 @@
 #include "FontEngine.h"
 
-#include "../../Tools/Debug.h"
+#include <ft2build.h>
+#include FT_FREETYPE_H
+
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
-FT_Library FontEngine::ftLib = nullptr;
+FontEngine* FontEngine::instance = nullptr;
 
-bool FontEngine::Initialize(){
-	//If this assertion fires, then we're attempting to initialize this more than once
-	_ASSERT(ftLib == nullptr);
-
-	//Attempt to initialize FreeType
+FontEngine::FontEngine() : ftLib(nullptr){
 	FT_Error err = FT_Init_FreeType(&ftLib);
-	if(err != FT_Err_Ok){
-		Debug::LogError("Could not initialize FreeType! FreeType Error Code: " + std::to_string(err));
-		return false;
+	if(err != FT_Err_Ok || ftLib == nullptr){
+		throw std::exception(("Could not initialize FreeType! FreeType Error Code " + std::to_string(err)).c_str());
 	}
-
-	return true;
 }
 
-void FontEngine::Destroy(){
+FontEngine::~FontEngine(){
 	if(ftLib != nullptr){
 		FT_Error err = FT_Done_FreeType(ftLib);
 		if(err != FT_Err_Ok){
@@ -31,16 +27,27 @@ void FontEngine::Destroy(){
 	}
 }
 
-std::map<char, FontCharacter> FontEngine::LoadFont(const std::string fontPath_){
-	//FontEngine must be initialized before this is ever called
-	_ASSERT(ftLib != nullptr);
+void FontEngine::Initialize(){
+	_ASSERT(instance == nullptr); //FontEngine must not already exist
+	instance = new FontEngine();
+}
+
+void FontEngine::Destroy(){
+	if(instance != nullptr){
+		delete instance;
+		instance = nullptr;
+	}
+}
+
+std::map<char, FontCharacter> FontEngine::LoadFont(const std::string& fontPath_){
+	_ASSERT(instance != nullptr); //FontEngine must exist
 
 	//Create the font face and the character map
 	FT_Face fontFace = nullptr;
 	std::map<char, FontCharacter> characters = std::map<char, FontCharacter>();
 
 	//Attempt to initialize the font face
-	FT_Error err = FT_New_Face(ftLib, fontPath_.c_str(), 0, &fontFace);
+	FT_Error err = FT_New_Face(instance->ftLib, fontPath_.c_str(), 0, &fontFace);
 	if(err != FT_Err_Ok){
 		Debug::LogError("Could not load font face! FreeType Error Code: " + std::to_string(err));
 		characters.clear();
