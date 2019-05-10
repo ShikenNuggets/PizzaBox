@@ -42,9 +42,7 @@ GameManager::GameManager(GameInterface* gameInterface_) : gameInterface(gameInte
 	//But you can never be too careful
 	_ASSERT(gameInterface != nullptr);
 
-	if(Debug::Initialize() == false){
-		throw std::exception("Error: Debug System could not be initialized!");
-	}
+	Debug::Initialize();
 
 	if(EngineStats::Initialize() == false){
 		throw std::exception("EngineStats could not be initialized!");

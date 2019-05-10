@@ -4,20 +4,18 @@
 #include <fstream>
 #include <iostream>
 
-#include <rttr/registration.h> //This breaks if it goes below Windows.h
-#include <Windows.h>
-#include <SDL.h>
 #include <glew.h>
+#include <rttr/registration.h>
+#include <SDL.h>
 
+#include "Console.h"
 #include "RayManager.h"
 #include "Core/FileSystem.h"
 #include "Graphics/Camera.h"
 
 using namespace PizzaBox;
 
-std::map<const std::string, Profiler*> Debug::profilers = std::map<const std::string, Profiler*>();
-const HANDLE Debug::hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-RayManager* Debug::rayManager = nullptr;
+Debug* Debug::instance = nullptr;
 
 //Suppress meaningless and unavoidable warning
 #pragma warning( push )
@@ -45,31 +43,28 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-bool Debug::Initialize(){
-#ifdef _DEBUG
+Debug::Debug() : profilers(), rayManager(nullptr){
 	FileSystem::WriteToFile("log.txt", "PizzaBox Engine - Log\n", FileSystem::WriteType::clear);
-#endif //_DEBUG
 
 	//In the case of hardware signals that are errors, throw exceptions with relevant messages
 	signal(SIGSEGV, [](int signal_){
 		throw std::exception("Invalid memory access!");
 	});
 
-	signal(SIGILL, [](int signal_){
-		throw std::exception("Abnormal termination triggered by abort call!");
-	});
-
-	signal(SIGABRT, [](int signal_){
+	signal(SIGILL, [](int signal_) {
 		throw std::exception("Invalid program image!");
 	});
 
-	signal(SIGFPE, [](int signal_){
+	signal(SIGABRT, [](int signal_) {
+		throw std::exception("Abnormal termination triggered by abort call!");
+	});
+
+	signal(SIGFPE, [](int signal_) {
 		throw std::exception("Floating point error!");
 	});
-	return true;
 }
 
-void Debug::Destroy(){
+Debug::~Debug(){
 	for(auto& p : profilers){
 		if(p.second->IsProfiling()){
 			p.second->EndProfiling();
@@ -86,61 +81,49 @@ void Debug::Destroy(){
 	}
 }
 
+void Debug::Initialize(){
+	_ASSERT(instance == nullptr); //Debug must not already exist
+	instance = new Debug();
+}
+
+void Debug::Destroy(){
+	if(instance != nullptr){
+		delete instance;
+		instance = nullptr;
+	}
+}
+
 void Debug::Log(const std::string& log_, const std::string& file_, int line_){
-	#ifdef _DEBUG
-	SetConsoleTextAttribute(hConsole, FOREGROUND_GREEN);
 	std::string fileName = GetFileName(file_);
-	std::cout << log_ << "\n\t\t\t || File:  " << fileName << ", Line: " << line_ << std::endl;
+	Console::WriteLine(log_ + "\n\t\t\t || File:  " + fileName + ", Line: " + std::to_string(line_), Console::ConsoleColor::Green);
 	WriteLogFile(log_, fileName, line_);
-	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::Log(const std::string& log_){
-	#ifdef _DEBUG
-	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN);
-	std::cout << log_ << std::endl;
+	Console::WriteLine(log_, Console::ConsoleColor::Gray);
 	WriteLogFile(log_);
-	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::LogWarning(const std::string& warning_, const std::string& file_, int line_){
-	#ifdef _DEBUG
-	SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
 	std::string fileName = GetFileName(file_);
-	std::cout << "Warning: " << warning_ << "\n\t\t\t || File:  " << fileName << ", Line: " << line_ << std::endl;
+	Console::WriteLine("Warning: " + warning_ + "\n\t\t\t || File:  " + fileName + ", Line: " + std::to_string(line_), Console::ConsoleColor::Yellow);
 	WriteLogFile("Warning: " + warning_, fileName, line_);
-	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::LogWarning(const std::string& warning_){
-	#ifdef _DEBUG
-	SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
-	std::cout << "Warning: " << warning_ << std::endl;
+	Console::WriteLine("Warning: " + warning_, Console::ConsoleColor::Yellow);
 	WriteLogFile("Warning: " + warning_);
-	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::LogError(const std::string& error_, const std::string& file_, int line_){
-	#ifdef _DEBUG
-	SetConsoleTextAttribute(hConsole, FOREGROUND_RED);
 	std::string fileName = GetFileName(file_);
-	std::cout << "Error: " << error_ << "\n\t\t\t || File:  " << fileName << ", Line: " << line_ << std::endl;
+	Console::WriteLine("Error: " + error_ + "\n\t\t\t || File:  " + fileName + ", Line: " + std::to_string(line_), Console::ConsoleColor::Red);
 	WriteLogFile("Error: " + error_, fileName, line_);
-	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::LogError(const std::string& error_){
-	#ifdef _DEBUG
-	SetConsoleTextAttribute(hConsole, FOREGROUND_RED);
-	std::cout << "Error: " << error_ << std::endl;
+	Console::WriteLine("Error: " + error_, Console::ConsoleColor::Red);
 	WriteLogFile("Error: " + error_);
-	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::DisplayFatalErrorMessage(const std::string& title_, const std::string& message_){
@@ -155,56 +138,53 @@ void Debug::DisplayFatalErrorMessage(const std::string& title_, const std::strin
 }
 
 void Debug::WriteLogFile(const std::string& message_, const std::string& file_, int line_){
-#ifdef _DEBUG
-	std::string newMessage = message_;
-	newMessage.append("\t\t\t || File:  " + file_);
-	newMessage.append(", Line: " + std::to_string(line_));
-
-	WriteLogFile(newMessage);
-#endif
+	WriteLogFile(message_ + "\t\t\t || File:  " + file_ + ", Line: " + std::to_string(line_));
 }
 
 void Debug::WriteLogFile(const std::string& message_){
-#ifdef _DEBUG
 	FileSystem::WriteToFile("log.txt", message_ + "\n", FileSystem::WriteType::append);
-#endif
 }
 
 void Debug::StartProfiling(const std::string& profilerName_){
-	if(profilers.find(profilerName_) == profilers.end()){
+	_ASSERT(instance != nullptr); //Debug must exist
+
+	if(instance->profilers.find(profilerName_) == instance->profilers.end()){
 		//Key was not found, must create it first
-		profilers.insert(std::pair<std::string, Profiler*>(profilerName_, new Profiler(profilerName_)));
+		instance->profilers.insert(std::pair<std::string, Profiler*>(profilerName_, new Profiler(profilerName_)));
 	}
 
-	if(!profilers.at(profilerName_)->IsProfiling()){
-		profilers.at(profilerName_)->StartProfiling();
+	if(!instance->profilers.at(profilerName_)->IsProfiling()){
+		instance->profilers.at(profilerName_)->StartProfiling();
 	}
 }
 
 double Debug::EndProfiling(const std::string& profilerName_){
-	//Make sure this key exists
-	_ASSERT(profilers.find(profilerName_) != profilers.end());
-	//Make sure the profiler is currently running
-	_ASSERT(profilers.at(profilerName_)->IsProfiling());
+	_ASSERT(instance != nullptr); //Debug must exist
+	_ASSERT(instance->profilers.find(profilerName_) != instance->profilers.end()); //This key must exist
+	_ASSERT(instance->profilers.at(profilerName_)->IsProfiling()); //Profiler must currently be running
 
-	double timeInMilliseconds = profilers.at(profilerName_)->EndProfiling();
+	double timeInMilliseconds = instance->profilers.at(profilerName_)->EndProfiling();
 	return timeInMilliseconds / 1000.0;
 }
 
 Profiler* Debug::GetProfiler(const std::string& profiler_){
-	if(profilers.find(profiler_) == profilers.end()){
+	_ASSERT(instance != nullptr); //Debug must exist
+
+	if(instance->profilers.find(profiler_) == instance->profilers.end()){
 		return nullptr;
 	}
 
-	return profilers[profiler_];
+	return instance->profilers[profiler_];
 }
 
 bool Debug::InitializeRays(){
-	if(rayManager == nullptr){
-		rayManager = new RayManager();
+	_ASSERT(instance != nullptr); //Debug must exist
+
+	if(instance->rayManager == nullptr){
+		instance->rayManager = new RayManager();
 	}
 
-	if(rayManager->Initialize() == false){
+	if(instance->rayManager->Initialize() == false){
 		Debug::LogError("RayManager could not be initialized!", __FILE__, __LINE__);
 		return false;
 	}
@@ -213,38 +193,48 @@ bool Debug::InitializeRays(){
 }
 
 void Debug::CastRay(const Vector3& startPoint_, const Vector3& direction_, RayMode mode_, float length_, const Color& color_){
-	if(rayManager == nullptr){
+	_ASSERT(instance != nullptr); //Debug must exist
+
+	if(instance->rayManager == nullptr){
 		return;
 	}
 
 	Vector3 rayEnd = startPoint_ + (direction_ * length_);
-	rayManager->AddRay(RayCastRender(startPoint_, rayEnd, color_), mode_);
+	instance->rayManager->AddRay(RayCastRender(startPoint_, rayEnd, color_), mode_);
 }
 
 void Debug::CastRayPoints(const Vector3& startPoint_, const Vector3& endPoint_, RayMode mode_, const Color& color_){
-	if(rayManager != nullptr){
-		rayManager->AddRay(RayCastRender(startPoint_, endPoint_, color_), mode_);
+	_ASSERT(instance != nullptr); //Debug must exist
+
+	if(instance->rayManager != nullptr){
+		instance->rayManager->AddRay(RayCastRender(startPoint_, endPoint_, color_), mode_);
 	}
 }
 
-void Debug::DrawRayCast(Camera* cam_){
-	if(rayManager != nullptr){
-		rayManager->Render(cam_);
+void Debug::DrawRayCast(Camera* camera_){
+	_ASSERT(instance != nullptr); //Debug must exist
+
+	if(instance->rayManager != nullptr){
+		instance->rayManager->Render(camera_);
 	}
 }
 
 //Clear Permanent rays on scene change
 void Debug::OnSceneChange(){
-	if(rayManager != nullptr){
-		rayManager->ClearPermanent();
+	_ASSERT(instance != nullptr); //Debug must exist
+
+	if(instance->rayManager != nullptr){
+		instance->rayManager->ClearPermanent();
 	}
 }
 
 //RayManager must be destroyed in the RenderEngine
 //If we attempt to destroy it in Debug::Destroy it crashes because the ResourceManager no longer exists
 void Debug::DestroyRays(){
-	if(rayManager != nullptr){
-		rayManager->Destroy();
+	_ASSERT(instance != nullptr); //Debug must exist
+
+	if(instance->rayManager != nullptr){
+		instance->rayManager->Destroy();
 	}
 }
 
