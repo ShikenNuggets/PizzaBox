@@ -6,24 +6,46 @@
 
 using namespace PizzaBox;
 
-//Initialize Static Variables Here
-std::map<const std::string, ResourceProfile*> ResourceManager::resources = std::map<const std::string, ResourceProfile*>();
+ResourceManager* ResourceManager::instance = nullptr;
 
-bool ResourceManager::Initialize(){
-	if(ResourceParser::ParseEngineResources() == false){
-		Debug::LogError("Could not parse engine resources!", __FILE__, __LINE__);
-		return false;
+ResourceManager::ResourceManager(){
+	auto engine = ResourceParser::ParseEngineResources();
+	auto game = ResourceParser::ParseGameResources();
+
+	for(const auto res : engine.resources){
+		std::string name;
+		std::transform(res.first.begin(), res.first.end(), std::back_inserter(name), tolower);
+
+		ResourceProfile* r = new ResourceProfile(res.second, false);
+		resources.insert(std::make_pair(name, r));
 	}
 
-	if(ResourceParser::ParseGameResources() == false){
-		Debug::LogError("Could not parse game resources!", __FILE__, __LINE__);
-		return false;
-	} 
+	for(const auto res : engine.permanentResources){
+		std::string name;
+		std::transform(res.first.begin(), res.first.end(), std::back_inserter(name), tolower);
 
-	return true;
+		ResourceProfile* r = new ResourceProfile(res.second, true);
+		resources.insert(std::make_pair(name, r));
+	}
+
+	for(const auto res : game.resources){
+		std::string name;
+		std::transform(res.first.begin(), res.first.end(), std::back_inserter(name), tolower);
+
+		ResourceProfile* r = new ResourceProfile(res.second, false);
+		resources.insert(std::make_pair(name, r));
+	}
+
+	for(const auto res : game.permanentResources){
+		std::string name;
+		std::transform(res.first.begin(), res.first.end(), std::back_inserter(name), tolower);
+
+		ResourceProfile* r = new ResourceProfile(res.second, true);
+		resources.insert(std::make_pair(name, r));
+	}
 }
 
-void ResourceManager::Destroy(){
+ResourceManager::~ResourceManager(){
 	for(auto i = resources.begin(); i != resources.end(); i++){
 		delete i->second;
 		i->second = nullptr;
@@ -32,55 +54,78 @@ void ResourceManager::Destroy(){
 	resources.clear();
 }
 
+void ResourceManager::Initialize(){
+	_ASSERT(instance == nullptr); //ResourceManager must not exist
+	instance = new ResourceManager();
+}
+
+void ResourceManager::Destroy(){
+	if(instance != nullptr){
+		delete instance;
+		instance = nullptr;
+	}
+}
+
 void ResourceManager::AddResource(const std::string& resourceName_, Resource* resource_){
+	_ASSERT(instance != nullptr); //ResourceManger must exist
+
 	//We'll use a lower case version of the name so that creating resources is always case-insensitive
 	std::string name;
 	std::transform(resourceName_.begin(), resourceName_.end(), std::back_inserter(name), tolower);
 
-	if(resources.find(name) != resources.end()){
+	if(instance->resources.find(name) != instance->resources.end()){
 		Debug::LogWarning("Resource with name [" + resourceName_ + "] already exists in ResourceManager!");
 		return;
 	}
 
 	ResourceProfile* r = new ResourceProfile(resource_, false);
-	resources.insert(std::make_pair(name, r));
+	instance->resources.insert(std::make_pair(name, r));
 }
 
 void ResourceManager::AddPermanentResource(const std::string& resourceName_, Resource* resource_){
+	_ASSERT(instance != nullptr); //ResourceManger must exist
+
 	//We'll use a lower case version of the name so that creating resources is always case-insensitive
 	std::string name;
 	std::transform(resourceName_.begin(), resourceName_.end(), std::back_inserter(name), tolower);
 
 	//This assertion will trigger if a resource with this name is already in the map
-	_ASSERT(resources.find(name) == resources.end());
+	if(instance->resources.find(name) != instance->resources.end()){
+		Debug::LogWarning("Resource with name [" + resourceName_ + "] already exists in ResourceManager!");
+		return;
+	}
 
-	if(resources.find(name) == resources.end()){
+	if(instance->resources.find(name) == instance->resources.end()){
 		//If there isn't a resource with this name in the map then create one
 		ResourceProfile* r = new ResourceProfile(resource_, true);
-		resources.insert(std::make_pair(name, r));
+		instance->resources.insert(std::make_pair(name, r));
 	}
 }
 
 void ResourceManager::UnloadResource(const std::string& resourceName_){
+	_ASSERT(instance != nullptr); //ResourceManger must exist
+
 	//We'll use a lower case version of the name so that unloading resources is always case-insensitive
 	std::string name;
 	std::transform(resourceName_.begin(), resourceName_.end(), std::back_inserter(name), tolower);
 
 	//This assertion will trigger if the resource name is invalid
-	_ASSERT(resources.find(name) != resources.end());
+	_ASSERT(instance->resources.find(name) != instance->resources.end());
 	
-	if(resources[name]->loadCount > 0){
-		resources[name]->loadCount--;
+	if(instance->resources[name]->loadCount > 0){
+		instance->resources[name]->loadCount--;
 	}
 
-	if(resources[name]->loadCount == 0 && resources[name]->isPermanent == false){
+	if(instance->resources[name]->loadCount == 0 && instance->resources[name]->isPermanent == false){
 		//If this resource isn't being used anywhere and isn't a permanent resource then we unload it
-		resources[name]->resourcePtr->Unload();
+		instance->resources[name]->resourcePtr->Unload();
 	}
 }
 
 void ResourceManager::LoadPermanentResources(){
-	for(const auto& r : resources){
+	_ASSERT(instance != nullptr); //ResourceManger must exist
+
+	for(const auto& r : instance->resources){
 		if(!r.second->isPermanent){
 			continue;
 		}
@@ -90,7 +135,9 @@ void ResourceManager::LoadPermanentResources(){
 }
 
 void ResourceManager::UnloadPermanentResources(){
-	for(const auto& r : resources){
+	_ASSERT(instance != nullptr); //ResourceManger must exist
+
+	for(const auto& r : instance->resources){
 		if(!r.second->isPermanent){
 			continue;
 		}

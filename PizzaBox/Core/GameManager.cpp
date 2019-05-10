@@ -45,10 +45,7 @@ GameManager::GameManager(GameInterface* gameInterface_) : gameInterface(gameInte
 	Debug::Initialize();
 	EngineStats::Initialize();
 	Config::Initialize();
-
-	if(ResourceManager::Initialize() == false){
-		throw std::exception("ResourceManager could not be initialized!");
-	}
+	ResourceManager::Initialize();
 
 	if(RenderEngine::Initialize(gameInterface->name) == false){
 		throw std::exception("RenderEngine could not be initialized!");

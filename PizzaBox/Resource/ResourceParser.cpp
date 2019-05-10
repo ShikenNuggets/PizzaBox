@@ -16,43 +16,42 @@
  
 using namespace PizzaBox;
 
-bool ResourceParser::ParseEngineResources(){
+ParsedResources ResourceParser::ParseEngineResources(){
+	ParsedResources parsed;
+
 	std::map<std::string, std::map<std::string, std::string>> engineResources;
 	FileSystem::ReadRecords("Resources/EngineResources.ini", engineResources);
 
 	for(const auto& entry : engineResources){
+		_ASSERT(parsed.resources.find(entry.first) == parsed.resources.end());
+		_ASSERT(parsed.permanentResources.find(entry.first) == parsed.permanentResources.end());
+
 		if(entry.first == "Shaders"){
 			for(const auto& resource : entry.second){
-				Shader* shader = ParseShader(resource.second);
-				if(shader == nullptr){
-					Debug::LogError("Could not parse resource " + resource.first);
-					return false;
-				}
-				ResourceManager::AddResource(resource.first, shader);
+				parsed.resources[resource.first] = ParseShader(resource.second);
 			}
 		}else if(entry.first == "PermanentShaders"){
 			for(const auto& resource : entry.second){
-				Shader* shader = ParseShader(resource.second);
-				if(shader == nullptr){
-					Debug::LogError("Could not parse resource " + resource.first);
-					return false;
-				}
-				ResourceManager::AddPermanentResource(resource.first, shader);
+				parsed.permanentResources[resource.first] = ParseShader(resource.second);
 			}
 		}else{
-			Debug::LogError("Could not parse engine resource of type " + entry.first + "!");
-			return false;
+			throw std::exception(("Could not parse engine resource of type [" + entry.first + "]").c_str());
 		}
 	}
 
-	return true;
+	return parsed;
 }
 
-bool ResourceParser::ParseGameResources(){
+ParsedResources ResourceParser::ParseGameResources(){
+	ParsedResources parsed;
+
 	std::map<std::string, std::map<std::string, std::string>> gameResources;
 	FileSystem::ReadRecords("Resources/GameResources.ini", gameResources);
 
 	for(const auto& entry : gameResources){
+		_ASSERT(parsed.resources.find(entry.first) == parsed.resources.end());
+		_ASSERT(parsed.permanentResources.find(entry.first) == parsed.permanentResources.end());
+
 		for(const auto& resource : entry.second){
 			std::string filePath;
 			auto pathStart = resource.second.find_first_of("\"") + 1;
@@ -60,96 +59,81 @@ bool ResourceParser::ParseGameResources(){
 			filePath = resource.second.substr(pathStart, pathEnd);
 
 			if(entry.first == "Textures"){
-				ResourceManager::AddResource(resource.first, new Texture(filePath));
+				parsed.resources[resource.first] = new Texture(filePath);
 			}else if(entry.first == "Skyboxes"){
-				ResourceManager::AddResource(resource.first, new SkyBoxResource(filePath));
+				parsed.resources[resource.first] = new SkyBoxResource(filePath);
 			}else if(entry.first == "Models"){
-				ResourceManager::AddResource(resource.first, new Model(filePath));
+				parsed.resources[resource.first] = new Model(filePath);
 			}else if(entry.first == "AnimModels"){
-				ResourceManager::AddResource(resource.first, new AnimModel(filePath));
+				parsed.resources[resource.first] = new AnimModel(filePath);
 			}else if(entry.first == "AnimClips"){
-				ResourceManager::AddResource(resource.first, new AnimClip(filePath));
+				parsed.resources[resource.first] = new AnimClip(filePath);
 			}else if(entry.first == "Fonts"){
-				ResourceManager::AddResource(resource.first, new Font(filePath));
+				parsed.resources[resource.first] = new Font(filePath);
 			}else if(entry.first == "Audio"){
-				ResourceManager::AddResource(resource.first, new AudioResource(filePath));
+				parsed.resources[resource.first] = new AudioResource(filePath);
 			}else if(entry.first == "LuaScript"){
-				ResourceManager::AddResource(resource.first, new LuaScript(filePath));
+				parsed.resources[resource.first] = new LuaScript(filePath);
 			}else if(entry.first == "Shaders"){
-				Shader* shader = ParseShader(resource.second);
-				if(shader == nullptr){
-					Debug::LogError("Could not parse resource " + resource.first);
-					return false;
-				}
-				ResourceManager::AddResource(resource.first, shader);
+				parsed.resources[resource.first] = ParseShader(resource.second);
 			}else if(entry.first == "PermanentTextures"){
-				ResourceManager::AddPermanentResource(resource.first, new Texture(filePath));
+				parsed.permanentResources[resource.first] = new Texture(filePath);
 			}else if(entry.first == "PermanentSkyboxes"){
-				ResourceManager::AddPermanentResource(resource.first, new SkyBoxResource(filePath));
+				parsed.permanentResources[resource.first] = new SkyBoxResource(filePath);
 			}else if(entry.first == "PermanentModels"){
-				ResourceManager::AddPermanentResource(resource.first, new Model(filePath));
+				parsed.permanentResources[resource.first] = new Model(filePath);
 			}else if(entry.first == "PermanentAnimModels"){
-				ResourceManager::AddPermanentResource(resource.first, new AnimModel(filePath));
+				parsed.permanentResources[resource.first] = new AnimModel(filePath);
 			}else if(entry.first == "PermanentAnimClips"){
-				ResourceManager::AddPermanentResource(resource.first, new AnimClip(filePath));
+				parsed.permanentResources[resource.first] = new AnimClip(filePath);
 			}else if(entry.first == "PermanentFonts"){
-				ResourceManager::AddPermanentResource(resource.first, new Font(filePath));
+				parsed.permanentResources[resource.first] = new Font(filePath);
 			}else if(entry.first == "PermanentAudio"){
-				ResourceManager::AddPermanentResource(resource.first, new AudioResource(filePath));
+				parsed.permanentResources[resource.first] = new AudioResource(filePath);
 			}else if(entry.first == "PermanentLuaScripts"){
-				ResourceManager::AddPermanentResource(resource.first, new LuaScript(filePath));
+				parsed.permanentResources[resource.first] = new LuaScript(filePath);
 			}else if(entry.first == "PermanentShaders"){
-				Shader* shader = ParseShader(resource.second);
-				if(shader == nullptr){
-					Debug::LogError("Could not parse resource " + resource.first);
-					return false;
-				}
-				ResourceManager::AddPermanentResource(resource.first, shader);
+				parsed.permanentResources[resource.first] = ParseShader(resource.second);
 			}else{
-				Debug::LogError("Could not parse game resource of type " + entry.first + "!");
-				return false;
+				throw std::exception(("Could not parse game resource of type [" + entry.first + "]").c_str());
 			}
 		}
 	}
 
-	return true;
+	return parsed;
 }
  
-Shader* ResourceParser::ParseShader(std::string entry){
-	auto entryStart = entry.find_first_of("(");
+Shader* ResourceParser::ParseShader(const std::string& entry_){
+	auto entryStart = entry_.find_first_of("(");
 
 	#ifdef _DEBUG
 	if(entryStart == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
+		throw std::exception("Could not find expected symbol in Shader resource value!");
 	}
 	#endif //_DEBUG
 
-	auto entryEnd = entry.find_last_of(")");
+	auto entryEnd = entry_.find_last_of(")");
 
 	#ifdef _DEBUG
 	if(entryEnd == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
+		throw std::exception("Could not find expected symbol in Shader resource value!");
 	}
 	#endif //_DEBUG
 
-	std::string fullEntry = entry.substr(entryStart + 1, entryEnd - entryStart);
+	std::string fullEntry = entry_.substr(entryStart + 1, entryEnd - entryStart);
 
 	auto vertStart = fullEntry.find_first_of("=", entryStart + 1);
 
 	#ifdef _DEBUG
 	if(vertStart == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
+		throw std::exception("Could not find expected symbol in Shader resource value!");
 	}
 	#endif //_DEBUG
 
 	auto vertEnd = fullEntry.find_first_of(",", vertStart + 1);
 	#ifdef _DEBUG
 	if(vertEnd == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
+		throw std::exception("Could not find expected symbol in Shader resource value!");
 	}
 	#endif //_DEBUG
 
@@ -158,8 +142,7 @@ Shader* ResourceParser::ParseShader(std::string entry){
 	auto fragStart = fullEntry.find_first_of("=", vertEnd + 1);
 	#ifdef _DEBUG
 	if(fragStart == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
+		throw std::exception("Could not find expected symbol in Shader resource value!");
 	}
 	#endif //_DEBUG
 
@@ -172,8 +155,7 @@ Shader* ResourceParser::ParseShader(std::string entry){
 		
 		#ifdef _DEBUG
 		if(fragEnd == -1){
-			Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-			return nullptr;
+			throw std::exception("Could not find expected symbol in Shader resource value!");
 		}
 		#endif //_DEBUG
 	}
@@ -186,16 +168,14 @@ Shader* ResourceParser::ParseShader(std::string entry){
 	auto argsStart = fullEntry.find_first_of("=", fragEnd + 1);
 	#ifdef _DEBUG
 	if(argsStart == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
+		throw std::exception("Could not find expected symbol in Shader resource value!");
 	}
 	#endif //_DEBUG
 
 	auto argsEnd = fullEntry.find_first_of(",", argsStart + 1);
 	#ifdef _DEBUG
 	if(argsEnd == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
+		throw std::exception("Could not find expected symbol in Shader resource value!");
 	}
 	#endif //_DEBUG
 
@@ -208,8 +188,7 @@ Shader* ResourceParser::ParseShader(std::string entry){
 		start = fullEntry.find_first_of("=", end + 1);
 		#ifdef _DEBUG
 		if(start == -1){
-			Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-			return nullptr;
+			throw std::exception("Could not find expected symbol in Shader resource value!");
 		}
 		#endif //_DEBUG
 
@@ -219,8 +198,7 @@ Shader* ResourceParser::ParseShader(std::string entry){
 			end = fullEntry.find_last_of("\"");
 			#ifdef _DEBUG
 			if(end == -1){
-				Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-				return nullptr;
+				throw std::exception("Could not find expected symbol in Shader resource value!");
 			}
 			#endif //_DEBUG
 
@@ -231,8 +209,7 @@ Shader* ResourceParser::ParseShader(std::string entry){
 	}
 
 	if(args.size() != argCount){
-		Debug::LogError("An error occured while parsing Shader resource!");
-		return nullptr;
+		throw std::exception("An error has occured while parsing Shader resource!");
 	}
 
 	return new Shader(vertPath, fragPath, args);

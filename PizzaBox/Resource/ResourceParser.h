@@ -1,16 +1,25 @@
 #ifndef RESOURCE_PARSER_H
 #define RESOURCE_PARSER_H
 
+#include <map>
 #include <string>
 
 namespace PizzaBox{
+	class Shader; //Forward declaration
+	class Resource;
+
+	struct ParsedResources{
+		std::map<std::string, Resource*> resources;
+		std::map<std::string, Resource*> permanentResources;
+	};
+
 	class ResourceParser{
 	public:
-		static bool ParseEngineResources();
-		static bool ParseGameResources();
+		static ParsedResources ParseEngineResources();
+		static ParsedResources ParseGameResources();
 
 	private:
-		static class Shader* ParseShader(std::string entry); 
+		static class Shader* ParseShader(const std::string& entry_); 
 		 
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		ResourceParser() = delete;
