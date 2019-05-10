@@ -224,5 +224,6 @@
     <ClInclude Include="Tools\LuaManager.h" />
     <ClInclude Include="Tools\LuaScript.h" />
     <ClInclude Include="Tools\Console.h" />
+    <ClInclude Include="Tools\Register.h" />
   </ItemGroup>
 </Project>
