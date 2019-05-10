@@ -91,7 +91,7 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-bool RenderEngine::Initialize(){
+bool RenderEngine::Initialize(const std::string& gameName_){
 	//Load shared source code for all shaders
 	if(!FileSystem::FileExists(sharedShaderName)){
 		Debug::LogError("Shared shader file does not exist!", __FILE__, __LINE__);
@@ -106,7 +106,7 @@ bool RenderEngine::Initialize(){
 
 	//Create and initialize a Window
 	ScreenCoordinate screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));
-	window = new Window(GameManager::Name(), screenSize, Config::GetBool("Fullscreen"), Config::GetBool("Borderless"));
+	window = new Window(gameName_, screenSize, Config::GetBool("Fullscreen"), Config::GetBool("Borderless"));
 	if(window->Initialize() == false){
 		Debug::LogError("Window could not be initialized!", __FILE__, __LINE__);
 		return false;

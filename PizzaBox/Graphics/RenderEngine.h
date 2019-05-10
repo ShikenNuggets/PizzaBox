@@ -20,7 +20,7 @@
 namespace PizzaBox{ 
 	class RenderEngine{
 	public:
-		static bool Initialize();
+		static bool Initialize(const std::string& gameName_);
 		static void Destroy();
 
 		static void Render();

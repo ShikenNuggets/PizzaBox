@@ -4,8 +4,6 @@
 #include "GameInterface.h"
 #include "Graphics/RenderEngine.h"
 
-//We can rename this namespace to whatever
-//I just figured an actual name would be better than something generic like "Engine"
 namespace PizzaBox{
 	class GameManager{
 	public:
@@ -15,22 +13,20 @@ namespace PizzaBox{
 
 		static constexpr unsigned int version = 2019'04'16;
 
-	private:
-		GameManager();
-		~GameManager();
-
 		GameManager(const GameManager&) = delete;
 		GameManager(GameManager&&) = delete;
 		GameManager& operator=(const GameManager&) = delete;
 		GameManager& operator=(GameManager&&) = delete;
+
+	private:
+		GameManager(GameInterface* gameInterface_);
+		~GameManager();
 
 		static GameManager* instance;
 
 		GameInterface* gameInterface;
 		bool isRunning;
 
-		bool Initialize(GameInterface* gameInterface_);
-		void Destroy();
 		void RunGameLoop();
 	};
 }
