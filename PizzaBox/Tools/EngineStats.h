@@ -6,7 +6,7 @@
 namespace PizzaBox{
 	class EngineStats{
 	public:
-		static bool Initialize();
+		static void Initialize();
 		static void Destroy();
 
 		static void Update(float deltaTime_);
@@ -22,22 +22,25 @@ namespace PizzaBox{
 		static void SetInt(const std::string& key_, long long value_);
 		static void SetString(const std::string& key_, const std::string& value_);
 
-		//Delete unwanted compiler-generated constructors, destructors and assignment operators
-		EngineStats() = delete;
+		//Delete unwanted compiler-generated constructors and assignment operators
 		EngineStats(const EngineStats&) = delete;
 		EngineStats(EngineStats&&) = delete;
 		EngineStats& operator=(const EngineStats&) = delete;
 		EngineStats& operator=(EngineStats&&) = delete;
-		~EngineStats() = delete;
 
 	private:
-		static float updateTimer;
-		static float fpsCurrent;
-		static int frameCount;
+		EngineStats();
+		~EngineStats();
 
-		static std::map<std::string, float> floatStats;
-		static std::map<std::string, long long> intStats;
-		static std::map<std::string, std::string> stringStats;
+		static EngineStats* instance;
+
+		float updateTimer;
+		float fpsCurrent;
+		int frameCount;
+
+		std::map<std::string, float> floatStats;
+		std::map<std::string, long long> intStats;
+		std::map<std::string, std::string> stringStats;
 	};
 }
 

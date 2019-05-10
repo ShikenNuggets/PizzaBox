@@ -43,10 +43,7 @@ GameManager::GameManager(GameInterface* gameInterface_) : gameInterface(gameInte
 	_ASSERT(gameInterface != nullptr);
 
 	Debug::Initialize();
-
-	if(EngineStats::Initialize() == false){
-		throw std::exception("EngineStats could not be initialized!");
-	}
+	EngineStats::Initialize();
 
 	if(Config::Initialize() == false){
 		throw std::exception("Config System could not be initialized!");
