@@ -44,10 +44,7 @@ GameManager::GameManager(GameInterface* gameInterface_) : gameInterface(gameInte
 
 	Debug::Initialize();
 	EngineStats::Initialize();
-
-	if(Config::Initialize() == false){
-		throw std::exception("Config System could not be initialized!");
-	}
+	Config::Initialize();
 
 	if(ResourceManager::Initialize() == false){
 		throw std::exception("ResourceManager could not be initialized!");

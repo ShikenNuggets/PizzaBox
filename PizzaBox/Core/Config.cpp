@@ -1,17 +1,17 @@
 #include "Config.h"
 
-#include <iostream>
-#include <fstream>
 #include <algorithm>
+#include <fstream>
+#include <iostream>
 
-#include "../Tools/Debug.h"
 #include "FileSystem.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
-std::vector<ConfigFile> Config::files = std::vector<ConfigFile>();
+Config* Config::instance = nullptr;
 
-bool Config::Initialize(){
+Config::Config(){
 	//Create all necessary config options and set default values for them
 	SetDefaults();
 
@@ -32,12 +32,18 @@ bool Config::Initialize(){
 			WriteINI(file.fileName);
 		}
 	}
+}
 
-	return true;
+void Config::Initialize(){
+	_ASSERT(instance == nullptr); //Config must not exist
+	instance = new Config();
 }
 
 void Config::Destroy(){
-	files.clear();
+	if(instance != nullptr){
+		delete instance;
+		instance = nullptr;
+	}
 }
 
 void Config::SetDefaults(){
@@ -172,13 +178,16 @@ void Config::WriteINI(std::string file_){
 	Debug::LogError("Attempted to write an invalid config file!");
 }
 
-int Config::GetInt(std::string config_){
-	//Converts the key to lowercase so that searching is not case sensitive
-	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+int Config::GetInt(const std::string& config_){
+	_ASSERT(instance != nullptr); //Config must exist
 
-	for(ConfigFile& file : files){
+	//Converts the key to lowercase so that searching is not case sensitive
+	std::string configLowered = config_;
+	std::transform(configLowered.begin(), configLowered.end(), configLowered.begin(), ::tolower);
+
+	for(ConfigFile& file : instance->files){
 		for(auto& section : file.sections){
-			auto search = section.second.ints.find(config_);
+			auto search = section.second.ints.find(configLowered);
 			if(search != section.second.ints.end()){
 				return search->second;
 			}
@@ -190,13 +199,16 @@ int Config::GetInt(std::string config_){
 	return 0;
 }
 
-bool Config::GetBool(std::string config_){
-	//Converts the key to lowercase so that searching is not case sensitive
-	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+bool Config::GetBool(const std::string& config_){
+	_ASSERT(instance != nullptr); //Config must exist
 
-	for(ConfigFile& file : files){
+	//Converts the key to lowercase so that searching is not case sensitive
+	std::string configLowered = config_;
+	std::transform(configLowered.begin(), configLowered.end(), configLowered.begin(), ::tolower);
+
+	for(ConfigFile& file : instance->files){
 		for(auto& section : file.sections){
-			auto search = section.second.bools.find(config_);
+			auto search = section.second.bools.find(configLowered);
 			if(search != section.second.bools.end()){
 				return search->second;
 			}
@@ -208,13 +220,16 @@ bool Config::GetBool(std::string config_){
 	return false;
 }
 
-float Config::GetFloat(std::string config_){
-	//Converts the key to lowercase so that searching is not case sensitive
-	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+float Config::GetFloat(const std::string& config_){
+	_ASSERT(instance != nullptr); //Config must exist
 
-	for(ConfigFile& file : files){
+	//Converts the key to lowercase so that searching is not case sensitive
+	std::string configLowered = config_;
+	std::transform(configLowered.begin(), configLowered.end(), configLowered.begin(), ::tolower);
+
+	for(ConfigFile& file : instance->files){
 		for(auto& section : file.sections){
-			auto search = section.second.floats.find(config_);
+			auto search = section.second.floats.find(configLowered);
 			if(search != section.second.floats.end()){
 				return search->second;
 			}
@@ -226,13 +241,16 @@ float Config::GetFloat(std::string config_){
 	return 0.0f;
 }
 
-std::string Config::GetString(std::string config_){
-	//Converts the key to lowercase so that searching is not case sensitive
-	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+std::string Config::GetString(const std::string& config_){
+	_ASSERT(instance != nullptr); //Config must exist
 
-	for(ConfigFile& file : files){
+	//Converts the key to lowercase so that searching is not case sensitive
+	std::string configLowered = config_;
+	std::transform(configLowered.begin(), configLowered.end(), configLowered.begin(), ::tolower);
+
+	for(ConfigFile& file : instance->files){
 		for(auto& section : file.sections){
-			auto search = section.second.strings.find(config_);
+			auto search = section.second.strings.find(configLowered);
 			if(search != section.second.strings.end()){
 				return search->second;
 			}
@@ -244,100 +262,115 @@ std::string Config::GetString(std::string config_){
 	return "";
 }
 
-void Config::SetInt(std::string config_, int value_){
-	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+void Config::SetInt(const std::string& config_, int value_){
+	_ASSERT(instance != nullptr); //Config must exist
 
-	for(ConfigFile& file : files){
+	std::string configLowered = config_;
+	std::transform(configLowered.begin(), configLowered.end(), configLowered.begin(), ::tolower);
+
+	for(ConfigFile& file : instance->files){
 		for(auto& section : file.sections){
-			auto search = section.second.ints.find(config_);
+			auto search = section.second.ints.find(configLowered);
 			if(search != section.second.ints.end()){
 				search->second = value_;
-				WriteINI(file.fileName);
+				instance->WriteINI(file.fileName);
 				return;
 			}
 		}
 	}
 
 	//This will happen if the key doesn't exist
-	AddConfig("UserConfig.ini", "GameSettings", config_, value_);
+	instance->AddConfig("UserConfig.ini", "GameSettings", configLowered, value_);
 }
 
-void Config::SetBool(std::string config_, bool value_){
-	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+void Config::SetBool(const std::string& config_, bool value_){
+	_ASSERT(instance != nullptr); //Config must exist
 
-	for(ConfigFile& file : files){
+	std::string configLowered = config_;
+	std::transform(configLowered.begin(), configLowered.end(), configLowered.begin(), ::tolower);
+
+	for(ConfigFile& file : instance->files){
 		for(auto& section : file.sections){
-			auto search = section.second.bools.find(config_);
+			auto search = section.second.bools.find(configLowered);
 			if(search != section.second.bools.end()){
 				search->second = value_;
-				WriteINI(file.fileName);
+				instance->WriteINI(file.fileName);
 				return;
 			}
 		}
 	}
 
 	//This will happen if the key doesn't exist
-	AddConfig("UserConfig.ini", "GameSettings", config_, value_);
+	instance->AddConfig("UserConfig.ini", "GameSettings", configLowered, value_);
 }
 
-void Config::SetFloat(std::string config_, float value_){
-	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+void Config::SetFloat(const std::string& config_, float value_){
+	_ASSERT(instance != nullptr); //Config must exist
 
-	for(ConfigFile& file : files){
+	std::string configLowered = config_;
+	std::transform(configLowered.begin(), configLowered.end(), configLowered.begin(), ::tolower);
+
+	for(ConfigFile& file : instance->files){
 		for(auto& section : file.sections){
-			auto search = section.second.floats.find(config_);
+			auto search = section.second.floats.find(configLowered);
 			if(search != section.second.floats.end()){
 				search->second = value_;
-				WriteINI(file.fileName);
+				instance->WriteINI(file.fileName);
 				return;
 			}
 		}
 	}
 
 	//This will happen if the key doesn't exist
-	AddConfig("UserConfig.ini", "GameSettings", config_, value_);
+	instance->AddConfig("UserConfig.ini", "GameSettings", configLowered, value_);
 }
 
-void Config::SetString(std::string config_, std::string value_){
-	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+void Config::SetString(const std::string& config_, const std::string& value_){
+	_ASSERT(instance != nullptr); //Config must exist
 
-	for(ConfigFile& file : files){
+	std::string configLowered = config_;
+	std::transform(configLowered.begin(), configLowered.end(), configLowered.begin(), ::tolower);
+
+	for(ConfigFile& file : instance->files){
 		for(auto& section : file.sections){
-			auto search = section.second.strings.find(config_);
+			auto search = section.second.strings.find(configLowered);
 			if(search != section.second.strings.end()){
 				search->second = value_;
-				WriteINI(file.fileName);
+				instance->WriteINI(file.fileName);
 				return;
 			}
 		}
 	}
 
 	//This will happen if the key doesn't exist
-	AddConfig("UserConfig.ini", "GameSettings", config_, value_);
+	instance->AddConfig("UserConfig.ini", "GameSettings", configLowered, value_);
 }
 
-bool Config::SettingExists(std::string config_){
-	//Converts the key to lowercase so that searching is not case sensitive
-	std::transform(config_.begin(), config_.end(), config_.begin(), ::tolower);
+bool Config::SettingExists(const std::string& config_){
+	_ASSERT(instance != nullptr); //Config must exist
 
-	for(ConfigFile& file : files){
+	//Converts the key to lowercase so that searching is not case sensitive
+	std::string configLowered = config_;
+	std::transform(configLowered.begin(), configLowered.end(), configLowered.begin(), ::tolower);
+
+	for(ConfigFile& file : instance->files){
 		for(auto& section : file.sections){
-			auto search = section.second.ints.find(config_);
+			auto search = section.second.ints.find(configLowered);
 			if(search != section.second.ints.end()){
 				return true;
 			}
 
-			auto search2 = section.second.bools.find(config_);
+			auto search2 = section.second.bools.find(configLowered);
 			if(search2 != section.second.bools.end()){
 				return true;
 			}
 
-			auto search3 = section.second.floats.find(config_);
+			auto search3 = section.second.floats.find(configLowered);
 			if(search3 != section.second.floats.end()){
 				return true;
 			}
 
-			auto search4 = section.second.strings.find(config_);
+			auto search4 = section.second.strings.find(configLowered);
 			if(search4 != section.second.strings.end()){
 				return true;
 			}
@@ -347,11 +380,11 @@ bool Config::SettingExists(std::string config_){
 	return false;
 }
 
-void Config::CreateConfigFile(std::string file_){
+void Config::CreateConfigFile(const std::string& file_){
 	files.push_back(ConfigFile(file_));
 }
 
-void Config::CreateConfigSection(std::string file_, std::string section_){
+void Config::CreateConfigSection(const std::string& file_, const std::string& section_){
 	for(ConfigFile& file : files){
 		if(file.fileName == file_){
 			file.sections.emplace(section_, ConfigSection());
@@ -359,13 +392,14 @@ void Config::CreateConfigSection(std::string file_, std::string section_){
 	}
 }
 
-void Config::AddConfig(std::string file_, std::string section_, std::string key_, int value_){
+void Config::AddConfig(const std::string& file_, const std::string& section_, const std::string& key_, int value_){
 	for(ConfigFile& file : files){
 		if(file.fileName == file_){
 			for(auto& section : file.sections){
 				if(section.first == section_){
-					std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
-					section.second.ints.emplace(key_, value_);
+					std::string keyLowered = key_;
+					std::transform(keyLowered.begin(), keyLowered.end(), keyLowered.begin(), ::tolower);
+					section.second.ints.emplace(keyLowered, value_);
 					return;
 				}
 			}
@@ -373,13 +407,14 @@ void Config::AddConfig(std::string file_, std::string section_, std::string key_
 	}
 }
 
-void Config::AddConfig(std::string file_, std::string section_, std::string key_, bool value_){
+void Config::AddConfig(const std::string& file_, const std::string& section_, const std::string& key_, bool value_){
 	for(ConfigFile& file : files){
 		if(file.fileName == file_){
 			for(auto& section : file.sections){
 				if(section.first == section_){
-					std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
-					section.second.bools.emplace(key_, value_);
+					std::string keyLowered = key_;
+					std::transform(keyLowered.begin(), keyLowered.end(), keyLowered.begin(), ::tolower);
+					section.second.bools.emplace(keyLowered, value_);
 					return;
 				}
 			}
@@ -387,13 +422,14 @@ void Config::AddConfig(std::string file_, std::string section_, std::string key_
 	}
 }
 
-void Config::AddConfig(std::string file_, std::string section_, std::string key_, float value_){
+void Config::AddConfig(const std::string& file_, const std::string& section_, const std::string& key_, float value_){
 	for(ConfigFile& file : files){
 		if(file.fileName == file_){
 			for(auto& section : file.sections){
 				if(section.first == section_){
-					std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
-					section.second.floats.emplace(key_, value_);
+					std::string keyLowered = key_;
+					std::transform(keyLowered.begin(), keyLowered.end(), keyLowered.begin(), ::tolower);
+					section.second.floats.emplace(keyLowered, value_);
 					return;
 				}
 			}
@@ -401,13 +437,14 @@ void Config::AddConfig(std::string file_, std::string section_, std::string key_
 	}
 }
 
-void Config::AddConfig(std::string file_, std::string section_, std::string key_, std::string value_){
+void Config::AddConfig(const std::string& file_, const std::string& section_, const std::string& key_, const std::string& value_){
 	for(ConfigFile& file : files){
 		if(file.fileName == file_){
 			for(auto& section : file.sections){
 				if(section.first == section_){
-					std::transform(key_.begin(), key_.end(), key_.begin(), ::tolower);
-					section.second.strings.emplace(key_, value_);
+					std::string keyLowered = key_;
+					std::transform(keyLowered.begin(), keyLowered.end(), keyLowered.begin(), ::tolower);
+					section.second.strings.emplace(keyLowered, value_);
 					return;
 				}
 			}

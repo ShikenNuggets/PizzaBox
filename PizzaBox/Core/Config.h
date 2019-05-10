@@ -1,9 +1,9 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
+#include <map>
 #include <string>
 #include <vector>
-#include <map>
 
 namespace PizzaBox{
 	struct ConfigSection{
@@ -14,8 +14,7 @@ namespace PizzaBox{
 	};
 
 	struct ConfigFile{
-		ConfigFile(std::string fileName_) : fileName(fileName_){}
-		~ConfigFile(){}
+		ConfigFile(const std::string& fileName_) : fileName(fileName_){}
 
 		std::string fileName;
 		std::map<std::string, ConfigSection> sections;
@@ -23,33 +22,43 @@ namespace PizzaBox{
 
 	class Config{
 	public:
-		static bool Initialize();
+		static void Initialize();
 		static void Destroy();
 
-		static int GetInt(std::string config_);
-		static bool GetBool(std::string config_);
-		static float GetFloat(std::string config_);
-		static std::string GetString(std::string config_);
-		static void SetInt(std::string config_, int value_);
-		static void SetBool(std::string config_, bool value_);
-		static void SetFloat(std::string config_, float value_);
-		static void SetString(std::string config_, std::string value_);
+		static int GetInt(const std::string& config_);
+		static bool GetBool(const std::string& config_);
+		static float GetFloat(const std::string& config_);
+		static std::string GetString(const std::string& config_);
+		static void SetInt(const std::string& config_, int value_);
+		static void SetBool(const std::string& config_, bool value_);
+		static void SetFloat(const std::string& config_, float value_);
+		static void SetString(const std::string& config_, const std::string& value_);
 
-		static bool SettingExists(std::string config_);
+		static bool SettingExists(const std::string& config_);
+
+		//Delete unwanted compiler-generated constructors and assignment operators
+		Config(const Config&) = delete;
+		Config(Config&&) = delete;
+		Config& operator=(const Config&) = delete;
+		Config& operator=(Config&&) = delete;
 
 	private:
-		static std::vector<ConfigFile> files;
+		Config();
 
-		static void SetDefaults();
-		static void ReadINI(std::string file_);
-		static void WriteINI(std::string file_);
+		static Config* instance;
 
-		static void CreateConfigFile(std::string file_);
-		static void CreateConfigSection(std::string file_, std::string section);
-		static void AddConfig(std::string file_, std::string section_, std::string key_, int value_);
-		static void AddConfig(std::string file_, std::string section_, std::string key_, bool value_);
-		static void AddConfig(std::string file_, std::string section_, std::string key_, float value_);
-		static void AddConfig(std::string file_, std::string section_, std::string key_, std::string value_);
+		std::vector<ConfigFile> files;
+
+		void SetDefaults();
+		void ReadINI(std::string file_);
+		void WriteINI(std::string file_);
+
+		void CreateConfigFile(const std::string& file_);
+		void CreateConfigSection(const std::string& file_, const std::string& section);
+		void AddConfig(const std::string& file_, const std::string& section_, const std::string& key_, int value_);
+		void AddConfig(const std::string& file_, const std::string& section_, const std::string& key_, bool value_);
+		void AddConfig(const std::string& file_, const std::string& section_, const std::string& key_, float value_);
+		void AddConfig(const std::string& file_, const std::string& section_, const std::string& key_, const std::string& value_);
 	};
 }
 
