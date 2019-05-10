@@ -51,9 +51,7 @@ GameManager::GameManager(GameInterface* gameInterface_) : gameInterface(gameInte
 		throw std::exception("RenderEngine could not be initialized!");
 	}
 
-	if(AnimEngine::Initialize() == false){
-		throw std::exception("Animation System could not be initialized!");
-	}
+	AnimEngine::Initialize();
 
 	if(FontEngine::Initialize() == false){
 		throw std::exception("FontEngine could not be initialized!");

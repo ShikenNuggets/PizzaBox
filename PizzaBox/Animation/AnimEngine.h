@@ -2,11 +2,12 @@
 #define ANIM_ENGINE_H
 
 #include "Animator.h"
+#include "Tools/Register.h"
 
 namespace PizzaBox{
 	class AnimEngine{
 	public:
-		static bool Initialize();
+		static void Initialize();
 		static void Destroy();
 
 		static void Update(float deltaTime_);
@@ -14,16 +15,18 @@ namespace PizzaBox{
 		static void RegisterAnimator(Animator* animator_);
 		static void UnregisterAnimator(Animator* animator_);
 
-		//Delete unwanted compiler generated constructors, destructors and assignment operators
-		AnimEngine() = delete;
+		//Delete unwanted compiler generated constructors and assignment operators
 		AnimEngine(const AnimEngine&) = delete;
 		AnimEngine(AnimEngine&&) = delete;
 		AnimEngine& operator=(const AnimEngine&) = delete;
 		AnimEngine& operator=(AnimEngine&&) = delete;
-		~AnimEngine() = delete;
 
 	private:
-		static std::vector<Animator*> animators;
+		AnimEngine();
+
+		static AnimEngine* instance;
+
+		Register<Animator> animators;
 	};
 }
 

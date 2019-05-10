@@ -1,32 +1,36 @@
 #include "AnimEngine.h"
 
-#include <algorithm>
-
 using namespace PizzaBox;
 
-std::vector<Animator*> AnimEngine::animators;
+AnimEngine* AnimEngine::instance = nullptr;
 
-bool AnimEngine::Initialize(){
-	return true;
+AnimEngine::AnimEngine() : animators(){
+}
+
+void AnimEngine::Initialize(){
+	_ASSERT(instance == nullptr); //AnimEngine must not already exist
+	instance = new AnimEngine();
 }
 
 void AnimEngine::Destroy(){
-	animators.clear();
-	animators.shrink_to_fit();
+	if(instance != nullptr){
+		delete instance;
+		instance = nullptr;
+	}
 }
 
 void AnimEngine::Update(float deltaTime_){
-	for(auto& animator : animators){
+	for(auto animator : instance->animators.Get()){
 		animator->Update(deltaTime_);
 	}
 }
 
 void AnimEngine::RegisterAnimator(Animator* animator_){
 	_ASSERT(animator_ != nullptr);
-	animators.push_back(animator_);
+	instance->animators.RegisterComponent(animator_);
 }
 
 void AnimEngine::UnregisterAnimator(Animator* animator_){
 	_ASSERT(animator_ != nullptr);
-	animators.erase(std::remove(animators.begin(), animators.end(), animator_), animators.end());
+	instance->animators.UnregisterComponent(animator_);
 }
