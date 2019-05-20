@@ -99,6 +99,9 @@ namespace PizzaBox{
 		std::queue<GameObject*> detachQueue;
 		std::queue<Sky*> skyQueue;
 
+		std::set<std::string> usedResources;
+
+		void UseResource(const std::string& resource_);
 		bool MaintainQueues();
 	};
 }
