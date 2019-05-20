@@ -72,30 +72,54 @@ void Axis::SetKeyInput(SDL_Keycode positive_, SDL_Keycode negative_){
 	}
 	#endif //_DEBUG
 
+	if(positiveKey != nullptr){
+		delete positiveKey;
+		positiveKey = nullptr;
+	}
+
+	if(negativeKey != nullptr){
+		delete negativeKey;
+		negativeKey = nullptr;
+	}
 
 	negativeKey = new SDL_Keycode(negative_);
 	positiveKey = new SDL_Keycode(positive_);
 }
 
 void Axis::SetMouseAxis(AxisType type_){
+	if(mouse != nullptr){
+		delete mouse;
+		mouse = nullptr;
+	}
+
 	mouse = new AxisType(type_);
 }
 
 void Axis::SetMouseAxis(unsigned int type_){
-	mouse = new AxisType(static_cast<AxisType>(type_));
+	SetMouseAxis(static_cast<AxisType>(type_));
 }
 
 void Axis::SetScrollAxis(AxisType type_){
+	if(scrollWheel != nullptr){
+		delete scrollWheel;
+		scrollWheel = nullptr;
+	}
+
 	scrollWheel = new AxisType(type_);
 }
 
 void Axis::SetScrollAxis(unsigned int type_){
-	scrollWheel = new AxisType(static_cast<AxisType>(type_));
+	SetScrollAxis(static_cast<AxisType>(type_));
 }
 
 void Axis::SetGamepadAxis(unsigned int gamepadIndex_, unsigned int axis_, float deadzone){
 	_ASSERT(deadzone > 0.0f);
 	_ASSERT(deadzone < 1.0f);
+
+	if(gamepadAxis != nullptr){
+		delete gamepadAxis;
+		gamepadAxis = nullptr;
+	}
 
 	gamepadIndex = gamepadIndex_;
 	gamepadDeadZone = deadzone;
@@ -103,15 +127,23 @@ void Axis::SetGamepadAxis(unsigned int gamepadIndex_, unsigned int axis_, float 
 }
 
 void Axis::SetGamepadPad(unsigned int gamepadIndex_, AxisType type_, unsigned int pad_){
+	if(padType != nullptr){
+		delete padType;
+		padType = nullptr;
+	}
+
+	if(padIndex != nullptr){
+		delete padIndex;
+		padIndex = nullptr;
+	}
+
 	gamepadIndex = gamepadIndex_;
 	padType = new AxisType(type_);
 	padIndex = new unsigned int(pad_);
 }
 
 void Axis::SetGamepadPad(unsigned int gamepadIndex_, unsigned int type_, unsigned int pad_){
-	gamepadIndex = gamepadIndex_;
-	padType = new AxisType(static_cast<AxisType>(type_));
-	padIndex = new unsigned int(pad_);
+	SetGamepadPad(gamepadIndex_, static_cast<AxisType>(type_), pad_);
 }
 
 float Axis::GetAxis(){
