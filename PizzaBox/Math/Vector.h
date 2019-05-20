@@ -40,6 +40,8 @@ namespace PizzaBox{
 		void operator *=(float s_);
 		void operator /=(float s_);
 
+		float SquaredMagnitude() const;
+		static float SquaredMagnitude(const Vector2& v_);
 		float Magnitude() const;
 		static float Magnitude(const Vector2& v_);
 		Vector2 Normalized() const;
@@ -86,6 +88,8 @@ namespace PizzaBox{
 		void operator *=(float s_);
 		void operator /=(float s_);
 
+		float SquaredMagnitude() const;
+		static float SquaredMagnitude(const Vector3& v_);
 		float Magnitude() const;
 		static float Magnitude(const Vector3& v_);
 		Vector3 Normalized() const;
@@ -154,6 +158,8 @@ namespace PizzaBox{
 		void operator *=(float s_);
 		void operator /=(float s_);
 
+		float SquaredMagnitude() const;
+		static float SquaredMagnitude(const Vector4& v_);
 		float Magnitude() const;
 		static float Magnitude(const Vector4& v_);
 		Vector4 Normalized() const;

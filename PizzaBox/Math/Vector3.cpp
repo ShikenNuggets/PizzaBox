@@ -31,6 +31,8 @@ RTTR_REGISTRATION{
 		.method("__sub", static_cast<Vector3(Vector3::*)(const Vector3&) const>(&Vector3::operator-))
 		.method("__mul", &Vector3::operator*)
 		.method("__div", &Vector3::operator/)
+		.method("SquaredMagnitude", static_cast<float(Vector3::*)()const>(&Vector3::SquaredMagnitude))
+		.method("SquaredMagnitude", static_cast<float(*)(const Vector3& v_)>(&Vector3::SquaredMagnitude))
 		.method("Magnitude", static_cast<float(Vector3::*)()const>(&Vector3::Magnitude))
 		.method("Magnitude", static_cast<float(*)(const Vector3& v_)>(&Vector3::Magnitude))
 		.method("Normalized", static_cast<Vector3(Vector3::*)() const>(&Vector3::Normalized))
@@ -118,8 +120,16 @@ void Vector3::operator /=(float s_){
 	*this = *this / s_;
 }
 
+float Vector3::SquaredMagnitude() const{
+	return (x * x) + (y * y) + (z * z);
+}
+
+float Vector3::SquaredMagnitude(const Vector3& v_){
+	return v_.SquaredMagnitude();
+}
+
 float Vector3::Magnitude() const{
-	return sqrt((x * x) + (y * y) + (z * z));
+	return Math::Sqrt(SquaredMagnitude());
 }
 
 float Vector3::Magnitude(const Vector3& v_){
