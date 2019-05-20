@@ -3,6 +3,7 @@
 #include <rttr/registration.h>
 
 #include "GameManager.h"
+#include "Resource/ResourceManager.h"
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
@@ -32,7 +33,7 @@ Scene::Scene() : gameObjectList(std::vector<GameObject*>()), sky(nullptr), creat
 Scene::~Scene(){
 	//This shouldn't be necessary but in Debug mode we'll do it anyway just to be safe and avoid memory leaks
 #ifdef _DEBUG
-	if(!gameObjectList.empty() || sky != nullptr || !createQueue.empty() || !destroyQueue.empty() || !skyQueue.empty()){
+	if(!gameObjectList.empty() || sky != nullptr || !createQueue.empty() || !destroyQueue.empty() || !skyQueue.empty() || !usedResources.empty()){
 		Debug::LogWarning("Memory leak detected in Scene!", __FILE__, __LINE__);
 		Debug::LogWarning("Make sure you call Scene::Destroy, or don't override Destroy if it doesn't do anything.");
 		Scene::Destroy();
@@ -77,6 +78,11 @@ void Scene::Destroy(){
 		delete skyQueue.front();
 		skyQueue.pop();
 	}
+
+	for(const std::string& resource : usedResources){
+		ResourceManager::UnloadResource(resource);
+	}
+	usedResources.clear();
 }
 
 bool Scene::Update(){
@@ -143,6 +149,13 @@ Sky* Scene::GetSky(){
 void Scene::SetSky(Sky* sky_){
 	_ASSERT(sky_ != nullptr);
 	skyQueue.push(sky_);
+}
+
+void Scene::UseResource(const std::string& resource_){
+	if(usedResources.find(resource_) == usedResources.end()){
+		usedResources.insert(resource_);
+		ResourceManager::LoadResource<Resource>(resource_);
+	}
 }
 
 bool Scene::MaintainQueues(){

@@ -25,14 +25,29 @@ Button::~Button(){
 }
 
 void Button::SetKeyInput(SDL_Keycode key_){
+	if(key != nullptr){
+		delete key;
+		key = nullptr;
+	}
+
 	key = new SDL_Keycode(key_);
 }
 
 void Button::SetMouseInput(Uint8 mouse_){
+	if(mouse != nullptr){
+		delete mouse;
+		mouse = nullptr;
+	}
+
 	mouse = new Uint8(mouse_);
 }
 
 void Button::SetGamepadInput(unsigned int gamepadIndex_, Uint8 gamepad_){
+	if(gamepad != nullptr){
+		delete gamepad;
+		gamepad = nullptr;
+	}
+
 	gamepadIndex = gamepadIndex_;
 	gamepad = new Uint8(gamepad_);
 }

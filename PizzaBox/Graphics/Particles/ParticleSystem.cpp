@@ -198,7 +198,7 @@ void ParticleSystem::Render(const Camera* camera_){
 		shader->BindVector2(blendID->id, blendInfo);
 
 		Matrix4 modelMatrix = p->GetModel();
-		modelMatrix *= camera_->GetGameObject()->GetRotation().ToMatrix4();
+		modelMatrix *= camera_->GetGameObject()->GetRotationQuat().ToMatrix4();
 
 		shader->BindMatrix4(modelMatrixID->id, modelMatrix);
 		glDrawArrays(GL_TRIANGLES, 0, 6);
