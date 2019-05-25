@@ -5,44 +5,14 @@
 
 using namespace PizzaBox;
 
-union PizzaBox::PassByValue{
-	char charVal;
-	char16_t char16Val;
-	char32_t char32Val;
-	wchar_t wCharVal;
-
-	signed char sCharVal;
-	signed short int shortVal;
-	signed int sIntVal;
-	signed long int sLongVal;
-	signed long long int sLongLongVal;
-
-	unsigned char uCharVal;
-	unsigned short int uShortVal;
-	unsigned int uIntVal;
-	unsigned long int uLongVal;
-	unsigned long long int uLongLongVal;
-
-	float floatVal;
-	double doubleVal;
-	long double longDoubleVal;
-
-	bool boolVal;
-	void* ptrVal;
-
-	char* csVal;
-	const char* ccsVal;
-};
-
 std::vector<std::string> LuaManager::enabledScripts;
 lua_State* LuaManager::state = nullptr;
-std::vector<PassByValue> LuaManager::argValues;
-std::vector<std::string> LuaManager::stringArgValues;
-std::vector<Vector3> vector3ArgValues;
-std::vector<Euler> eulerArgValues;
+std::vector<rttr::variant> variantArgs;
 
 template <class T>
-std::vector<T> args;
+T PointerToValue(T* value_, bool& ok_){
+	ok_ = true; return *value_;
+}
 
 bool LuaManager::Initialize(){
 	#ifdef _DEBUG
@@ -57,18 +27,15 @@ bool LuaManager::Initialize(){
 	BindGlobalMethods();
 	BindClasses();
 
+	rttr::type::get<Vector3>().register_converter_func(PointerToValue<Vector3>);
+	rttr::type::get<Euler>().register_converter_func(PointerToValue<Euler>);
+
 	return true;
 }
 
 void LuaManager::Destroy(){
-	argValues.clear();
-	argValues.shrink_to_fit();
-	stringArgValues.clear();
-	stringArgValues.shrink_to_fit();
-	vector3ArgValues.clear();
-	vector3ArgValues.shrink_to_fit();
-	eulerArgValues.clear();
-	eulerArgValues.shrink_to_fit();
+	variantArgs.clear();
+	variantArgs.shrink_to_fit();
 
 	if(state != nullptr){
 		lua_close(state);
@@ -216,12 +183,12 @@ int LuaManager::InvokeMethod(const rttr::method& methodToInvoke_, const rttr::in
 	int numNativeArgs = static_cast<int>(nativeParams.size());
 	int numLuaArgs = lua_gettop(state);
 
-	//If we're given too many arguments, just assume that the top of the stack has what we're looking for
 	if(numLuaArgs > numNativeArgs){
+		//If we're given too many arguments, just assume that the top of the stack has what we're looking for
 		luaStackOffset = numLuaArgs - numNativeArgs;
 		numLuaArgs = numNativeArgs;
 	}else if(numLuaArgs < numNativeArgs){
-		//We can't properly call the function if we don't have the right number of arguments
+		//We can't properly call the function if we don't have enough arguments
 		Debug::LogError("Invalid number of arguments passed to native function [" + methodToInvoke_.get_name().to_string() + "]! Expected " + std::to_string(numNativeArgs) + ", got " + std::to_string(numLuaArgs) + "!", __FILE__, __LINE__);
 		return 0;
 	}
@@ -230,14 +197,10 @@ int LuaManager::InvokeMethod(const rttr::method& methodToInvoke_, const rttr::in
 	nativeArgs.reserve(numNativeArgs);
 
 	auto nativeParamsIt = nativeParams.begin();
-
-	argValues = std::vector<PassByValue>(numLuaArgs);
-	stringArgValues = std::vector<std::string>(numLuaArgs);
-	vector3ArgValues = std::vector<Vector3>(numLuaArgs);
-	eulerArgValues = std::vector<Euler>(numLuaArgs);
+	variantArgs = std::vector<rttr::variant>(numLuaArgs);
 
 	for(int i = 0; i < numLuaArgs; i++, nativeParamsIt++){
-		const rttr::type nativeParamType = nativeParamsIt->get_type();
+		const rttr::type& nativeParamType = nativeParamsIt->get_type();
 
 		int luaArgIndex = i + 1 + luaStackOffset;
 		int luaArgType = lua_type(state, luaArgIndex);
@@ -250,103 +213,37 @@ int LuaManager::InvokeMethod(const rttr::method& methodToInvoke_, const rttr::in
 }
 
 rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_){
-	//TODO - Some kind of error return other than nullptr if we can't deduce the argument type
-	//TODO - Can this be done with templates somehow?
-	rttr::variant* ud = nullptr;
-	rttr::argument arg;
-
 	switch(luaArgType_){
 		case LUA_TNUMBER:
 			if(!lua_isnumber(state, luaStackArgIndex_)){
 				Debug::LogError("Expected a number!", __FILE__, __LINE__);
 				return nullptr;
 			}
-
-			if(nativeType_ == rttr::type::get<char>()){
-				argValues[i_].charVal = (char)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].charVal;
-			}else if(nativeType_ == rttr::type::get<char16_t>()){
-				argValues[i_].char16Val = (char16_t)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].char16Val;
-			}else if(nativeType_ == rttr::type::get<char32_t>()){
-				argValues[i_].char32Val = (char32_t)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].char32Val;
-			}else if(nativeType_ == rttr::type::get<signed char>()){
-				argValues[i_].sCharVal = (signed char)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].sCharVal;
-			}else if(nativeType_ == rttr::type::get<signed short int>()){
-				argValues[i_].shortVal = (signed short int)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].shortVal;
-			}else if(nativeType_ == rttr::type::get<signed int>()){
-				argValues[i_].sIntVal = (signed int)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].sIntVal;
-			}else if(nativeType_ == rttr::type::get<signed long int>()){
-				argValues[i_].sLongVal = (signed long int)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].sLongVal;
-			}else if(nativeType_ == rttr::type::get<signed long long int>()){
-				argValues[i_].sLongLongVal = (signed long long int)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].sLongLongVal;
-			}else if(nativeType_ == rttr::type::get<unsigned char>()){
-				argValues[i_].uCharVal = (unsigned char)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].uCharVal;
-			}else if(nativeType_ == rttr::type::get<unsigned short int>()){
-				argValues[i_].uShortVal = (unsigned short int)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].uShortVal;
-			}else if(nativeType_ == rttr::type::get<unsigned int>()){
-				argValues[i_].uIntVal = (unsigned int)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].uIntVal;
-			}else if(nativeType_ == rttr::type::get<unsigned long int>()){
-				argValues[i_].uLongVal = (unsigned long int)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].uLongVal;
-			}else if(nativeType_ == rttr::type::get<unsigned long long int>()){
-				argValues[i_].uLongLongVal = (unsigned long long int)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].uLongLongVal;
-			}else if(nativeType_ == rttr::type::get<float>()){
-				argValues[i_].floatVal = (float)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].floatVal;
-			}else if(nativeType_ == rttr::type::get<double>()){
-				argValues[i_].doubleVal = (double)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].doubleVal;
-			}else if(nativeType_ == rttr::type::get<long double>()){
-				argValues[i_].longDoubleVal = (long double)lua_tonumber(state, luaStackArgIndex_);
-				return argValues[i_].longDoubleVal;
-			}else{
-				Debug::LogError("Unrecognized number parameter type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
-				return nullptr;
-			}
+			variantArgs[i_] = lua_tonumber(state, luaStackArgIndex_);
+			break;
 		case LUA_TBOOLEAN:
 			if(!lua_isboolean(state, luaStackArgIndex_)){
 				Debug::LogError("Expected a boolean value!", __FILE__, __LINE__);
 				return nullptr;
 			}
-
-			argValues[i_].boolVal = (bool)lua_toboolean(state, luaStackArgIndex_);
-			return argValues[i_].boolVal;
+			variantArgs[i_] = lua_toboolean(state, luaStackArgIndex_);
+			break;
 		case LUA_TSTRING:
 			if(!lua_isstring(state, luaStackArgIndex_)){
 				Debug::LogError("Expected a string value!", __FILE__, __LINE__);
 				return nullptr;
 			}
-
-			if(nativeType_ == rttr::type::get<char*>()){
-				argValues[i_].csVal = (char*)lua_tostring(state, luaStackArgIndex_);
-				return argValues[i_].csVal;
-			}else if(nativeType_ == rttr::type::get<const char*>()){
-				argValues[i_].ccsVal = (const char*)lua_tostring(state, luaStackArgIndex_);
-				return argValues[i_].ccsVal;
-			}else if(nativeType_ == rttr::type::get<std::string>()){
-				stringArgValues[i_] = std::string((const char*)lua_tostring(state, luaStackArgIndex_));
-				return stringArgValues[i_];
+			if(nativeType_ == rttr::type::get<std::string>()){
+				variantArgs[i_] = std::string(lua_tostring(state, luaStackArgIndex_));
 			}else{
-				Debug::LogError("Unrecognized string parameter type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
-				return nullptr;
+				variantArgs[i_] = (const char*)lua_tostring(state, luaStackArgIndex_);
 			}
+			break;
 		case LUA_TFUNCTION:
 			if(!lua_isfunction(state, luaStackArgIndex_)){
 				Debug::LogError("Expected a function value!", __FILE__, __LINE__);
 				return nullptr;
 			}
-
 			Debug::LogError("Cannot use Lua functions as arguments for native functions!", __FILE__, __LINE__);
 			return nullptr;
 		case LUA_TUSERDATA:
@@ -355,41 +252,18 @@ rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int lua
 				return nullptr;
 			}
 
-			ud = (rttr::variant*)lua_touserdata(state, luaStackArgIndex_);
-
-			if(ud->is_type<Vector3>()){
-				vector3ArgValues[i_] = ud->get_value<Vector3>();
-				return vector3ArgValues[i_];
-			}else if(ud->is_type<Vector3&>()){
-				vector3ArgValues[i_] = ud->get_value<Vector3&>();
-				return vector3ArgValues[i_];
-			}else if(ud->is_type<std::shared_ptr<Vector3>>()){
-				vector3ArgValues[i_] = *(ud->get_value<std::shared_ptr<Vector3>>());
-				return vector3ArgValues[i_];
-			}else if(ud->is_type<Euler>()){
-				eulerArgValues[i_] = ud->get_value<Euler>();
-				return eulerArgValues[i_];
-			}else if(ud->is_type<Euler&>()){
-				eulerArgValues[i_] = ud->get_value<Euler&>();
-				return eulerArgValues[i_];
-			}else if(ud->is_type<std::shared_ptr<Euler>>()){
-				eulerArgValues[i_] = *(ud->get_value<std::shared_ptr<Euler>>());
-				return eulerArgValues[i_];
-			}else{
-				Debug::LogError("Unrecognized userdata type [" + ud->get_type().get_raw_type().get_name().to_string() + "]!", __FILE__, __LINE__);
-				return nullptr;
-			}
+			variantArgs[i_] = *(rttr::variant*)lua_touserdata(state, luaStackArgIndex_);
+			break;
 		case LUA_TLIGHTUSERDATA:
 			if(!lua_islightuserdata(state, luaStackArgIndex_)){
 				Debug::LogError("Expected LightUserData!", __FILE__, __LINE__);
 				return nullptr;
 			}
-
 			Debug::LogError("Cannot use LightUserData as arguments for native functions!", __FILE__, __LINE__);
 			return nullptr;
 		case LUA_TNIL:
-			argValues[i_].ptrVal = nullptr;
-			return argValues[i_].ptrVal;
+			variantArgs[i_] = nullptr;
+			break;
 		case LUA_TNONE:
 			Debug::LogError("Argument type does not exist!", __FILE__, __LINE__);
 			return nullptr;
@@ -397,6 +271,23 @@ rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int lua
 			Debug::LogError("Unknown Lua Type " + std::to_string(luaArgType_) + "!", __FILE__, __LINE__);
 			return nullptr;
 	}
+
+	if(variantArgs[i_].can_convert(nativeType_) == false){
+		rttr::type originalType = variantArgs[i_].get_type();
+		if(variantArgs[i_].get_type().is_wrapper()){
+			variantArgs[i_] = &variantArgs[i_].extract_wrapped_value();
+		}
+
+		if(variantArgs[i_].can_convert(nativeType_) == false){
+			Debug::LogError("Variable of type [" + variantArgs[i_].get_type().get_name().to_string() + "] cannot be converted to desired type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
+			return nullptr;
+		}
+	}
+	if(variantArgs[i_].convert(nativeType_) == false || !variantArgs[i_].is_valid()){
+		Debug::LogError("Variable of type [" + variantArgs[i_].get_type().get_name().to_string() + "] could not be converted to desired type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
+		return nullptr;
+	}
+	return rttr::argument(variantArgs[i_]);
 }
 
 int LuaManager::ToLuaValue(rttr::variant& result_){
@@ -405,27 +296,24 @@ int LuaManager::ToLuaValue(rttr::variant& result_){
 		return 0;
 	}
 
-	if(result_.is_type<void>() == false){
-		//TODO - Handle all possible return types
-		//TODO - Can this be done with templates somehow?
-		if(result_.is_type<int>()){
-			lua_pushnumber(state, result_.get_value<int>());
-			return 1;
-		}else if(result_.is_type<float>()){
-			lua_pushnumber(state, result_.get_value<float>());
-			return 1;
-		}else if(result_.is_type<bool>()){
-			lua_pushboolean(state, result_.get_value<bool>());
-			return 1;
-		}else if(result_.get_type().is_class() || result_.get_type().is_pointer()){
-			return CreateUserDataFromVariant(result_);
-		}else{
-			Debug::LogError("Unhandled return type [" + result_.get_type().get_name().to_string() + "]!");
-			return 0;
-		}
+	if(result_.is_type<void>()){
+		return 0;
+	}else if(result_.is_type<bool>()){
+		lua_pushboolean(state, result_.get_value<bool>());
+	}else if(result_.can_convert<double>()){
+		result_.convert<double>();
+		lua_pushnumber(state, result_.get_value<double>());
+	}else if(result_.can_convert<std::string>()){
+		std::string val = result_.convert<std::string>();
+		lua_pushstring(state, val.c_str());
+	}else if(result_.is_type<nullptr_t>() || (result_.get_type().is_pointer() && result_.get_value<void*>() == nullptr)){
+		lua_pushnil(state);
+	}else if(result_.get_type().is_class() || result_.get_type().is_pointer()){
+		return CreateUserDataFromVariant(result_);
+	}else{
+		Debug::LogError("Unhandled return type [" + result_.get_type().get_name().to_string() + "]!");
 	}
 
-	//Nothing needs to be returned
 	return 0;
 }
 
@@ -467,7 +355,6 @@ int LuaManager::CallGlobalFromLua(lua_State* L_){
 	}
 
 	rttr::method* m = (rttr::method*)lua_touserdata(L_, lua_upvalueindex(1));
-
 	if(m == nullptr || !m->is_valid()){
 		Debug::LogError("Could not get rttr::method from Lua!", __FILE__, __LINE__);
 		return 0;
@@ -514,21 +401,17 @@ int LuaManager::CreateUserData(lua_State* L_){
 
 	auto nativeParamsIt = constructorToUse->get_parameter_infos().begin();
 
-	LuaManager::argValues = std::vector<PassByValue>(numLuaArgs);
-	LuaManager::stringArgValues = std::vector<std::string>(numLuaArgs);
-	vector3ArgValues = std::vector<Vector3>(numLuaArgs);
-	eulerArgValues = std::vector<Euler>(numLuaArgs);
+	variantArgs = std::vector<rttr::variant>(numLuaArgs);
 
 	for(int i = 0; i < numLuaArgs; i++, nativeParamsIt++){
-		nativeArgs.push_back(LuaManager::LuaToNativeArg(nativeParamsIt->get_type(), i + 1, lua_type(L_, i + 1), i));
+		nativeArgs.push_back(LuaToNativeArg(nativeParamsIt->get_type(), i + 1, lua_type(L_, i + 1), i));
 	}
 	/*---------------------------------------------------------------------------------------------------------*/
 
-	void* ud = lua_newuserdata(L_, sizeof(rttr::variant));
+	rttr::variant* ud = (rttr::variant*)lua_newuserdata(L_, sizeof(rttr::variant));
 	new (ud) rttr::variant(typeToCreate.create(nativeArgs));
 
-	auto udptr = (rttr::variant*)ud;
-	if(udptr == nullptr || !udptr->is_valid()){
+	if(ud == nullptr || !ud->is_valid()){
 		Debug::LogError("Userdata could not be created!", __FILE__, __LINE__);
 		return 0;
 	}
@@ -549,8 +432,7 @@ int LuaManager::DestroyUserData(lua_State* L_){
 	}
 
 	rttr::variant* ud = (rttr::variant*)lua_touserdata(L_, -1);
-
-	if(ud == nullptr){
+	if(ud == nullptr || !ud->is_valid()){
 		Debug::LogWarning("Attempted to destroy null userdata!", __FILE__, __LINE__);
 		return 0;
 	}
@@ -573,6 +455,10 @@ int LuaManager::InvokeFuncOnUserData(lua_State* L_){
 		return 0;
 	}
 
+	if(udPtr->get_type().is_wrapper()){
+		udPtr = &udPtr->extract_wrapped_value();
+	}
+
 	for(const auto& method : udPtr->get_type().get_methods()){
 		if(method.get_name().to_string() == methodName){
 			rttr::array_range<rttr::parameter_info> nativeParams = method.get_parameter_infos();
@@ -587,7 +473,7 @@ int LuaManager::InvokeFuncOnUserData(lua_State* L_){
 		}
 	}
 
-	Debug::LogError("Could not find an overload of [" + methodName + "] with " + std::to_string(lua_gettop(L_) - 1) + " parameters!");
+	Debug::LogError("Could not find an overload of [" + udPtr->get_type().get_name().to_string() + "::" + methodName + "] with " + std::to_string(lua_gettop(L_) - 1) + " parameters!");
 	return 0;
 }
 
@@ -615,8 +501,6 @@ int LuaManager::IndexUserData(lua_State* L_){
 		Debug::LogError("Could not retrieve userdata from Lua stack!", __FILE__, __LINE__);
 		return 0;
 	}
-
-	auto var = *udPtr;
 
 	const char* fieldName = (const char*)lua_tostring(L_, 2);
 	rttr::method m = typeInfo.get_method(fieldName);
@@ -670,10 +554,7 @@ int LuaManager::NewIndexUserData(lua_State* L_){
 
 		int luaType = lua_type(L_, 3);
 
-		LuaManager::argValues = std::vector<PassByValue>(1);
-		LuaManager::stringArgValues = std::vector<std::string>(1);
-		vector3ArgValues = std::vector<Vector3>(1);
-		eulerArgValues = std::vector<Euler>(1);
+		variantArgs = std::vector<rttr::variant>(1);
 
 		p.set_value(ud, LuaManager::LuaToNativeArg(p.get_type(), 3, luaType, 0));
 
@@ -704,142 +585,55 @@ int LuaManager::InvokeStaticMethod(lua_State* L_){
 	return LuaManager::InvokeMethod(staticMethod, obj);
 }
 
-int LuaManager::InvokeUNM(lua_State* L_){
+int LuaManager::InvokeSpecialMethod(lua_State* L_, const std::string& method_){
 	if(!lua_isstring(L_, lua_upvalueindex(1))){
 		Debug::LogError("Expected string upvalue!", __FILE__, __LINE__);
 		return 0;
 	}
 
-	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
+	std::string typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
 	rttr::type typeInfo = rttr::type::get_by_name(typeName);
+	if(!typeInfo.is_valid()){
+		Debug::LogError("Unrecognized type [" + typeName + "]!", __FILE__, __LINE__);
+		return 0;
+	}
 
 	if(lua_isuserdata(L_, 1) == false){
 		Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
 		return 0;
 	}
 
-	auto udPtr = (rttr::variant*)lua_touserdata(L_, 1);
-	if(udPtr == nullptr || !udPtr->is_valid()){
+	auto ud = (rttr::variant*)lua_touserdata(L_, 1);
+	if(ud == nullptr || !ud->is_valid()){
 		Debug::LogError("Could not retrieve userdata from Lua stack!", __FILE__, __LINE__);
 		return 0;
 	}
 
-	rttr::method multiplyMethod = typeInfo.get_method("__unm");
-	return LuaManager::InvokeMethod(multiplyMethod, *udPtr);
+	rttr::method methodToInvoke = typeInfo.get_method(method_);
+	if(!methodToInvoke.is_valid()){
+		Debug::LogError(typeInfo.get_name().to_string() + " has no [" + method_ + "] method!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	return LuaManager::InvokeMethod(methodToInvoke, *ud);
+}
+
+int LuaManager::InvokeUNM(lua_State* L_){
+	return InvokeSpecialMethod(L_, "__unm");
 }
 
 int LuaManager::InvokeAdd(lua_State* L_){
-	if(!lua_isstring(L_, lua_upvalueindex(1))){
-		Debug::LogError("Expected string upvalue!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
-	rttr::type typeInfo = rttr::type::get_by_name(typeName);
-
-	if(lua_isuserdata(L_, 1) == false){
-		Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	if(lua_isnumber(L_, 2) == false && lua_isuserdata(L_, 2) == false){
-		Debug::LogError("Second argument of Add operator (number or userdata) not found on Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	auto udPtr = (rttr::variant*)lua_touserdata(L_, 1);
-	if(udPtr == nullptr || !udPtr->is_valid()){
-		Debug::LogError("Could not retrieve userdata from Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	rttr::method multiplyMethod = typeInfo.get_method("__add");
-	return LuaManager::InvokeMethod(multiplyMethod, *udPtr);
+	return InvokeSpecialMethod(L_, "__add");
 }
 
 int LuaManager::InvokeSub(lua_State* L_){
-	if(!lua_isstring(L_, lua_upvalueindex(1))){
-		Debug::LogError("Expected string upvalue!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
-	rttr::type typeInfo = rttr::type::get_by_name(typeName);
-
-	if(lua_isuserdata(L_, 1) == false){
-		Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	if(lua_isnumber(L_, 2) == false && lua_isuserdata(L_, 2) == false){
-		Debug::LogError("Second argument of Subtract operator (number or userdata) not found on Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	auto udPtr = (rttr::variant*)lua_touserdata(L_, 1);
-	if(udPtr == nullptr || !udPtr->is_valid()){
-		Debug::LogError("Could not retrieve userdata from Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	rttr::method multiplyMethod = typeInfo.get_method("__sub");
-	return LuaManager::InvokeMethod(multiplyMethod, *udPtr);
+	return InvokeSpecialMethod(L_, "__sub");
 }
 
 int LuaManager::InvokeMul(lua_State* L_){
-	if(!lua_isstring(L_, lua_upvalueindex(1))){
-		Debug::LogError("Expected string upvalue!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
-	rttr::type typeInfo = rttr::type::get_by_name(typeName);
-
-	if(lua_isuserdata(L_, 1) == false){
-		Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	if(lua_isnumber(L_, 2) == false && lua_isuserdata(L_, 2) == false){
-		Debug::LogError("Second argument of Multiply operator (number or userdata) not found on Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	auto udPtr = (rttr::variant*)lua_touserdata(L_, 1);
-	if(udPtr == nullptr || !udPtr->is_valid()){
-		Debug::LogError("Could not retrieve userdata from Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	rttr::method multiplyMethod = typeInfo.get_method("__mul");
-	return LuaManager::InvokeMethod(multiplyMethod, *udPtr);
+	return InvokeSpecialMethod(L_, "__mul");
 }
 
 int LuaManager::InvokeDiv(lua_State* L_){
-	if(!lua_isstring(L_, lua_upvalueindex(1))){
-		Debug::LogError("Expected string upvalue!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	const char* typeName = (const char*)lua_tostring(L_, lua_upvalueindex(1));
-	rttr::type typeInfo = rttr::type::get_by_name(typeName);
-
-	if(lua_isuserdata(L_, 1) == false){
-		Debug::LogError("Userdata not found on Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	if(lua_isnumber(L_, 2) == false && lua_isuserdata(L_, 2) == false){
-		Debug::LogError("Second argument of Divide operator (number or userdata) not found on Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	auto udPtr = (rttr::variant*)lua_touserdata(L_, 1);
-	if(udPtr == nullptr || !udPtr->is_valid()){
-		Debug::LogError("Could not retrieve userdata from Lua stack!", __FILE__, __LINE__);
-		return 0;
-	}
-
-	rttr::method multiplyMethod = typeInfo.get_method("__div");
-	return LuaManager::InvokeMethod(multiplyMethod, *udPtr);
+	return InvokeSpecialMethod(L_, "__div");
 }

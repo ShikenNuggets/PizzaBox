@@ -58,10 +58,8 @@ namespace PizzaBox{
 		}
 
 	private:
+		static lua_State* state;
 		static std::vector<std::string> enabledScripts;
-
-		static std::vector<union PassByValue> argValues;
-		static std::vector<std::string> stringArgValues;
 
 		static int CreateUserData(lua_State* L_);
 		static int DestroyUserData(lua_State* L_);
@@ -69,6 +67,7 @@ namespace PizzaBox{
 		static int IndexUserData(lua_State* L_);
 		static int NewIndexUserData(lua_State* L_);
 		static int InvokeStaticMethod(lua_State* L_);
+		static int InvokeSpecialMethod(lua_State* L_, const std::string& method_);
 		static int InvokeUNM(lua_State* L_);
 		static int InvokeAdd(lua_State* L_);
 		static int InvokeSub(lua_State* L_);
@@ -76,8 +75,6 @@ namespace PizzaBox{
 		static int InvokeDiv(lua_State* L_);
 
 		static std::string MetaTableName(const rttr::type& type_);
-
-		static lua_State* state;
 
 		static bool BindGlobalMethods();
 		static bool BindClasses();
