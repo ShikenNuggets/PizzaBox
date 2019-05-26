@@ -40,6 +40,8 @@ namespace PizzaBox{
 			if(result != LUA_OK){
 				Debug::LogError("Call to Lua function [" + function_ + "] was not completed! Lua Error: " + lua_tostring(state, -1), __FILE__, __LINE__);
 			}
+
+			GarbageCollect();
 		}
 
 		template <typename... ARGS>
@@ -55,13 +57,20 @@ namespace PizzaBox{
 			if(result != LUA_OK){
 				Debug::LogError("Call to Lua function [" + functionName_ + "] was not completed! Lua Error: " + lua_tostring(state, -1), __FILE__, __LINE__);
 			}
+
+			GarbageCollect();
 		}
 
 	private:
 		static lua_State* state;
 		static std::vector<std::string> enabledScripts;
+		static std::vector<rttr::variant> managedData;
+
+		static void GarbageCollect();
 
 		static int CreateUserData(lua_State* L_);
+		static int SpawnUserData(lua_State* L_);
+		static int NewUserData(lua_State* L_, bool managed_);
 		static int DestroyUserData(lua_State* L_);
 		static int InvokeFuncOnUserData(lua_State* L_);
 		static int IndexUserData(lua_State* L_);
@@ -80,7 +89,7 @@ namespace PizzaBox{
 		static bool BindClasses();
 		static int InvokeMethod(const rttr::method& methodToInvoke_, const rttr::instance& object_);
 
-		static rttr::argument LuaToNativeArg(const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_);
+		static rttr::argument LuaToNativeArg(const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_, std::vector<rttr::variant>& argData_);
 		static int ToLuaValue(rttr::variant& result_);
 		static int ToLuaValue(rttr::variant& result_, const std::string methodName_);
 		static int CreateUserDataFromVariant(rttr::variant& v_);

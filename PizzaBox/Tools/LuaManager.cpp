@@ -7,7 +7,7 @@ using namespace PizzaBox;
 
 std::vector<std::string> LuaManager::enabledScripts;
 lua_State* LuaManager::state = nullptr;
-std::vector<rttr::variant> variantArgs;
+std::vector<rttr::variant> LuaManager::managedData;
 
 template <class T>
 T PointerToValue(T* value_, bool& ok_){
@@ -23,6 +23,7 @@ bool LuaManager::Initialize(){
 	#endif //_DEBUG
 
 	state = luaL_newstate();
+	luaL_openlibs(state);
 
 	BindGlobalMethods();
 	BindClasses();
@@ -34,8 +35,8 @@ bool LuaManager::Initialize(){
 }
 
 void LuaManager::Destroy(){
-	variantArgs.clear();
-	variantArgs.shrink_to_fit();
+	GarbageCollect();
+	managedData.shrink_to_fit();
 
 	if(state != nullptr){
 		lua_close(state);
@@ -107,15 +108,21 @@ bool LuaManager::BindClasses(){
 		std::string typeName = classToRegister.get_name().to_string();
 
 		lua_checkstack(state, 1); //Make sure we have enough space on the stack for our table
-
 		lua_newtable(state);
 		lua_pushvalue(state, -1);
 		lua_setglobal(state, typeName.c_str());
 
+		lua_checkstack(state, 3);
 		lua_pushvalue(state, -1);
 		lua_pushstring(state, typeName.c_str());
 		lua_pushcclosure(state, CreateUserData, 1);
 		lua_setfield(state, -2, "new");
+
+		lua_checkstack(state, 3);
+		lua_pushvalue(state, -1);
+		lua_pushstring(state, typeName.c_str());
+		lua_pushcclosure(state, SpawnUserData, 1);
+		lua_setfield(state, -2, "spawn");
 
 		//Add static functions
 		for(const auto& method : classToRegister.get_methods()){
@@ -197,7 +204,7 @@ int LuaManager::InvokeMethod(const rttr::method& methodToInvoke_, const rttr::in
 	nativeArgs.reserve(numNativeArgs);
 
 	auto nativeParamsIt = nativeParams.begin();
-	variantArgs = std::vector<rttr::variant>(numLuaArgs);
+	auto variantArgs = std::vector<rttr::variant>(numLuaArgs);
 
 	for(int i = 0; i < numLuaArgs; i++, nativeParamsIt++){
 		const rttr::type& nativeParamType = nativeParamsIt->get_type();
@@ -205,28 +212,30 @@ int LuaManager::InvokeMethod(const rttr::method& methodToInvoke_, const rttr::in
 		int luaArgIndex = i + 1 + luaStackOffset;
 		int luaArgType = lua_type(state, luaArgIndex);
 
-		nativeArgs.push_back(LuaToNativeArg(nativeParamType, luaArgIndex, luaArgType, i));
+		nativeArgs.push_back(LuaToNativeArg(nativeParamType, luaArgIndex, luaArgType, i, variantArgs));
 	}
 
 	rttr::variant result = methodToInvoke_.invoke_variadic(object_, nativeArgs);
 	return ToLuaValue(result, methodToInvoke_.get_name().to_string());
 }
 
-rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_){
+rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_, std::vector<rttr::variant>& argData_){
+	rttr::variant var;
+
 	switch(luaArgType_){
 		case LUA_TNUMBER:
 			if(!lua_isnumber(state, luaStackArgIndex_)){
 				Debug::LogError("Expected a number!", __FILE__, __LINE__);
 				return nullptr;
 			}
-			variantArgs[i_] = lua_tonumber(state, luaStackArgIndex_);
+			var = lua_tonumber(state, luaStackArgIndex_);
 			break;
 		case LUA_TBOOLEAN:
 			if(!lua_isboolean(state, luaStackArgIndex_)){
 				Debug::LogError("Expected a boolean value!", __FILE__, __LINE__);
 				return nullptr;
 			}
-			variantArgs[i_] = lua_toboolean(state, luaStackArgIndex_);
+			var = lua_toboolean(state, luaStackArgIndex_);
 			break;
 		case LUA_TSTRING:
 			if(!lua_isstring(state, luaStackArgIndex_)){
@@ -234,9 +243,9 @@ rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int lua
 				return nullptr;
 			}
 			if(nativeType_ == rttr::type::get<std::string>()){
-				variantArgs[i_] = std::string(lua_tostring(state, luaStackArgIndex_));
+				var = std::string(lua_tostring(state, luaStackArgIndex_));
 			}else{
-				variantArgs[i_] = (const char*)lua_tostring(state, luaStackArgIndex_);
+				var = (const char*)lua_tostring(state, luaStackArgIndex_);
 			}
 			break;
 		case LUA_TFUNCTION:
@@ -252,7 +261,7 @@ rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int lua
 				return nullptr;
 			}
 
-			variantArgs[i_] = *(rttr::variant*)lua_touserdata(state, luaStackArgIndex_);
+			var = *(rttr::variant*)lua_touserdata(state, luaStackArgIndex_);
 			break;
 		case LUA_TLIGHTUSERDATA:
 			if(!lua_islightuserdata(state, luaStackArgIndex_)){
@@ -262,7 +271,7 @@ rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int lua
 			Debug::LogError("Cannot use LightUserData as arguments for native functions!", __FILE__, __LINE__);
 			return nullptr;
 		case LUA_TNIL:
-			variantArgs[i_] = nullptr;
+			var = nullptr;
 			break;
 		case LUA_TNONE:
 			Debug::LogError("Argument type does not exist!", __FILE__, __LINE__);
@@ -272,22 +281,18 @@ rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int lua
 			return nullptr;
 	}
 
-	if(variantArgs[i_].can_convert(nativeType_) == false){
-		rttr::type originalType = variantArgs[i_].get_type();
-		if(variantArgs[i_].get_type().is_wrapper()){
-			variantArgs[i_] = &variantArgs[i_].extract_wrapped_value();
-		}
-
-		if(variantArgs[i_].can_convert(nativeType_) == false){
-			Debug::LogError("Variable of type [" + variantArgs[i_].get_type().get_name().to_string() + "] cannot be converted to desired type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
-			return nullptr;
-		}
+	if(var.can_convert(nativeType_) == false){
+		Debug::LogError("Variable of type [" + var.get_type().get_name().to_string() + "] cannot be converted to desired type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
 	}
-	if(variantArgs[i_].convert(nativeType_) == false || !variantArgs[i_].is_valid()){
-		Debug::LogError("Variable of type [" + variantArgs[i_].get_type().get_name().to_string() + "] could not be converted to desired type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
+
+	rttr::variant varConvert = var;
+	if(varConvert.convert(nativeType_) == false || !varConvert.is_valid()){
+		Debug::LogError("Variable of type [" + varConvert.get_type().get_name().to_string() + "] could not be converted to desired type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
 		return nullptr;
 	}
-	return rttr::argument(variantArgs[i_]);
+
+	argData_[i_] = varConvert;
+	return rttr::argument(argData_[i_]);
 }
 
 int LuaManager::ToLuaValue(rttr::variant& result_){
@@ -327,9 +332,14 @@ int LuaManager::ToLuaValue(rttr::variant& result_, const std::string methodName_
 }
 
 int LuaManager::CreateUserDataFromVariant(rttr::variant& v_){
-	void* ud = lua_newuserdata(state, sizeof(rttr::variant));
+	rttr::variant* ud = (rttr::variant*)lua_newuserdata(state, sizeof(rttr::variant));
 	int userDataStackIndex = lua_gettop(state);
 	new (ud) rttr::variant(v_);
+
+	if(ud == nullptr || !ud->is_valid()){
+		Debug::LogError("Userdata could not be created!", __FILE__, __LINE__);
+		return 0;
+	}
 
 	luaL_getmetatable(state, MetaTableName(v_.get_type()).c_str());
 	lua_setmetatable(state, userDataStackIndex);
@@ -370,7 +380,27 @@ int LuaManager::AddToLuaStack(){
 	return 0;
 }
 
+void LuaManager::GarbageCollect(){
+	int result = luaL_dostring(state, "collectgarbage()"); //Force full garbage collection
+	if(result != LUA_OK){
+		Debug::LogError("Could not invoke garbage collector! Lua Error: " + std::string(lua_tostring(state, -1)), __FILE__, __LINE__);
+	}
+
+	for(rttr::variant& v : managedData){
+		v.get_type().destroy(v);
+	}
+	managedData.clear();
+}
+
 int LuaManager::CreateUserData(lua_State* L_){
+	return NewUserData(L_, true);
+}
+
+int LuaManager::SpawnUserData(lua_State* L_){
+	return NewUserData(L_, false);
+}
+
+int LuaManager::NewUserData(lua_State* L_, bool managed_){
 	if(!lua_isstring(L_, lua_upvalueindex(1))){
 		Debug::LogError("Expected string upvalue!", __FILE__, __LINE__);
 		return 0;
@@ -401,28 +431,24 @@ int LuaManager::CreateUserData(lua_State* L_){
 
 	auto nativeParamsIt = constructorToUse->get_parameter_infos().begin();
 
-	variantArgs = std::vector<rttr::variant>(numLuaArgs);
+	auto variantArgs = std::vector<rttr::variant>(numLuaArgs);
 
 	for(int i = 0; i < numLuaArgs; i++, nativeParamsIt++){
-		nativeArgs.push_back(LuaToNativeArg(nativeParamsIt->get_type(), i + 1, lua_type(L_, i + 1), i));
+		nativeArgs.push_back(LuaToNativeArg(nativeParamsIt->get_type(), i + 1, lua_type(L_, i + 1), i, variantArgs));
 	}
 	/*---------------------------------------------------------------------------------------------------------*/
 
-	rttr::variant* ud = (rttr::variant*)lua_newuserdata(L_, sizeof(rttr::variant));
-	new (ud) rttr::variant(typeToCreate.create(nativeArgs));
-
-	if(ud == nullptr || !ud->is_valid()){
+	auto var = typeToCreate.create(nativeArgs);
+	if(!var.is_valid()){
 		Debug::LogError("Userdata could not be created!", __FILE__, __LINE__);
 		return 0;
 	}
 
-	luaL_getmetatable(L_, LuaManager::MetaTableName(typeToCreate).c_str());
-	lua_setmetatable(L_, 1);
+	if(managed_){
+		managedData.push_back(var);
+	}
 
-	lua_newtable(L_);
-	lua_setuservalue(L_, numLuaArgs + 1);
-
-	return 1;
+	return CreateUserDataFromVariant(var);
 }
 
 int LuaManager::DestroyUserData(lua_State* L_){
@@ -554,9 +580,9 @@ int LuaManager::NewIndexUserData(lua_State* L_){
 
 		int luaType = lua_type(L_, 3);
 
-		variantArgs = std::vector<rttr::variant>(1);
+		auto variantArgs = std::vector<rttr::variant>(1);
 
-		p.set_value(ud, LuaManager::LuaToNativeArg(p.get_type(), 3, luaType, 0));
+		p.set_value(ud, LuaManager::LuaToNativeArg(p.get_type(), 3, luaType, 0, variantArgs));
 
 		return 0;
 	}
