@@ -88,8 +88,9 @@ namespace PizzaBox{
 		static bool BindGlobalMethods();
 		static bool BindClasses();
 		static int InvokeMethod(const rttr::method& methodToInvoke_, const rttr::instance& object_);
+		static bool CanInvokeMethod(const rttr::method& method_, const rttr::instance& object_);
 
-		static rttr::argument LuaToNativeArg(const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_, std::vector<rttr::variant>& argData_);
+		static rttr::argument LuaToNativeArg(const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_, std::vector<rttr::variant>& argData_, bool checkForErrors_ = true);
 		static int ToLuaValue(rttr::variant& result_);
 		static int ToLuaValue(rttr::variant& result_, const std::string methodName_);
 		static int CreateUserDataFromVariant(rttr::variant& v_);

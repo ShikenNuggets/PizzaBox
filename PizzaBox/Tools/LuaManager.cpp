@@ -215,31 +215,76 @@ int LuaManager::InvokeMethod(const rttr::method& methodToInvoke_, const rttr::in
 		nativeArgs.push_back(LuaToNativeArg(nativeParamType, luaArgIndex, luaArgType, i, variantArgs));
 	}
 
+	if(!CanInvokeMethod(methodToInvoke_, nativeArgs)){
+		Debug::LogError("Method [" + methodToInvoke_.get_name().to_string() + "] cannot be invoked!", __FILE__, __LINE__);
+		return 0;
+	}
+
 	rttr::variant result = methodToInvoke_.invoke_variadic(object_, nativeArgs);
 	return ToLuaValue(result, methodToInvoke_.get_name().to_string());
 }
 
-rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_, std::vector<rttr::variant>& argData_){
+bool LuaManager::CanInvokeMethod(const rttr::method& method_, const rttr::instance& object_){
+	int luaStackOffset = 0;
+	rttr::array_range<rttr::parameter_info> nativeParams = method_.get_parameter_infos();
+	int numNativeArgs = static_cast<int>(nativeParams.size());
+	int numLuaArgs = lua_gettop(state);
+
+	if(numLuaArgs > numNativeArgs){
+		//If we're given too many arguments, just assume that the top of the stack has what we're looking for
+		luaStackOffset = numLuaArgs - numNativeArgs;
+		numLuaArgs = numNativeArgs;
+	}else if(numLuaArgs < numNativeArgs){
+		//We can't properly call the function if we don't have enough arguments
+		return false;
+	}
+
+	std::vector<rttr::argument> nativeArgs;
+	nativeArgs.reserve(numNativeArgs);
+
+	auto nativeParamsIt = nativeParams.begin();
+	auto variantArgs = std::vector<rttr::variant>(numLuaArgs);
+
+	for(int i = 0; i < numLuaArgs; i++, nativeParamsIt++){
+		const rttr::type& nativeParamType = nativeParamsIt->get_type();
+
+		int luaArgIndex = i + 1 + luaStackOffset;
+		int luaArgType = lua_type(state, luaArgIndex);
+
+		nativeArgs.push_back(LuaToNativeArg(nativeParamType, luaArgIndex, luaArgType, i, variantArgs, false));
+	}
+
+	nativeParamsIt = nativeParams.begin();
+	for(int i = 0; i < numLuaArgs; i++, nativeParamsIt++){
+		if(nativeArgs[i].get_type() != nativeParamsIt->get_type()){
+			return false;
+		}
+	}
+
+	return true;
+}
+
+rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int luaStackArgIndex_, int luaArgType_, int i_, std::vector<rttr::variant>& argData_, bool checkForErrors_){
 	rttr::variant var;
 
 	switch(luaArgType_){
 		case LUA_TNUMBER:
 			if(!lua_isnumber(state, luaStackArgIndex_)){
-				Debug::LogError("Expected a number!", __FILE__, __LINE__);
+				if(checkForErrors_) Debug::LogError("Expected a number!", __FILE__, __LINE__); 
 				return nullptr;
 			}
 			var = lua_tonumber(state, luaStackArgIndex_);
 			break;
 		case LUA_TBOOLEAN:
 			if(!lua_isboolean(state, luaStackArgIndex_)){
-				Debug::LogError("Expected a boolean value!", __FILE__, __LINE__);
+				if(checkForErrors_) Debug::LogError("Expected a boolean value!", __FILE__, __LINE__); 
 				return nullptr;
 			}
 			var = lua_toboolean(state, luaStackArgIndex_);
 			break;
 		case LUA_TSTRING:
 			if(!lua_isstring(state, luaStackArgIndex_)){
-				Debug::LogError("Expected a string value!", __FILE__, __LINE__);
+				if(checkForErrors_) Debug::LogError("Expected a string value!", __FILE__, __LINE__); 
 				return nullptr;
 			}
 			if(nativeType_ == rttr::type::get<std::string>()){
@@ -250,14 +295,14 @@ rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int lua
 			break;
 		case LUA_TFUNCTION:
 			if(!lua_isfunction(state, luaStackArgIndex_)){
-				Debug::LogError("Expected a function value!", __FILE__, __LINE__);
+				if(checkForErrors_) Debug::LogError("Expected a function value!", __FILE__, __LINE__); 
 				return nullptr;
 			}
-			Debug::LogError("Cannot use Lua functions as arguments for native functions!", __FILE__, __LINE__);
+			if(checkForErrors_) Debug::LogError("Cannot use Lua functions as arguments for native functions!", __FILE__, __LINE__); 
 			return nullptr;
 		case LUA_TUSERDATA:
 			if(!lua_isuserdata(state, luaStackArgIndex_)){
-				Debug::LogError("Expected a userdata value!", __FILE__, __LINE__);
+				if(checkForErrors_) Debug::LogError("Expected a userdata value!", __FILE__, __LINE__); 
 				return nullptr;
 			}
 
@@ -265,29 +310,30 @@ rttr::argument LuaManager::LuaToNativeArg(const rttr::type& nativeType_, int lua
 			break;
 		case LUA_TLIGHTUSERDATA:
 			if(!lua_islightuserdata(state, luaStackArgIndex_)){
-				Debug::LogError("Expected LightUserData!", __FILE__, __LINE__);
+				if(checkForErrors_) Debug::LogError("Expected LightUserData!", __FILE__, __LINE__); 
 				return nullptr;
 			}
-			Debug::LogError("Cannot use LightUserData as arguments for native functions!", __FILE__, __LINE__);
+			if(checkForErrors_) Debug::LogError("Cannot use LightUserData as arguments for native functions!", __FILE__, __LINE__);
 			return nullptr;
 		case LUA_TNIL:
 			var = nullptr;
 			break;
 		case LUA_TNONE:
-			Debug::LogError("Argument type does not exist!", __FILE__, __LINE__);
+			if(checkForErrors_) Debug::LogError("Argument type does not exist!", __FILE__, __LINE__);
 			return nullptr;
 		default:
-			Debug::LogError("Unknown Lua Type " + std::to_string(luaArgType_) + "!", __FILE__, __LINE__);
+			if(checkForErrors_) Debug::LogError("Unknown Lua Type " + std::to_string(luaArgType_) + "!", __FILE__, __LINE__);
 			return nullptr;
 	}
 
 	if(var.can_convert(nativeType_) == false){
-		Debug::LogError("Variable of type [" + var.get_type().get_name().to_string() + "] cannot be converted to desired type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
+		if(checkForErrors_) Debug::LogError("Variable of type [" + var.get_type().get_name().to_string() + "] cannot be converted to desired type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
+		return nullptr;
 	}
 
 	rttr::variant varConvert = var;
 	if(varConvert.convert(nativeType_) == false || !varConvert.is_valid()){
-		Debug::LogError("Variable of type [" + varConvert.get_type().get_name().to_string() + "] could not be converted to desired type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
+		if(checkForErrors_) Debug::LogError("Variable of type [" + varConvert.get_type().get_name().to_string() + "] could not be converted to desired type [" + nativeType_.get_name().to_string() + "]!", __FILE__, __LINE__);
 		return nullptr;
 	}
 
@@ -485,6 +531,8 @@ int LuaManager::InvokeFuncOnUserData(lua_State* L_){
 		udPtr = &udPtr->extract_wrapped_value();
 	}
 
+	std::vector<rttr::method> possibleMethods;
+
 	for(const auto& method : udPtr->get_type().get_methods()){
 		if(method.get_name().to_string() == methodName){
 			rttr::array_range<rttr::parameter_info> nativeParams = method.get_parameter_infos();
@@ -492,10 +540,17 @@ int LuaManager::InvokeFuncOnUserData(lua_State* L_){
 			int numLuaArgs = lua_gettop(L_);
 
 			if(numLuaArgs == numNativeArgs + 1){
-				auto ud = *udPtr;
-				rttr::instance object(ud);
-				return LuaManager::InvokeMethod(method, object);
+				possibleMethods.push_back(method);
 			}
+		}
+	}
+
+	auto ud = *udPtr;
+	rttr::instance object(ud);
+
+	for(const auto& method : possibleMethods){
+		if(CanInvokeMethod(method, object)){
+			return LuaManager::InvokeMethod(method, object);
 		}
 	}
 
