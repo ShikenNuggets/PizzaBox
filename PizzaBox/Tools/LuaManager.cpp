@@ -237,13 +237,29 @@ int LuaManager::InvokeMethod(const rttr::method& method_, const rttr::instance& 
 	int numNativeArgs = static_cast<int>(nativeParams.size());
 	int numLuaArgs = lua_gettop(state);
 
-	if(numLuaArgs > numNativeArgs){
+	int minNativeArgs = numNativeArgs;
+	for(const auto& arg : nativeParams){
+		if(arg.has_default_value()){
+			minNativeArgs--;
+		}
+	}
+
+	bool foundValidFunc = false;
+	while(!foundValidFunc && numNativeArgs >= minNativeArgs){
+		if(numLuaArgs < numNativeArgs || (object_.get_type().is_valid() && numLuaArgs <= numNativeArgs)){
+			numNativeArgs--;
+		}else{
+			foundValidFunc = true;
+		}
+	}
+
+	if(foundValidFunc && numLuaArgs > numNativeArgs){
 		//If we're given too many arguments, just assume that the top of the stack has what we're looking for
 		luaStackOffset = numLuaArgs - numNativeArgs;
 		numLuaArgs = numNativeArgs;
-	}else if(numLuaArgs < numNativeArgs){
+	}else if(!foundValidFunc || numLuaArgs < numNativeArgs || (object_.get_type().is_valid() && numLuaArgs <= numNativeArgs)){
 		//We can't properly call the function if we don't have enough arguments
-		Debug::LogError("Invalid number of arguments passed to native function [" + method_.get_name().to_string() + "]! Expected " + std::to_string(numNativeArgs) + ", got " + std::to_string(numLuaArgs) + "!", __FILE__, __LINE__);
+		Debug::LogError("Invalid number of arguments passed to native function [" + method_.get_name().to_string() + "]! Expected " + std::to_string(minNativeArgs) + ", got " + std::to_string(numLuaArgs) + "!", __FILE__, __LINE__);
 		return 0;
 	}
 
@@ -262,7 +278,7 @@ int LuaManager::InvokeMethod(const rttr::method& method_, const rttr::instance& 
 		nativeArgs.push_back(LuaToNativeArg(nativeParamType, luaArgIndex, luaArgType, i, variantArgs));
 	}
 
-	if(!CanInvokeMethod(method_, nativeArgs, true)){
+	if(!CanInvokeMethod(method_, object_, true)){
 		Debug::LogError("Method [" + method_.get_name().to_string() + "] cannot be invoked!", __FILE__, __LINE__);
 		return 0;
 	}
@@ -282,13 +298,29 @@ bool LuaManager::CanInvokeMethod(const rttr::method& method_, const rttr::instan
 	int numNativeArgs = static_cast<int>(nativeParams.size());
 	int numLuaArgs = lua_gettop(state);
 
-	if(numLuaArgs > numNativeArgs){
+	int minNativeArgs = numNativeArgs;
+	for(const auto& arg : nativeParams){
+		if(arg.has_default_value()){
+			minNativeArgs--;
+		}
+	}
+
+	bool foundValidFunc = false;
+	while(!foundValidFunc && numNativeArgs >= minNativeArgs){
+		if(numLuaArgs < numNativeArgs || (object_.get_type().is_valid() && numLuaArgs <= numNativeArgs)){
+			numNativeArgs--;
+		}else{
+			foundValidFunc = true;
+		}
+	}
+
+	if(foundValidFunc && numLuaArgs > numNativeArgs){
 		//If we're given too many arguments, just assume that the top of the stack has what we're looking for
 		luaStackOffset = numLuaArgs - numNativeArgs;
 		numLuaArgs = numNativeArgs;
-	}else if(numLuaArgs < numNativeArgs){
+	}else if(!foundValidFunc || numLuaArgs < numNativeArgs || (object_.get_type().is_valid() && numLuaArgs <= numNativeArgs)){
 		//We can't properly call the function if we don't have enough arguments
-		if(checkForErrors_){ Debug::LogError("Invalid number of arguments passed to native function [" + method_.get_name().to_string() + "]! Expected " + std::to_string(numNativeArgs) + ", got " + std::to_string(numLuaArgs) + "!", __FILE__, __LINE__); }
+		if(checkForErrors_){ Debug::LogError("Invalid number of arguments passed to native function [" + method_.get_name().to_string() + "]! Expected " + std::to_string(minNativeArgs) + ", got " + std::to_string(numLuaArgs) + "!", __FILE__, __LINE__); }
 		return false;
 	}
 
@@ -607,7 +639,14 @@ int LuaManager::InvokeFuncOnUserData(lua_State* L_){
 			int numNativeArgs = static_cast<int>(nativeParams.size());
 			int numLuaArgs = lua_gettop(L_);
 
-			if(numLuaArgs == numNativeArgs + 1){
+			int minNativeArgs = numNativeArgs;
+			for(const auto& arg : nativeParams){
+				if(arg.has_default_value()){
+					minNativeArgs--;
+				}
+			}
+
+			if(numLuaArgs >= minNativeArgs + 1){
 				possibleMethods.push_back(method);
 			}
 		}
