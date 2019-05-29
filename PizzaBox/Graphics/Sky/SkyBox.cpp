@@ -1,11 +1,33 @@
 #include "SkyBox.h"
 
+#include <rttr/registration.h>
+
 #include "Core/Time.h"
 #include "Graphics/RenderEngine.h"
 #include "Math/Matrix.h"
 #include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<SkyBox>("SkyBox")
+		.constructor<const std::string&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, float>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, float, float>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, float, float, const std::string&>()(rttr::policy::ctor::as_raw_ptr)
+		.method("Initialize", &SkyBox::Initialize)
+		.method("Destroy", &SkyBox::Destroy)
+		.method("Render", &SkyBox::Render)
+		.method("EnableRotation", &Sky::EnableRotation)(rttr::default_arguments(1.0f))
+		.method("SetSize", &Sky::SetSize)
+		.method("SetUseFog", &Sky::SetUseFog)
+		.method("SetLimits", &Sky::SetLimits)
+		.method("GetSkyboxTexture", &SkyBox::GetSkyboxTexture);
+}
+#pragma warning( pop )
 
 SkyBox::SkyBox(const std::string& skyboxFile_, float size_, float rotateSpeed_, const std::string& shaderName_) : Sky(shaderName_, size_, rotateSpeed_), fileName(skyboxFile_), file(nullptr){
 }

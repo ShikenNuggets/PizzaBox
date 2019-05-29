@@ -1,11 +1,31 @@
 #include "AudioListener.h"
 
+#include <rttr/registration.h>
+
 #include "AudioManager.h"
 #include "Object/GameObject.h"
 #include "Physics/Rigidbody.h"
 #include "Math/Vector.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<AudioListener>("AudioListener")
+		.constructor()(rttr::policy::ctor::as_raw_ptr)
+		.method("Initialize", &AudioListener::Initialize)
+		.method("Destroy", &AudioListener::Destroy)
+		.method("GetEnable", &Component::GetEnable)
+		.method("GetGameObject", &Component::GetGameObject)
+		.method("SetEnable", &Component::SetEnable)
+		.method("Position", &AudioListener::Position)
+		.method("Velocity", &AudioListener::Velocity)
+		.method("Forward", &AudioListener::Forward)
+		.method("Up", &AudioListener::Up);
+}
+#pragma warning( pop )
 
 //Initialize the base component and any member variables
 AudioListener::AudioListener() : Component(){
