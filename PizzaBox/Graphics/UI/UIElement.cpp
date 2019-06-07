@@ -3,6 +3,7 @@
 #include <rttr/registration.h>
 
 #include "Math/Math.h"
+#include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
 
@@ -36,6 +37,45 @@ RTTR_REGISTRATION{
 		.method("SetReceivesBackInput", &UIElement::SetReceivesBackInput);
 }
 #pragma warning( pop )
+
+bool UIElement::Initialize(){
+	if(!luaScriptName.empty()){
+		luaScript = ResourceManager::LoadResource<LuaScript>(luaScriptName);
+		if(luaScript == nullptr){
+			Debug::LogError("LuaScript [" + luaScriptName + "] could not be loaded!", __FILE__, __LINE__);
+			return false;
+		}
+	}
+
+	return true;
+}
+
+void UIElement::Destroy(){
+	if(luaScript != nullptr){
+		ResourceManager::UnloadResource(luaScriptName);
+		luaScript = nullptr;
+	}
+}
+
+void UIElement::OnClick(){
+	if(script != nullptr){
+		script->OnUI(UIEvent::OnClick);
+	}else if(function != nullptr){
+		function(UIEvent::OnClick);
+	}else if(luaScript != nullptr){
+		luaScript->CallFunction("OnClick");
+	}
+}
+
+void UIElement::OnRelease(){
+	if(script != nullptr){
+		script->OnUI(UIEvent::OnRelease);
+	}else if(function != nullptr){
+		function(UIEvent::OnRelease);
+	}else if(luaScript != nullptr){
+		luaScript->CallFunction("OnRelease");
+	}
+}
 
 void UIElement::Clamp(){
 	if(!clampToScreen){
