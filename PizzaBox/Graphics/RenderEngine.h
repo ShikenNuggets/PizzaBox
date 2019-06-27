@@ -16,6 +16,7 @@
 #include "Text/TextRender.h"
 #include "Animation/AnimMeshRender.h"
 #include "Core/Window.h"
+#include "Fog.h"
 
 namespace PizzaBox{ 
 	class RenderEngine{
@@ -61,17 +62,8 @@ namespace PizzaBox{
 		static Color baseAmbient;
 		
 		//Fog
-		static Color GetFogColor();
-		static float GetFogDensity();
-		static float GetFogGradient();
-		static float GetWaterFogDensity();
-		static float GetWaterFogGradient();
-
-		static void SetFogColor(const Color& fogColor_);
-		static void SetFogDensity(float density_);
-		static void SetFogGradient(float gradient_);
-		static void SetWaterFogDensity(float waterDensity_);
-		static void SetWaterFogGradient(float waterGradient_);
+		static Fog GetFog();
+		static void SetFog(const Fog& fog_);
 
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		RenderEngine() = delete;
@@ -99,9 +91,7 @@ namespace PizzaBox{
 		static std::string sharedShaderName;
 		static std::string sharedShaderCode;
 
-		static Color fogColor;
-		static float fogDensity, waterFogDensity;
-		static float fogGradient, waterFogGradient;		
+		static Fog fogEntity;
 
 		static void ClearScreen();
 		static void SetClearColor(const Color& color_);
