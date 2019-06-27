@@ -99,7 +99,7 @@
     <ClCompile Include="Graphics\FBO\ShadowFBO.cpp" />
     <ClCompile Include="Graphics\Effects\Shadows.cpp" />
     <ClCompile Include="Graphics\Effects\ShadowBox.cpp" />
-	<ClCompile Include="Tools\LuaManager.cpp" />
+    <ClCompile Include="Tools\LuaManager.cpp" />
     <ClCompile Include="Tools\LuaScript.cpp" />
     <ClCompile Include="Math\Math.cpp" />
     <ClCompile Include="Object\Component.cpp" />
@@ -220,7 +220,8 @@
     <ClInclude Include="Graphics\FBO\ShadowFBO.h" />
     <ClInclude Include="Graphics\Effects\Shadows.h" />
     <ClInclude Include="Graphics\Effects\ShadowBox.h" />
-	<ClInclude Include="Tools\LuaManager.h" />
+    <ClInclude Include="Tools\LuaManager.h" />
     <ClInclude Include="Tools\LuaScript.h" />
+    <ClInclude Include="Graphics\Fog.h" />
   </ItemGroup>
 </Project>
