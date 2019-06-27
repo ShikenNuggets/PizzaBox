@@ -250,6 +250,7 @@
     <ClCompile Include="Math\Vector3.cpp" />
     <ClCompile Include="Math\Vector4.cpp" />
     <ClCompile Include="Graphics\Sky\MergeSkyBox.cpp" />
+    <ClCompile Include="Math\Noise.cpp" />
     <ClCompile Include="Object\Component.cpp" />
     <ClCompile Include="Object\GameObject.cpp" />
     <ClCompile Include="Object\Transform.cpp" />
@@ -366,6 +367,7 @@
     <ClInclude Include="Math\Math.h" />
     <ClInclude Include="Math\Vector.h" />
     <ClInclude Include="Graphics\Sky\MergeSkyBox.h" />
+    <ClInclude Include="Math\Noise.h" />
     <ClInclude Include="Object\Component.h" />
     <ClInclude Include="Object\GameObject.h" />
     <ClInclude Include="Object\Transform.h" />
