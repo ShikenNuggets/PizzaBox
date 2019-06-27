@@ -121,7 +121,7 @@ void TexturedMaterial::Render(const Camera* camera_, const Matrix4& model_, cons
 	shader->BindInt("material.receivesShadows", receivesShadows);
 	shader->BindFloat("material.textureScale", textureScale);
 
-	shader->BindColor("fogColor", RenderEngine::GetFogColor());
-	shader->BindFloat("fogDensity", RenderEngine::GetFogDensity());
-	shader->BindFloat("fogGradient", RenderEngine::GetFogGradient());
+	shader->BindColor("fogColor", RenderEngine::GetFog().GetFogColor());
+	shader->BindFloat("fogDensity", RenderEngine::GetFog().GetFogDensity());
+	shader->BindFloat("fogGradient", RenderEngine::GetFog().GetFogGradient());
 }

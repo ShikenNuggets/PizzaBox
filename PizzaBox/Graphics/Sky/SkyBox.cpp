@@ -113,7 +113,7 @@ void SkyBox::Render(Camera* camera_){
 	shader->BindMatrix4(viewMatrixID->id, viewMatrix);
 	
 	shader->BindCubeMap(GL_TEXTURE0, file->TextureID());
-	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
+	shader->BindColor(fogColorID->id, RenderEngine::GetFog().GetFogColor());
 	shader->BindInt(useFogID->id, useFog);
 	shader->BindVector2(limitsID->id, limits);
 

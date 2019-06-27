@@ -176,9 +176,9 @@ void WaterMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindInt("material.receivesShadows", receivesShadows);
 	shader->BindFloat("material.textureScale", textureScale);
 
-	shader->BindColor("fogColor", RenderEngine::GetFogColor());
-	shader->BindFloat("fogDensity", RenderEngine::GetWaterFogDensity());
-	shader->BindFloat("fogGradient", RenderEngine::GetWaterFogGradient());
+	shader->BindColor("fogColor", RenderEngine::GetFog().GetFogColor());
+	shader->BindFloat("fogDensity", RenderEngine::GetFog().GetWaterFogDensity());
+	shader->BindFloat("fogGradient", RenderEngine::GetFog().GetWaterFogGradient());
 }
 
 void WaterMaterial::SetWaveParamaters(const Vector4& waveLengthList_, const Vector4& amplitudeList_, const Vector4& speedList_, const Vector3& waveDirection1_, const Vector3& waveDirection2_, const Vector3& waveDirection3_, const Vector3& waveDirection4_){

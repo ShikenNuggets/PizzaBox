@@ -65,7 +65,7 @@ void ColorMaterial::Render(const Camera* camera_, const Matrix4& model_, const s
 	shader->BindColor("material.color", color);
 	shader->BindInt("material.receivesShadows", receivesShadows);
 
-	shader->BindColor("fogColor", RenderEngine::GetFogColor());
-	shader->BindFloat("fogDensity", RenderEngine::GetFogDensity());
-	shader->BindFloat("fogGradient", RenderEngine::GetFogGradient());
+	shader->BindColor("fogColor", RenderEngine::GetFog().GetFogColor());
+	shader->BindFloat("fogDensity", RenderEngine::GetFog().GetFogDensity());
+	shader->BindFloat("fogGradient", RenderEngine::GetFog().GetFogGradient());
 }

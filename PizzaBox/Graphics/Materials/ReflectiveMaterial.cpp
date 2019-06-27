@@ -46,7 +46,7 @@ void ReflectiveMaterial::Render(const Camera* camera_, const Matrix4& model_, co
 	shader->BindFloat("refractionIndex", refractionIndex);
 	shader->BindCubeMap(GL_TEXTURE0, SceneManager::CurrentScene()->GetSky()->GetSkyboxTexture());
 	
-	shader->BindColor("fogColor", RenderEngine::GetFogColor());
-	shader->BindFloat("density", RenderEngine::GetFogDensity());
-	shader->BindFloat("gradient", RenderEngine::GetFogGradient());
+	shader->BindColor("fogColor", RenderEngine::GetFog().GetFogColor());
+	shader->BindFloat("density", RenderEngine::GetFog().GetFogDensity());
+	shader->BindFloat("gradient", RenderEngine::GetFog().GetFogGradient());
 }
