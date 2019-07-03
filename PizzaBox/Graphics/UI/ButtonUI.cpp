@@ -14,14 +14,18 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<ButtonUI>("ButtonUI")
-		.constructor<const std::string&>()
-		.constructor<const std::string&, const Rect&, bool>()
-		.constructor<const std::string&, const Rect&, bool, const std::string&>()
-		.constructor<const std::string&, const Rect&, bool, const std::string&, Script*>()
-		.constructor<const std::string&, const UIEventFunc&>()
-		.constructor<const std::string&, const UIEventFunc&, const Rect&>()
-		.constructor<const std::string&, const UIEventFunc&, const Rect&, bool>()
-		.constructor<const std::string&, const UIEventFunc&, const Rect&, bool, const std::string&>()
+		.constructor<const std::string&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const Rect&, bool>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const Rect&, bool, const std::string&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const Rect&, bool, const std::string&, Script*>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const UIEventFunc&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const UIEventFunc&, const Rect&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const UIEventFunc&, const Rect&, bool>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const UIEventFunc&, const Rect&, bool, const std::string&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const std::string&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const std::string&, const Rect&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const std::string&, const Rect&, bool>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const std::string&, const Rect&, bool, const std::string&>()(rttr::policy::ctor::as_raw_ptr)
 		.method("Initialize", &ButtonUI::Initialize)
 		.method("Destroy", &ButtonUI::Destroy)
 		.method("Render", &ButtonUI::Render)
@@ -41,6 +45,14 @@ ButtonUI::ButtonUI(const std::string& name_, const Rect& rect_, bool clamp_, con
 }
 
 ButtonUI::ButtonUI(const std::string& name_, const UIEventFunc& function_, const Rect& rect_, bool clamp_, const std::string& imageName_) : UIElement(name_, rect_, function_), transparency(1.0f), imageName(imageName_), fontName("ArialFont"), text(""), textUI(nullptr), imageUI(nullptr){
+	SetTransparency(transparency);
+	SetIsSelectable(true);
+
+	clampToScreen = clamp_;
+	Clamp();
+}
+
+ButtonUI::ButtonUI(const std::string& name_, const std::string& luaScript_, const Rect& rect_, bool clamp_, const std::string& imageName_) : UIElement(name_, rect_, luaScript_), transparency(1.0f), imageName(imageName_), fontName("ArialFont"), text(""), textUI(nullptr), imageUI(nullptr){
 	SetTransparency(transparency);
 	SetIsSelectable(true);
 
@@ -73,7 +85,7 @@ bool ButtonUI::Initialize(){
 
 	SetTransparency(transparency);
 
-	return true;
+	return UIElement::Initialize();
 }
 
 void ButtonUI::Destroy(){
@@ -88,6 +100,8 @@ void ButtonUI::Destroy(){
 		delete textUI;
 		textUI = nullptr;
 	}
+
+	UIElement::Destroy();
 }
 
 void ButtonUI::Render(){

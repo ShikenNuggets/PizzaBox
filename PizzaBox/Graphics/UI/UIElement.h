@@ -4,6 +4,8 @@
 #include <string>
 #include <functional>
 
+#include <rttr/rttr_enable.h>
+
 #include "Math/Rect.h"
 #include "Script/Script.h"
 #include "Tools/LuaScript.h"
@@ -62,6 +64,8 @@ namespace PizzaBox{
 		bool isEnabled;
 		bool isSelectable;
 		bool receivesBackInput;
+
+		RTTR_ENABLE()
 	};
 }
 

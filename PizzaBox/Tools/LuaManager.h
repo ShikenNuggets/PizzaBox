@@ -13,8 +13,16 @@ namespace PizzaBox{
 		static bool EnableScript(const std::string& scriptName_, const std::string& script_);
 		static void DisableScript(const std::string& scriptName_);
 
+		static bool ScriptHasFunction(const std::string& script_, const std::string& function_);
+		static bool HasGlobalFunction(const std::string& function_);
+
 		template <typename... ARGS>
 		static void CallScriptFunction(const std::string& script_, const std::string& function_, const ARGS&... args_){
+			if(!ScriptHasFunction(script_, function_)){
+				Debug::LogError("Could not find Lua function [" + function_ + "]!", __FILE__, __LINE__);
+				return;
+			}
+
 			if(std::find(enabledScripts.begin(), enabledScripts.end(), script_) == enabledScripts.end()){
 				Debug::LogError("Tried to call function on unloaded script [" + script_ + "]!", __FILE__, __LINE__);
 				return;
@@ -46,6 +54,11 @@ namespace PizzaBox{
 
 		template <typename... ARGS>
 		static void CallGlobalScriptFunction(const std::string& functionName_, const ARGS&... args_){
+			if(!HasGlobalFunction(functionName_)){
+				Debug::LogError("Could not find Lua function [" + functionName_ + "]!", __FILE__, __LINE__);
+				return;
+			}
+
 			lua_getglobal(state, functionName_.c_str());
 			if(!lua_isfunction(state, -1)){
 				Debug::LogError("Could not find Lua function [" + functionName_ + "]!", __FILE__, __LINE__);

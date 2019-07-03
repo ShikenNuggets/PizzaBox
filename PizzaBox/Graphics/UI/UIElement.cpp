@@ -60,20 +60,20 @@ void UIElement::Destroy(){
 void UIElement::OnClick(){
 	if(script != nullptr){
 		script->OnUI(UIEvent::OnClick);
+	}else if(luaScript != nullptr && luaScript->HasFunction("OnClick")){
+		luaScript->CallFunction("OnClick");
 	}else if(function != nullptr){
 		function(UIEvent::OnClick);
-	}else if(luaScript != nullptr){
-		luaScript->CallFunction("OnClick");
 	}
 }
 
 void UIElement::OnRelease(){
 	if(script != nullptr){
 		script->OnUI(UIEvent::OnRelease);
+	}else if(luaScript != nullptr && luaScript->HasFunction("OnRelease")){
+		luaScript->CallFunction("OnRelease");
 	}else if(function != nullptr){
 		function(UIEvent::OnRelease);
-	}else if(luaScript != nullptr){
-		luaScript->CallFunction("OnRelease");
 	}
 }
 

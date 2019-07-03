@@ -10,6 +10,7 @@ namespace PizzaBox{
 	public:
 		ButtonUI(const std::string& name_, const Rect& rect_ = Rect(), bool clamp_ = true, const std::string& image_ = "DefaultButtonTexture", Script* script_ = nullptr);
 		ButtonUI(const std::string& name_, const UIEventFunc& function_, const Rect& rect_ = Rect(), bool clamp = true, const std::string& image_ = "DefaultButtonTexture");
+		ButtonUI(const std::string& name_, const std::string& luaScript_, const Rect& rect_ = Rect(), bool clamp = true, const std::string& image_ = "DefaultButtonTexture");
 		~ButtonUI();
 
 		virtual bool Initialize() override;
@@ -42,6 +43,8 @@ namespace PizzaBox{
 		std::string text;
 		TextUI* textUI;
 		ImageUI* imageUI;
+
+		RTTR_ENABLE(UIElement)
 	};
 }
 

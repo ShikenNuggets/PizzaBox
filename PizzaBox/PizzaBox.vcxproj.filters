@@ -105,6 +105,7 @@
     <ClCompile Include="Object\Component.cpp" />
     <ClCompile Include="Graphics\UI\UIElement.cpp" />
     <ClCompile Include="Tools\Converter.cpp" />
+    <ClCompile Include="Math\Rect.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />

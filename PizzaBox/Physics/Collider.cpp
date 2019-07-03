@@ -1,5 +1,7 @@
 #include "Collider.h"
 
+#include <rttr/registration.h>
+
 #include "AABB.h"
 #include "Rigidbody.h"
 #include "PhysicsEngine.h"
@@ -7,6 +9,24 @@
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Collider>("Collider")
+		.constructor<const Vector3&>()
+		.constructor<const Vector3&, const Vector3&>()
+		.constructor<const Vector3&, const Vector3&, bool>()
+		.method("Initialize", &Component::Initialize)
+		.method("Destroy", &Component::Destroy)
+		.method("GetEnable", &Component::GetEnable)
+		.method("GetGameObject", &Component::GetGameObject)
+		.method("SetEnable", &Component::SetEnable)
+		.method("PreUpdate", &Collider::PreUpdate)
+		.method("CheckCollision", &Collider::CheckCollision);
+}
+#pragma warning( pop )
 
 Collider::Collider(const Vector3& scale_, const Vector3& offset_, bool isTrigger_) : Component(), scale(scale_), isTrigger(isTrigger_), offset(offset_), externalBody(nullptr){
 }

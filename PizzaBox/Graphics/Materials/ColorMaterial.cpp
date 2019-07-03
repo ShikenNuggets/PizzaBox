@@ -1,6 +1,7 @@
 #include "ColorMaterial.h"
 
 #include <glew.h>
+#include <rttr/registration.h>
 
 #include "Graphics/RenderEngine.h"
 #include "Graphics/Effects/Shadows.h"
@@ -8,6 +9,24 @@
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<ColorMaterial>("ColorMaterial")
+		.constructor<const Color&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const Color&, bool>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const Color&, bool, float>()(rttr::policy::ctor::as_raw_ptr)
+		.method("Initialize", &Component::Initialize)
+		.method("Destroy", &Component::Destroy)
+		.method("GetShader", &BaseMaterial::GetShader)
+		.method("GetShaderName", &BaseMaterial::GetShaderName)
+		.method("Update", &MeshMaterial::Update)
+		.method("Render", &MeshMaterial::Render)
+		.method("ReceivesShadows", &MeshMaterial::ReceivesShadows);
+}
+#pragma warning( pop )
 
 ColorMaterial::ColorMaterial(const Color& color_, bool animated_, float shiny_) : MeshMaterial("ColorShader"), color(color_), shininess(shiny_){
 	if(animated_){

@@ -43,7 +43,7 @@ RTTR_REGISTRATION{
 		.method("Destroy", &UIManager::Destroy)
 		.method("Update", &UIManager::Update)
 		.method("Render", &UIManager::Render)
-		.method("AddToSet", &UIManager::AddSet)
+		.method("AddSet", &UIManager::AddSet)
 		.method("EnableSet", &UIManager::EnableSet)
 		.method("DisableSet", &UIManager::DisableSet)
 		.method("DisableAllSets", &UIManager::DisableAllSets)

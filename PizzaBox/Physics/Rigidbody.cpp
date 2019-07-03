@@ -14,15 +14,15 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<PhysicsMaterial>("PhysicsMaterial")
-		.constructor<float, float>()
+		.constructor<float, float>()(rttr::policy::ctor::as_raw_ptr)
 		.property("friction", &PhysicsMaterial::friction)
 		.property("bounciness", &PhysicsMaterial::bounciness)
 		.method("SetFriction", &PhysicsMaterial::SetFriction)
 		.method("SetBounciness", &PhysicsMaterial::SetBounciness);
 
 	rttr::registration::class_<Rigidbody>("Rigidbody")
-		.constructor()
-		.constructor<float, bool, bool>()
+		.constructor()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<float, bool, bool>()(rttr::policy::ctor::as_raw_ptr)
 		.method("Initialize", &Rigidbody::Initialize)
 		.method("Destroy", &Rigidbody::Destroy)
 		.method("PreUpdate", &Rigidbody::PreUpdate)

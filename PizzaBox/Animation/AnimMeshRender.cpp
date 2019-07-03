@@ -1,5 +1,7 @@
 #include "AnimMeshRender.h"
 
+#include <rttr/registration.h>
+
 #include "Core/GameManager.h"
 #include "Graphics/RenderEngine.h"
 #include "Graphics/Effects/Shadows.h"
@@ -10,6 +12,32 @@
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<AnimMeshRender>("AnimMeshRender")
+		.constructor<const std::string&, const std::string&, Animator*>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const Color&, Animator*>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const std::vector<MeshMaterial*>&, Animator*>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, Animator*>()(rttr::policy::ctor::as_raw_ptr)
+		.method("Initialize", &Component::Initialize)
+		.method("Destroy", &Component::Destroy)
+		.method("GetEnable", &Component::GetEnable)
+		.method("GetGameObject", &Component::GetGameObject)
+		.method("SetEnable", &Component::SetEnable)
+		.method("Update", &AnimMeshRender::Update)
+		.method("Render", &AnimMeshRender::Render)
+		.method("GetAnimModel", &AnimMeshRender::GetAnimModel)
+		.method("GetAnimator", &AnimMeshRender::GetAnimator)
+		.method("CastsShadows", &AnimMeshRender::CastsShadows)
+		.method("SetMaterial", &AnimMeshRender::SetMaterial)
+		.method("SetAnimator", &AnimMeshRender::SetAnimator)
+		.method("SetCastsShadows", &AnimMeshRender::SetCastsShadows)
+		.method("BindSkeletonInstance", &AnimMeshRender::BindSkeletonInstance);
+}
+#pragma warning( pop )
 
 AnimMeshRender::AnimMeshRender(const std::string& modelName_, const std::string& textureName_, Animator* animator_) : Component(), modelName(modelName_), model(nullptr), materials(), animator(animator_), castsShadows(true){
 	_ASSERT(!modelName.empty());

@@ -72,6 +72,38 @@ void LuaManager::DisableScript(const std::string& scriptName_){
 	enabledScripts.erase(std::remove(enabledScripts.begin(), enabledScripts.end(), scriptName_), enabledScripts.end());
 }
 
+bool LuaManager::ScriptHasFunction(const std::string& script_, const std::string& function_){
+	if(std::find(enabledScripts.begin(), enabledScripts.end(), script_) == enabledScripts.end()){
+		Debug::LogError("Cannot find functions on unloaded script [" + script_ + "]!", __FILE__, __LINE__);
+		return false;
+	}
+
+	lua_getglobal(state, script_.c_str());
+	if(!lua_istable(state, -1)){
+		Debug::LogError("Could not find Lua table [" + script_ + "]!", __FILE__, __LINE__);
+		return false;
+	}
+
+	lua_checkstack(state, 1);
+	lua_pushstring(state, function_.c_str());
+	lua_gettable(state, -2);
+
+	if(!lua_isfunction(state, -1)){
+		return false;
+	}
+
+	return true;
+}
+
+bool LuaManager::HasGlobalFunction(const std::string& function_){
+	lua_getglobal(state, function_.c_str());
+	if(!lua_isfunction(state, -1)){
+		return false;
+	}
+
+	return true;
+}
+
 bool LuaManager::BindGlobalMethods(){
 	//Create a table called 'Global'
 	//Any global functions can be called through Lua scripts with the syntax:

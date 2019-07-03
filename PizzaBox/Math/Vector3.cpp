@@ -16,9 +16,9 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<Vector3>("Vector3")
-		.constructor()
-		.constructor<float, float, float>()
-		.constructor<const aiVector3D&>()
+		.constructor()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<float, float, float>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const aiVector3D&>()(rttr::policy::ctor::as_raw_ptr)
 		.property("x", &Vector3::x)
 		.property("y", &Vector3::y)
 		.property("z", &Vector3::z)

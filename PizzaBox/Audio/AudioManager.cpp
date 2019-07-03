@@ -1,6 +1,7 @@
 #include "AudioManager.h"
 
 #include <fmod_errors.h>
+#include <rttr/registration.h>
 
 #include "Core/Config.h"
 #include "Core/SceneManager.h"
@@ -8,6 +9,28 @@
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<AudioManager>("AudioManager")
+		.method("Initialize", &AudioManager::Initialize)
+		.method("Destroy", &AudioManager::Destroy)
+		.method("RegisterListener", &AudioManager::RegisterListener)
+		.method("RegisterSource", &AudioManager::RegisterSource)
+		.method("UnregisterListener", &AudioManager::UnregisterListener)
+		.method("UnregisterSource", &AudioManager::UnregisterSource)
+		.method("Update", &AudioManager::Update)
+		.method("CreateSound", &AudioManager::CreateSound)
+		.method("Play", &AudioManager::Play)
+		.method("MasterVolume", &AudioManager::MasterVolume)
+		.method("GetVolume", &AudioManager::GetVolume)
+		.method("SetMasterVolume", &AudioManager::SetMasterVolume)
+		.method("SetVolume", &AudioManager::SetVolume)
+		.method("CreateVolumeChannel", &AudioManager::CreateVolumeChannel);
+}
+#pragma warning( pop )
 
 //Initialize static variables
 FMOD::Studio::System* AudioManager::studioSystem = nullptr;

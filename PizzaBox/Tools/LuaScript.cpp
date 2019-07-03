@@ -34,3 +34,8 @@ void LuaScript::Unload(){
 	LuaManager::DisableScript(scriptName);
 	scriptName.clear();
 }
+
+bool LuaScript::HasFunction(const std::string& function_){
+	_ASSERT(!scriptName.empty());
+	return LuaManager::ScriptHasFunction(scriptName, function_);
+}

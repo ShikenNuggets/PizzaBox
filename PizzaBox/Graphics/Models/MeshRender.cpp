@@ -1,5 +1,7 @@
 #include "MeshRender.h"
 
+#include <rttr/registration.h>
+
 #include "Core/GameManager.h"
 #include "Graphics/Color.h"
 #include "Graphics/Materials/ColorMaterial.h"
@@ -11,6 +13,29 @@
 #include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<MeshRender>("MeshRender")
+		.constructor<const std::string&>()
+		.constructor<const std::string&, MeshMaterial*>()
+		.constructor<const std::string&, const std::string&>()
+		.constructor<const std::string&, const Color&>()
+		.constructor<const std::string&, const std::vector<MeshMaterial*>&>()
+		.method("Initialize", &Component::Initialize)
+		.method("Destroy", &Component::Destroy)
+		.method("GetEnable", &Component::GetEnable)
+		.method("GetGameObject", &Component::GetGameObject)
+		.method("SetEnable", &Component::SetEnable)
+		.method("Render", &MeshRender::Render)
+		.method("SetMaterial", &MeshRender::SetMaterial)
+		.method("GetModel", &MeshRender::GetModel)
+		.method("CastsShadows", &MeshRender::CastsShadows)
+		.method("SetCastsShadows", &MeshRender::SetCastsShadows);
+}
+#pragma warning( pop )
 
 MeshRender::MeshRender(const std::string& modelName_) : Component(), modelName(modelName_), model(nullptr), materials(), castsShadows(true){
 	_ASSERT(!modelName_.empty());
