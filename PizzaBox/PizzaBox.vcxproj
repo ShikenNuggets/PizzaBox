@@ -245,6 +245,7 @@
     <ClCompile Include="Math\Matrix4.cpp" />
     <ClCompile Include="Math\Plane.cpp" />
     <ClCompile Include="Math\Quaternion.cpp" />
+    <ClCompile Include="Math\Rect.cpp" />
     <ClCompile Include="Math\Sphere.cpp" />
     <ClCompile Include="Math\Vector2.cpp" />
     <ClCompile Include="Math\Vector3.cpp" />
@@ -266,7 +267,8 @@
     <ClCompile Include="Graphics\FBO\ShadowFBO.cpp" />
     <ClCompile Include="Graphics\Effects\Shadows.cpp" />
     <ClCompile Include="Graphics\Effects\ShadowBox.cpp" />
-	<ClCompile Include="Tools\LuaManager.cpp" />
+    <ClCompile Include="Tools\Converter.cpp" />
+    <ClCompile Include="Tools\LuaManager.cpp" />
     <ClCompile Include="Tools\LuaScript.cpp" />
     <ClCompile Include="Tools\RayManager.cpp" />
     <ClCompile Include="Resource\ResourceManager.cpp" />
@@ -382,7 +384,8 @@
     <ClInclude Include="Graphics\FBO\ShadowFBO.h" />
     <ClInclude Include="Graphics\Effects\Shadows.h" />
     <ClInclude Include="Graphics\Effects\ShadowBox.h" />
-	<ClInclude Include="Tools\LuaManager.h" />
+    <ClInclude Include="Tools\Converter.h" />
+    <ClInclude Include="Tools\LuaManager.h" />
     <ClInclude Include="Tools\LuaScript.h" />
     <ClInclude Include="Tools\RayManager.h" />
     <ClInclude Include="Resource\Resource.h" />

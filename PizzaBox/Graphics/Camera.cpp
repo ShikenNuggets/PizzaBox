@@ -15,19 +15,29 @@ RTTR_REGISTRATION{
 			rttr::value("Orthographic", Camera::RenderMode::Orthographic),
 			rttr::value("Perspective", Camera::RenderMode::Perspective)
 		)
-		.constructor<const ViewportRect&, Camera::RenderMode>()
+		.constructor()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const ViewportRect&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const ViewportRect&, Camera::RenderMode>()(rttr::policy::ctor::as_raw_ptr)
 		.method("Initialize", &Camera::Initialize)
 		.method("Destroy", &Camera::Destroy)
+		.method("GetEnable", &Component::GetEnable)
+		.method("GetGameObject", &Component::GetGameObject)
+		.method("SetEnable", &Component::SetEnable)
 		.method("Reset", &Camera::Reset)
+		.method("CalculateViewMatrix", &Camera::CalculateViewMatrix)
 		.method("GetProjectionMatrix", &Camera::GetProjectionMatrix)
 		.method("GetViewMatrix", &Camera::GetViewMatrix)
 		.method("GetPerspective", &Camera::GetPerspective)
 		.method("GetOrthographic", &Camera::GetOrthographic)
 		.method("GetViewportRect", &Camera::GetViewportRect)
 		.method("GetRenderMode", &Camera::GetRenderMode)
+		.method("GetNearPlane", &Camera::GetNearPlane)
+		.method("GetFarPlane", &Camera::GetFarPlane)
 		.method("SetRenderMode", &Camera::SetRenderMode)
 		.method("SetViewportRect", &Camera::SetViewportRect)
-		.method("SetFOV", &Camera::SetFOV);
+		.method("SetFOV", &Camera::SetFOV)
+		.method("SetNearPlane", &Camera::SetNearPlane)
+		.method("SetFarPlane", &Camera::SetFarPlane);
 }
 #pragma warning( pop )
 

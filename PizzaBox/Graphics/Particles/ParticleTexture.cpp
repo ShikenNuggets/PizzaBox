@@ -11,7 +11,7 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<ParticleTexture>("ParticleTexture")
-		.constructor<const std::string&, int>()
+		.constructor<const std::string&, int>()(rttr::policy::ctor::as_raw_ptr)
 		.method("GetTexture", &ParticleTexture::GetTexture)
 		.method("GetNumOfTexture", &ParticleTexture::GetNumOfTexture);
 }

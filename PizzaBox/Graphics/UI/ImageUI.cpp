@@ -13,12 +13,35 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<ImageUI>("ImageUI")
-		.constructor<std::string, std::string>()
-		.constructor<std::string, std::string, const Rect&, bool>()
-		.constructor<std::string, std::string, const Rect&, bool, Script*>()
+		.constructor<std::string, std::string>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<std::string, std::string, const Rect&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<std::string, std::string, const Rect&, bool>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<std::string, std::string, const Rect&, bool, Script*>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const std::string&, const UIEventFunc&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const std::string&, const UIEventFunc&, const Rect&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, const std::string&, const UIEventFunc&, const Rect&, bool>()(rttr::policy::ctor::as_raw_ptr)
+		.property("name", &UIElement::name)
+		.property("rect", &UIElement::rect)
 		.method("Initialize", &ImageUI::Initialize)
 		.method("Destroy", &ImageUI::Destroy)
 		.method("Render", &ImageUI::Render)
+		.method("OnClick", &UIElement::OnClick)
+		.method("OnRelease", &UIElement::OnRelease)
+		.method("OnSelect", &UIElement::OnDeselect)
+		.method("SetEnable", &UIElement::SetEnable)
+		.method("GetEnable", &UIElement::GetEnable)
+		.method("GetName", &UIElement::GetName)
+		.method("GetRect", &UIElement::GetRect)
+		.method("GetScript", &UIElement::GetScript)
+		.method("GetFunction", &UIElement::GetFunction)
+		.method("IsSelectable", &UIElement::IsSelectable)
+		.method("ReceivesBackInput", &UIElement::ReceivesBackInput)
+		.method("SetName", &UIElement::SetName)
+		.method("SetRect", &UIElement::SetRect)
+		.method("SetScript", &UIElement::SetScript)
+		.method("SetFunction", &UIElement::SetFunction)
+		.method("SetIsSelectable", &UIElement::SetIsSelectable)
+		.method("SetReceivesBackInput", &ImageUI::SetReceivesBackInput)
 		.method("SetTransparency", &ImageUI::SetTransparency);
 }
 #pragma warning( pop )
@@ -68,7 +91,7 @@ bool ImageUI::Initialize(){
 	projectionUniform = new Uniform(shader, "projection");
 	transparencyUniform = new Uniform(shader, "transparency");
 
-	return true;
+	return UIElement::Initialize();
 }
 
 void ImageUI::Destroy(){
@@ -91,6 +114,8 @@ void ImageUI::Destroy(){
 		ResourceManager::UnloadResource("UITextureShader");
 		shader = nullptr;
 	}
+
+	UIElement::Destroy();
 }
 
 void ImageUI::Render(){

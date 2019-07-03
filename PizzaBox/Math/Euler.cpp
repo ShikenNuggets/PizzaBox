@@ -15,9 +15,9 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<Euler>("Euler")
-		.constructor()
-		.constructor<float, float, float>()
-		.constructor<const Vector3&>()
+		.constructor()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<float, float, float>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const Vector3&>()(rttr::policy::ctor::as_raw_ptr)
 		.property("x", &Euler::x)
 		.property("y", &Euler::y)
 		.property("z", &Euler::z)

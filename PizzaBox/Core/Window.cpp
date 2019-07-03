@@ -1,10 +1,49 @@
 #include "Window.h"
 
+#include <rttr/registration.h>
+
 #include "Config.h"
 #include "GameManager.h"
-#include "../Tools/Debug.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<Window>("Window")
+		.enumeration<Window::VSYNC>("VSYNC")(
+			rttr::value("Adaptive", Window::VSYNC::Adaptive),
+			rttr::value("Off", Window::VSYNC::Off),
+			rttr::value("On", Window::VSYNC::On)
+		)
+		.constructor()
+		.constructor<const std::string&>()
+		.constructor<const std::string&, unsigned int>()
+		.constructor<const std::string&, unsigned int, unsigned int>()
+		.constructor<const std::string&, unsigned int, unsigned int, bool>()
+		.constructor<const std::string&, unsigned int, unsigned int, bool, bool>()
+		.constructor<const std::string&, const ScreenCoordinate&>()
+		.constructor<const std::string&, const ScreenCoordinate&, bool>()
+		.constructor<const std::string&, const ScreenCoordinate&, bool, bool>()
+		.method("Initialize", &Window::Initialize)
+		.method("Destroy", &Window::Destroy)
+		.method("UpdateWindow", &Window::UpdateWindow)
+		.method("SetSize", static_cast<void(Window::*)(const ScreenCoordinate&)>(&Window::SetSize))
+		.method("SetSize", static_cast<void(Window::*)(unsigned int, unsigned int)>(&Window::SetSize))
+		//.method("GetWindow", &Window::GetWindow) //This causes errors in RTTR because of the SDL_Window
+		.method("GetWidth", &Window::GetWidth)
+		.method("GetHeight", &Window::GetHeight)
+		.method("GetSize", &Window::GetSize)
+		.method("IsFullscreen", &Window::IsFullscreen)
+		.method("SetFullscreen", &Window::SetFullscreen)
+		.method("IsBorderless", &Window::IsBorderless)
+		.method("SetBorderless", &Window::SetBorderless)
+		.method("GetVSYNC", &Window::GetVSYNC)
+		.method("SetVSYNC", &Window::SetVSYNC);
+}
+#pragma warning( pop )
 
 //Initialize all variables
 Window::Window(const std::string name_, const unsigned int width_, const unsigned int height_, bool fullscreen_, bool borderless_) : name(name_), size(width_, height_), isFullscreen(fullscreen_), isBorderless(borderless_), sync(VSYNC::On), window(nullptr), glContext(){

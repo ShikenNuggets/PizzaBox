@@ -26,8 +26,8 @@ RTTR_REGISTRATION{
 		.method("UpdateFrameTicks", &Time::UpdateFrameTicks)
 		.method("RealDeltaTime", &Time::RealDeltaTime)
 		.method("PureDeltaTime", &Time::PureDeltaTime)
-		.method("Delay", &Time::PureDeltaTime)
-		.method("SetFrameTime", &Time::SetFrameRate)
+		.method("Delay", &Time::Delay)
+		.method("SetFrameRate", &Time::SetFrameRate)
 		.method("SetTimeScale", &Time::SetTimeScale)
 		.method("TimeSinceStartup", &Time::TimeSinceStartup);
 }

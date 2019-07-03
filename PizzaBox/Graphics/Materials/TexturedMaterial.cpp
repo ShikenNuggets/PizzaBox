@@ -1,9 +1,39 @@
 #include "TexturedMaterial.h"
 
+#include <rttr/registration.h>
+
 #include "Graphics/RenderEngine.h"
 #include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<TexturedMaterial>("TexturedMaterial")
+		.constructor<const std::string&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, bool>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, bool, const std::string&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, bool, const std::string&, const std::string&>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, bool, const std::string&, const std::string&, float>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<const std::string&, bool, const std::string&, const std::string&, float, float>()(rttr::policy::ctor::as_raw_ptr)
+		.method("Initialize", &Component::Initialize)
+		.method("Destroy", &Component::Destroy)
+		.method("GetShader", &BaseMaterial::GetShader)
+		.method("GetShaderName", &BaseMaterial::GetShaderName)
+		.method("Update", &MeshMaterial::Update)
+		.method("Render", &MeshMaterial::Render)
+		.method("ReceivesShadows", &MeshMaterial::ReceivesShadows)
+		.method("GetDiffuseMap", &TexturedMaterial::GetDiffuseMap)
+		.method("GetSpecularMap", &TexturedMaterial::GetSpecularMap)
+		.method("GetNormalMap", &TexturedMaterial::GetNormalMap)
+		.method("GetShininess", &TexturedMaterial::GetShininess)
+		.method("GetTextureScale", &TexturedMaterial::GetTextureScale)
+		.method("SetShininess", &TexturedMaterial::SetShininess)
+		.method("SetTextureScale", &TexturedMaterial::SetTextureScale);
+}
+#pragma warning( pop )
 
 TexturedMaterial::TexturedMaterial(const std::string& diffMap_, bool animated_, const std::string& specMap_, const std::string& normalMap_, float shiny_, float resizeTexture_) : MeshMaterial("DefaultShader"), diffuseMapName(diffMap_), diffuseMap(nullptr), specularMap(nullptr), normalMapName(normalMap_), normalMap(nullptr), shininess(shiny_), textureScale(resizeTexture_){
 	_ASSERT(!diffuseMapName.empty());

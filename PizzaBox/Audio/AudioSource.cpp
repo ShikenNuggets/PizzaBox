@@ -17,7 +17,7 @@ using namespace PizzaBox;
 RTTR_REGISTRATION{
 	rttr::registration::class_<AudioSource>("AudioSource")
 		.enumeration<AudioSource::SoundType>("SoundType")
-		.constructor<const std::string&, const AudioSource::SoundType, const std::string&>()
+		.constructor<const std::string&, const AudioSource::SoundType, const std::string&>()(rttr::policy::ctor::as_raw_ptr)
 		.method("Initialize", &AudioSource::Initialize)
 		.method("Destroy", &AudioSource::Destroy)
 		.method("Update", &AudioSource::Update)

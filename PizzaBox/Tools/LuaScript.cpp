@@ -1,8 +1,7 @@
 #include "LuaScript.h"
 
+#include "Debug.h"
 #include "Core/FileSystem.h"
-#include "Tools/Debug.h"
-#include "Tools/LuaManager.h"
 
 using namespace PizzaBox;
 
@@ -33,5 +32,10 @@ bool LuaScript::Load(){
 
 void LuaScript::Unload(){
 	LuaManager::DisableScript(scriptName);
-	scriptName = "";
+	scriptName.clear();
+}
+
+bool LuaScript::HasFunction(const std::string& function_){
+	_ASSERT(!scriptName.empty());
+	return LuaManager::ScriptHasFunction(scriptName, function_);
 }

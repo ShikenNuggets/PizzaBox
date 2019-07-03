@@ -4,10 +4,42 @@
 #include <fstream>
 #include <algorithm>
 
-#include "../Tools/Debug.h"
+#include <rttr/registration.h>
+
 #include "FileSystem.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<ConfigSection>("ConfigSection")
+		.property("ints", &ConfigSection::ints)
+		.property("bools", &ConfigSection::bools)
+		.property("floats", &ConfigSection::floats)
+		.property("strings", &ConfigSection::strings);
+
+	rttr::registration::class_<ConfigFile>("ConfigFile")
+		.constructor<const std::string&>()
+		.property("fileName", &ConfigFile::fileName)
+		.property("sections", &ConfigFile::sections);
+
+	rttr::registration::class_<Config>("Config")
+		.method("Initialize", &Config::Initialize)
+		.method("Destroy", &Config::Destroy)
+		.method("GetInt", &Config::GetInt)
+		.method("GetBool", &Config::GetBool)
+		.method("GetFloat", &Config::GetFloat)
+		.method("GetString", &Config::GetString)
+		.method("SetInt", &Config::SetInt)
+		.method("SetBool", &Config::SetBool)
+		.method("SetFloat", &Config::SetFloat)
+		.method("SetString", &Config::SetString)
+		.method("SettingExists", &Config::SettingExists);
+}
+#pragma warning( pop )
 
 std::vector<ConfigFile> Config::files = std::vector<ConfigFile>();
 

@@ -1,9 +1,58 @@
 #include "ColliderTypes.h"
 
+#include <rttr/registration.h>
+
 #include "Graphics/Models/Model.h"
 #include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<BaseCollider>("BaseCollider")
+		.enumeration<BaseCollider::Shape>("Shape")(
+			rttr::value("Adaptive", BaseCollider::Shape::Box),
+			rttr::value("Off", BaseCollider::Shape::Sphere),
+			rttr::value("On", BaseCollider::Shape::Capsule),
+			rttr::value("On", BaseCollider::Shape::Convex),
+			rttr::value("On", BaseCollider::Shape::Concave)
+		)
+		.constructor<BaseCollider::Shape>()(rttr::policy::ctor::as_raw_ptr)
+		.property("shape", &BaseCollider::shape);
+
+	rttr::registration::class_<BoxCollider>("BoxCollider")
+		.constructor<const Vector3&>()(rttr::policy::ctor::as_raw_ptr)
+		.property("shape", &BaseCollider::shape)
+		.property("scale", &BoxCollider::scale);
+
+	rttr::registration::class_<SphereCollider>("SphereCollider")
+		.constructor<float>()(rttr::policy::ctor::as_raw_ptr)
+		.property("shape", &BaseCollider::shape)
+		.property("radius", &SphereCollider::radius);
+
+	rttr::registration::class_<CapsuleCollider>("CapsuleCollider")
+		.constructor<float, float>()(rttr::policy::ctor::as_raw_ptr)
+		.property("shape", &BaseCollider::shape)
+		.property("radius", &CapsuleCollider::radius)
+		.property("height", &CapsuleCollider::height);
+
+	rttr::registration::class_<ConvexCollider>("ConvexCollider")
+		.constructor<const std::string&>()(rttr::policy::ctor::as_raw_ptr)
+		.property("shape", &BaseCollider::shape)
+		.property("shape", &ConvexCollider::shape);
+
+	rttr::registration::class_<ConcaveCollider>("ConcaveCollider")
+		.constructor<const std::string&>()(rttr::policy::ctor::as_raw_ptr)
+		.property("shape", &BaseCollider::shape)
+		.property("vertices", &ConcaveCollider::vertices)
+		.property("indices", &ConcaveCollider::indices)
+		.property("triangleArray", &ConcaveCollider::triangleArray)
+		.property("mesh", &ConcaveCollider::mesh)
+		.property("shape", &ConcaveCollider::shape);
+}
+#pragma warning( pop )
 
 ConvexCollider::ConvexCollider(const std::string& modelName_) : BaseCollider(Shape::Convex), shape(nullptr){
 	_ASSERT(!modelName_.empty());

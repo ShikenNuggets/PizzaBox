@@ -16,7 +16,9 @@ RTTR_REGISTRATION{
 		.method("Initialize", &Scene::Initialize)
 		.method("Destroy", &Scene::Destroy)
 		.method("Update", &Scene::Update)
-		//TODO - Template Functions
+		.method("CreateObject", static_cast<GameObject* (Scene::*)(const Vector3&, const Euler&, const Vector3&)>(&Scene::CreateObject<GameObject>))(
+			rttr::default_arguments(Vector3(), Euler(), Vector3(1.0f, 1.0f, 1.0f))
+		)
 		.method("DestroyObject", &Scene::DestroyObject)
 		.method("AttachObject", &Scene::AttachObject)
 		.method("DetachObject", &Scene::DetachObject)

@@ -1,11 +1,35 @@
 #include "ReflectiveMaterial.h"
 
+#include <rttr/registration.h>
+
 #include "Core/SceneManager.h"
 #include "Graphics/RenderEngine.h"
 #include "Graphics/Effects/Shadows.h"
 #include "Resource/ResourceManager.h"
 
 using namespace PizzaBox;
+
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
+RTTR_REGISTRATION{
+	rttr::registration::class_<ReflectiveMaterial>("ReflectiveMaterial")
+		.constructor<bool>()(rttr::policy::ctor::as_raw_ptr)
+		.constructor<bool, float>()(rttr::policy::ctor::as_raw_ptr)
+		.property_readonly("air", &ReflectiveMaterial::air)
+		.property_readonly("water", &ReflectiveMaterial::water)
+		.property_readonly("ice", &ReflectiveMaterial::ice)
+		.property_readonly("glass", &ReflectiveMaterial::glass)
+		.property_readonly("diamond", &ReflectiveMaterial::diamond)
+		.method("Initialize", &Component::Initialize)
+		.method("Destroy", &Component::Destroy)
+		.method("GetShader", &BaseMaterial::GetShader)
+		.method("GetShaderName", &BaseMaterial::GetShaderName)
+		.method("Update", &MeshMaterial::Update)
+		.method("Render", &MeshMaterial::Render)
+		.method("ReceivesShadows", &MeshMaterial::ReceivesShadows);
+}
+#pragma warning( pop )
 
 ReflectiveMaterial::ReflectiveMaterial(bool isReflective_, float refractionIndex_) : MeshMaterial("ReflectiveShader"), isReflective(isReflective_), refractionIndex(refractionIndex_){
 }

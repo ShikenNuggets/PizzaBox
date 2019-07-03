@@ -10,22 +10,22 @@ using namespace PizzaBox;
 
 RTTR_REGISTRATION{
 	rttr::registration::class_<PosKeyFrame>("PosKeyFrame")
-		.constructor<float, Vector3>()
+		.constructor<float, Vector3>()(rttr::policy::ctor::as_raw_ptr)
 		.property("time", &PosKeyFrame::time)
 		.property("value", &PosKeyFrame::value);
 
 	rttr::registration::class_<RotKeyFrame>("PosKeyFrame")
-		.constructor<float, Quaternion>()
+		.constructor<float, Quaternion>()(rttr::policy::ctor::as_raw_ptr)
 		.property("time", &RotKeyFrame::time)
 		.property("value", &RotKeyFrame::value);
 
 	rttr::registration::class_<ScaleKeyFrame>("PosKeyFrame")
-		.constructor<float, Vector3>()
+		.constructor<float, Vector3>()(rttr::policy::ctor::as_raw_ptr)
 		.property("time", &ScaleKeyFrame::time)
 		.property("value", &ScaleKeyFrame::value);
 
 	rttr::registration::class_<AnimClip>("AnimClip")
-		.constructor<std::string>()
+		.constructor<std::string>()(rttr::policy::ctor::as_raw_ptr)
 		.method("Load", &AnimClip::Load)
 		.method("Unload", &AnimClip::Unload)
 		.method("GetLength", &AnimClip::GetLength)

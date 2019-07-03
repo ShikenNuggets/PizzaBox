@@ -16,9 +16,29 @@ RTTR_REGISTRATION{
 	rttr::registration::class_<TextUI>("TextUI")
 		.constructor<const std::string&, const Rect&, bool, const std::string&, const std::string&>()
 		.constructor<const std::string&, const Rect&, bool, const std::string&, const std::string&, Script*>()
-		.method("Initialize", &TextUI::Initialize)
-		.method("Destroy", &TextUI::Destroy)
-		.method("Render", &TextUI::Render)
+		.constructor<const std::string&, const Rect&, bool, const std::string&, const std::string&, const UIEventFunc&>()
+		.property("name", &UIElement::name)
+		.property("rect", &UIElement::rect)
+		.method("Initialize", &UIElement::Initialize)
+		.method("Destroy", &UIElement::Destroy)
+		.method("Render", &UIElement::Render)
+		.method("OnClick", &UIElement::OnClick)
+		.method("OnRelease", &UIElement::OnRelease)
+		.method("OnSelect", &UIElement::OnSelect)
+		.method("OnDeselect", &UIElement::OnDeselect)
+		.method("SetEnable", &UIElement::SetEnable)
+		.method("GetEnable", &UIElement::GetEnable)
+		.method("GetName", &UIElement::GetName)
+		.method("GetRect", &UIElement::GetRect)
+		.method("GetScript", &UIElement::GetScript)
+		.method("GetFunction", &UIElement::GetFunction)
+		.method("IsSelectable", &UIElement::IsSelectable)
+		.method("ReceivesBackInput", &UIElement::ReceivesBackInput)
+		.method("SetName", &UIElement::SetName)
+		.method("SetRect", &UIElement::SetRect)
+		.method("SetScript", &UIElement::SetScript)
+		.method("SetFunction", &UIElement::SetFunction)
+		.method("SetIsSelectable", &UIElement::SetIsSelectable)
 		.method("GetText", &TextUI::GetText)
 		.method("GetColor", &TextUI::GetColor)
 		.method("SetText", &TextUI::SetText)
@@ -79,7 +99,7 @@ bool TextUI::Initialize(){
 	textColorUniform = new Uniform(textShader, "textColor");
 	projectionUniform = new Uniform(textShader, "projection");
 
-	return true;
+	return UIElement::Initialize();
 }
 
 void TextUI::Destroy(){
@@ -102,6 +122,8 @@ void TextUI::Destroy(){
 		ResourceManager::UnloadResource("TextShader");
 		textShader = nullptr;
 	}
+
+	UIElement::Destroy();
 }
 
 void TextUI::Render(){

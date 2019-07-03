@@ -4,41 +4,32 @@
 #include <string>
 #include <functional>
 
+#include <rttr/rttr_enable.h>
+
 #include "Math/Rect.h"
 #include "Script/Script.h"
+#include "Tools/LuaScript.h"
 
 typedef std::function<void(PizzaBox::UIEvent)> UIEventFunc;
 
 namespace PizzaBox{
 	class UIElement{
 	public:
-		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj_ = nullptr) : name(name_), rect(rect_), isEnabled(true), script(obj_), function([](PizzaBox::UIEvent){}), clampToScreen(true), isSelectable(false), receivesBackInput(false){}
-		UIElement(const std::string& name_, const Rect& rect_, const UIEventFunc& function_) : name(name_), rect(rect_), isEnabled(true), script(nullptr), function(function_), clampToScreen(true), isSelectable(false), receivesBackInput(false){}
+		UIElement(std::string name_, const Rect& rect_ = Rect(), Script* obj_ = nullptr) : name(name_), rect(rect_), isEnabled(true), script(obj_), function([](PizzaBox::UIEvent){}), luaScriptName(), luaScript(nullptr), clampToScreen(true), isSelectable(false), receivesBackInput(false){}
+		UIElement(const std::string& name_, const Rect& rect_, const UIEventFunc& function_) : name(name_), rect(rect_), isEnabled(true), script(nullptr), function(function_), luaScriptName(), luaScript(nullptr), clampToScreen(true), isSelectable(false), receivesBackInput(false){}
+		UIElement(std::string name_, const Rect& rect_, std::string luaScript_) : name(name_), rect(rect_), isEnabled(true), script(nullptr), function([](PizzaBox::UIEvent){}), luaScriptName(luaScript_), luaScript(nullptr), clampToScreen(true), isSelectable(false), receivesBackInput(false){}
 		virtual ~UIElement(){}
 
 		std::string name;
 		Rect rect;
 
-		virtual bool Initialize() = 0;
-		virtual void Destroy() = 0;
+		virtual bool Initialize();
+		virtual void Destroy();
 
 		virtual void Render() = 0;
 
-		virtual void OnClick(){
-			if(script != nullptr){
-				script->OnUI(UIEvent::OnClick);
-			}else if(function != nullptr){
-				function(UIEvent::OnClick);
-			}
-		}
-
-		virtual void OnRelease(){
-			if(script != nullptr){
-				script->OnUI(UIEvent::OnRelease);
-			}else if(function != nullptr){
-				function(UIEvent::OnRelease);
-			}
-		}
+		virtual void OnClick();
+		virtual void OnRelease();
 
 		virtual void OnSelect(){}
 		virtual void OnDeselect(){}
@@ -63,6 +54,8 @@ namespace PizzaBox{
 	protected:
 		Script* script;
 		std::function<void(PizzaBox::UIEvent)> function;
+		std::string luaScriptName;
+		LuaScript* luaScript;
 		bool clampToScreen;
 
 		void Clamp();
@@ -71,6 +64,8 @@ namespace PizzaBox{
 		bool isEnabled;
 		bool isSelectable;
 		bool receivesBackInput;
+
+		RTTR_ENABLE()
 	};
 }
 

@@ -13,7 +13,7 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<UISet>("UISet")
-		.constructor<const std::string&>()
+		.constructor<const std::string&>()(rttr::policy::ctor::as_raw_ptr)
 		.property("name", &UISet::name)
 		.property("elements", &UISet::elements)
 		.method("Initialize", &UISet::Initialize)

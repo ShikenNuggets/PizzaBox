@@ -13,7 +13,7 @@ namespace PizzaBox{
 		static void Stop();
 		static std::string Name();
 
-		static constexpr unsigned int version = 2019'05'19;
+		static constexpr unsigned int version = 2019'07'03;
 
 	private:
 		GameManager();
