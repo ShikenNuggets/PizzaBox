@@ -384,6 +384,7 @@
     <ClInclude Include="Graphics\FBO\ShadowFBO.h" />
     <ClInclude Include="Graphics\Effects\Shadows.h" />
     <ClInclude Include="Graphics\Effects\ShadowBox.h" />
+    <ClInclude Include="Tools\CDList.h" />
     <ClInclude Include="Tools\Converter.h" />
     <ClInclude Include="Tools\LuaManager.h" />
     <ClInclude Include="Tools\LuaScript.h" />
