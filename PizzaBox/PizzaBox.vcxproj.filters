@@ -105,6 +105,7 @@
     <ClCompile Include="Object\Component.cpp" />
     <ClCompile Include="Graphics\UI\UIElement.cpp" />
     <ClCompile Include="Math\Noise.cpp" />
+    <ClCompile Include="API Interfaces\OpenGLAPI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -225,5 +226,7 @@
     <ClInclude Include="Tools\LuaScript.h" />
     <ClInclude Include="Graphics\Fog.h" />
     <ClInclude Include="Math\Noise.h" />
+    <ClInclude Include="API Interfaces\APIParent.h" />
+    <ClInclude Include="API Interfaces\OpenGLAPI.h" />
   </ItemGroup>
 </Project>

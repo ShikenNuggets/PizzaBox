@@ -258,6 +258,7 @@
     <ClCompile Include="Graphics\Particles\ParticleSystem.cpp" />
     <ClCompile Include="Graphics\Particles\Particle.cpp" />
     <ClCompile Include="Graphics\Particles\ParticleTexture.cpp" />
+    <ClCompile Include="API Interfaces\OpenGLAPI.cpp" />
     <ClCompile Include="Physics\Collider.cpp" />
     <ClCompile Include="Physics\ColliderTypes.cpp" />
     <ClCompile Include="Physics\PhysicsEngine.cpp" />
@@ -293,6 +294,7 @@
     <ClInclude Include="Animation\SkinningData.h" />
     <ClInclude Include="Animation\Transition.h" />
     <ClInclude Include="Animation\TransitionHandler.h" />
+    <ClInclude Include="API Interfaces\APIParent.h" />
     <ClInclude Include="Audio\AudioListener.h" />
     <ClInclude Include="Audio\AudioManager.h" />
     <ClInclude Include="Audio\AudioResource.h" />
@@ -375,6 +377,7 @@
     <ClInclude Include="Graphics\Particles\ParticleSystem.h" />
     <ClInclude Include="Graphics\Particles\Particle.h" />
     <ClInclude Include="Graphics\Particles\ParticleTexture.h" />
+    <ClInclude Include="API Interfaces\OpenGLAPI.h" />
     <ClInclude Include="Physics\AABB.h" />
     <ClInclude Include="Physics\Collider.h" />
     <ClInclude Include="Physics\ColliderTypes.h" />
