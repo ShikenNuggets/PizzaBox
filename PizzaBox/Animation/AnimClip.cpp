@@ -67,28 +67,28 @@ void AnimClip::Unload(){
 	scaleKeys.clear();
 }
 
-void AnimClip::AddPosKey(const std::string& name_, const PosKeyFrame& keyFrame_){
-	if(posKeys.find(name_) == posKeys.end()){
-		posKeys[name_] = std::vector<PosKeyFrame>{ keyFrame_ };
-	}else{
-		posKeys[name_].push_back(keyFrame_);
+void AnimClip::AddPosKey(const std::string& jointName_, const PosKeyFrame& keyFrame_){
+	if(posKeys.find(jointName_) == posKeys.end()){
+		posKeys[jointName_] = CDList<PosKeyFrame>();
 	}
+
+	posKeys[jointName_].Add(keyFrame_);
 }
 
-void AnimClip::AddRotKey(const std::string& name_, const RotKeyFrame& keyFrame_){
-	if(rotKeys.find(name_) == rotKeys.end()){
-		rotKeys[name_] = std::vector<RotKeyFrame>{ keyFrame_ };
-	}else{
-		rotKeys[name_].push_back(keyFrame_);
+void AnimClip::AddRotKey(const std::string& jointName_, const RotKeyFrame& keyFrame_){
+	if(rotKeys.find(jointName_) == rotKeys.end()){
+		rotKeys[jointName_] = CDList<RotKeyFrame>();
 	}
+
+	rotKeys[jointName_].Add(keyFrame_);
 }
 
 void AnimClip::AddScaleKey(const std::string& name_, const ScaleKeyFrame& keyFrame_){
 	if(scaleKeys.find(name_) == scaleKeys.end()){
-		scaleKeys[name_] = std::vector<ScaleKeyFrame>{ keyFrame_ };
-	}else{
-		scaleKeys[name_].push_back(keyFrame_);
+		scaleKeys[name_] = CDList<ScaleKeyFrame>();
 	}
+
+	scaleKeys[name_].Add(keyFrame_);
 }
 
 bool AnimClip::HasKeysForJoint(const std::string& name_) const{
@@ -97,108 +97,96 @@ bool AnimClip::HasKeysForJoint(const std::string& name_) const{
 			(scaleKeys.find(name_) != scaleKeys.end());
 }
 
-Matrix4 AnimClip::GetTransformAtTime(const std::string& name_, float time_) const{
+Matrix4 AnimClip::GetTransformAtTime(const std::string& name_, float time_, PosNode* pNode_, RotNode* rNode_, ScaleNode* sNode_) const{
 	Matrix4 transform = Matrix4::Identity();
-	transform *= Matrix4::Translate(GetTranslateAtTime(name_, time_));
-	transform *= GetRotateAtTime(name_, time_).ToMatrix4();
-	transform *= Matrix4::Scale(GetScaleAtTime(name_, time_));
+	transform *= Matrix4::Translate(GetTranslateAtTime(name_, time_, pNode_));
+	transform *= GetRotateAtTime(name_, time_, rNode_).ToMatrix4();
+	transform *= Matrix4::Scale(GetScaleAtTime(name_, time_, sNode_));
 
 	return transform;
 }
 
-size_t AnimClip::FindPositionKey(const std::string& jointName_, float time_) const{
+CDList<PosKeyFrame>::Node* AnimClip::FindPositionKey(const std::string& jointName_, float time_, PosNode* node_) const{
 	_ASSERT(posKeys.find(jointName_) != posKeys.end());
-
-	if(time_ > length / 2.0f){
-		return BackSearch<PosKeyFrame>(posKeys.at(jointName_), time_);
-	}else{
-		return ForwardSearch<PosKeyFrame>(posKeys.at(jointName_), time_);
-	}
+	return ForwardSearch<PosKeyFrame>(posKeys.at(jointName_), time_, node_);
 }
 
-size_t AnimClip::FindRotationKey(const std::string& jointName_, float time_) const{
+CDList<RotKeyFrame>::Node* AnimClip::FindRotationKey(const std::string& jointName_, float time_, RotNode* node_) const{
 	_ASSERT(rotKeys.find(jointName_) != rotKeys.end());
-
-	if(time_ > length / 2.0f){
-		return BackSearch<RotKeyFrame>(rotKeys.at(jointName_), time_);
-	}else{
-		return ForwardSearch<RotKeyFrame>(rotKeys.at(jointName_), time_);
-	}
+	return ForwardSearch<RotKeyFrame>(rotKeys.at(jointName_), time_, node_);
 }
 
-size_t AnimClip::FindScaleKey(const std::string& jointName_, float time_) const{
+CDList<ScaleKeyFrame>::Node* AnimClip::FindScaleKey(const std::string& jointName_, float time_, ScaleNode* node_) const{
 	_ASSERT(scaleKeys.find(jointName_) != scaleKeys.end());
-
-	if(time_ > length / 2.0f){
-		return BackSearch<ScaleKeyFrame>(scaleKeys.at(jointName_), time_);
-	}else{
-		return ForwardSearch<ScaleKeyFrame>(scaleKeys.at(jointName_), time_);
-	}
+	return ForwardSearch<ScaleKeyFrame>(scaleKeys.at(jointName_), time_, node_);
 }
 
-Vector3 AnimClip::GetTranslateAtTime(const std::string& name_, float time_) const{
-	if(posKeys.find(name_) == posKeys.end() || posKeys.at(name_).size() == 0){
+Vector3 AnimClip::GetTranslateAtTime(const std::string& jointName_, float time_, PosNode* node_) const{
+	if(posKeys.find(jointName_) == posKeys.end() || posKeys.at(jointName_).Size() == 0){
 		return Vector3(0.0f, 0.0f, 0.0f);
-	}else if(posKeys.at(name_).size() == 1 || time_ <= 0.0f){
-		return posKeys.at(name_).front().value;
-	}else if(time_ >= posKeys.at(name_).back().time){
-		return posKeys.at(name_).back().value;
+	}else if(posKeys.at(jointName_).Size() == 1 || time_ <= 0.0f){
+		return posKeys.at(jointName_).Front()->value.value;
+	}else if(time_ >= posKeys.at(jointName_).Back()->value.time){
+		return posKeys.at(jointName_).Back()->value.value;
 	}
 
-	size_t keyIndex = FindPositionKey(name_, time_);
+	CDList<PosKeyFrame>::Node* keyNode = FindPositionKey(jointName_, time_, node_);
 
-	_ASSERT(keyIndex < posKeys.at(name_).size());
+	_ASSERT(keyNode != nullptr);
 
-	if(keyIndex == posKeys.at(name_).size() - 1){
-		return posKeys.at(name_)[keyIndex].value;
-	}
+	//TODO - Do this if the animation is not supposed to loop
+	//if(keyNode == posKeys.at(jointName_).Back()){
+	//	return keyNode->value.value;
+	//}
 
-	const PosKeyFrame& prevKey = posKeys.at(name_)[keyIndex];
-	const PosKeyFrame& nextKey = posKeys.at(name_)[keyIndex + 1];
+	const PosKeyFrame& prevKey = keyNode->value;
+	const PosKeyFrame& nextKey = keyNode->next->value;
 	return CalculateTranslation(prevKey, nextKey, time_);
 }
 
-Quaternion AnimClip::GetRotateAtTime(const std::string& name_, float time_) const{
-	if(rotKeys.find(name_) == rotKeys.end() || rotKeys.at(name_).size() == 0){
+Quaternion AnimClip::GetRotateAtTime(const std::string& name_, float time_, RotNode* node_) const{
+	if(rotKeys.find(name_) == rotKeys.end() || rotKeys.at(name_).Size() == 0){
 		return Quaternion(1.0f, 0.0f, 0.0f, 0.0f);
-	}else if(rotKeys.at(name_).size() == 1 || time_ <= 0.0f){
-		return rotKeys.at(name_).front().value;
-	}else if(time_ >= rotKeys.at(name_).back().time){
-		return rotKeys.at(name_).back().value;
+	}else if(rotKeys.at(name_).Size() == 1 || time_ <= 0.0f){
+		return rotKeys.at(name_).Front()->value.value;
+	}else if(time_ >= rotKeys.at(name_).Back()->value.time){
+		return rotKeys.at(name_).Back()->value.value;
 	}
 
-	size_t keyIndex = FindRotationKey(name_, time_);
+	CDList<RotKeyFrame>::Node* keyNode = FindRotationKey(name_, time_, node_);
 
-	_ASSERT(keyIndex < rotKeys.at(name_).size());
+	_ASSERT(keyNode != nullptr);
 
-	if(keyIndex == rotKeys.at(name_).size() - 1){
-		return rotKeys.at(name_)[keyIndex].value;
-	}
+	//TODO - Do this if the animation is not supposed to loop
+	//if(keyNode == rotKeys.at(name_).Back()){
+	//	return keyNode->value.value;
+	//}
 
-	const RotKeyFrame& prevKey = rotKeys.at(name_)[keyIndex];
-	const RotKeyFrame& nextKey = rotKeys.at(name_)[keyIndex + 1];
+	const RotKeyFrame& prevKey = keyNode->value;
+	const RotKeyFrame& nextKey = keyNode->next->value;
 	return CalculateRotation(prevKey, nextKey, time_);
 }
 
-Vector3 AnimClip::GetScaleAtTime(const std::string& name_, float time_) const{
-	if(scaleKeys.find(name_) == scaleKeys.end() || scaleKeys.at(name_).size() == 0){
+Vector3 AnimClip::GetScaleAtTime(const std::string& name_, float time_, ScaleNode* node_) const{
+	if(scaleKeys.find(name_) == scaleKeys.end() || scaleKeys.at(name_).Size() == 0){
 		return Vector3(1.0f, 1.0f, 1.0f);
-	}else if(scaleKeys.at(name_).size() == 1 || time_ <= 0.0f){
-		return scaleKeys.at(name_).front().value;
-	}else if(time_ >= scaleKeys.at(name_).back().time){
-		return scaleKeys.at(name_).back().value;
+	}else if(scaleKeys.at(name_).Size() == 1 || time_ <= 0.0f){
+		return scaleKeys.at(name_).Front()->value.value;
+	}else if(time_ >= scaleKeys.at(name_).Back()->value.time){
+		return scaleKeys.at(name_).Back()->value.value;
 	}
 
-	size_t keyIndex = FindScaleKey(name_, time_);
+	auto keyNode = FindScaleKey(name_, time_, node_);
 
-	_ASSERT(keyIndex < scaleKeys.at(name_).size());
+	_ASSERT(keyNode != nullptr);
 
-	if(keyIndex == scaleKeys.at(name_).size() - 1){
-		return scaleKeys.at(name_)[keyIndex].value;
-	}
+	//TODO - Do this if the animation is not supposed to loop
+	//if(keyNode == scaleKeys.at(name_).Back()){
+	//	return keyNode->value.value;
+	//}
 
-	const ScaleKeyFrame& prevKey = scaleKeys.at(name_)[keyIndex];
-	const ScaleKeyFrame& nextKey = scaleKeys.at(name_)[keyIndex + 1];
+	const ScaleKeyFrame& prevKey = keyNode->value;
+	const ScaleKeyFrame& nextKey = keyNode->next->value;
 	return CalculateScale(prevKey, nextKey, time_);
 }
 

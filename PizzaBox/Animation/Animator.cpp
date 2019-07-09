@@ -26,7 +26,7 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(), transitionHandler(nullptr), currentClip(0){
+Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), skeleton(nullptr), clipNames(), clips(), transitionHandler(nullptr), currentClip(0), currentPosNode(nullptr), currentRotNode(nullptr), currentScaleNode(nullptr){
 }
 
 Animator::~Animator(){
@@ -64,6 +64,10 @@ bool Animator::Initialize(AnimModel* model_){
 void Animator::Destroy(){
 	isInitialized = false;
 	AnimEngine::UnregisterAnimator(this);
+
+	currentPosNode = nullptr;
+	currentRotNode = nullptr;
+	currentScaleNode = nullptr;
 
 	for(auto& name : clipNames){
 		ResourceManager::UnloadResource(name);
@@ -125,7 +129,7 @@ void Animator::UpdateSkeletonInstance(AnimClip* clip_, float time_){
 	std::vector<Matrix4> globalTransforms;
 
 	for(unsigned int i = 0; i < skeletonInstance.size(); i++){
-		Matrix4 transform = clip_->GetTransformAtTime(skeleton->GetJoint(i).name, time_);
+		Matrix4 transform = clip_->GetTransformAtTime(skeleton->GetJoint(i).name, time_, currentPosNode, currentRotNode, currentScaleNode);
 
 		int parentID = skeleton->GetJoint(i).parentID;
 		Matrix4 parentTransform = Matrix4::Identity();
@@ -166,13 +170,13 @@ void Animator::UpdateSkeletonInstance(AnimClip* clipA_, AnimClip* clipB_, float 
 }
 
 Matrix4 Animator::GetBlendedTransform(const std::string& joint_, AnimClip* clip1_, AnimClip* clip2_, float clip1Time_, float clip2Time_, float blendFactor) const{
-	Vector3 clip1Translate = clip1_->GetTranslateAtTime(joint_, clip1Time_);
-	Quaternion clip1Rotate = clip1_->GetRotateAtTime(joint_, clip1Time_);
-	Vector3 clip1Scale = clip1_->GetScaleAtTime(joint_, clip1Time_);
+	Vector3 clip1Translate = clip1_->GetTranslateAtTime(joint_, clip1Time_, currentPosNode);
+	Quaternion clip1Rotate = clip1_->GetRotateAtTime(joint_, clip1Time_, currentRotNode);
+	Vector3 clip1Scale = clip1_->GetScaleAtTime(joint_, clip1Time_, currentScaleNode);
 
-	Vector3 clip2Translate = clip2_->GetTranslateAtTime(joint_, clip2Time_);
-	Quaternion clip2Rotate = clip2_->GetRotateAtTime(joint_, clip2Time_);
-	Vector3 clip2Scale = clip2_->GetScaleAtTime(joint_, clip2Time_);
+	Vector3 clip2Translate = clip2_->GetTranslateAtTime(joint_, clip2Time_, transitionHandler->currentPosNode);
+	Quaternion clip2Rotate = clip2_->GetRotateAtTime(joint_, clip2Time_, transitionHandler->currentRotNode);
+	Vector3 clip2Scale = clip2_->GetScaleAtTime(joint_, clip2Time_, transitionHandler->currentScaleNode);
 
 	Vector3 finalTranslate = Vector3::Lerp(clip1Translate, clip2Translate, blendFactor);
 	Quaternion finalRotate = Quaternion::Lerp(clip1Rotate, clip2Rotate, blendFactor);

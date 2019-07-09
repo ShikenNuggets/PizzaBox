@@ -48,6 +48,10 @@ namespace PizzaBox{
 		TransitionHandler* transitionHandler;
 		unsigned int currentClip;
 
+		PosNode* currentPosNode;
+		RotNode* currentRotNode;
+		ScaleNode* currentScaleNode;
+
 		virtual void UpdateSkeletonInstance(AnimClip* clip_, float time_);
 		void UpdateSkeletonInstance(AnimClip* clipA_, AnimClip* clipB_, float timeA_, float timeB_, float blendFactor_);
 
