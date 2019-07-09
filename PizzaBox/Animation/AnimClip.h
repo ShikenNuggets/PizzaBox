@@ -26,6 +26,56 @@ namespace PizzaBox{
 	using RotNode = CDList<RotKeyFrame>::Node;
 	using ScaleNode = CDList<ScaleKeyFrame>::Node;
 
+	template <class T1, class T2>
+	struct Result{
+		explicit Result(T2* node_ = nullptr) : result(), current(nullptr), next(nullptr){
+			if(node_ != nullptr){
+				result = node_->value.value;
+			}
+
+			current = node_;
+			if(current != nullptr){
+				next = current->next;
+			}
+		}
+
+		Result(T1 r_, T2* cur_) : result(r_), current(cur_), next(nullptr){
+			if(current != nullptr){
+				next = current->next;
+			}
+		}
+
+		T1 result;
+		T2* current;
+		T2* next;
+	};
+
+	struct FullResult{
+		FullResult(Result<Vector3, PosNode> pos_, Result<Quaternion, RotNode> rot_, Result<Vector3, ScaleNode> scale_){
+			currentPos = pos_.current;
+			nextPos = pos_.next;
+
+			currentRot = rot_.current;
+			nextRot = rot_.next;
+
+			currentScale = scale_.current;
+			nextScale = scale_.next;
+
+			result = Matrix4::Identity();
+			result *= Matrix4::Translate(pos_.result);
+			result *= rot_.result.ToMatrix4();
+			result *= Matrix4::Scale(scale_.result);
+		}
+
+		Matrix4 result;
+		PosNode* currentPos;
+		PosNode* nextPos;
+		RotNode* currentRot;
+		RotNode* nextRot;
+		ScaleNode* currentScale;
+		ScaleNode* nextScale;
+	};
+
 	class AnimClip : public Resource{
 	public:
 		explicit AnimClip(const std::string& filePath_);
@@ -41,11 +91,11 @@ namespace PizzaBox{
 		void AddScaleKey(const std::string& name_, const ScaleKeyFrame& keyFrame_);
 
 		bool HasKeysForJoint(const std::string& name_) const;
-		Matrix4 GetTransformAtTime(const std::string& jointName_, float time_, PosNode* pNode_, RotNode* rNode_, ScaleNode* sNode_) const;
+		FullResult GetTransformAtTime(const std::string& jointName_, float time_, PosNode* pNode_, RotNode* rNode_, ScaleNode* sNode_) const;
 
-		Vector3 GetTranslateAtTime(const std::string& jointName_, float time_, PosNode* node_) const;
-		Quaternion GetRotateAtTime(const std::string& jointName_, float time_, RotNode* node_) const;
-		Vector3 GetScaleAtTime(const std::string& jointName_, float time_, ScaleNode* node_) const;
+		Result<Vector3, PosNode> GetTranslateAtTime(const std::string& jointName_, float time_, PosNode* node_) const;
+		Result<Quaternion, RotNode> GetRotateAtTime(const std::string& jointName_, float time_, RotNode* node_) const;
+		Result<Vector3, ScaleNode> GetScaleAtTime(const std::string& jointName_, float time_, ScaleNode* node_) const;
 
 	private:
 		float length;
@@ -75,25 +125,8 @@ namespace PizzaBox{
 				curNode = curNode->next;
 			}while(curNode != nullptr && curNode != node_);
 
-			//for(size_t i = 0; i < keyFrames_.Size() - 1; i++){
-			//	if(time_ < keyFrames_[i + 1].time){
-			//		return i;
-			//	}
-			//}
-
 			return nullptr;
 		}
-
-		/*template <class T>
-		size_t BackSearch(const CDList<T>& keyFrames_, float time_) const{
-			for(size_t i = keyFrames_.size() - 1; i > 0; i--){
-				if(time_ > keyFrames_[i - 1].time){
-					return i - 1;
-				}
-			}
-
-			return 0;
-		}*/
 	};
 }
 

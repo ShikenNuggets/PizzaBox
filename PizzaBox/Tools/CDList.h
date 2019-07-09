@@ -37,6 +37,9 @@ namespace PizzaBox{
 				_ASSERT(tail == nullptr);
 				head = tmp;
 				tail = tmp;
+
+				head->next = tail;
+				tail->previous = head;
 			}else{
 				tail->next = tmp;
 				tmp->previous = tail;
