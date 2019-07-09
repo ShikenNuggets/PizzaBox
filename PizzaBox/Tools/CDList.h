@@ -4,26 +4,34 @@
 #include "Debug.h"
 
 namespace PizzaBox{
-	template <class T>
-	struct Node{
-		Node(T value_) : value(value_), previous(nullptr), next(nullptr){
-		}
-
-		T value;
-		Node* previous;
-		Node* next;
-	};
+	//template <class T>
+	
 
 	template <class T>
 	class CDList{
 	public:
+		struct Node{
+			Node(T value_) : value(value_), previous(nullptr), next(nullptr){
+			}
+
+			T value;
+			Node* previous;
+			Node* next;
+		};
+
 		CDList() : size(0), head(nullptr), tail(nullptr){
+		}
+
+		~CDList(){
+			while(!IsEmpty()){
+				Pop();
+			}
 		}
 
 		void Add(T value_){
 			_ASSERT(size < std::numeric_limits<size_t>::max());
 
-			Node<T>* tmp = new Node<T>(value_);
+			Node* tmp = new Node(value_);
 
 			if(head == nullptr){
 				_ASSERT(tail == nullptr);
@@ -45,7 +53,7 @@ namespace PizzaBox{
 		void AddFront(T value_){
 			_ASSERT(size < std::numeric_limits<size_t>::max());
 
-			Node<T>* tmp = new Node<T>(value_);
+			Node* tmp = new Node(value_);
 
 			if(head == nullptr){
 				_ASSERT(tail == nullptr);
@@ -112,18 +120,18 @@ namespace PizzaBox{
 			return (size == 0);
 		}
 
-		Node<T>* Front() const{
+		Node* Front() const{
 			return head;
 		}
 
-		Node<T>* Tail() const{
+		Node* Back() const{
 			return tail;
 		}
 
 	private:
 		size_t size;
-		Node<T>* head;
-		Node<T>* tail;
+		Node* head;
+		Node* tail;
 	};
 }
 
