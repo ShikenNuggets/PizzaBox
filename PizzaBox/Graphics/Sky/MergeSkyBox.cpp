@@ -120,7 +120,7 @@ void MergeSkyBox::Render(Camera* camera){
 	shader->BindMatrix4(scaleMatrixID->id, scaleMatrix);
 	shader->BindMatrix4(projectionMatrixID->id, camera->GetProjectionMatrix());
 	shader->BindMatrix4(viewMatrixID->id, viewMatrix);
-	shader->BindColor(fogColorID->id, RenderEngine::GetFogColor());
+	shader->BindColor(fogColorID->id, RenderEngine::GetFog().GetFogColor());
 	shader->BindInt(useFogID->id, useFog);
 	shader->BindVector2(limitsID->id, limits);
 	vao.Bind();
