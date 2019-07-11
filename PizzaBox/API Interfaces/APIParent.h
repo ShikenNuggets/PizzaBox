@@ -5,7 +5,6 @@ namespace PizzaBox{
 	class APIParent {
 	public:
 		virtual bool Initalize() = 0;
-		virtual bool ShutDown() = 0;
 
 	protected:
 
