@@ -27,8 +27,8 @@ namespace PizzaBox{
 	using ScaleNode = CDList<ScaleKeyFrame>::Node;
 
 	template <class T1, class T2>
-	struct Result{
-		explicit Result(T2* node_ = nullptr) : result(), current(nullptr), next(nullptr){
+	struct ClipSearchResult{
+		explicit ClipSearchResult(T2* node_ = nullptr) : result(), current(nullptr), next(nullptr){
 			if(node_ != nullptr){
 				result = node_->value.value;
 			}
@@ -39,7 +39,7 @@ namespace PizzaBox{
 			}
 		}
 
-		Result(T1 r_, T2* cur_) : result(r_), current(cur_), next(nullptr){
+		ClipSearchResult(T1 r_, T2* cur_) : result(r_), current(cur_), next(nullptr){
 			if(current != nullptr){
 				next = current->next;
 			}
@@ -50,8 +50,8 @@ namespace PizzaBox{
 		T2* next;
 	};
 
-	struct FullResult{
-		FullResult(Result<Vector3, PosNode> pos_, Result<Quaternion, RotNode> rot_, Result<Vector3, ScaleNode> scale_){
+	struct FullClipSearchResult{
+		FullClipSearchResult(ClipSearchResult<Vector3, PosNode> pos_, ClipSearchResult<Quaternion, RotNode> rot_, ClipSearchResult<Vector3, ScaleNode> scale_){
 			currentPos = pos_.current;
 			nextPos = pos_.next;
 
@@ -91,11 +91,11 @@ namespace PizzaBox{
 		void AddScaleKey(const std::string& name_, const ScaleKeyFrame& keyFrame_);
 
 		bool HasKeysForJoint(const std::string& name_) const;
-		FullResult GetTransformAtTime(const std::string& jointName_, float time_, PosNode* pNode_, RotNode* rNode_, ScaleNode* sNode_) const;
+		FullClipSearchResult GetTransformAtTime(const std::string& jointName_, float time_, PosNode* pNode_, RotNode* rNode_, ScaleNode* sNode_) const;
 
-		Result<Vector3, PosNode> GetTranslateAtTime(const std::string& jointName_, float time_, PosNode* node_) const;
-		Result<Quaternion, RotNode> GetRotateAtTime(const std::string& jointName_, float time_, RotNode* node_) const;
-		Result<Vector3, ScaleNode> GetScaleAtTime(const std::string& jointName_, float time_, ScaleNode* node_) const;
+		ClipSearchResult<Vector3, PosNode> GetTranslateAtTime(const std::string& jointName_, float time_, PosNode* node_) const;
+		ClipSearchResult<Quaternion, RotNode> GetRotateAtTime(const std::string& jointName_, float time_, RotNode* node_) const;
+		ClipSearchResult<Vector3, ScaleNode> GetScaleAtTime(const std::string& jointName_, float time_, ScaleNode* node_) const;
 
 	private:
 		float length;
