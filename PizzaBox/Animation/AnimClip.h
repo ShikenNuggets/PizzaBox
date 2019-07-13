@@ -119,7 +119,7 @@ namespace PizzaBox{
 			}
 
 			do{
-				if(time_ < curNode->value.time){
+				if(time_ >= curNode->value.time && time_ <= curNode->next->value.time){
 					return curNode;
 				}
 				curNode = curNode->next;
