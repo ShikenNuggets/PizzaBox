@@ -8,6 +8,9 @@
 
 using namespace PizzaBox;
 
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<PosKeyFrame>("PosKeyFrame")
 		.constructor<float, Vector3>()(rttr::policy::ctor::as_raw_ptr)
@@ -39,6 +42,7 @@ RTTR_REGISTRATION{
 		.method("GetRotateAtTime", &AnimClip::GetRotateAtTime)
 		.method("GetScaleAtTime", &AnimClip::GetScaleAtTime);
 }
+#pragma warning( pop )
 
 AnimClip::AnimClip(const std::string& filePath_) : Resource(filePath_), length(0.0f), posKeys(), rotKeys(), scaleKeys(){
 }
