@@ -17,15 +17,40 @@ RTTR_REGISTRATION{
 		.property("time", &PosKeyFrame::time)
 		.property("value", &PosKeyFrame::value);
 
-	rttr::registration::class_<RotKeyFrame>("PosKeyFrame")
+	rttr::registration::class_<RotKeyFrame>("RotKeyFrame")
 		.constructor<float, Quaternion>()(rttr::policy::ctor::as_raw_ptr)
 		.property("time", &RotKeyFrame::time)
 		.property("value", &RotKeyFrame::value);
 
-	rttr::registration::class_<ScaleKeyFrame>("PosKeyFrame")
+	rttr::registration::class_<ScaleKeyFrame>("ScaleKeyFrame")
 		.constructor<float, Vector3>()(rttr::policy::ctor::as_raw_ptr)
 		.property("time", &ScaleKeyFrame::time)
 		.property("value", &ScaleKeyFrame::value);
+
+	rttr::registration::class_<PosResult>("PosResult")
+		//.constructor<PosNode>()(rttr::policy::ctor::as_raw_ptr) //These constructors cause template issues, TODO?
+		//.constructor<Vector3, PosNode>()(rttr::policy::ctor::as_raw_ptr)
+		.property("result", &PosResult::result)
+		.property("node", &PosResult::node);
+
+	rttr::registration::class_<RotResult>("RotResult")
+		//.constructor<RotNode>()(rttr::policy::ctor::as_raw_ptr)
+		//.constructor<Quaternion, RotNode>()(rttr::policy::ctor::as_raw_ptr)
+		.property("result", &RotResult::result)
+		.property("node", &RotResult::node);
+
+	rttr::registration::class_<ScaleResult>("ScaleResult")
+		//.constructor<ScaleNode>()(rttr::policy::ctor::as_raw_ptr)
+		//.constructor<Vector3, ScaleNode>()(rttr::policy::ctor::as_raw_ptr)
+		.property("result", &ScaleResult::result)
+		.property("node", &ScaleResult::node);
+
+	rttr::registration::class_<FullClipSearchResult>("FullClipSearchResult")
+		.constructor<const PosResult&, const RotResult&, const ScaleResult&>()(rttr::policy::ctor::as_raw_ptr)
+		.property("result", &FullClipSearchResult::result)
+		.property("posNode", &FullClipSearchResult::posNode)
+		.property("rotNode", &FullClipSearchResult::rotNode)
+		.property("scaleNode", &FullClipSearchResult::scaleNode);
 
 	rttr::registration::class_<AnimClip>("AnimClip")
 		.constructor<std::string>()(rttr::policy::ctor::as_raw_ptr)
@@ -102,16 +127,9 @@ bool AnimClip::HasKeysForJoint(const std::string& name_) const{
 }
 
 FullClipSearchResult AnimClip::GetTransformAtTime(const std::string& name_, float time_, PosNode* pNode_, RotNode* rNode_, ScaleNode* sNode_) const{
-	//Matrix4 transform = Matrix4::Identity();
-	//transform *= Matrix4::Translate(GetTranslateAtTime(name_, time_, pNode_));
-	//transform *= GetRotateAtTime(name_, time_, rNode_).ToMatrix4();
-	//transform *= Matrix4::Scale(GetScaleAtTime(name_, time_, sNode_));
-
-	//return transform;
-
-	return FullClipSearchResult(	GetTranslateAtTime(name_, time_, pNode_),
-						GetRotateAtTime(name_, time_, rNode_),
-						GetScaleAtTime(name_, time_, sNode_));
+	return FullClipSearchResult(GetTranslateAtTime(name_, time_, pNode_),
+		GetRotateAtTime(name_, time_, rNode_),
+		GetScaleAtTime(name_, time_, sNode_));
 }
 
 CDList<PosKeyFrame>::Node* AnimClip::FindPositionKey(const std::string& jointName_, float time_, PosNode* node_) const{
@@ -129,7 +147,7 @@ CDList<ScaleKeyFrame>::Node* AnimClip::FindScaleKey(const std::string& jointName
 	return ForwardSearch<ScaleKeyFrame>(scaleKeys.at(jointName_), time_, node_);
 }
 
-ClipSearchResult<Vector3, PosNode> AnimClip::GetTranslateAtTime(const std::string& jointName_, float time_, PosNode* node_) const{
+PosResult AnimClip::GetTranslateAtTime(const std::string& jointName_, float time_, PosNode* node_) const{
 	if(posKeys.find(jointName_) == posKeys.end() || posKeys.at(jointName_).Size() == 0){
 		return ClipSearchResult<Vector3, PosNode>(nullptr);
 	}else if(posKeys.at(jointName_).Size() == 1 || time_ <= Math::NearZero() || time_ >= posKeys.at(jointName_).Back()->value.time){
@@ -142,15 +160,15 @@ ClipSearchResult<Vector3, PosNode> AnimClip::GetTranslateAtTime(const std::strin
 
 	//TODO - Do this if the animation is not supposed to loop
 	//if(keyNode == posKeys.at(jointName_).Back()){
-	//	return keyNode->value.value;
+	//	return PosResult(keyNode);
 	//}
 
 	const PosKeyFrame& prevKey = keyNode->value;
 	const PosKeyFrame& nextKey = keyNode->next->value;
-	return ClipSearchResult<Vector3, PosNode>(CalculateTranslation(prevKey, nextKey, time_), keyNode);
+	return PosResult(CalculateTranslation(prevKey, nextKey, time_), keyNode);
 }
 
-ClipSearchResult<Quaternion, RotNode> AnimClip::GetRotateAtTime(const std::string& name_, float time_, RotNode* node_) const{
+RotResult AnimClip::GetRotateAtTime(const std::string& name_, float time_, RotNode* node_) const{
 	if(rotKeys.find(name_) == rotKeys.end() || rotKeys.at(name_).Size() == 0){
 		return ClipSearchResult<Quaternion, RotNode>(nullptr);
 	}else if(rotKeys.at(name_).Size() == 1 || time_ <= 0.0f || time_ >= rotKeys.at(name_).Back()->value.time){
@@ -163,15 +181,15 @@ ClipSearchResult<Quaternion, RotNode> AnimClip::GetRotateAtTime(const std::strin
 
 	//TODO - Do this if the animation is not supposed to loop
 	//if(keyNode == rotKeys.at(name_).Back()){
-	//	return keyNode->value.value;
+	//	return RotResult(keyNode);
 	//}
 
 	const RotKeyFrame& prevKey = keyNode->value;
 	const RotKeyFrame& nextKey = keyNode->next->value;
-	return ClipSearchResult<Quaternion, RotNode>(CalculateRotation(prevKey, nextKey, time_), keyNode);
+	return RotResult(CalculateRotation(prevKey, nextKey, time_), keyNode);
 }
 
-ClipSearchResult<Vector3, ScaleNode> AnimClip::GetScaleAtTime(const std::string& name_, float time_, ScaleNode* node_) const{
+ScaleResult AnimClip::GetScaleAtTime(const std::string& name_, float time_, ScaleNode* node_) const{
 	if(scaleKeys.find(name_) == scaleKeys.end() || scaleKeys.at(name_).Size() == 0){
 		return ClipSearchResult<Vector3, ScaleNode>(nullptr);
 	}else if(scaleKeys.at(name_).Size() == 1 || time_ <= 0.0f || time_ >= scaleKeys.at(name_).Back()->value.time){
@@ -184,12 +202,12 @@ ClipSearchResult<Vector3, ScaleNode> AnimClip::GetScaleAtTime(const std::string&
 
 	//TODO - Do this if the animation is not supposed to loop
 	//if(keyNode == scaleKeys.at(name_).Back()){
-	//	return keyNode->value.value;
+	//	return ScaleResult(keyNode);
 	//}
 
 	const ScaleKeyFrame& prevKey = keyNode->value;
 	const ScaleKeyFrame& nextKey = keyNode->next->value;
-	return ClipSearchResult<Vector3, ScaleNode>(CalculateScale(prevKey, nextKey, time_), keyNode);
+	return ScaleResult(CalculateScale(prevKey, nextKey, time_), keyNode);
 }
 
 Vector3 AnimClip::CalculateTranslation(const PosKeyFrame& prevKey_, const PosKeyFrame& nextKey_, float time_) const{

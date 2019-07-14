@@ -30,9 +30,9 @@ namespace PizzaBox{
 
 		inline bool IsTransitioning() const{ return (transitionHandler != nullptr); }
 
-		inline float CurrentTime(){ return globalTime; }
+		inline float CurrentTime() const{ return globalTime; }
 
-		inline AnimClip* CurrentClip(){
+		inline AnimClip* CurrentClip() const{
 			_ASSERT(currentClip < clips.size());
 			return clips[currentClip];
 		}

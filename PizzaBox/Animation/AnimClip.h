@@ -18,6 +18,24 @@ namespace PizzaBox{
 		T value;
 	};
 
+	template <class T1, class T2>
+	struct ClipSearchResult{
+		explicit ClipSearchResult(T2* node_ = nullptr) : result(), node(nullptr){
+			if(node_ != nullptr){
+				result = node_->value.value;
+			}
+
+			node = node_;
+		}
+
+		ClipSearchResult(T1 r_, T2* cur_) : result(r_), node(cur_){
+		}
+
+		T1 result;
+		T2* node;
+	};
+
+	//Using declarations to simplify code that uses keyframes and search results
 	using PosKeyFrame = KeyFrame<Vector3>;
 	using RotKeyFrame = KeyFrame<Quaternion>;
 	using ScaleKeyFrame = KeyFrame<Vector3>;
@@ -26,41 +44,12 @@ namespace PizzaBox{
 	using RotNode = CDList<RotKeyFrame>::Node;
 	using ScaleNode = CDList<ScaleKeyFrame>::Node;
 
-	template <class T1, class T2>
-	struct ClipSearchResult{
-		explicit ClipSearchResult(T2* node_ = nullptr) : result(), current(nullptr), next(nullptr){
-			if(node_ != nullptr){
-				result = node_->value.value;
-			}
-
-			current = node_;
-			if(current != nullptr){
-				next = current->next;
-			}
-		}
-
-		ClipSearchResult(T1 r_, T2* cur_) : result(r_), current(cur_), next(nullptr){
-			if(current != nullptr){
-				next = current->next;
-			}
-		}
-
-		T1 result;
-		T2* current;
-		T2* next;
-	};
+	using PosResult = ClipSearchResult<Vector3, PosNode>;
+	using RotResult = ClipSearchResult<Quaternion, RotNode>;
+	using ScaleResult = ClipSearchResult<Vector3, ScaleNode>;
 
 	struct FullClipSearchResult{
-		FullClipSearchResult(ClipSearchResult<Vector3, PosNode> pos_, ClipSearchResult<Quaternion, RotNode> rot_, ClipSearchResult<Vector3, ScaleNode> scale_){
-			currentPos = pos_.current;
-			nextPos = pos_.next;
-
-			currentRot = rot_.current;
-			nextRot = rot_.next;
-
-			currentScale = scale_.current;
-			nextScale = scale_.next;
-
+		FullClipSearchResult(const PosResult& pos_, const RotResult& rot_, const ScaleResult& scale_) : posNode(pos_.node), rotNode(rot_.node), scaleNode(scale_.node){
 			result = Matrix4::Identity();
 			result *= Matrix4::Translate(pos_.result);
 			result *= rot_.result.ToMatrix4();
@@ -68,12 +57,9 @@ namespace PizzaBox{
 		}
 
 		Matrix4 result;
-		PosNode* currentPos;
-		PosNode* nextPos;
-		RotNode* currentRot;
-		RotNode* nextRot;
-		ScaleNode* currentScale;
-		ScaleNode* nextScale;
+		PosNode* posNode;
+		RotNode* rotNode;
+		ScaleNode* scaleNode;
 	};
 
 	class AnimClip : public Resource{
@@ -91,11 +77,11 @@ namespace PizzaBox{
 		void AddScaleKey(const std::string& name_, const ScaleKeyFrame& keyFrame_);
 
 		bool HasKeysForJoint(const std::string& name_) const;
-		FullClipSearchResult GetTransformAtTime(const std::string& jointName_, float time_, PosNode* pNode_, RotNode* rNode_, ScaleNode* sNode_) const;
+		FullClipSearchResult GetTransformAtTime(const std::string& jointName_, float time_, PosNode* pNode_ = nullptr, RotNode* rNode_ = nullptr, ScaleNode* sNode_ = nullptr) const;
 
-		ClipSearchResult<Vector3, PosNode> GetTranslateAtTime(const std::string& jointName_, float time_, PosNode* node_) const;
-		ClipSearchResult<Quaternion, RotNode> GetRotateAtTime(const std::string& jointName_, float time_, RotNode* node_) const;
-		ClipSearchResult<Vector3, ScaleNode> GetScaleAtTime(const std::string& jointName_, float time_, ScaleNode* node_) const;
+		PosResult GetTranslateAtTime(const std::string& jointName_, float time_, PosNode* node_) const;
+		RotResult GetRotateAtTime(const std::string& jointName_, float time_, RotNode* node_) const;
+		ScaleResult GetScaleAtTime(const std::string& jointName_, float time_, ScaleNode* node_) const;
 
 	private:
 		float length;

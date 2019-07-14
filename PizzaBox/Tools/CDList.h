@@ -4,9 +4,6 @@
 #include "Debug.h"
 
 namespace PizzaBox{
-	//template <class T>
-	
-
 	template <class T>
 	class CDList{
 	public:

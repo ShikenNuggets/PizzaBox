@@ -13,6 +13,7 @@ using namespace PizzaBox;
 #pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<Animator>("Animator")
+		.constructor()(rttr::policy::ctor::as_raw_ptr)
 		.method("Initialize", &Animator::Initialize)
 		.method("Destroy", &Animator::Destroy)
 		.method("Update", &Animator::Update)
@@ -32,7 +33,8 @@ Animator::Animator() : isInitialized(false), globalTime(0.0f), model(nullptr), s
 Animator::~Animator(){
 	#ifdef _DEBUG
 	if(skeleton != nullptr || !skeletonInstance.empty() || model != nullptr || 
-		!clipNames.empty() || !clips.empty() || transitionHandler != nullptr){
+		!clipNames.empty() || !clips.empty() || transitionHandler != nullptr ||
+		!currentPosNodes.empty() || !currentRotNodes.empty() || !currentScaleNodes.empty()){
 		Debug::LogWarning("Memory leak detected in Animator!", __FILE__, __LINE__);
 		Destroy();
 	}
@@ -41,10 +43,17 @@ Animator::~Animator(){
 
 bool Animator::Initialize(AnimModel* model_){
 	_ASSERT(model_ != nullptr);
+	_ASSERT(model_->skeleton != nullptr);
 
 	model = model_;
 	skeleton = model_->skeleton;
 	skeletonInstance = skeleton->CreateInstance();
+
+	for(unsigned int i = 0; i < skeleton->GetJointCount(); i++){
+		currentPosNodes.push_back(nullptr);
+		currentRotNodes.push_back(nullptr);
+		currentScaleNodes.push_back(nullptr);
+	}
 
 	for(const auto& name : clipNames){
 		AnimClip* temp = ResourceManager::LoadResource<AnimClip>(name);
@@ -53,12 +62,6 @@ bool Animator::Initialize(AnimModel* model_){
 		}
 
 		clips.push_back(temp);
-	}
-
-	for(unsigned int i = 0; i < skeleton->GetJointCount(); i++){
-		currentPosNodes.push_back(nullptr);
-		currentRotNodes.push_back(nullptr);
-		currentScaleNodes.push_back(nullptr);
 	}
 
 	AnimEngine::RegisterAnimator(this);
@@ -138,9 +141,9 @@ void Animator::UpdateSkeletonInstance(AnimClip* clip_, float time_){
 		auto result = clip_->GetTransformAtTime(skeleton->GetJoint(i).name, time_, currentPosNodes[i], currentRotNodes[i], currentScaleNodes[i]);
 		Matrix4 transform = result.result;
 
-		currentPosNodes[i] = result.currentPos;
-		currentRotNodes[i] = result.currentRot;
-		currentScaleNodes[i] = result.currentScale;
+		currentPosNodes[i] = result.posNode;
+		currentRotNodes[i] = result.rotNode;
+		currentScaleNodes[i] = result.scaleNode;
 
 		int parentID = skeleton->GetJoint(i).parentID;
 		Matrix4 parentTransform = Matrix4::Identity();
@@ -184,28 +187,28 @@ Matrix4 Animator::GetBlendedTransform(const std::string& joint_, unsigned int jo
 	//Clip1 Translate
 	auto result1 = clip1_->GetTranslateAtTime(joint_, clip1Time_, currentPosNodes[jointID_]);
 	Vector3 clip1Translate = result1.result;
-	currentPosNodes[jointID_] = result1.current;
+	currentPosNodes[jointID_] = result1.node;
 	//Clip1 Rotate
 	auto result2 = clip1_->GetRotateAtTime(joint_, clip1Time_, currentRotNodes[jointID_]);
 	Quaternion clip1Rotate = result2.result;
-	currentRotNodes[jointID_] = result2.current;
+	currentRotNodes[jointID_] = result2.node;
 	//Clip1 Scale
 	auto result3 = clip1_->GetScaleAtTime(joint_, clip1Time_, currentScaleNodes[jointID_]);
 	Vector3 clip1Scale = result3.result;
-	currentScaleNodes[jointID_] = result3.current;
+	currentScaleNodes[jointID_] = result3.node;
 
 	//Clip2 Translate
 	auto result4 = clip2_->GetTranslateAtTime(joint_, clip2Time_, transitionHandler->currentPosNodes[jointID_]);
 	Vector3 clip2Translate = result4.result;
-	transitionHandler->currentPosNodes[jointID_] = result4.current;
+	transitionHandler->currentPosNodes[jointID_] = result4.node;
 	//Clip2 Rotate
 	auto result5 = clip2_->GetRotateAtTime(joint_, clip2Time_, transitionHandler->currentRotNodes[jointID_]);
 	Quaternion clip2Rotate = result5.result;
-	transitionHandler->currentRotNodes[jointID_] = result5.current;
+	transitionHandler->currentRotNodes[jointID_] = result5.node;
 	//Clip2 Scale
 	auto result6 = clip2_->GetScaleAtTime(joint_, clip2Time_, transitionHandler->currentScaleNodes[jointID_]);
 	Vector3 clip2Scale = result6.result;
-	transitionHandler->currentScaleNodes[jointID_] = result6.current;
+	transitionHandler->currentScaleNodes[jointID_] = result6.node;
 
 	Vector3 finalTranslate = Vector3::Lerp(clip1Translate, clip2Translate, blendFactor);
 	Quaternion finalRotate = Quaternion::Lerp(clip1Rotate, clip2Rotate, blendFactor);
