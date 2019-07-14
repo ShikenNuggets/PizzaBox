@@ -225,5 +225,6 @@
     <ClInclude Include="Tools\LuaManager.h" />
     <ClInclude Include="Tools\LuaScript.h" />
     <ClInclude Include="Tools\Converter.h" />
+    <ClInclude Include="Tools\CDList.h" />
   </ItemGroup>
 </Project>

@@ -7,6 +7,7 @@
 #include "Math/Quaternion.h"
 #include "Math/Vector.h"
 #include "Resource/Resource.h"
+#include "Tools/CDList.h"
 
 namespace PizzaBox{
 	template <class T>
@@ -17,9 +18,49 @@ namespace PizzaBox{
 		T value;
 	};
 
+	template <class T1, class T2>
+	struct ClipSearchResult{
+		explicit ClipSearchResult(T2* node_ = nullptr) : result(), node(nullptr){
+			if(node_ != nullptr){
+				result = node_->value.value;
+			}
+
+			node = node_;
+		}
+
+		ClipSearchResult(T1 r_, T2* cur_) : result(r_), node(cur_){
+		}
+
+		T1 result;
+		T2* node;
+	};
+
+	//Using declarations to simplify code that uses keyframes and search results
 	using PosKeyFrame = KeyFrame<Vector3>;
 	using RotKeyFrame = KeyFrame<Quaternion>;
 	using ScaleKeyFrame = KeyFrame<Vector3>;
+
+	using PosNode = CDList<PosKeyFrame>::Node;
+	using RotNode = CDList<RotKeyFrame>::Node;
+	using ScaleNode = CDList<ScaleKeyFrame>::Node;
+
+	using PosResult = ClipSearchResult<Vector3, PosNode>;
+	using RotResult = ClipSearchResult<Quaternion, RotNode>;
+	using ScaleResult = ClipSearchResult<Vector3, ScaleNode>;
+
+	struct FullClipSearchResult{
+		FullClipSearchResult(const PosResult& pos_, const RotResult& rot_, const ScaleResult& scale_) : posNode(pos_.node), rotNode(rot_.node), scaleNode(scale_.node){
+			result = Matrix4::Identity();
+			result *= Matrix4::Translate(pos_.result);
+			result *= rot_.result.ToMatrix4();
+			result *= Matrix4::Scale(scale_.result);
+		}
+
+		Matrix4 result;
+		PosNode* posNode;
+		RotNode* rotNode;
+		ScaleNode* scaleNode;
+	};
 
 	class AnimClip : public Resource{
 	public:
@@ -36,46 +77,41 @@ namespace PizzaBox{
 		void AddScaleKey(const std::string& name_, const ScaleKeyFrame& keyFrame_);
 
 		bool HasKeysForJoint(const std::string& name_) const;
-		Matrix4 GetTransformAtTime(const std::string& jointName_, float time_) const;
+		FullClipSearchResult GetTransformAtTime(const std::string& jointName_, float time_, PosNode* pNode_ = nullptr, RotNode* rNode_ = nullptr, ScaleNode* sNode_ = nullptr) const;
 
-		Vector3 GetTranslateAtTime(const std::string& jointName_, float time_) const;
-		Quaternion GetRotateAtTime(const std::string& jointName_, float time_) const;
-		Vector3 GetScaleAtTime(const std::string& jointName_, float time_) const;
+		PosResult GetTranslateAtTime(const std::string& jointName_, float time_, PosNode* node_) const;
+		RotResult GetRotateAtTime(const std::string& jointName_, float time_, RotNode* node_) const;
+		ScaleResult GetScaleAtTime(const std::string& jointName_, float time_, ScaleNode* node_) const;
 
 	private:
 		float length;
-		std::map<std::string, std::vector<PosKeyFrame>> posKeys;
-		std::map<std::string, std::vector<RotKeyFrame>> rotKeys;
-		std::map<std::string, std::vector<ScaleKeyFrame>> scaleKeys;
+		std::map<std::string, CDList<PosKeyFrame>> posKeys;
+		std::map<std::string, CDList<RotKeyFrame>> rotKeys;
+		std::map<std::string, CDList<ScaleKeyFrame>> scaleKeys;
 
-		size_t FindPositionKey(const std::string& jointName_, float time) const;
-		size_t FindRotationKey(const std::string& jointName_, float time) const;
-		size_t FindScaleKey(const std::string& jointName_, float time) const;
+		CDList<PosKeyFrame>::Node* FindPositionKey(const std::string& jointName_, float time, PosNode* node_) const;
+		CDList<RotKeyFrame>::Node* FindRotationKey(const std::string& jointName_, float time, RotNode* node_) const;
+		CDList<ScaleKeyFrame>::Node* FindScaleKey(const std::string& jointName_, float time, ScaleNode* node_) const;
 
 		Vector3 CalculateTranslation(const PosKeyFrame& prevKey_, const PosKeyFrame& nextKey_, float time_) const;
 		Quaternion CalculateRotation(const RotKeyFrame& prevKey_, const RotKeyFrame& nextKey_, float time_) const;
 		Vector3 CalculateScale(const ScaleKeyFrame& prevKey_, const ScaleKeyFrame& nextKey_, float time_) const;
 
 		template <class T>
-		size_t ForwardSearch(const std::vector<T>& keyFrames_, float time_) const{
-			for(size_t i = 0; i < keyFrames_.size() - 1; i++){
-				if(time_ < keyFrames_[i + 1].time){
-					return i;
-				}
+		typename CDList<T>::Node* ForwardSearch(const CDList<T>& keyFrames_, float time_, typename CDList<T>::Node* node_) const{
+			CDList<T>::Node* curNode = node_;
+			if(curNode == nullptr){
+				curNode = keyFrames_.Front();
 			}
 
-			return keyFrames_.size() - 2;
-		}
-
-		template <class T>
-		size_t BackSearch(const std::vector<T>& keyFrames_, float time_) const{
-			for(size_t i = keyFrames_.size() - 1; i > 0; i--){
-				if(time_ > keyFrames_[i - 1].time){
-					return i - 1;
+			do{
+				if(time_ >= curNode->value.time && time_ <= curNode->next->value.time){
+					return curNode;
 				}
-			}
+				curNode = curNode->next;
+			}while(curNode != nullptr && curNode != node_);
 
-			return 0;
+			return nullptr;
 		}
 	};
 }

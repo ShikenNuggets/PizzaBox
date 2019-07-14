@@ -30,9 +30,9 @@ namespace PizzaBox{
 
 		inline bool IsTransitioning() const{ return (transitionHandler != nullptr); }
 
-		inline float CurrentTime(){ return globalTime; }
+		inline float CurrentTime() const{ return globalTime; }
 
-		inline AnimClip* CurrentClip(){
+		inline AnimClip* CurrentClip() const{
 			_ASSERT(currentClip < clips.size());
 			return clips[currentClip];
 		}
@@ -48,10 +48,14 @@ namespace PizzaBox{
 		TransitionHandler* transitionHandler;
 		unsigned int currentClip;
 
+		std::vector<PosNode*> currentPosNodes;
+		std::vector<RotNode*> currentRotNodes;
+		std::vector<ScaleNode*> currentScaleNodes;
+
 		virtual void UpdateSkeletonInstance(AnimClip* clip_, float time_);
 		void UpdateSkeletonInstance(AnimClip* clipA_, AnimClip* clipB_, float timeA_, float timeB_, float blendFactor_);
 
-		Matrix4 GetBlendedTransform(const std::string& joint_, AnimClip* clip1_, AnimClip* clip2_, float clip1Time_, float clip2Time_, float blendFactor) const;
+		Matrix4 GetBlendedTransform(const std::string& joint_, unsigned int jointID_, AnimClip* clip1_, AnimClip* clip2_, float clip1Time_, float clip2Time_, float blendFactor);
 
 		unsigned int GetClipID(const std::string& clipName_) const;
 		std::string GetClipName(unsigned int id_) const;

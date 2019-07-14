@@ -8,21 +8,49 @@
 
 using namespace PizzaBox;
 
+//Suppress meaningless and unavoidable warning
+#pragma warning( push )
+#pragma warning( disable : 26444 )
 RTTR_REGISTRATION{
 	rttr::registration::class_<PosKeyFrame>("PosKeyFrame")
 		.constructor<float, Vector3>()(rttr::policy::ctor::as_raw_ptr)
 		.property("time", &PosKeyFrame::time)
 		.property("value", &PosKeyFrame::value);
 
-	rttr::registration::class_<RotKeyFrame>("PosKeyFrame")
+	rttr::registration::class_<RotKeyFrame>("RotKeyFrame")
 		.constructor<float, Quaternion>()(rttr::policy::ctor::as_raw_ptr)
 		.property("time", &RotKeyFrame::time)
 		.property("value", &RotKeyFrame::value);
 
-	rttr::registration::class_<ScaleKeyFrame>("PosKeyFrame")
+	rttr::registration::class_<ScaleKeyFrame>("ScaleKeyFrame")
 		.constructor<float, Vector3>()(rttr::policy::ctor::as_raw_ptr)
 		.property("time", &ScaleKeyFrame::time)
 		.property("value", &ScaleKeyFrame::value);
+
+	rttr::registration::class_<PosResult>("PosResult")
+		//.constructor<PosNode>()(rttr::policy::ctor::as_raw_ptr) //These constructors cause template issues, TODO?
+		//.constructor<Vector3, PosNode>()(rttr::policy::ctor::as_raw_ptr)
+		.property("result", &PosResult::result)
+		.property("node", &PosResult::node);
+
+	rttr::registration::class_<RotResult>("RotResult")
+		//.constructor<RotNode>()(rttr::policy::ctor::as_raw_ptr)
+		//.constructor<Quaternion, RotNode>()(rttr::policy::ctor::as_raw_ptr)
+		.property("result", &RotResult::result)
+		.property("node", &RotResult::node);
+
+	rttr::registration::class_<ScaleResult>("ScaleResult")
+		//.constructor<ScaleNode>()(rttr::policy::ctor::as_raw_ptr)
+		//.constructor<Vector3, ScaleNode>()(rttr::policy::ctor::as_raw_ptr)
+		.property("result", &ScaleResult::result)
+		.property("node", &ScaleResult::node);
+
+	rttr::registration::class_<FullClipSearchResult>("FullClipSearchResult")
+		.constructor<const PosResult&, const RotResult&, const ScaleResult&>()(rttr::policy::ctor::as_raw_ptr)
+		.property("result", &FullClipSearchResult::result)
+		.property("posNode", &FullClipSearchResult::posNode)
+		.property("rotNode", &FullClipSearchResult::rotNode)
+		.property("scaleNode", &FullClipSearchResult::scaleNode);
 
 	rttr::registration::class_<AnimClip>("AnimClip")
 		.constructor<std::string>()(rttr::policy::ctor::as_raw_ptr)
@@ -39,6 +67,7 @@ RTTR_REGISTRATION{
 		.method("GetRotateAtTime", &AnimClip::GetRotateAtTime)
 		.method("GetScaleAtTime", &AnimClip::GetScaleAtTime);
 }
+#pragma warning( pop )
 
 AnimClip::AnimClip(const std::string& filePath_) : Resource(filePath_), length(0.0f), posKeys(), rotKeys(), scaleKeys(){
 }
@@ -67,28 +96,28 @@ void AnimClip::Unload(){
 	scaleKeys.clear();
 }
 
-void AnimClip::AddPosKey(const std::string& name_, const PosKeyFrame& keyFrame_){
-	if(posKeys.find(name_) == posKeys.end()){
-		posKeys[name_] = std::vector<PosKeyFrame>{ keyFrame_ };
-	}else{
-		posKeys[name_].push_back(keyFrame_);
+void AnimClip::AddPosKey(const std::string& jointName_, const PosKeyFrame& keyFrame_){
+	if(posKeys.find(jointName_) == posKeys.end()){
+		posKeys[jointName_] = CDList<PosKeyFrame>();
 	}
+
+	posKeys[jointName_].Add(keyFrame_);
 }
 
-void AnimClip::AddRotKey(const std::string& name_, const RotKeyFrame& keyFrame_){
-	if(rotKeys.find(name_) == rotKeys.end()){
-		rotKeys[name_] = std::vector<RotKeyFrame>{ keyFrame_ };
-	}else{
-		rotKeys[name_].push_back(keyFrame_);
+void AnimClip::AddRotKey(const std::string& jointName_, const RotKeyFrame& keyFrame_){
+	if(rotKeys.find(jointName_) == rotKeys.end()){
+		rotKeys[jointName_] = CDList<RotKeyFrame>();
 	}
+
+	rotKeys[jointName_].Add(keyFrame_);
 }
 
 void AnimClip::AddScaleKey(const std::string& name_, const ScaleKeyFrame& keyFrame_){
 	if(scaleKeys.find(name_) == scaleKeys.end()){
-		scaleKeys[name_] = std::vector<ScaleKeyFrame>{ keyFrame_ };
-	}else{
-		scaleKeys[name_].push_back(keyFrame_);
+		scaleKeys[name_] = CDList<ScaleKeyFrame>();
 	}
+
+	scaleKeys[name_].Add(keyFrame_);
 }
 
 bool AnimClip::HasKeysForJoint(const std::string& name_) const{
@@ -97,109 +126,88 @@ bool AnimClip::HasKeysForJoint(const std::string& name_) const{
 			(scaleKeys.find(name_) != scaleKeys.end());
 }
 
-Matrix4 AnimClip::GetTransformAtTime(const std::string& name_, float time_) const{
-	Matrix4 transform = Matrix4::Identity();
-	transform *= Matrix4::Translate(GetTranslateAtTime(name_, time_));
-	transform *= GetRotateAtTime(name_, time_).ToMatrix4();
-	transform *= Matrix4::Scale(GetScaleAtTime(name_, time_));
-
-	return transform;
+FullClipSearchResult AnimClip::GetTransformAtTime(const std::string& name_, float time_, PosNode* pNode_, RotNode* rNode_, ScaleNode* sNode_) const{
+	return FullClipSearchResult(GetTranslateAtTime(name_, time_, pNode_),
+		GetRotateAtTime(name_, time_, rNode_),
+		GetScaleAtTime(name_, time_, sNode_));
 }
 
-size_t AnimClip::FindPositionKey(const std::string& jointName_, float time_) const{
+CDList<PosKeyFrame>::Node* AnimClip::FindPositionKey(const std::string& jointName_, float time_, PosNode* node_) const{
 	_ASSERT(posKeys.find(jointName_) != posKeys.end());
-
-	if(time_ > length / 2.0f){
-		return BackSearch<PosKeyFrame>(posKeys.at(jointName_), time_);
-	}else{
-		return ForwardSearch<PosKeyFrame>(posKeys.at(jointName_), time_);
-	}
+	return ForwardSearch<PosKeyFrame>(posKeys.at(jointName_), time_, node_);
 }
 
-size_t AnimClip::FindRotationKey(const std::string& jointName_, float time_) const{
+CDList<RotKeyFrame>::Node* AnimClip::FindRotationKey(const std::string& jointName_, float time_, RotNode* node_) const{
 	_ASSERT(rotKeys.find(jointName_) != rotKeys.end());
-
-	if(time_ > length / 2.0f){
-		return BackSearch<RotKeyFrame>(rotKeys.at(jointName_), time_);
-	}else{
-		return ForwardSearch<RotKeyFrame>(rotKeys.at(jointName_), time_);
-	}
+	return ForwardSearch<RotKeyFrame>(rotKeys.at(jointName_), time_, node_);
 }
 
-size_t AnimClip::FindScaleKey(const std::string& jointName_, float time_) const{
+CDList<ScaleKeyFrame>::Node* AnimClip::FindScaleKey(const std::string& jointName_, float time_, ScaleNode* node_) const{
 	_ASSERT(scaleKeys.find(jointName_) != scaleKeys.end());
-
-	if(time_ > length / 2.0f){
-		return BackSearch<ScaleKeyFrame>(scaleKeys.at(jointName_), time_);
-	}else{
-		return ForwardSearch<ScaleKeyFrame>(scaleKeys.at(jointName_), time_);
-	}
+	return ForwardSearch<ScaleKeyFrame>(scaleKeys.at(jointName_), time_, node_);
 }
 
-Vector3 AnimClip::GetTranslateAtTime(const std::string& name_, float time_) const{
-	if(posKeys.find(name_) == posKeys.end() || posKeys.at(name_).size() == 0){
-		return Vector3(0.0f, 0.0f, 0.0f);
-	}else if(posKeys.at(name_).size() == 1 || time_ <= 0.0f){
-		return posKeys.at(name_).front().value;
-	}else if(time_ >= posKeys.at(name_).back().time){
-		return posKeys.at(name_).back().value;
+PosResult AnimClip::GetTranslateAtTime(const std::string& jointName_, float time_, PosNode* node_) const{
+	if(posKeys.find(jointName_) == posKeys.end() || posKeys.at(jointName_).Size() == 0){
+		return ClipSearchResult<Vector3, PosNode>(nullptr);
+	}else if(posKeys.at(jointName_).Size() == 1 || time_ <= Math::NearZero() || time_ >= posKeys.at(jointName_).Back()->value.time){
+		return ClipSearchResult<Vector3, PosNode>(posKeys.at(jointName_).Front());
 	}
 
-	size_t keyIndex = FindPositionKey(name_, time_);
+	CDList<PosKeyFrame>::Node* keyNode = FindPositionKey(jointName_, time_, node_);
 
-	_ASSERT(keyIndex < posKeys.at(name_).size());
+	_ASSERT(keyNode != nullptr);
 
-	if(keyIndex == posKeys.at(name_).size() - 1){
-		return posKeys.at(name_)[keyIndex].value;
-	}
+	//TODO - Do this if the animation is not supposed to loop
+	//if(keyNode == posKeys.at(jointName_).Back()){
+	//	return PosResult(keyNode);
+	//}
 
-	const PosKeyFrame& prevKey = posKeys.at(name_)[keyIndex];
-	const PosKeyFrame& nextKey = posKeys.at(name_)[keyIndex + 1];
-	return CalculateTranslation(prevKey, nextKey, time_);
+	const PosKeyFrame& prevKey = keyNode->value;
+	const PosKeyFrame& nextKey = keyNode->next->value;
+	return PosResult(CalculateTranslation(prevKey, nextKey, time_), keyNode);
 }
 
-Quaternion AnimClip::GetRotateAtTime(const std::string& name_, float time_) const{
-	if(rotKeys.find(name_) == rotKeys.end() || rotKeys.at(name_).size() == 0){
-		return Quaternion(1.0f, 0.0f, 0.0f, 0.0f);
-	}else if(rotKeys.at(name_).size() == 1 || time_ <= 0.0f){
-		return rotKeys.at(name_).front().value;
-	}else if(time_ >= rotKeys.at(name_).back().time){
-		return rotKeys.at(name_).back().value;
+RotResult AnimClip::GetRotateAtTime(const std::string& name_, float time_, RotNode* node_) const{
+	if(rotKeys.find(name_) == rotKeys.end() || rotKeys.at(name_).Size() == 0){
+		return ClipSearchResult<Quaternion, RotNode>(nullptr);
+	}else if(rotKeys.at(name_).Size() == 1 || time_ <= 0.0f || time_ >= rotKeys.at(name_).Back()->value.time){
+		return ClipSearchResult<Quaternion, RotNode>(rotKeys.at(name_).Front());
 	}
 
-	size_t keyIndex = FindRotationKey(name_, time_);
+	CDList<RotKeyFrame>::Node* keyNode = FindRotationKey(name_, time_, node_);
 
-	_ASSERT(keyIndex < rotKeys.at(name_).size());
+	_ASSERT(keyNode != nullptr);
 
-	if(keyIndex == rotKeys.at(name_).size() - 1){
-		return rotKeys.at(name_)[keyIndex].value;
-	}
+	//TODO - Do this if the animation is not supposed to loop
+	//if(keyNode == rotKeys.at(name_).Back()){
+	//	return RotResult(keyNode);
+	//}
 
-	const RotKeyFrame& prevKey = rotKeys.at(name_)[keyIndex];
-	const RotKeyFrame& nextKey = rotKeys.at(name_)[keyIndex + 1];
-	return CalculateRotation(prevKey, nextKey, time_);
+	const RotKeyFrame& prevKey = keyNode->value;
+	const RotKeyFrame& nextKey = keyNode->next->value;
+	return RotResult(CalculateRotation(prevKey, nextKey, time_), keyNode);
 }
 
-Vector3 AnimClip::GetScaleAtTime(const std::string& name_, float time_) const{
-	if(scaleKeys.find(name_) == scaleKeys.end() || scaleKeys.at(name_).size() == 0){
-		return Vector3(1.0f, 1.0f, 1.0f);
-	}else if(scaleKeys.at(name_).size() == 1 || time_ <= 0.0f){
-		return scaleKeys.at(name_).front().value;
-	}else if(time_ >= scaleKeys.at(name_).back().time){
-		return scaleKeys.at(name_).back().value;
+ScaleResult AnimClip::GetScaleAtTime(const std::string& name_, float time_, ScaleNode* node_) const{
+	if(scaleKeys.find(name_) == scaleKeys.end() || scaleKeys.at(name_).Size() == 0){
+		return ClipSearchResult<Vector3, ScaleNode>(nullptr);
+	}else if(scaleKeys.at(name_).Size() == 1 || time_ <= 0.0f || time_ >= scaleKeys.at(name_).Back()->value.time){
+		return ClipSearchResult<Vector3, ScaleNode>(scaleKeys.at(name_).Front());
 	}
 
-	size_t keyIndex = FindScaleKey(name_, time_);
+	auto keyNode = FindScaleKey(name_, time_, node_);
 
-	_ASSERT(keyIndex < scaleKeys.at(name_).size());
+	_ASSERT(keyNode != nullptr);
 
-	if(keyIndex == scaleKeys.at(name_).size() - 1){
-		return scaleKeys.at(name_)[keyIndex].value;
-	}
+	//TODO - Do this if the animation is not supposed to loop
+	//if(keyNode == scaleKeys.at(name_).Back()){
+	//	return ScaleResult(keyNode);
+	//}
 
-	const ScaleKeyFrame& prevKey = scaleKeys.at(name_)[keyIndex];
-	const ScaleKeyFrame& nextKey = scaleKeys.at(name_)[keyIndex + 1];
-	return CalculateScale(prevKey, nextKey, time_);
+	const ScaleKeyFrame& prevKey = keyNode->value;
+	const ScaleKeyFrame& nextKey = keyNode->next->value;
+	return ScaleResult(CalculateScale(prevKey, nextKey, time_), keyNode);
 }
 
 Vector3 AnimClip::CalculateTranslation(const PosKeyFrame& prevKey_, const PosKeyFrame& nextKey_, float time_) const{
