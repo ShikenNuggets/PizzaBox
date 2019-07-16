@@ -99,7 +99,7 @@ namespace PizzaBox{
 
 		template <class T>
 		typename CDList<T>::Node* ForwardSearch(const CDList<T>& keyFrames_, float time_, typename CDList<T>::Node* node_) const{
-			CDList<T>::Node* curNode = node_;
+			auto curNode = node_;
 			if(curNode == nullptr){
 				curNode = keyFrames_.Front();
 			}
