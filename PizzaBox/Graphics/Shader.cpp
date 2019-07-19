@@ -1,7 +1,5 @@
 #include "Shader.h"
 
-#include <string>
-
 #include <glew.h>
 
 #include "Graphics/RenderEngine.h"
@@ -10,7 +8,6 @@
 #include "Lighting/SpotLight.h"
 #include "LowLevel/Uniform.h"
 
-#include "Core/FileSystem.h"
 #include "Graphics/Color.h"
 #include "Math/Matrix.h"
 #include "Math/Vector.h"
@@ -20,105 +17,102 @@ using namespace PizzaBox;
 
 int Shader::maxTextureUnits = 0;
 
-//Vertex and Fragment Shader filenames, then the number of attributes (in pairs)
-//The pair consists of an index and a name
-Shader::Shader(const std::string& vertPath_, const std::string& fragPath_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0), uniforms(), currentBoundTextures(0){
-	_ASSERT(FileSystem::FileExists(fileName));
-	_ASSERT(FileSystem::FileExists(fragmentFileName));
-}
-
-Shader::Shader(const std::string& vertPath_, const std::string& fragPath_, int numAttributes_, ...) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0), uniforms(), currentBoundTextures(0){
-	_ASSERT(FileSystem::FileExists(fileName));
-	_ASSERT(FileSystem::FileExists(fragmentFileName));
-}
-
-Shader::Shader(const std::string& vertPath_, const std::string& fragPath_, const std::vector<std::string>& args_) : Resource(vertPath_), fragmentFileName(fragPath_), shader(0), uniforms(), currentBoundTextures(0){
-	_ASSERT(FileSystem::FileExists(fileName));
-	_ASSERT(FileSystem::FileExists(fragmentFileName));
+Shader::Shader(const std::string& shaderName_ ,std::vector<std::string> files_) : Resource(shaderName_), shaderFiles(files_), shader(0), uniforms(), currentBoundTextures(0){
+	_ASSERT(ShaderExist(files_));
 }
 
 Shader::~Shader(){
 }
 
 bool Shader::Load(){
-	std::string vString = FileSystem::ReadFileToString(fileName);
-	std::string fString = FileSystem::ReadFileToString(fragmentFileName);
-
-	//Add in code shared by all shaders if include directive is found
-	std::string toReplace = "#include \"_shared.glsl\"";
-	size_t pos = vString.find(toReplace);
-	if(pos != std::string::npos){
-		vString = vString.replace(pos, toReplace.size(), RenderEngine::GetSharedShaderCode());
-	}
-
-	pos = fString.find(toReplace);
-	if(pos != std::string::npos){
-		fString = fString.replace(pos, toReplace.size(), RenderEngine::GetSharedShaderCode());
-	}
-
-	if(vString.empty() || fString.empty()){
-		Debug::LogError("Could not load shader files!", __FILE__, __LINE__);
-		return false;
-	}
-
-	//Our shader code needs to be stored in a const char* to be passed to OpenGL
-	const char* vsText = vString.c_str();
-	const char* fsText = fString.c_str();
-
-	//GL_VERTEX_SHADER and GL_FRAGMENT_SHADER are defined in glew.h
-	GLuint vertShader = glCreateShader(GL_VERTEX_SHADER);
-	GLuint fragShader = glCreateShader(GL_FRAGMENT_SHADER);
-
-	//Check for errors
-	if(vertShader == 0 || fragShader == 0){
-		Debug::LogError("Can't create a new shader!", __FILE__, __LINE__);
-		return false;
-	}
-
-	glShaderSource(vertShader, 1, &vsText, 0);
-	glShaderSource(fragShader, 1, &fsText, 0);
-
-	glCompileShader(vertShader);
-	//Check for errors
-	GLint status;
-	glGetShaderiv(vertShader, GL_COMPILE_STATUS, &status);
-	if(status == GL_FALSE){
-		Debug::LogError("VERT: " + GetShaderLog(vertShader));
-		return false;
-	}
-
-	glCompileShader(fragShader);
-	//Check for errors
-	glGetShaderiv(fragShader, GL_COMPILE_STATUS, &status);
-	if(status == GL_FALSE){
-		Debug::LogError("FRAG: " + GetShaderLog(fragShader));
-		return false;
-	}
-
 	shader = glCreateProgram();
-	glAttachShader(shader, fragShader);
-	glAttachShader(shader, vertShader);
+	//GL_VERTEX_SHADER and GL_FRAGMENT_SHADER are defined in glew.h
+	std::vector<unsigned int> shaderComp;
+
+	for(std::string path : shaderFiles){
+		// Get the extention to compare
+		auto start = path.find_first_of(".");
+		std::string extention = path.substr(start + 1, path.length() - start);
+
+		// Vertex Shader path
+		if(FileSystem::FileExists(path) && extention == "vert"){
+			unsigned int vertShader = LoadShader(path, GL_VERTEX_SHADER);
+			if(vertShader != 0){
+				shaderComp.push_back(vertShader);
+			} else{
+				return false;
+			}
+
+		}
+
+		// Fragment Shader path
+		else if(FileSystem::FileExists(path) && extention == "frag"){
+			unsigned int fragShader = LoadShader(path, GL_FRAGMENT_SHADER);
+			if(fragShader != 0){
+				shaderComp.push_back(fragShader);
+			} else{
+				return false;
+			}
+		}
+
+		// Tessellation Control Shader path
+		else if(FileSystem::FileExists(path) && extention == "tesc"){
+			unsigned int conShader = LoadShader(path, GL_FRAGMENT_SHADER);
+			if(conShader != 0){
+				shaderComp.push_back(conShader);
+			} else{
+				return false;
+			}
+		}
+
+		// Tessellation Evaluation Shader path
+		else if(FileSystem::FileExists(path) && extention == "tese"){
+			unsigned int evaShader = LoadShader(path, GL_FRAGMENT_SHADER);
+			if(evaShader != 0){
+				shaderComp.push_back(evaShader);
+			} else{
+				return false;
+			}
+		}
+
+		// Geometry Shader path
+		else if(FileSystem::FileExists(path) && extention == "geom"){
+			unsigned int geoShader = LoadShader(path, GL_FRAGMENT_SHADER);
+			if(geoShader != 0){
+				shaderComp.push_back(geoShader);
+			} else{
+				return false;
+			}
+		}
+	}
+
+	//--------------------------------------------------------------------------------------------------------
+	
+	for(unsigned int shaderComponent : shaderComp){
+		glAttachShader(shader, shaderComponent);
+	}
 
 	//--------------------------------------------------------------------------------------------------------
 
 	glLinkProgram(shader);
 	/// Check for errors
+	GLint status;
 	glGetProgramiv(shader, GL_LINK_STATUS, &status);
 	if(status == GL_FALSE){
 		Debug::LogError(GetShaderLog(shader));
 		return false;
 	}
 
-	glDeleteShader(fragShader);
-	glDeleteShader(vertShader);
-	glDetachShader(shader, fragShader);
-	glDetachShader(shader, vertShader);
-
+	for(unsigned int shaderComponent : shaderComp){
+		glDetachShader(shader, shaderComponent);
+		glDeleteShader(shaderComponent);
+	}
+	
 	//--------------------------------------------------------------------------------------------------------
 
 	int count;
 	glGetProgramiv(shader, GL_ACTIVE_UNIFORMS, &count);
-	Debug::Log("There are " + std::to_string(count) + " active uniforms on shader " + fileName, __FILE__, __LINE__);
+	Debug::Log("There are " + std::to_string(count) + " active uniforms on " + fileName, __FILE__, __LINE__);
 
 	//--------------------------------------------------------------------------------------------------------
 
@@ -168,6 +162,46 @@ void Shader::Unload(){
 		glDeleteProgram(shader);
 		shader = 0;
 	}
+}
+
+unsigned int Shader::LoadShader(std::string& name_, unsigned int type_){
+	std::string source = FileSystem::ReadFileToString(name_);
+
+	//Add in code shared by all shaders if include directive is found
+	std::string toReplace = "#include \"_shared.glsl\"";
+	size_t pos = source.find(toReplace);
+	if(pos != std::string::npos){
+		source = source.replace(pos, toReplace.size(), RenderEngine::GetSharedShaderCode());
+	}
+
+	if(source.empty()){
+		Debug::LogError("Could not load shader files!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	const char* code = source.c_str();
+
+	//Create and compile shader
+	GLuint id = glCreateShader(type_);
+
+	//Check for errors
+	if(id == 0){
+		Debug::LogError("Can't create a new shader!", __FILE__, __LINE__);
+		return 0;
+	}
+
+	glShaderSource(id, 1, &code, 0);
+
+	glCompileShader(id);
+	//Check for errors
+	GLint status;
+	glGetShaderiv(id, GL_COMPILE_STATUS, &status);
+	if(status == GL_FALSE){
+		Debug::LogError(name_ + ": " + GetShaderLog(id));
+		return 0;
+	}
+
+	return id;
 }
 
 std::string Shader::GetShaderLog(GLuint shader_){

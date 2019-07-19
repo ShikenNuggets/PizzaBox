@@ -8,6 +8,7 @@
 
 #include "LowLevel/Uniform.h"
 #include "Resource/Resource.h"
+#include "Core/FileSystem.h"
 
 //Forward Declaration
 typedef unsigned int GLuint;
@@ -25,14 +26,12 @@ namespace PizzaBox{
 
 	class Shader : public Resource{
 	public:
-		Shader(const std::string& vertPath_, const std::string& fragPath_);
-		Shader(const std::string& vertPath_, const std::string& fragPath_, int numAttributes_, ...);
-		Shader(const std::string& vertPath_, const std::string& fragPath_, const std::vector<std::string>& args_);
+		Shader(const std::string& shaderName_, std::vector<std::string> files_);
 		~Shader();
 
 		bool Load() override;
 		void Unload() override;
-
+		
 		unsigned int Program() const;
 		void Use();
 		void Unbind();
@@ -86,13 +85,23 @@ namespace PizzaBox{
 		static std::string GetShaderLog(GLuint shader_);
 
 	private:
-		std::string fragmentFileName;
 		GLuint shader;
-
+		std::vector<std::string> shaderFiles;
 		std::unordered_map<std::string, Uniform*> uniforms;
-		int currentBoundTextures;
 
+		int currentBoundTextures;
 		static int maxTextureUnits;
+
+		unsigned int LoadShader(std::string& fname, unsigned int type);
+
+		inline bool ShaderExist(std::vector<std::string> files){
+			for(std::string file : files){
+				if(!FileSystem::FileExists(file)){
+					return false;
+				}
+			}
+			return true;
+		}
 
 		Shader(const Shader&) = delete;
 		Shader(Shader&&) = delete;
