@@ -10,7 +10,7 @@ namespace PizzaBox{
 		static bool ParseGameResources();
 
 	private:
-		static class Shader* ParseShader(std::string entry); 
+		static class Shader* ParseShader(std::string name_, std::string entry);
 		 
 		//Delete unwanted compiler generated constructors, destructors and assignment operators
 		ResourceParser() = delete;

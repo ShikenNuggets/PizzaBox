@@ -1,6 +1,7 @@
 #include "ResourceParser.h"
 
 #include <map>
+#include <sstream>
 
 #include "ResourceManager.h"
 #include "Animation/AnimModel.h"
@@ -23,7 +24,7 @@ bool ResourceParser::ParseEngineResources(){
 	for(const auto& entry : engineResources){
 		if(entry.first == "Shaders"){
 			for(const auto& resource : entry.second){
-				Shader* shader = ParseShader(resource.second);
+				Shader* shader = ParseShader(resource.first, resource.second);
 				if(shader == nullptr){
 					Debug::LogError("Could not parse resource " + resource.first);
 					return false;
@@ -32,7 +33,7 @@ bool ResourceParser::ParseEngineResources(){
 			}
 		}else if(entry.first == "PermanentShaders"){
 			for(const auto& resource : entry.second){
-				Shader* shader = ParseShader(resource.second);
+				Shader* shader = ParseShader(resource.first, resource.second);
 				if(shader == nullptr){
 					Debug::LogError("Could not parse resource " + resource.first);
 					return false;
@@ -76,7 +77,7 @@ bool ResourceParser::ParseGameResources(){
 			}else if(entry.first == "LuaScript"){
 				ResourceManager::AddResource(resource.first, new LuaScript(filePath));
 			}else if(entry.first == "Shaders"){
-				Shader* shader = ParseShader(resource.second);
+				Shader* shader = ParseShader(resource.first, resource.second);
 				if(shader == nullptr){
 					Debug::LogError("Could not parse resource " + resource.first);
 					return false;
@@ -99,7 +100,7 @@ bool ResourceParser::ParseGameResources(){
 			}else if(entry.first == "PermanentLuaScripts"){
 				ResourceManager::AddPermanentResource(resource.first, new LuaScript(filePath));
 			}else if(entry.first == "PermanentShaders"){
-				Shader* shader = ParseShader(resource.second);
+				Shader* shader = ParseShader(resource.first, resource.second);
 				if(shader == nullptr){
 					Debug::LogError("Could not parse resource " + resource.first);
 					return false;
@@ -115,7 +116,7 @@ bool ResourceParser::ParseGameResources(){
 	return true;
 }
  
-Shader* ResourceParser::ParseShader(std::string entry){
+Shader* ResourceParser::ParseShader(std::string name_, std::string entry){
 	auto entryStart = entry.find_first_of("(");
 
 	#ifdef _DEBUG
@@ -136,104 +137,22 @@ Shader* ResourceParser::ParseShader(std::string entry){
 
 	std::string fullEntry = entry.substr(entryStart + 1, entryEnd - entryStart);
 
-	auto vertStart = fullEntry.find_first_of("=", entryStart + 1);
+	std::vector<std::string>shaderComponents;
+	std::stringstream ss(fullEntry);
+	std::string token;
 
-	#ifdef _DEBUG
-	if(vertStart == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
+	while(std::getline(ss, token, ',')){
+		shaderComponents.push_back(token);
 	}
-	#endif //_DEBUG
 
-	auto vertEnd = fullEntry.find_first_of(",", vertStart + 1);
-	#ifdef _DEBUG
-	if(vertEnd == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
-	}
-	#endif //_DEBUG
-
-	std::string vertPath = fullEntry.substr(vertStart + 2, vertEnd - vertStart - 3);
-
-	auto fragStart = fullEntry.find_first_of("=", vertEnd + 1);
-	#ifdef _DEBUG
-	if(fragStart == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
-	}
-	#endif //_DEBUG
-
-	auto fragEnd = fullEntry.find_first_of(",", fragStart + 1);
-	bool fragIsEnd = false;
-	if(fragEnd == -1){
-		//If we don't find a comma after the fragPath, assume the frag path is the very end of the entry
-		fragEnd = fullEntry.find_first_of(")", fragStart + 1);
-		fragIsEnd = true;
-		
-		#ifdef _DEBUG
-		if(fragEnd == -1){
-			Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-			return nullptr;
+	if(shaderComponents.size() >= 2){
+		for(std::string& str : shaderComponents){
+			str.erase(std::remove(str.begin(), str.end(), '\"'), str.end());
+			str.erase(std::remove(str.begin(), str.end(), ')'), str.end());
+			str.erase(std::remove(str.begin(), str.end(), ' '), str.end());
 		}
-		#endif //_DEBUG
+		return new Shader(name_, shaderComponents);
 	}
-
-	std::string fragPath = fullEntry.substr(fragStart + 2, fragEnd - fragStart - 3);
-	if(fragIsEnd){
-		return new Shader(vertPath, fragPath);
-	}
-
-	auto argsStart = fullEntry.find_first_of("=", fragEnd + 1);
-	#ifdef _DEBUG
-	if(argsStart == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
-	}
-	#endif //_DEBUG
-
-	auto argsEnd = fullEntry.find_first_of(",", argsStart + 1);
-	#ifdef _DEBUG
-	if(argsEnd == -1){
-		Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-		return nullptr;
-	}
-	#endif //_DEBUG
-
-	unsigned int argCount = stoi(fullEntry.substr(argsStart + 1, argsEnd - argsStart - 1));
-
-	std::vector<std::string> args = std::vector<std::string>();
-	auto start = argsStart;
-	auto end = argsEnd;
-	for(unsigned int i = 0; i < argCount; i++){
-		start = fullEntry.find_first_of("=", end + 1);
-		#ifdef _DEBUG
-		if(start == -1){
-			Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-			return nullptr;
-		}
-		#endif //_DEBUG
-
-		end = fullEntry.find_first_of(",", start + 1);
-		if(end == -1){
-			//We've hit the final argument? Search for a " and then cut that out
-			end = fullEntry.find_last_of("\"");
-			#ifdef _DEBUG
-			if(end == -1){
-				Debug::LogError("Could not find expected symbol in Shader resource value!", __FILE__, __LINE__);
-				return nullptr;
-			}
-			#endif //_DEBUG
-
-			args.push_back(fullEntry.substr(start + 2, end - start - 2));
-		}else{
-			args.push_back(fullEntry.substr(start + 2, end - start - 2));
-		}
-	}
-
-	if(args.size() != argCount){
-		Debug::LogError("An error occured while parsing Shader resource!");
-		return nullptr;
-	}
-
-	return new Shader(vertPath, fragPath, args);
+	Debug::LogError("Incomplete shader, not enough comonent on " + name_, __FILE__, __LINE__);
+	return nullptr;
 }
