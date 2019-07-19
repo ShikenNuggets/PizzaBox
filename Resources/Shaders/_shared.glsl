@@ -60,6 +60,7 @@ vec4 Lighting(DirectionalLight light, TextureMaterial material, vec3 vertPos, ve
 vec4 Lighting(SpotLight light, TextureMaterial material, vec3 fragPos, vec3 viewDir,vec3 normal, vec2 texCoords);
 
 float Shadows(DirectionalLight light, vec3 vertPos, vec3 normal, vec3 lightDir);
+vec3 Fresnel(vec3 color, vec3 normal, vec3 LightDir);
 
 vec4 Lighting(PointLight light, ColorMaterial material, vec3 fragPos, vec3 viewDir, vec3 normal){
 	vec3 lightDir = normalize(light.position - fragPos);
@@ -224,4 +225,9 @@ float Shadows(DirectionalLight light, vec3 vertPos, vec3 normal, vec3 lightDir){
 	shadow /= 9.0;
 
 	return shadow;
+}
+
+vec3 Fresnel(vec3 color, vec3 normal, vec3 LightDir ){
+    float NdotL = max( 0, dot( normal, LightDir ) );
+    return color + ( 1 - color ) * pow( ( 1 - NdotL ), 5 );
 }
