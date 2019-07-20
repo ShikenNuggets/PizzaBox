@@ -21,10 +21,6 @@ namespace PizzaBox{
 		SkyBoxResource* file, *file2;
 		float time;
 
-		Uniform* blendFactorID;
-		Uniform* skybox1ID;
-		Uniform* skybox2ID;
-
 		void BindTexture();
 	};
 }
