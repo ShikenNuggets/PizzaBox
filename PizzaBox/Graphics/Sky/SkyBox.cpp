@@ -7,7 +7,7 @@
 
 using namespace PizzaBox;
 
-SkyBox::SkyBox(const std::string& skyboxFile_, float size_, float rotateSpeed_, const std::string& shaderName_) : Sky(shaderName_, size_, rotateSpeed_), fileName(skyboxFile_), file(nullptr){
+SkyBox::SkyBox(const std::string& skyboxFile_, float size_, float rotateSpeed_, float blendSpeed_,const std::string& shaderName_) : Sky(shaderName_, size_, rotateSpeed_), blendSpeed(blendSpeed_){
 }
 
 SkyBox::~SkyBox(){
@@ -20,19 +20,13 @@ bool SkyBox::Initialize(){
 		return false;
 	}
 
-	projectionMatrixID = new Uniform(shader, "projectionMatrix");
-	viewMatrixID = new Uniform(shader, "viewMatrix");
-	scaleMatrixID = new Uniform(shader, "scaleMatrix");
-	fogColorID = new Uniform(shader, "fogColor");
-	limitsID = new Uniform(shader, "limits");
-	useFogID = new Uniform(shader, "useFog");
-
-	file = ResourceManager::LoadResource<SkyBoxResource>(fileName);
-	if(file == nullptr){
-		Debug::LogError("Could not load SkyboxResource " + fileName + "!", __FILE__, __LINE__);
+	SkyBoxResource* texture = ResourceManager::LoadResource<SkyBoxResource>(currentTexture);
+	if(texture == nullptr){
+		Debug::LogError("Could not load SkyboxResource " + currentTexture + "!", __FILE__, __LINE__);
 		return false;
 	}   
-
+	
+	textureMap[currentTexture] = texture;
 	vao.Bind();
 	vbo.Bind();
 
@@ -46,39 +40,12 @@ bool SkyBox::Initialize(){
 }
 
 void SkyBox::Destroy(){ 
-	if(fogColorID != nullptr){
-		delete fogColorID;
-		fogColorID = nullptr;
-	}
 
-	if(limitsID != nullptr){
-		delete limitsID;
-		limitsID = nullptr;
-	}
+	for (auto& texture : textureMap) {
+		ResourceManager::UnloadResource(texture.first);
+		delete texture.second;
+		texture.second = nullptr;
 
-	if(useFogID != nullptr){
-		delete useFogID;
-		useFogID = nullptr;
-	}
-
-	if(projectionMatrixID != nullptr){
-		delete projectionMatrixID;
-		projectionMatrixID = nullptr;
-	}
-
-	if(viewMatrixID != nullptr){
-		delete viewMatrixID;
-		viewMatrixID = nullptr;
-	} 
-
-	if(scaleMatrixID != nullptr){
-		delete scaleMatrixID;
-		scaleMatrixID = nullptr;
-	}
-
-	if(file != nullptr){
-		ResourceManager::UnloadResource(fileName);
-		file = nullptr;
 	}
 
 	if(shader != nullptr){
@@ -88,7 +55,9 @@ void SkyBox::Destroy(){
 }
 
 GLuint SkyBox::GetSkyboxTexture(){
-	return file->TextureID();
+	//
+	
+	return textureMap[currentTexture]->TextureID();
 }
 
 void SkyBox::Render(Camera* camera_){ 
@@ -108,14 +77,18 @@ void SkyBox::Render(Camera* camera_){
 	} 
 
 	Matrix4 scaleMatrix = Matrix4::Identity() * Matrix4::Scale(Vector3(size, size, size));
-	shader->BindMatrix4(scaleMatrixID->id, scaleMatrix);
-	shader->BindMatrix4(projectionMatrixID->id, camera_->GetProjectionMatrix());
-	shader->BindMatrix4(viewMatrixID->id, viewMatrix);
 	
-	shader->BindCubeMap(GL_TEXTURE0, file->TextureID());
-	shader->BindColor(fogColorID->id, RenderEngine::GetFog().GetFogColor());
-	shader->BindInt(useFogID->id, useFog);
-	shader->BindVector2(limitsID->id, limits);
+
+	shader->BindMatrix4("scaleMatrix", scaleMatrix);
+	shader->BindMatrix4("projectionMatrix", camera_->GetProjectionMatrix());
+	shader->BindMatrix4("viewMatrix", viewMatrix);
+	
+
+	shader->BindColor("fogColor", RenderEngine::GetFog().GetFogColor());
+	shader->BindInt("useFog", useFog);
+	shader->BindVector2("limits", limits);
+
+
 
 	vao.Bind();
 	glDrawArrays(GL_TRIANGLES, 0, 36); 
@@ -123,4 +96,46 @@ void SkyBox::Render(Camera* camera_){
 	shader->UnbindCubeMap(GL_TEXTURE0);
 
 	glDepthFunc(GL_LESS);
+}
+
+void SkyBox::BindTexture() {
+	bool hasChanged;
+	time += Time::DeltaTime();
+	if (time > blendSpeed) {
+		time = 0.0f;
+	}
+	hasChanged = false;
+	int texture1, texture2,textureChange;
+	float blendFactor;
+	if (time >= 0.0f && time < (blendSpeed / 4.0f)) {
+		texture1 = textureMap[currentTexture]->TextureID();
+		if (!hasChanged) {
+			for (std::map<std::string, SkyBoxResource*>::iterator it = textureMap.begin(); it != textureMap.end(); ++it)
+				textureChange = it->second->TextureID();
+				hasChanged = true;
+		}
+		texture2 = textureChange;
+		blendFactor = (time - 0.0f) / ((blendSpeed / 4.0f) - 0.0f);
+	}
+	else if (time >= (blendSpeed / 4.0f) && time < (blendSpeed / 2.0f)) {
+		texture1 = textureChange;
+		texture2 = textureMap[currentTexture]->TextureID();
+		blendFactor = (time - (blendSpeed / 4.0f)) / ((blendSpeed / 2.0f) - (blendSpeed / 4.0f));
+	}
+	else if (time >= (blendSpeed / 2.0f) && time < (blendSpeed / 1.50f)) {
+		texture1 = textureMap[currentTexture]->TextureID();
+		texture2 = textureMap[currentTexture]->TextureID();
+		blendFactor = (time - (blendSpeed / 2.0f)) / ((blendSpeed / 1.50f) - (blendSpeed / 2.0f));
+	}
+	else {
+		texture1 = textureMap[currentTexture]->TextureID();
+		hasChanged = false;
+		texture2 = textureChange;
+		blendFactor = (time - (blendSpeed / 1.50f)) / (blendSpeed - (blendSpeed / 1.50f));
+	}
+	shader->BindFloat("blendFactor", blendFactor);
+	shader->BindCubeMap(GL_TEXTURE0, texture1);
+	shader->BindInt("skybox1", 0);
+	shader->BindCubeMap(GL_TEXTURE1, texture2);
+	shader->BindInt("skybox2", 1);
 }
