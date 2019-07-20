@@ -6,12 +6,11 @@
 #include "Graphics/LowLevel/Uniform.h"
 #include "Graphics/LowLevel/VAO.h"
 #include "Graphics/LowLevel/Buffer.h"
-
+#include "Graphics/Sky/SkyBoxResource.h"
 namespace PizzaBox{
 	class Sky{
 	public:
-		Sky(std::string shaderName_, float size_, float rotateSpeed_) : shaderName(shaderName_), shader(nullptr), size(size_), rotation(0.0f), rotateSpeed(rotateSpeed_), 
-			projectionMatrixID(nullptr), viewMatrixID(nullptr), scaleMatrixID(nullptr), fogColorID(nullptr), limitsID(nullptr), useFogID(nullptr), vao(), vbo(GL_ARRAY_BUFFER), useFog(false), limits(Vector2()){}
+		Sky(std::string shaderName_, float size_, float rotateSpeed_) : shaderName(shaderName_), shader(nullptr), size(size_), rotation(0.0f), rotateSpeed(rotateSpeed_), vao(), vbo(GL_ARRAY_BUFFER), useFog(false), limits(Vector2()){}
 		virtual ~Sky(){}
 
 		virtual bool Initialize() = 0;
@@ -30,7 +29,8 @@ namespace PizzaBox{
 		inline void SetSize(float size_) { size = size_; }
 		inline void SetUseFog(bool useFog_) { useFog = useFog_; }
 		inline void SetLimits(float upper, float lower) { limits = Vector2(upper, lower); }
-
+		inline void SetRotationSpeed(float rotateSpeed_) { rotateSpeed = rotateSpeed_;}
+		float GetRotationSpeed() {return rotateSpeed;}
 		virtual GLuint GetSkyboxTexture() = 0;
 
 	protected:
@@ -43,13 +43,7 @@ namespace PizzaBox{
 
 		VAO vao;
 		Buffer vbo;
-		Uniform* fogColorID;
-		Uniform* limitsID;
-		Uniform* useFogID;
-		Uniform* projectionMatrixID;
-		Uniform* viewMatrixID;
-		Uniform* scaleMatrixID;
-
+		std::map<std::string, SkyBoxResource*> textureMap;
 		float skyboxVertices[108] = {
 			// Positions          
 			-1.0f,  1.0f, -1.0f,					//Vertex 1
