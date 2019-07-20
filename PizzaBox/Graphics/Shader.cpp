@@ -84,6 +84,16 @@ bool Shader::Load(){
 				return false;
 			}
 		}
+
+		// Compute Shader path
+		else if(FileSystem::FileExists(path) && extention == "comp"){
+			unsigned int comShader = LoadShader(path, GL_COMPUTE_SHADER);
+			if(comShader != 0){
+				shaderComp.push_back(comShader);
+			} else{
+				return false;
+			}
+		}
 	}
 
 	//--------------------------------------------------------------------------------------------------------
@@ -157,6 +167,9 @@ void Shader::Unload(){
 	}
 
 	uniforms.clear();
+
+	shaderFiles.clear();
+	shaderFiles.shrink_to_fit();
 
 	if(shader != 0){
 		glDeleteProgram(shader);
