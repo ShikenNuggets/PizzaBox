@@ -1,21 +1,27 @@
 #version 330 core
+out vec4 FragColor;
 
 in vec3 texCoords;
-out vec4 fragColor;
 
-uniform samplerCube skybox;
+uniform samplerCube skybox1;
+uniform samplerCube skybox2;
+uniform float blendFactor; 
 
 uniform vec4 fogColor; 
 uniform vec2 limits;
 uniform bool useFog;
-void main() {    
-    vec4 finalColor = texture(skybox, texCoords);
 
-	fragColor = finalColor;
+void main() {    
+	
+	vec4 texture1 = texture(skybox1, texCoords);
+	vec4 texture2 = texture(skybox2, texCoords); 
+	vec4 finalColor = mix(texture1, texture2, blendFactor); 
+	
+	FragColor = finalColor;
 	
 	if(useFog == true){
 		float factor = (texCoords.y - limits.y) / (limits.x - limits.y);
 		factor = clamp(factor, 0.0, 1.0); 
-		fragColor = mix(fogColor, finalColor, factor); 
-	}   
+		FragColor = mix(fogColor, finalColor, factor); 
+	}  
 }
