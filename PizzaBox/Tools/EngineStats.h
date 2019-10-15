@@ -2,6 +2,7 @@
 #define ENGINE_STATS_H
 
 #include <map>
+#include <string>
 
 namespace PizzaBox{
 	class EngineStats{
