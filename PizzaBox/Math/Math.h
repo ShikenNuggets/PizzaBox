@@ -77,31 +77,31 @@ namespace PizzaBox{
 		}
 
 		static inline float Sin(float angle_){
-			return sin(ConvertToRadians(angle_));
+			return static_cast<float>(sin(ConvertToRadians(angle_)));
 		}
 
 		static inline float Cos(float angle_){
-			return cos(ConvertToRadians(angle_));
+			return static_cast<float>(cos(ConvertToRadians(angle_)));
 		}
 
 		static inline float Tan(float angle_){
-			return tan(ConvertToRadians(angle_));
+			return static_cast<float>(tan(ConvertToRadians(angle_)));
 		}
 
 		static inline float Asin(float sin_){
-			return ConvertToDegrees(asin(sin_));
+			return ConvertToDegrees(static_cast<float>(asin(sin_)));
 		}
 
 		static inline float Acos(float cos_){
-			return ConvertToDegrees(acos(Clamp(-1.0f, 1.0f, cos_)));
+			return ConvertToDegrees(static_cast<float>(acos(Clamp(-1.0f, 1.0f, cos_))));
 		}
 
 		static inline float Atan(float tan_){
-			return ConvertToDegrees(atan(tan_));
+			return ConvertToDegrees(static_cast<float>(atan(tan_)));
 		}
 
 		static inline float Atan2(float a_, float b_){
-			return ConvertToDegrees(atan2(a_, b_));
+			return ConvertToDegrees(static_cast<float>(atan2(a_, b_)));
 		}
 
 		template <class T>

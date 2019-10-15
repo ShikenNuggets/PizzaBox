@@ -1,6 +1,8 @@
 #ifndef LUA_MANAGER_H
 #define LUA_MANAGER_H
 
+#include <string>
+
 #include <lua.hpp>
 #include <rttr/variant.h>
 

@@ -2,6 +2,7 @@
 #define PROFILER_H
 
 #include <vector>
+#include <string>
 
 namespace PizzaBox{
 	class Profiler{
