@@ -72,26 +72,26 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(SolutionDir)SDK\ReactPhysics-0.7.0\include;$(SolutionDir)SDK\lua-5.3.5\include;$(SolutionDir)SDK\RTTR-0.9.6\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform);$(SolutionDir)SDK\glew-2.1.0\lib\Release\$(Platform);$(SolutionDir)SDK\freetype-2.9.1\lib\$(Platform)\$(Configuration);$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\lib\$(Platform);$(SolutionDir)SDK\FMOD-1.10.08\studio\lib\$(Platform);$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(SolutionDir)SDK\AssImp\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\ReactPhysics-0.7.0\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\lua-5.3.5\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\RTTR-0.9.6\lib\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\SDL2-2.0.10\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(SolutionDir)SDK\ReactPhysics-0.7.0\include;$(SolutionDir)SDK\lua-5.3.5\include;$(SolutionDir)SDK\RTTR-0.9.6\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.10\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform);$(SolutionDir)SDK\glew-2.1.0\lib\Release\$(Platform);$(SolutionDir)SDK\freetype-2.9.1\lib\$(Platform)\$(Configuration);$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\lib\$(Platform);$(SolutionDir)SDK\FMOD-1.10.08\studio\lib\$(Platform);$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(SolutionDir)SDK\AssImp\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\ReactPhysics-0.7.0\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\lua-5.3.5\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\RTTR-0.9.6\lib\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(SolutionDir)SDK\ReactPhysics-0.7.0\include;$(SolutionDir)SDK\lua-5.3.5\include;$(SolutionDir)SDK\RTTR-0.9.6\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform);$(SolutionDir)SDK\glew-2.1.0\lib\Release\$(Platform);$(SolutionDir)SDK\freetype-2.9.1\lib\$(Platform)\$(Configuration);$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\lib\$(Platform);$(SolutionDir)SDK\FMOD-1.10.08\studio\lib\$(Platform);$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(SolutionDir)SDK\AssImp\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\ReactPhysics-0.7.0\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\lua-5.3.5\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\RTTR-0.9.6\lib\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\SDL2-2.0.10\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(SolutionDir)SDK\ReactPhysics-0.7.0\include;$(SolutionDir)SDK\lua-5.3.5\include;$(SolutionDir)SDK\RTTR-0.9.6\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.10\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform);$(SolutionDir)SDK\glew-2.1.0\lib\Release\$(Platform);$(SolutionDir)SDK\freetype-2.9.1\lib\$(Platform)\$(Configuration);$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\lib\$(Platform);$(SolutionDir)SDK\FMOD-1.10.08\studio\lib\$(Platform);$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(SolutionDir)SDK\AssImp\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\ReactPhysics-0.7.0\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\lua-5.3.5\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\RTTR-0.9.6\lib\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(SolutionDir)SDK\ReactPhysics-0.7.0\include;$(SolutionDir)SDK\lua-5.3.5\include;$(SolutionDir)SDK\RTTR-0.9.6\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform);$(SolutionDir)SDK\glew-2.1.0\lib\Release\$(Platform);$(SolutionDir)SDK\freetype-2.9.1\lib\$(Platform)\$(Configuration);$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\lib\$(Platform);$(SolutionDir)SDK\FMOD-1.10.08\studio\lib\$(Platform);$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(SolutionDir)SDK\AssImp\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\ReactPhysics-0.7.0\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\lua-5.3.5\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\RTTR-0.9.6\lib\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\SDL2-2.0.10\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(SolutionDir)SDK\ReactPhysics-0.7.0\include;$(SolutionDir)SDK\lua-5.3.5\include;$(SolutionDir)SDK\RTTR-0.9.6\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.10\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform);$(SolutionDir)SDK\glew-2.1.0\lib\Release\$(Platform);$(SolutionDir)SDK\freetype-2.9.1\lib\$(Platform)\$(Configuration);$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\lib\$(Platform);$(SolutionDir)SDK\FMOD-1.10.08\studio\lib\$(Platform);$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(SolutionDir)SDK\AssImp\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\ReactPhysics-0.7.0\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\lua-5.3.5\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\RTTR-0.9.6\lib\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)Build\$(ProjectName)\$(Configuration)\$(Platform)\</OutDir>
     <IntDir>$(SolutionDir)Build\$(ProjectName)\Intermediate\$(Configuration)\$(Platform)\</IntDir>
-    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\SDL2-2.0.8\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(SolutionDir)SDK\ReactPhysics-0.7.0\include;$(SolutionDir)SDK\lua-5.3.5\include;$(SolutionDir)SDK\RTTR-0.9.6\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform);$(SolutionDir)SDK\glew-2.1.0\lib\Release\$(Platform);$(SolutionDir)SDK\freetype-2.9.1\lib\$(Platform)\$(Configuration);$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\lib\$(Platform);$(SolutionDir)SDK\FMOD-1.10.08\studio\lib\$(Platform);$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(SolutionDir)SDK\AssImp\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\ReactPhysics-0.7.0\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\lua-5.3.5\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\RTTR-0.9.6\lib\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)PizzaBox;$(SolutionDir)SDK\SDL2-2.0.10\include;$(SolutionDir)SDK\SDL2_image-2.0.3\include;$(SolutionDir)SDK\glew-2.1.0\include\GL;$(SolutionDir)SDK\freetype-2.9.1\include;$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\inc;$(SolutionDir)SDK\FMOD-1.10.08\studio\inc;$(SolutionDir)SDK\AssImp\include;$(SolutionDir)SDK\ReactPhysics-0.7.0\include;$(SolutionDir)SDK\lua-5.3.5\include;$(SolutionDir)SDK\RTTR-0.9.6\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)SDK\SDL2-2.0.10\lib\$(Platform);$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform);$(SolutionDir)SDK\glew-2.1.0\lib\Release\$(Platform);$(SolutionDir)SDK\freetype-2.9.1\lib\$(Platform)\$(Configuration);$(SolutionDir)SDK\FMOD-1.10.08\lowlevel\lib\$(Platform);$(SolutionDir)SDK\FMOD-1.10.08\studio\lib\$(Platform);$(SolutionDir)Build\PizzaBox\$(Configuration)\$(Platform);$(SolutionDir)SDK\AssImp\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\ReactPhysics-0.7.0\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\lua-5.3.5\lib\$(Configuration)\$(Platform);$(SolutionDir)SDK\RTTR-0.9.6\lib\$(Configuration)\$(Platform);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -111,7 +111,7 @@
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
+      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.10\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\SDL2_image.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\libjpeg-9.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\libpng16-16.dll" "$(TargetDir)"
@@ -144,7 +144,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
+      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.10\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\SDL2_image.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\libjpeg-9.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\libpng16-16.dll" "$(TargetDir)"
@@ -181,7 +181,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
+      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.10\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\SDL2_image.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\libjpeg-9.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\libpng16-16.dll" "$(TargetDir)"
@@ -218,7 +218,7 @@ echo D|xcopy "$(SolutionDir)Resources\*.*" "$(TargetDir)Resources" /y /E</Comman
       <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
     </Manifest>
     <PostBuildEvent>
-      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.8\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
+      <Command>copy "$(SolutionDir)SDK\SDL2-2.0.10\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\SDL2_image.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\libjpeg-9.dll" "$(TargetDir)"
 copy "$(SolutionDir)SDK\SDL2_image-2.0.3\lib\$(Platform)\libpng16-16.dll" "$(TargetDir)"
