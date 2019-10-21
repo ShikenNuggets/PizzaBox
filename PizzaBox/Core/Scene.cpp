@@ -29,7 +29,10 @@ RTTR_REGISTRATION{
 }
 #pragma warning( pop )
 
-Scene::Scene() : gameObjectList(std::vector<GameObject*>()), sky(nullptr), createQueue(std::queue<GameObject*>()), destroyQueue(std::queue<GameObject*>()), skyQueue(std::queue<Sky*>()){
+Scene::Scene(const std::string& name_) : name(name_), gameObjectList(std::vector<GameObject*>()), sky(nullptr), createQueue(std::queue<GameObject*>()), destroyQueue(std::queue<GameObject*>()), skyQueue(std::queue<Sky*>()){
+	if(name.empty()){
+		Debug::LogWarning("This scene has no name set!", __FILE__, __LINE__);
+	}
 }
 
 Scene::~Scene(){

@@ -10,7 +10,7 @@
 namespace PizzaBox{
 	class Scene{
 	public:
-		Scene();
+		Scene(const std::string& name_ = "");
 		virtual ~Scene();
 
 		virtual bool Initialize() = 0;
@@ -90,7 +90,10 @@ namespace PizzaBox{
 		Sky* GetSky();
 		void SetSky(Sky* sky_);
 
+		inline std::string Name(){ return name; }
+
 	private:
+		std::string name;
 		std::vector<GameObject*> gameObjectList;
 		Sky *sky;
 		std::queue<GameObject*> createQueue;
