@@ -135,9 +135,8 @@ void InputManager::PollInput(){
 				break;
 			case SDL_JOYDEVICEADDED:
 				if(AddGamepad(event.jdevice.which) == false){
-					Debug::DisplayFatalErrorMessage("Input Error!", "Gamepad could not be connected! SDL Error: " + std::string(SDL_GetError()));
+					GameManager::FatalError("Input Error!", "Gamepad could not be connected! SDL Error: " + std::string(SDL_GetError()));
 					SDL_ClearError();
-					GameManager::Stop();
 					break;
 				}
 				Debug::Log("Gamepad " + std::to_string(gamepads.back()->id) + " connected successfully", __FILE__, __LINE__);

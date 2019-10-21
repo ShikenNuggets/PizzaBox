@@ -166,7 +166,7 @@ bool GameObject::Update(){
 		components.push_back(c);
 
 		if(hasInitialized && c->Initialize(this) == false){
-			Debug::DisplayFatalErrorMessage("Component Error", "Component failed to initialize!");
+			GameManager::FatalError("Component Error", "Component failed to initialize!");
 			return false;
 		}
 	}
@@ -193,7 +193,7 @@ bool GameObject::Update(){
 		go->GetTransform()->SetInitialParent(&transform);
 
 		if(hasInitialized && go->Initialize() == false){
-			Debug::DisplayFatalErrorMessage("GameObject Error", "Child GameObject failed to initialize!");
+			GameManager::FatalError("GameObject Error", "Child GameObject failed to initialize!");
 			return false;
 		}
 	}

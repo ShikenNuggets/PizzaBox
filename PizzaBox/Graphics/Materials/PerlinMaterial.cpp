@@ -1,5 +1,6 @@
 #include "PerlinMaterial.h"
 
+#include "Core/GameManager.h"
 #include "Core/Time.h"
 #include "Graphics/RenderEngine.h"
 #include "Resource/ResourceManager.h"
@@ -312,7 +313,7 @@ void PerlinMaterial::Make3DNoiseTexture(){
 
 	Noise3DTexPtr = (GLubyte*)malloc(noiseTextureSize * noiseTextureSize * noiseTextureSize * 4);
 	if(Noise3DTexPtr == nullptr){
-		Debug::DisplayFatalErrorMessage("Memory Allocation Error", "Could not allocate memory for Perlin Noise texture!");
+		GameManager::FatalError("Memory Allocation Error", "Could not allocate memory for Perlin Noise texture!");
 		return;
 	}
 

@@ -72,7 +72,6 @@ void Blur::OnResize(){
 
 	fbo = new BlurFBO(RenderEngine::ScreenSize());
 	if(fbo->Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "Horizontal Blur FBO could not be initialized!");
-		GameManager::Stop();
+		GameManager::FatalError("Initialization Error", "Horizontal Blur FBO could not be initialized!");
 	}
 }

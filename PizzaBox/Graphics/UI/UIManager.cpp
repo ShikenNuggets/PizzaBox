@@ -282,8 +282,7 @@ void UIManager::EnableSet(const std::string& name_){
 		if(s->name == name_){
 			//This is the one we're looking for
 			if(s->Initialize() == false){
-				Debug::DisplayFatalErrorMessage("UI Error", "Could not initialize UI Set " + s->name + "!");
-				GameManager::Stop();
+				GameManager::FatalError("UI Error", "Could not initialize UI Set " + s->name + "!");
 			}
 			activeSets.push_back(s);
 

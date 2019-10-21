@@ -202,8 +202,7 @@ void AnimMeshRender::SetMaterial(MeshMaterial* material_, size_t index_){
 
 	materials[index_] = material_;
 	if(materials[index_]->Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Material Initialization Error", "New material could not be initialized!");
-		GameManager::Stop();
+		GameManager::FatalError("Material Initialization Error", "New material could not be initialized!");
 	}
 }
 
@@ -220,8 +219,7 @@ void AnimMeshRender::SetAnimator(Animator* animator_){
 
 	animator = animator_;
 	if(animator->Initialize(model) == false){
-		Debug::DisplayFatalErrorMessage("Material Initialization Error", "New material could not be initialized!");
-		GameManager::Stop();
+		GameManager::FatalError("Material Initialization Error", "New material could not be initialized!");
 	}
 }
 
