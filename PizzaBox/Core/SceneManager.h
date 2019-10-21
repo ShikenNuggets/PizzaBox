@@ -14,10 +14,15 @@ namespace PizzaBox{
 		static bool Update();
 
 		static void AddScene(Scene* newScene_);
+		static void SetInitialScene(unsigned int initialScene_);
+		static void SetInitialScene(const std::string& initialScene_);
+
 		static bool LoadInitialScene();
 		static void LoadScene(unsigned int sceneIndex_);
+		static void LoadScene(const std::string& name_);
 		static void LoadNextScene();
 		static void ReloadCurrentScene();
+
 		static Scene* CurrentScene();
 		static int CurrentSceneIndex();
 		static unsigned int NumScenes();
@@ -33,6 +38,7 @@ namespace PizzaBox{
 		~SceneManager() = delete;
 
 	private:
+		static int initialSceneIndex;
 		static std::vector<Scene*> sceneList;
 		static int currentSceneIndex;
 		static std::queue<unsigned int> sceneLoadQueue;

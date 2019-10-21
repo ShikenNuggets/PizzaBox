@@ -8,6 +8,7 @@
 
 using namespace PizzaBox;
 
+int SceneManager::initialSceneIndex = 0;
 std::vector<Scene*> SceneManager::sceneList = std::vector<Scene*>();
 int SceneManager::currentSceneIndex = -1;
 std::queue<unsigned int> SceneManager::sceneLoadQueue = std::queue<unsigned int>();
@@ -21,8 +22,11 @@ RTTR_REGISTRATION{
 		.method("Destroy", &SceneManager::Destroy)
 		.method("Update", &SceneManager::Update)
 		.method("AddScene", &SceneManager::AddScene)
+		.method("SetInitialScene", static_cast<void(*)(unsigned int)>(&SceneManager::SetInitialScene))
+		.method("SetInitialScene", static_cast<void(*)(const std::string&)>(&SceneManager::SetInitialScene))
 		.method("LoadInitialScene", &SceneManager::LoadInitialScene)
-		.method("LoadScene", &SceneManager::LoadScene)
+		.method("LoadScene", static_cast<void(*)(unsigned int)>(&SceneManager::LoadScene))
+		.method("LoadScene", static_cast<void(*)(const std::string&)>(&SceneManager::LoadScene))
 		.method("LoadNextScene", &SceneManager::LoadNextScene)
 		.method("ReloadCurrentScene", &SceneManager::ReloadCurrentScene)
 		.method("CurrentScene", &SceneManager::CurrentScene)
@@ -91,7 +95,35 @@ void SceneManager::AddScene(Scene* newScene_){
 	//Make sure the Scene is a valid pointer
 	_ASSERT(newScene_ != nullptr);
 
+	for(Scene* scene : sceneList){
+		_ASSERT(scene != nullptr);
+		if(scene->Name() == newScene_->Name()){
+			Debug::LogWarning("There are multiple scenes with the name [" + scene->Name() + "]!");
+		}
+	}
+
 	sceneList.push_back(newScene_);
+}
+
+void SceneManager::SetInitialScene(unsigned int initialScene_){
+	//Makes sure that the sceneIndex is valid
+	_ASSERT(initialScene_ < sceneList.size());
+	//Redundant, but check that there's at least one scene in the scene list
+	_ASSERT(!sceneList.empty());
+
+	initialSceneIndex = initialScene_;
+}
+
+void SceneManager::SetInitialScene(const std::string& initialScene_){
+	for(size_t i = 0; i < sceneList.size(); i++){
+		_ASSERT(sceneList[i] != nullptr);
+		if(sceneList[i] != nullptr && sceneList[i]->Name() == initialScene_){
+			initialSceneIndex = i;
+			return;
+		}
+	}
+
+	Debug::LogWarning("Could not find a scene with the name [" + initialScene_ + "]!", __FILE__, __LINE__);
 }
 
 bool SceneManager::LoadInitialScene(){
@@ -119,6 +151,18 @@ void SceneManager::LoadScene(unsigned int sceneIndex_){
 	_ASSERT(!sceneList.empty());
 
 	sceneLoadQueue.push(sceneIndex_);
+}
+
+void SceneManager::LoadScene(const std::string& name_){
+	for(size_t i = 0; i < sceneList.size(); i++){
+		_ASSERT(sceneList[i] != nullptr);
+		if(sceneList[i] != nullptr && sceneList[i]->Name() == name_){
+			sceneLoadQueue.push(i);
+			return;
+		}
+	}
+
+	Debug::LogWarning("Could not find a scene with the name [" + name_ + "]!", __FILE__, __LINE__);
 }
 
 void SceneManager::LoadNextScene(){
