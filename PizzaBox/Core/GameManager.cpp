@@ -26,6 +26,7 @@ RTTR_REGISTRATION{
 	rttr::registration::class_<GameManager>("GameManager")
 		.method("Run", &GameManager::Run)
 		.method("Stop", &GameManager::Stop)
+		.method("FatalError", &GameManager::FatalError)
 		.method("Name", &GameManager::Name)
 		.property_readonly("version", &GameManager::version);
 }
@@ -57,14 +58,17 @@ void GameManager::Run(GameInterface* gameInterface_){
 		}else{
 			std::cout << std::endl << "Error: GameManager could not be initialized!" << std::endl;
 		}
+	}catch(FatalErrorException& e){
+		//Fatal error is already announced, no need to do anything else here
+		//If we had crash dumps or something we could attach those to the exception and handle them here
 	}catch(std::exception& e){
-		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", e.what());
+		Debug::DisplayFatalErrorMessage("Unhandled Exception!", e.what());
 	}catch(std::string& e){
-		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", e);
+		Debug::DisplayFatalErrorMessage("Unhandled Exception!", e);
 	}catch(int e){
-		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", "Exception Code: " + std::to_string(e));
+		Debug::DisplayFatalErrorMessage("Unhandled Exception!", "Exception Code: " + std::to_string(e));
 	}catch(...){
-		PizzaBox::Debug::DisplayFatalErrorMessage("Unhandled Exception!", "Unknown exception type!");
+		Debug::DisplayFatalErrorMessage("Unhandled Exception!", "Unknown exception type!");
 	}
 
 	//Cleanup the GameManager
@@ -80,6 +84,12 @@ void GameManager::Stop(){
 	_ASSERT(instance != nullptr);
 
 	instance->isRunning = false;
+}
+
+void GameManager::FatalError(const std::string& title_, const std::string& message_){
+	Debug::DisplayFatalErrorMessage(title_, message_);
+	Stop();
+	throw FatalErrorException();
 }
 
 std::string GameManager::Name(){
@@ -108,80 +118,80 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	}
 
 	if(EngineStats::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "EngineStats could not be initialized!");
+		FatalError("Initialization Error", "EngineStats could not be initialized!");
 		return false;
 	}
 
 	//Initialize the Configu system
 	if(Config::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "Config System could not be initialized!");
+		FatalError("Initialization Error", "Config System could not be initialized!");
 		return false;
 	}
 
 	//Initialize the ResourceManager
 	if(ResourceManager::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "ResourceManager could not be initialized!");
+		FatalError("Initialization Error", "ResourceManager could not be initialized!");
 		return false;
 	}
 
 	//Initialize the RenderEngine
 	if(RenderEngine::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "RenderEngine could not be initialized!");
+		FatalError("Initialization Error", "RenderEngine could not be initialized!");
 		return false;
 	}
 
 	//Initialize the AnimEngine
 	if(AnimEngine::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "Animation System could not be initialized!");
+		FatalError("Initialization Error", "Animation System could not be initialized!");
 		return false;
 	}
 
 	//Initialize the FontEngine
 	if(FontEngine::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "FontEngine could not be initialized!");
+		FatalError("Initialization Error", "FontEngine could not be initialized!");
 		return false;
 	}
 
 	//Initialize the InputManager
 	if(InputManager::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "InputManager could not be initialized!");
+		FatalError("Initialization Error", "InputManager could not be initialized!");
 		return false;
 	}
 
 	//Initialize the Physics Engine
 	if(PhysicsEngine::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "PhysicsEngine could not be initialized!");
+		FatalError("Initialization Error", "PhysicsEngine could not be initialized!");
 		return false;
 	}
 
 	//Initialize the AudioManager
 	if(AudioManager::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "AudioManager could not be initialized!");
+		FatalError("Initialization Error", "AudioManager could not be initialized!");
 		return false;
 	}
 
 	//Initialize Lua
 	if(LuaManager::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "LuaManager could not be initialized!");
+		FatalError("Initialization Error", "LuaManager could not be initialized!");
 		return false;
 	}
 
 	//Initialize the ScriptManager
 	if(ScriptManager::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "Script Manager could not be initialized!");
+		FatalError("Initialization Error", "Script Manager could not be initialized!");
 		return false;
 	}
 
 	//Initialize the Time System
 	if(Time::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "Timer subsystems could not be initialized!");
+		FatalError("Initialization Error", "Timer subsystems could not be initialized!");
 		return false;
 	}
 
 	//Initialize the SceneManager
 	//Since this needs to be the first engine subsystem we unload, it should be the last one we load
 	if(SceneManager::Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not be initialized!");
+		FatalError("Initialization Error", "SceneManager could not be initialized!");
 		return false;
 	}
 	
@@ -193,7 +203,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 
 	//Initialize the GameInterface
 	if(gameInterface->Initialize() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "GameInterface could not be initialized!");
+		FatalError("Initialization Error", "GameInterface could not be initialized!");
 		return false;
 	}
 
@@ -209,7 +219,7 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 
 	//Load the initial scene after initializing the GameInterface
 	if(SceneManager::LoadInitialScene() == false){
-		Debug::DisplayFatalErrorMessage("Initialization Error", "SceneManager could not load the initial scene!");
+		FatalError("Initialization Error", "SceneManager could not load the initial scene!");
 		return false;
 	}
 
@@ -275,7 +285,7 @@ void GameManager::RunGameLoop(){
 		//This should be done before any game logic
 		if(SceneManager::Update() == false){
 			//Don't bother doing anything else if something dies here
-			Debug::DisplayFatalErrorMessage("SceneManager Error", "An error has occured while updating the SceneManager!");
+			FatalError("SceneManager Error", "An error has occured while updating the SceneManager!");
 			break;
 		}
 

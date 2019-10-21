@@ -11,6 +11,7 @@ namespace PizzaBox{
 	public:
 		static void Run(GameInterface* gameInterface_);
 		static void Stop();
+		static void FatalError(const std::string& title_, const std::string& message_);
 		static std::string Name();
 
 		static constexpr unsigned int version = 2019'07'14;
@@ -32,6 +33,9 @@ namespace PizzaBox{
 		bool Initialize(GameInterface* gameInterface_);
 		void Destroy();
 		void RunGameLoop();
+	};
+
+	class FatalErrorException : public std::exception{
 	};
 }
 
