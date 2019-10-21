@@ -18,6 +18,7 @@ using namespace PizzaBox;
 std::map<const std::string, Profiler*> Debug::profilers = std::map<const std::string, Profiler*>();
 const HANDLE Debug::hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 RayManager* Debug::rayManager = nullptr;
+Debug::Severity Debug::severity = Debug::Severity::Verbose;
 
 //Suppress meaningless and unavoidable warning
 #pragma warning( push )
@@ -46,9 +47,8 @@ RTTR_REGISTRATION{
 #pragma warning( pop )
 
 bool Debug::Initialize(){
-#ifdef _DEBUG
+	SetSeverity(Severity::Verbose);
 	FileSystem::WriteToFile("log.txt", "PizzaBox Engine - Log\n", FileSystem::WriteType::clear);
-#endif //_DEBUG
 
 	//In the case of hardware signals that are errors, throw exceptions with relevant messages
 	signal(SIGSEGV, [](int signal_){
@@ -87,60 +87,72 @@ void Debug::Destroy(){
 }
 
 void Debug::Log(const std::string& log_, const std::string& file_, int line_){
-	#ifdef _DEBUG
+	if(severity > Severity::Info){
+		return;
+	}
+
 	SetConsoleTextAttribute(hConsole, FOREGROUND_GREEN);
 	std::string fileName = GetFileName(file_);
 	std::cout << log_ << "\n\t\t\t || File:  " << fileName << ", Line: " << line_ << std::endl;
 	WriteLogFile(log_, fileName, line_);
 	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::Log(const std::string& log_){
-	#ifdef _DEBUG
+	if(severity > Severity::Info){
+		return;
+	}
+
 	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN);
 	std::cout << log_ << std::endl;
 	WriteLogFile(log_);
 	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::LogWarning(const std::string& warning_, const std::string& file_, int line_){
-	#ifdef _DEBUG
+	if(severity > Severity::Warning){
+		return;
+	}
+
 	SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
 	std::string fileName = GetFileName(file_);
 	std::cout << "Warning: " << warning_ << "\n\t\t\t || File:  " << fileName << ", Line: " << line_ << std::endl;
 	WriteLogFile("Warning: " + warning_, fileName, line_);
 	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::LogWarning(const std::string& warning_){
-	#ifdef _DEBUG
+	if(severity > Severity::Warning){
+		return;
+	}
+
 	SetConsoleTextAttribute(hConsole, FOREGROUND_RED | FOREGROUND_GREEN);
 	std::cout << "Warning: " << warning_ << std::endl;
 	WriteLogFile("Warning: " + warning_);
 	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::LogError(const std::string& error_, const std::string& file_, int line_){
-	#ifdef _DEBUG
+	if(severity > Severity::Error){
+		return;
+	}
+
 	SetConsoleTextAttribute(hConsole, FOREGROUND_RED);
 	std::string fileName = GetFileName(file_);
 	std::cout << "Error: " << error_ << "\n\t\t\t || File:  " << fileName << ", Line: " << line_ << std::endl;
 	WriteLogFile("Error: " + error_, fileName, line_);
 	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::LogError(const std::string& error_){
-	#ifdef _DEBUG
+	if(severity > Severity::Error){
+		return;
+	}
+
 	SetConsoleTextAttribute(hConsole, FOREGROUND_RED);
 	std::cout << "Error: " << error_ << std::endl;
 	WriteLogFile("Error: " + error_);
 	SetConsoleTextAttribute(hConsole, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED);
-	#endif //_DEBUG
 }
 
 void Debug::DisplayFatalErrorMessage(const std::string& title_, const std::string& message_){
@@ -155,13 +167,11 @@ void Debug::DisplayFatalErrorMessage(const std::string& title_, const std::strin
 }
 
 void Debug::WriteLogFile(const std::string& message_, const std::string& file_, int line_){
-#ifdef _DEBUG
 	std::string newMessage = message_;
 	newMessage.append("\t\t\t || File:  " + file_);
 	newMessage.append(", Line: " + std::to_string(line_));
 
 	WriteLogFile(newMessage);
-#endif
 }
 
 void Debug::WriteLogFile(const std::string& message_){

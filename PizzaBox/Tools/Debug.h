@@ -28,6 +28,14 @@ namespace PizzaBox{
 
 	class Debug{
 	public:
+		enum class Severity{
+			Verbose,
+			Info,
+			Warning,
+			Error,
+			FatalError
+		};
+
 		static bool Initialize();
 		static void Destroy();
 
@@ -53,6 +61,10 @@ namespace PizzaBox{
 		static void OnSceneChange();
 		static void DestroyRays();
 
+		static inline void SetSeverity(Severity s_){
+			severity = s_;
+		}
+
 		static void __stdcall GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam);
 
 		//Delete unwanted compiler generated constructors, destructor and assignment operators
@@ -67,6 +79,7 @@ namespace PizzaBox{
 		static const HANDLE hConsole;
 		static std::map<const std::string, Profiler*> profilers;
 		static RayManager* rayManager;
+		static Severity severity;
 
 		static void WriteLogFile(const std::string& message, const std::string& file, int line);
 		static void WriteLogFile(const std::string& message);
