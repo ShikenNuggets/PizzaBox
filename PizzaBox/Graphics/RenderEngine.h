@@ -16,6 +16,7 @@
 #include "Text/TextRender.h"
 #include "Animation/AnimMeshRender.h"
 #include "Core/Window.h"
+#include "Core/File.h"
 
 namespace PizzaBox{ 
 	class RenderEngine{
@@ -30,7 +31,7 @@ namespace PizzaBox{
 		static bool GetWindowBorderless();
 		static Window::VSYNC GetVSYNC();
 		static bool IsShowingCursor(){ return isShowingCursor; }
-		inline static std::string GetSharedShaderCode(){ return sharedShaderCode; }
+		inline static std::string GetSharedShaderCode(){ return sharedShader.ToString(); }
 
 		static void OnResize(int w_, int h_);
 		static void SetWindowFullscreen(bool fullscreen_);
@@ -97,7 +98,7 @@ namespace PizzaBox{
 		static Shadows* shadowHandler;
 		static bool isShowingCursor;
 		static std::string sharedShaderName;
-		static std::string sharedShaderCode;
+		static File sharedShader;
 
 		static Color fogColor;
 		static float fogDensity, waterFogDensity;

@@ -1,30 +1,50 @@
 #include "FileSystem.h"
 
+#include <algorithm>
 #include <fstream>
+#include <mutex>
 
-#include "../Tools/Debug.h"
+#include "Tools/Debug.h"
 
 using namespace PizzaBox;
 
+std::mutex lockedFilesMutex;
+bool FileSystem::initialized = false;
+std::vector<std::string> FileSystem::lockedFiles;
+
+#define DP_MAX_ITERATIONS 1'000'000
+#define DEADLOCK_PREVENTION(condition) int count = 0; while(condition){ count++; if(count > DP_MAX_ITERATIONS){_ASSERT(false);} }
+
 bool FileSystem::Initialize(){
+	initialized = true;
 	return true;
 }
 
 void FileSystem::Destroy(){
+	initialized = false;
 }
 
 bool FileSystem::FileExists(std::string file_){
+	DEADLOCK_PREVENTION(IsLocked(file_))
+	//while(IsLocked(file_)){ /* TODO - Deadlock Detection */ }
+	Lock(file_);
+
 	std::fstream filestream;
 	filestream.open(file_, std::ios::in);
 
 	if(filestream.is_open()){
+		Unlock(file_);
 		return true;
-	}else{
-		return false;
 	}
+
+	Unlock(file_);
+	return false;
 }
 
 std::vector<std::string> FileSystem::ReadFile(std::string file_){
+	DEADLOCK_PREVENTION(IsLocked(file_))
+	Lock(file_);
+
 	std::vector<std::string> fileContents;
 
 	std::fstream filestream;
@@ -32,6 +52,7 @@ std::vector<std::string> FileSystem::ReadFile(std::string file_){
 
 	if(!filestream.is_open()){
 		Debug::LogError("Could not open " + file_ + " for reading!", __FILE__, __LINE__);
+		Unlock(file_);
 		return fileContents;
 	}
 
@@ -42,20 +63,24 @@ std::vector<std::string> FileSystem::ReadFile(std::string file_){
 
 	//Close the file when we're done
 	filestream.close();
+	Unlock(file_);
 	return fileContents;
 }
 
-std::string FileSystem::ReadFileToString(std::string file_){
-	std::string result;
-	std::vector<std::string> fileContents = ReadFile(file_);
-	for(std::string s : fileContents){
-		result += s + "\n";
-	}
-
-	return result;
-}
+//std::string FileSystem::ReadFileToString(std::string file_){
+//	std::string result;
+//	std::vector<std::string> fileContents = ReadFile(file_);
+//	for(std::string s : fileContents){
+//		result += s + "\n";
+//	}
+//
+//	return result;
+//}
 
 void FileSystem::WriteToFile(std::string file_, std::string content_, WriteType type_){
+	DEADLOCK_PREVENTION(IsLocked(file_))
+	Lock(file_);
+
 	std::fstream filestream;
 
 	switch(type_){
@@ -74,14 +99,19 @@ void FileSystem::WriteToFile(std::string file_, std::string content_, WriteType 
 
 	if(!filestream.is_open()){
 		Debug::LogError("Could not open " + file_ + " for writing!", __FILE__, __LINE__);
+		Unlock(file_);
 		return;
 	}
 
 	filestream << content_;
 	filestream.close();
+	Unlock(file_);
 }
 
 void FileSystem::ReadRecords(std::string file_, std::map<std::string, std::map<std::string, std::string>>& records_){
+	DEADLOCK_PREVENTION(IsLocked(file_))
+	Lock(file_);
+
 	std::fstream filestream;
 	filestream.open(file_, std::ios::in);
 
@@ -110,9 +140,14 @@ void FileSystem::ReadRecords(std::string file_, std::map<std::string, std::map<s
 			}
 		}
 	}
+
+	Unlock(file_);
 }
 
 void FileSystem::WriteRecords(std::string file_, const std::map<std::string, std::map<std::string, std::string>>& records_, WriteType type_){
+	DEADLOCK_PREVENTION(IsLocked(file_))
+	Lock(file_);
+	
 	std::fstream filestream;
 
 	switch(type_){
@@ -131,6 +166,7 @@ void FileSystem::WriteRecords(std::string file_, const std::map<std::string, std
 
 	if(!filestream.is_open()){
 		Debug::LogError("Could not open " + file_ + " for writing!", __FILE__, __LINE__);
+		Unlock(file_);
 		return;
 	}
 
@@ -149,4 +185,31 @@ void FileSystem::WriteRecords(std::string file_, const std::map<std::string, std
 	}
 
 	filestream.close();
+	Unlock(file_);
+}
+
+bool FileSystem::IsLocked(const std::string& file_){
+	while(!initialized){}
+	std::lock_guard<std::mutex> guard(lockedFilesMutex);
+	return std::find(lockedFiles.begin(), lockedFiles.end(), file_) != lockedFiles.end();
+}
+
+void FileSystem::Lock(const std::string& file_){
+	if(IsLocked(file_)){
+		Debug::LogWarning("Trying to lock a file that is already locked!");
+		return;
+	}
+
+	std::lock_guard<std::mutex> guard(lockedFilesMutex);
+	lockedFiles.push_back(file_);
+}
+
+void FileSystem::Unlock(const std::string& file_){
+	if(!IsLocked(file_)){
+		Debug::LogWarning("Trying to unlock a file that is already unlocked!");
+		return;
+	}
+
+	std::lock_guard<std::mutex> guard(lockedFilesMutex);
+	lockedFiles.erase(std::remove(lockedFiles.begin(), lockedFiles.end(), file_), lockedFiles.end());
 }

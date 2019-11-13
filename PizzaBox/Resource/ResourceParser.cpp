@@ -17,9 +17,7 @@
 using namespace PizzaBox;
 
 bool ResourceParser::ParseEngineResources(){
-	std::map<std::string, std::map<std::string, std::string>> engineResources;
-	FileSystem::ReadRecords("Resources/EngineResources.ini", engineResources);
-
+	auto engineResources = File("Resources/EngineResources.ini").GetAsRecords();
 	for(const auto& entry : engineResources){
 		if(entry.first == "Shaders"){
 			for(const auto& resource : entry.second){
@@ -49,9 +47,7 @@ bool ResourceParser::ParseEngineResources(){
 }
 
 bool ResourceParser::ParseGameResources(){
-	std::map<std::string, std::map<std::string, std::string>> gameResources;
-	FileSystem::ReadRecords("Resources/GameResources.ini", gameResources);
-
+	auto gameResources = File("Resources/GameResources.ini").GetAsRecords();
 	for(const auto& entry : gameResources){
 		for(const auto& resource : entry.second){
 			std::string filePath;

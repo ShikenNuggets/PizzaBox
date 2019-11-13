@@ -17,17 +17,16 @@ bool LuaScript::Load(){
 		return false;
 	}
 
-	std::string fileContents = FileSystem::ReadFileToString(fileName);
-	if(fileContents.empty()){
+	File file = File(fileName);
+	if(file.GetContents().empty()){
 		Debug::LogError("Script file [" + fileName + "] was empty!", __FILE__, __LINE__);
 		return false;
 	}
 
-	auto fileContentsInLines = FileSystem::ReadFile(fileName);
-	std::string firstLine = fileContentsInLines[0];
+	std::string firstLine = file.GetContents()[0];
 	scriptName = firstLine.substr(0, firstLine.find(" "));
 
-	return LuaManager::EnableScript(scriptName, fileContents);
+	return LuaManager::EnableScript(scriptName, file.ToString());
 }
 
 void LuaScript::Unload(){

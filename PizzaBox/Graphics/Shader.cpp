@@ -41,16 +41,19 @@ Shader::~Shader(){
 }
 
 bool Shader::Load(){
-	std::string vString = FileSystem::ReadFileToString(fileName);
-	std::string fString = FileSystem::ReadFileToString(fragmentFileName);
+	File vFile = File(fileName);
+	File fFile = File(fragmentFileName);
 
 	//Add in code shared by all shaders if include directive is found
 	std::string toReplace = "#include \"_shared.glsl\"";
+
+	std::string vString = vFile.ToString();
 	size_t pos = vString.find(toReplace);
 	if(pos != std::string::npos){
 		vString = vString.replace(pos, toReplace.size(), RenderEngine::GetSharedShaderCode());
 	}
 
+	std::string fString = fFile.ToString();
 	pos = fString.find(toReplace);
 	if(pos != std::string::npos){
 		fString = fString.replace(pos, toReplace.size(), RenderEngine::GetSharedShaderCode());

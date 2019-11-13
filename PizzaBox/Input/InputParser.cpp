@@ -12,17 +12,25 @@ using namespace PizzaBox;
 bool InputParser::ParseInputBinds(const std::string& defaultBindFile_, const std::string& customBindFile_){
 	std::map<std::string, std::map<std::string, std::string>> inputs;
 
+	File* file = nullptr;
+
 	//We have a custom file, load binds from that
 	if(FileSystem::FileExists(customBindFile_)){
-		FileSystem::ReadRecords(customBindFile_, inputs);
+		file = new File(customBindFile_);
+		inputs = file->GetAsRecords();
+
 		if(inputs.size() == 0){
 			Debug::Log("Custom file is empty, using default bindings", __FILE__, __LINE__);
-			FileSystem::ReadRecords(defaultBindFile_, inputs);
+			delete file;
+			file = new File(defaultBindFile_);
+			inputs = file->GetAsRecords();
 			//FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
 		}
 	}else{
 		Debug::Log("Custom file doesn't exist, using default bindings", __FILE__, __LINE__);
-		FileSystem::ReadRecords(defaultBindFile_, inputs);
+		delete file;
+		file = new File(defaultBindFile_);
+		inputs = file->GetAsRecords();
 		//FileSystem::WriteRecords(customBindFile_, inputs, FileSystem::WriteType::overwrite);
 	}
 

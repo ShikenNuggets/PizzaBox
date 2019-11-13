@@ -3,6 +3,7 @@
 #include <rttr/registration.h>
 
 #include "Config.h"
+#include "FileSystem.h"
 #include "SceneManager.h"
 #include "Time.h"
 #include "Animation/AnimEngine.h"
@@ -110,6 +111,11 @@ bool GameManager::Initialize(GameInterface* gameInterface_){
 	_ASSERT(gameInterface_ != nullptr);
 
 	gameInterface = gameInterface_;
+
+	if(FileSystem::Initialize() == false){
+		std::cout << "Error: Debug System could not be initialized!" << std::endl;
+		return false;
+	}
 
 	//Initialize the Debug system
 	if(Debug::Initialize() == false){
@@ -255,6 +261,7 @@ void GameManager::Destroy(){
 	Config::Destroy();
 	EngineStats::Destroy();
 	Debug::Destroy();
+	FileSystem::Destroy();
 
 	//The engine is no longer initialized, so we set this to false so that nobody can try to run the engine
 	isRunning = false;

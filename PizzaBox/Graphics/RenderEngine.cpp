@@ -39,7 +39,7 @@ std::vector<SpotLight*> RenderEngine::spots;
 std::vector<ParticleSystem*> RenderEngine::pSystems;
 std::vector<AnimMeshRender*> RenderEngine::animMeshRenders;
 std::string RenderEngine::sharedShaderName = "Resources/Shaders/_shared.glsl";
-std::string RenderEngine::sharedShaderCode = "";
+File RenderEngine::sharedShader = File(sharedShaderName);
 
 //Suppress meaningless and unavoidable warning
 #pragma warning( push )
@@ -98,11 +98,12 @@ bool RenderEngine::Initialize(){
 		return false;
 	}
 
-	sharedShaderCode = FileSystem::ReadFileToString(sharedShaderName);
-	if(sharedShaderCode.empty()){
+#ifdef _DEBUG
+	if(sharedShader.GetContents().empty()){
 		Debug::LogError("Could not load shared shader source!", __FILE__, __LINE__);
 		return false;
 	}
+#endif //_DEBUG
 
 	//Create and initialize a Window
 	ScreenCoordinate screenSize = ScreenCoordinate(Config::GetInt("WindowX"), Config::GetInt("WindowY"));

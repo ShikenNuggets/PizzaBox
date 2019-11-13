@@ -106,6 +106,7 @@
     <ClCompile Include="Graphics\UI\UIElement.cpp" />
     <ClCompile Include="Tools\Converter.cpp" />
     <ClCompile Include="Math\Rect.cpp" />
+    <ClCompile Include="Core\File.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Audio\AudioListener.h" />
@@ -226,5 +227,6 @@
     <ClInclude Include="Tools\LuaScript.h" />
     <ClInclude Include="Tools\Converter.h" />
     <ClInclude Include="Tools\CDList.h" />
+    <ClInclude Include="Core\File.h" />
   </ItemGroup>
 </Project>

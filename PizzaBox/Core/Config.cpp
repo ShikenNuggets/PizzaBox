@@ -107,7 +107,7 @@ void Config::ReadINI(std::string file_){
 	_ASSERT(file != nullptr);
 
 	std::map<std::string, std::map<std::string, std::string>> records;
-	FileSystem::ReadRecords(file_, records);
+	records = File(file_).GetAsRecords();
 
 	for(auto& section : file->sections){
 		for(const auto& value : records){
