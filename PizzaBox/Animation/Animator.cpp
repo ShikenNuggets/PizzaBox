@@ -129,7 +129,7 @@ void Animator::Update(float deltaTime_){
 			globalTime = transitionHandler->Duration();
 			currentClip = GetClipID(transitionHandler->EndClip());
 
-			for(int i = 0; i < currentPosNodes.size(); i++){
+			for(size_t i = 0; i < currentPosNodes.size(); i++){
 				currentPosNodes[i] = transitionHandler->currentPosNodes[i];
 				currentRotNodes[i] = transitionHandler->currentRotNodes[i];
 				currentScaleNodes[i] = transitionHandler->currentScaleNodes[i];

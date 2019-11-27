@@ -64,6 +64,12 @@ void Script::OnStart(){
 	hasStarted = true;
 }
 
+void Script::Update(const float deltaTime_){}
+
+void Script::OnDestroy(){
+	hasStarted = false;
+}
+
 void Script::OnCollision(const CollisionInfo& info_){
 }
 

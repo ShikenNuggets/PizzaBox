@@ -30,8 +30,8 @@ namespace PizzaBox{
 		bool HasStarted();
 		
 		virtual void OnStart();
-		virtual void Update(const float deltaTime_) = 0;
-		virtual void OnDestroy() = 0;
+		virtual void Update(const float deltaTime_);
+		virtual void OnDestroy();
 
 		virtual void OnCollision(const CollisionInfo& info_);
 		virtual void OnCollisionStay(const CollisionInfo& info_);
